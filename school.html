@@ -3510,7 +3510,79 @@ function renderStaffDistribution(staff) {
 }
 
 let schoolStaffCache = [];
+function renderStaffCharts(staff) {
+  const groups = [
+    { name:"Teaching staff", key:"teaching", color:"#35b8e8" },
+    { name:"Administrative", key:"administrative", color:"#a78bfa" },
+    { name:"Support staff", key:"support", color:"#f2bd48" },
+    { name:"Other staff", key:"other", color:"#45c49a" }
+  ];
 
+  const counts = groups.map(group => ({
+    ...group,
+    count:staff.filter(person =>
+      staffCategory(person.position) === group.key
+    ).length
+  }));
+
+  const total = staff.length;
+  const pie = document.getElementById("hrStaffPie");
+  const legend = document.getElementById("hrStaffLegend");
+  const bars = document.getElementById("hrStaffBars");
+
+  if (!pie || !legend || !bars) return;
+
+  document.getElementById("hrStaffPieTotal").textContent = total;
+
+  let angle = 0;
+
+  const slices = counts.map(group => {
+    const degrees = total ? group.count / total * 360 : 0;
+    const start = angle;
+    angle += degrees;
+
+    return `${group.color} ${start}deg ${angle}deg`;
+  });
+
+  pie.style.background = total
+    ? `conic-gradient(${slices.join(",")})`
+    : "#35445e";
+
+  legend.innerHTML = counts.map(group => `
+    <div class="staff-legend-row">
+      <span class="staff-legend-dot"
+        style="background:${group.color}"></span>
+      <span>${group.name}</span>
+      <strong>${group.count}</strong>
+    </div>
+  `).join("");
+
+  const highest = Math.max(1, ...counts.map(group => group.count));
+
+  bars.innerHTML = counts.map(group => `
+    <div>
+      <div class="staff-bar-label">
+        <span>${group.name}</span>
+        <strong>${group.count}</strong>
+      </div>
+      <div class="staff-bar-track">
+        <div class="staff-bar-fill"
+          style="width:${group.count / highest * 100}%;
+          background:${group.color}"></div>
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("hrStaffPieMessage").textContent =
+    total
+      ? `Distribution based on ${total} registered employees.`
+      : "No employees registered yet. Your chart is ready for live data.";
+
+  document.getElementById("hrStaffBarMessage").textContent =
+    total
+      ? "Department comparisons are calculated from actual staff records."
+      : "Department bars will grow automatically as employees are registered.";
+}
 function staffCategory(position) {
   const role = (position || "").toLowerCase();
 
@@ -3585,11 +3657,16 @@ async function loadStaffWorkspace() {
 
   message.textContent = "Loading registered employees...";
 
-  const { data, error } = await schoolPortalSupabase
-    .from("school_staff")
-    .select("id,full_name,position,account_status,status")
-    .eq("school_id", schoolPortalRecord.id);
-
+ const { data, error } = await schoolPortalSupabase
+  .from("school_staff")
+  .select(`
+    id,full_name,email,subject,position,status,
+    phone,qualifications,teacher_code,
+    employment_type,joined_on,account_status
+  `)
+  .eq("school_id", schoolPortalRecord.id)
+  .order("created_at", { ascending: false });
+  
   if (error) {
     console.error("Staff directory error:", error);
     message.textContent = "Could not load staff records. Check the school_staff table permissions.";
@@ -3616,6 +3693,7 @@ async function loadStaffWorkspace() {
     count("support");
 
   renderStaffDirectory();
+renderStaffCharts(schoolStaffCache);
 }
 
 document.getElementById("staffSearch")
