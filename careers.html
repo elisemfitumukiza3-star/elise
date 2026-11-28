@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnLoop Careers | Find Your Next Opportunity</title>
+<style>
+:root{--bg:#0e192b;--panel:#172740;--line:#30435e;--blue:#35b8e8;--gold:#f2bd48;--muted:#a7b7ce}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f4f7fc;font-family:Inter,"Segoe UI",Arial,sans-serif}
+button,input,textarea{font:inherit}
+header{padding:22px 6%;border-bottom:1px solid #ffffff16;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-size:25px;font-weight:900}.brand span{color:var(--blue)}
+header a{color:#d9e6f5;text-decoration:none;font-size:13px}
+.hero{padding:65px 7%;background:linear-gradient(110deg,#132b49,#1c4668);text-align:center}
+.hero small{color:var(--gold);letter-spacing:3px;font-weight:800}
+.hero h1{font-size:clamp(30px,5vw,49px);margin:17px 0}
+.hero p{max-width:650px;margin:auto;color:#d0deed;line-height:1.8}
+main{max-width:1150px;margin:35px auto;padding:0 20px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+.toolbar h2{margin:0;font-size:22px}
+.toolbar input{padding:12px 15px;border:1px solid var(--line);border-radius:9px;background:#14243b;color:white;min-width:240px}
+.job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.job-card{padding:23px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.job-card h3{margin:0 0 9px;font-size:19px}
+.job-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.job-meta span{padding:7px 10px;border-radius:6px;background:#223b59;color:#c9d9ec;font-size:11px}
+.job-card p{color:#b7c7db;line-height:1.7;font-size:13px}
+.job-card button,.submit-btn{padding:11px 17px;border:0;border-radius:8px;background:#d4ad5e;color:#17263c;font-weight:800;cursor:pointer}
+.job-card button:hover,.submit-btn:hover{filter:brightness(1.08)}
+.empty{padding:35px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--muted);grid-column:1/-1}
+#applicationPanel{display:none;margin:30px 0;padding:25px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+#applicationPanel h2{margin-top:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#applicationPanel label{display:block;color:#dce7f5;font-size:12px;font-weight:700}
+#applicationPanel input,#applicationPanel textarea{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#101e32;color:white}
+#applicationPanel textarea{min-height:100px;resize:vertical}
+.wide{grid-column:1/-1}
+#applicationMessage{color:#c4d5e9;font-size:13px;line-height:1.6}
+footer{text-align:center;padding:35px 15px;color:#879bb6;font-size:12px}
+@media(max-width:700px){.job-grid,.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}.hero{padding:45px 20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">LearnLoop<span>®</span></div>
+  <a href="index.html">← Back to LearnLoop</a>
+</header>
+
+<section class="hero">
+  <small>LEARNLOOP CAREERS NETWORK</small>
+  <h1>Find your next opportunity.</h1>
+  <p>Discover teaching, administration and support opportunities published by schools in the LearnLoop network. Apply directly to the institution.</p>
+</section>
+
+<main>
+  <div class="toolbar">
+    <h2>Available Opportunities</h2>
+    <input id="jobSearch" type="search" placeholder="Search positions or departments...">
+  </div>
+
+  <p id="jobsMessage">Loading available opportunities...</p>
+  <div class="job-grid" id="jobList"></div>
+
+  <section id="applicationPanel">
+    <h2>Apply for <span id="selectedJobTitle"></span></h2>
+    <p style="color:var(--muted);font-size:13px">Complete the information below. Your application will be sent to the school advertising this position.</p>
+
+    <form id="applicationForm">
+      <input type="hidden" id="applicationPostingId">
+
+      <div class="form-grid">
+        <label>Full name
+          <input id="applicantName" required maxlength="150" autocomplete="name">
+        </label>
+        <label>Email address
+          <input id="applicantEmail" type="email" required maxlength="254" autocomplete="email">
+        </label>
+        <label>Phone number
+          <input id="applicantPhone" type="tel" maxlength="40" autocomplete="tel">
+        </label>
+        <label>Qualifications
+          <input id="applicantQualifications" maxlength="500" placeholder="Your education or qualifications">
+        </label>
+        <label class="wide">Relevant experience
+          <textarea id="applicantExperience" maxlength="3000" placeholder="Describe relevant professional experience..."></textarea>
+        </label>
+        <label class="wide">Cover letter
+          <textarea id="applicantCoverLetter" maxlength="5000" placeholder="Explain your interest in this position..."></textarea>
+        </label>
+      </div>
+
+      <p style="font-size:11px;color:var(--muted);line-height:1.6">
+        By submitting, you agree that the recruiting school may use these details to assess your application. Do not include passwords or unnecessary sensitive personal information.
+      </p>
+
+      <button class="submit-btn" id="submitApplication" type="submit">Submit Application</button>
+      <p id="applicationMessage" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer>LearnLoop Rwanda · LEARN • SHARE • GROW</footer>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./src/config.js";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const jobList = document.getElementById("jobList");
+const jobsMessage = document.getElementById("jobsMessage");
+const applicationPanel = document.getElementById("applicationPanel");
+let availableJobs = [];
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function renderJobs(search = "") {
+  const term = search.trim().toLowerCase();
+
+  const filtered = availableJobs.filter(job =>
+    [job.title, job.department, job.location, job.description]
+      .some(value => String(value || "").toLowerCase().includes(term))
+  );
+
+  if (!filtered.length) {
+    jobList.innerHTML = `
+      <div class="empty">
+        <h3>No matching vacancies</h3>
+        <p>Try another search or check again later for new opportunities.</p>
+      </div>`;
+    return;
+  }
+
+  jobList.innerHTML = filtered.map(job => `
+    <article class="job-card">
+      <h3>${escapeHTML(job.title)}</h3>
+      <div class="job-meta">
+        <span>${escapeHTML(job.department || "General")}</span>
+        <span>${escapeHTML(job.employment_type || "Not specified")}</span>
+        <span>${escapeHTML(job.location || "Location not specified")}</span>
+      </div>
+      <p>${escapeHTML(job.description)}</p>
+      ${job.requirements ? `
+        <p><strong>Requirements:</strong><br>
+        ${escapeHTML(job.requirements)}</p>` : ""}
+      <p><strong>Application deadline:</strong>
+        ${escapeHTML(job.application_deadline || "Not specified")}</p>
+      <button type="button" data-apply-job="${escapeHTML(job.id)}">
+        Apply for this position →
+      </button>
+    </article>
+  `).join("");
+}
+
+async function loadJobs() {
+  jobsMessage.textContent = "Loading available opportunities...";
+
+  const { data, error } = await supabase
+    .from("school_job_postings")
+    .select("id,title,department,employment_type,location,description,requirements,application_deadline,status,created_at")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    jobsMessage.textContent =
+      "Unable to load vacancies. Please try again later.";
+    console.error("Careers loading error:", error);
+    return;
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  availableJobs = (data || []).filter(job =>
+    !job.application_deadline || job.application_deadline >= today
+  );
+
+  jobsMessage.textContent = availableJobs.length
+    ? `${availableJobs.length} open ${availableJobs.length === 1 ? "opportunity" : "opportunities"}`
+    : "There are currently no published vacancies. Please check again later.";
+
+  renderJobs(document.getElementById("jobSearch").value);
+}
+
+document.getElementById("jobSearch").addEventListener("input", event => {
+  renderJobs(event.target.value);
+});
+
+jobList.addEventListener("click", event => {
+  const button = event.target.closest("[data-apply-job]");
+  if (!button) return;
+
+  const job = availableJobs.find(item => item.id === button.dataset.applyJob);
+  if (!job) return;
+
+  document.getElementById("applicationPostingId").value = job.id;
+  document.getElementById("selectedJobTitle").textContent = job.title;
+  document.getElementById("applicationMessage").textContent = "";
+
+  applicationPanel.style.display = "block";
+  applicationPanel.scrollIntoView({ behavior:"smooth", block:"start" });
+});
+
+document.getElementById("applicationForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = document.getElementById("submitApplication");
+  const message = document.getElementById("applicationMessage");
+
+  const postingId = document.getElementById("applicationPostingId").value;
+  const job = availableJobs.find(item => item.id === postingId);
+
+  if (!job) {
+    message.textContent = "This vacancy is no longer available.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+
+  const application = {
+    posting_id: postingId,
+    full_name: document.getElementById("applicantName").value.trim(),
+    email: document.getElementById("applicantEmail").value.trim(),
+    phone: document.getElementById("applicantPhone").value.trim() || null,
+    qualifications: document.getElementById("applicantQualifications").value.trim() || null,
+    experience: document.getElementById("applicantExperience").value.trim() || null,
+    cover_letter: document.getElementById("applicantCoverLetter").value.trim() || null
+  };
+
+  const { error } = await supabase
+    .from("school_job_applications")
+    .insert(application);
+
+  button.disabled = false;
+  button.textContent = "Submit Application";
+
+  if (error) {
+    console.error("Application submission error:", error);
+    message.textContent =
+      "Your application could not be submitted. The vacancy may have closed. Please try again.";
+    return;
+  }
+
+  event.target.reset();
+  document.getElementById("applicationPostingId").value = postingId;
+  message.textContent =
+    "Your application has been submitted successfully. Thank you for applying.";
+});
+
+loadJobs();
+</script>
+</body>
+</html>
