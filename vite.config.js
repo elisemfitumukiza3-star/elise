@@ -4,12 +4,13 @@ import { defineConfig } from "vite";
 export default defineConfig({
   build: {
     rollupOptions: {
-      input: {
+     input: {
   main: "index.html",
   school: "school.html",
   teacher: "teacher.html",
-  careers: "careers.html"
-}
+  liveClass: "live-class.html",
+  careers: "careers.html",
+  activateAccount: "activate-account.html"
     }
   }
 });
