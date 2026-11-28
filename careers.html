@@ -242,28 +242,22 @@ const referenceNumber =
     cover_letter: document.getElementById("applicantCoverLetter").value.trim() || null
   };
 
-  const { error } = await supabase
-    .from("school_job_applications")
-    .insert(application);
+ if (error) {
+  console.error("Application submission error:", error);
+  message.textContent =
+    "Your application could not be submitted. Please try again.";
+  return;
+}
 
-  button.disabled = false;
-  button.textContent = "Submit Application";
+event.target.reset();
+document.getElementById("applicationPostingId").value = postingId;
 
-  if (error) {
-    console.error("Application submission error:", error);
-  message.innerHTML = `
+message.innerHTML = `
   <strong>Application submitted successfully!</strong><br>
   Your application reference is:
   <strong>${escapeHTML(referenceNumber)}</strong><br>
   Please keep this number for future enquiries.
 `;
-    return;
-  }
-
-  event.target.reset();
-  document.getElementById("applicationPostingId").value = postingId;
-  message.textContent =
-    "Your application has been submitted successfully. Thank you for applying.";
 });
 
 loadJobs();
