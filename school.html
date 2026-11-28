@@ -3948,6 +3948,17 @@ function renderCandidateInbox(applications) {
           data-application-id="${app.id}">Interview</button>
         <button data-application-action="selected"
           data-application-id="${app.id}">Select</button>
+          ${app.application_status === "selected" && !app.onboarded_staff_id ? `
+  <button data-onboard-application="${app.id}">
+    Onboard to Staff
+  </button>
+` : ""}
+
+${app.onboarded_staff_id ? `
+  <span class="recruitment-status selected">
+    Added to Staff Directory
+  </span>
+` : ""}
         <button data-application-action="rejected"
           data-application-id="${app.id}">Reject</button>
       </div>
@@ -3992,8 +4003,10 @@ async function loadRecruitmentWorkspace() {
   const jobs = jobsResult.data || [];
   const applications = (applicationsResult.data || []).map(app => ({
     ...app,
-    job_title: jobs.find(job => job.id === app.posting_id)?.title
-      || "Vacancy"
+   job_title: jobs.find(job => job.id === app.posting_id)?.title
+  || "Vacancy",
+job_employment_type:
+  jobs.find(job => job.id === app.posting_id)?.employment_type || null
   }));
 
   renderVacancyBoard(jobs);
@@ -4112,7 +4125,83 @@ document.getElementById("candidateInbox")
 
     await loadRecruitmentWorkspace();
   });
+document.getElementById("candidateInbox")
+  ?.addEventListener("click", async event => {
+    const button = event.target.closest("[data-onboard-application]");
+    if (!button) return;
 
+    const applicationId = button.dataset.onboardApplication;
+
+    const { data: app, error: fetchError } = await schoolPortalSupabase
+      .from("school_job_applications")
+      .select("id,school_id,full_name,email,phone,qualifications,application_status,onboarded_staff_id,posting_id")
+      .eq("id", applicationId)
+      .eq("school_id", schoolPortalRecord.id)
+      .single();
+
+    if (fetchError || !app) {
+      alert("Could not load this candidate.");
+      return;
+    }
+
+    if (app.application_status !== "selected" || app.onboarded_staff_id) {
+      alert("This candidate is not eligible for onboarding.");
+      return;
+    }
+
+    const position = prompt(
+      "Confirm the employee's official position:",
+      "Staff Member"
+    );
+
+    if (!position || !position.trim()) return;
+
+    button.disabled = true;
+    button.textContent = "Onboarding...";
+
+    const { data: staff, error: staffError } = await schoolPortalSupabase
+      .from("school_staff")
+      .insert({
+        school_id: schoolPortalRecord.id,
+        full_name: app.full_name,
+        email: app.email,
+        phone: app.phone,
+        qualifications: app.qualifications,
+        position: position.trim(),
+        employment_type: "Full-time",
+        joined_on: new Date().toISOString().slice(0, 10)
+      })
+      .select("id")
+      .single();
+
+    if (staffError || !staff) {
+      alert("Staff registration failed: " + (staffError?.message || "Unknown error"));
+      button.disabled = false;
+      button.textContent = "Onboard to Staff";
+      return;
+    }
+
+    const { error: updateError } = await schoolPortalSupabase
+      .from("school_job_applications")
+      .update({
+        onboarded_staff_id: staff.id,
+        onboarded_at: new Date().toISOString()
+      })
+      .eq("id", app.id)
+      .eq("school_id", schoolPortalRecord.id)
+      .is("onboarded_staff_id", null);
+
+    if (updateError) {
+      alert(
+        "The staff record was created, but the application link could not be saved. Please contact the administrator before retrying."
+      );
+      return;
+    }
+
+    alert("Candidate successfully added to the Staff Directory.");
+    await loadRecruitmentWorkspace();
+    await loadStaffWorkspace();
+  });
 document.getElementById("refreshRecruitment")
   ?.addEventListener("click", loadRecruitmentWorkspace);
 async function loadSchoolAnalytics() {
