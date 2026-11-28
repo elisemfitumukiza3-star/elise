@@ -3732,6 +3732,7 @@ function staffCategory(position) {
   return "other";
 }
 
+
 function renderStaffDirectory() {
   const search = (
     document.getElementById("staffSearch")?.value || ""
@@ -3742,7 +3743,7 @@ function renderStaffDirectory() {
 
   const filtered = schoolStaffCache.filter(person => {
     const matchesSearch =
-      `${person.full_name || ""} ${person.position || ""}`
+      `${person.full_name || ""} ${person.position || ""} ${person.email || ""}`
         .toLowerCase().includes(search);
 
     const matchesCategory =
@@ -3771,11 +3772,26 @@ function renderStaffDirectory() {
     <article class="staff-record">
       <div>
         <strong>${escapeClassText(person.full_name || "Unnamed employee")}</strong>
-        <small>${escapeClassText(person.position || "Position not specified")}</small>
+        <small>
+          ${escapeClassText(person.position || "Position not specified")}
+          · ${escapeClassText(person.email || "No email")}
+        </small>
       </div>
-      <span class="staff-record-status">
-        ${escapeClassText(person.account_status || person.status || "Registered")}
-      </span>
+
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="staff-record-status">
+          ${escapeClassText(person.account_status || person.status || "Registered")}
+        </span>
+
+        ${person.user_id
+          ? `<span class="staff-record-status">Account activated</span>`
+          : `<button class="primary-btn"
+              data-invite-staff="${person.id}"
+              style="padding:9px 13px">
+              Send Login Invitation
+            </button>`
+        }
+      </div>
     </article>
   `).join("");
 }
@@ -3795,8 +3811,8 @@ async function loadStaffWorkspace() {
   .from("school_staff")
   .select(`
     id,full_name,email,subject,position,status,
-    phone,qualifications,teacher_code,
-    employment_type,joined_on,account_status
+phone,qualifications,teacher_code,
+employment_type,joined_on,account_status,user_id
   `)
   .eq("school_id", schoolPortalRecord.id)
   .order("created_at", { ascending: false });
@@ -3838,6 +3854,41 @@ document.getElementById("staffRoleFilter")
 
 document.getElementById("refreshStaffDirectory")
   ?.addEventListener("click", loadStaffWorkspace);
+
+document.getElementById("staffDirectoryList")
+  ?.addEventListener("click", async event => {
+    const button = event.target.closest("[data-invite-staff]");
+    if (!button) return;
+
+    const staffId = button.dataset.inviteStaff;
+
+    if (!confirm("Send this employee a LearnLoop login invitation?")) {
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try {
+      const { data, error } =
+        await schoolPortalSupabase.functions.invoke(
+          "invite-school-staff",
+          { body: { staff_id: staffId } }
+        );
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      alert(data.message || "Invitation sent successfully.");
+      await loadStaffWorkspace();
+
+    } catch (error) {
+      console.error("Staff invitation:", error);
+      alert("Invitation failed: " + error.message);
+      button.disabled = false;
+      button.textContent = "Send Login Invitation";
+    }
+  });
 
 function renderVacancyBoard(jobs) {
   const list = document.getElementById("schoolVacancyList");
