@@ -355,7 +355,7 @@ if (portal === "school") {
   } else {
     const { data: schoolTeacher, error: staffError } = await supabase
       .from("school_staff")
-      .select("id, school_id, full_name, position, account_status, status")
+        .select("id, school_id, full_name, position, access_role, account_status, status")
       .eq("user_id", user.id)
       .eq("account_status", "active")
       .eq("status", "active")
