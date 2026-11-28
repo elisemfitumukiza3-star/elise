@@ -3924,7 +3924,10 @@ function renderCandidateInbox(applications) {
           ${escapeClassText(app.application_status.toUpperCase())}
         </span>
       </div>
-
+<div>
+  <strong>APPLICATION REFERENCE</strong>
+  ${escapeClassText(app.reference_number || "Legacy application")}
+</div>
       <div class="candidate-details">
         <div><strong>EMAIL</strong>${escapeClassText(app.email)}</div>
         <div><strong>PHONE</strong>${escapeClassText(app.phone || "Not supplied")}</div>
