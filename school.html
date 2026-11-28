@@ -1868,7 +1868,84 @@ body {
     flex-direction:column;
   }
 }
-
+.staff-chart-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  margin:18px 0;
+}
+.staff-pie-layout{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:25px;
+  flex-wrap:wrap;
+  min-height:210px;
+}
+.staff-pie{
+  width:175px;
+  height:175px;
+  border-radius:50%;
+  background:conic-gradient(#35445e 0deg 360deg);
+  display:grid;
+  place-items:center;
+  position:relative;
+  flex-shrink:0;
+}
+.staff-pie:before{
+  content:"";
+  position:absolute;
+  width:112px;
+  height:112px;
+  border-radius:50%;
+  background:#17263f;
+}
+.staff-pie span{
+  position:relative;
+  z-index:1;
+  color:white;
+  font-size:27px;
+  font-weight:800;
+}
+.staff-chart-legend{min-width:145px;flex:1}
+.staff-legend-row{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:12px 0;
+  color:#cbd6e8;
+  font-size:12px;
+}
+.staff-legend-dot{
+  width:10px;
+  height:10px;
+  border-radius:3px;
+  flex-shrink:0;
+}
+.staff-legend-row strong{margin-left:auto;color:white}
+.staff-bars{display:grid;gap:17px;padding:12px 0}
+.staff-bar-label{
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  color:#cbd6e8;
+  margin-bottom:7px;
+}
+.staff-bar-track{
+  height:12px;
+  border-radius:20px;
+  background:#263650;
+  overflow:hidden;
+}
+.staff-bar-fill{
+  height:100%;
+  border-radius:20px;
+  transition:width .35s ease;
+}
+@media(max-width:850px){
+  .staff-chart-grid{grid-template-columns:1fr}
+}
+  
 </style>
 </head>
 <body>
@@ -2052,7 +2129,34 @@ body {
       <small>Other support roles</small>
     </div>
   </div>
+<div class="staff-chart-grid">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Workforce Distribution</h2>
+      <span>Live records</span>
+    </div>
+    <div class="staff-pie-layout">
+      <div id="hrStaffPie" class="staff-pie">
+        <span id="hrStaffPieTotal">0</span>
+      </div>
+      <div id="hrStaffLegend" class="staff-chart-legend"></div>
+    </div>
+    <p id="hrStaffPieMessage" class="workspace-message">
+      Waiting for staff records.
+    </p>
+  </div>
 
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Staff by Department</h2>
+      <span>Employee count</span>
+    </div>
+    <div id="hrStaffBars" class="staff-bars"></div>
+    <p id="hrStaffBarMessage" class="workspace-message">
+      The bar chart updates when staff are registered.
+    </p>
+  </div>
+</div>
   <div class="panel staff-directory-panel">
     <div class="panel-head">
       <div>
