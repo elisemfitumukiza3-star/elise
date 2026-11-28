@@ -11,6 +11,7 @@ export default defineConfig({
   liveClass: "live-class.html",
   careers: "careers.html",
   activateAccount: "activate-account.html"
+     }
     }
   }
 });
