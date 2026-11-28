@@ -3988,7 +3988,7 @@ async function loadRecruitmentWorkspace() {
 
     schoolPortalSupabase
       .from("school_job_applications")
-    .select("id,posting_id,reference_number,full_name,email,phone,qualifications,experience,cover_letter,application_status,created_at")
+    .select("id,posting_id,reference_number,full_name,email,phone,qualifications,experience,cover_letter,application_status,created_at,onboarded_staff_id,onboarded_at")
       .eq("school_id", schoolPortalRecord.id)
       .order("created_at", { ascending: false })
   ]);
