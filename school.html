@@ -1945,6 +1945,38 @@ body {
 @media(max-width:850px){
   .staff-chart-grid{grid-template-columns:1fr}
 }
+  .recruitment-section{margin:22px 0}
+.recruitment-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:16px}
+.recruitment-heading h2{color:#fff;margin:0 0 6px;font-size:19px}
+.recruitment-heading p,.recruitment-panel p{color:#aabbd0;font-size:12px}
+.recruitment-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.recruitment-metrics>div{padding:17px;border:1px solid #344a66;border-radius:12px;background:linear-gradient(145deg,#203c5b,#172b44)}
+.recruitment-metrics small,.recruitment-metrics strong{display:block}
+.recruitment-metrics small{color:#aebfd5;font-size:11px}
+.recruitment-metrics strong{color:#fff;font-size:26px;margin-top:8px}
+.recruitment-panel{margin-top:16px;background:#14243a;border-color:#344a66;color:#fff}
+.recruitment-panel h2{color:#fff}
+.recruitment-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.recruitment-form-grid label,.recruitment-wide-label{display:block;color:#d7e2f0;font-size:12px;font-weight:700}
+.recruitment-form-grid input,.recruitment-form-grid select,.recruitment-wide-label textarea{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #3b506c;border-radius:8px;background:#0f1d31;color:#fff;font:inherit;font-size:13px}
+.recruitment-wide-label{margin-top:15px}
+.recruitment-wide-label textarea{min-height:95px;resize:vertical}
+.recruitment-panel .panel-head>span{font-size:10px;color:#d9bd83;letter-spacing:1px}
+.recruitment-job,.candidate-card{padding:17px;margin:12px 0;background:#192b43;border:1px solid #354b67;border-radius:11px}
+.recruitment-job-top,.candidate-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.recruitment-job h3,.candidate-card h3{margin:0;color:#fff;font-size:15px}
+.recruitment-job p,.candidate-card p{line-height:1.6;margin:7px 0;color:#b8c7d9}
+.recruitment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.recruitment-actions button{border:1px solid #49617e;border-radius:7px;padding:8px 11px;background:#263d59;color:#fff;font-size:11px}
+.recruitment-actions button:hover{background:#365475}
+.recruitment-status{font-size:10px;padding:6px 9px;border-radius:20px;background:#294b68;color:#dceeff}
+.recruitment-status.published{background:#145d4c;color:#d9fff2}
+.recruitment-status.closed,.recruitment-status.rejected{background:#633b46;color:#ffe3e8}
+.recruitment-status.shortlisted,.recruitment-status.interview{background:#604d27;color:#fff0c9}
+.candidate-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;font-size:12px;color:#c3d1e2}
+.candidate-details div{padding:10px;background:#122139;border-radius:7px;overflow-wrap:anywhere}
+.candidate-details strong{display:block;color:#91a9c5;font-size:10px;margin-bottom:4px}
+@media(max-width:700px){.recruitment-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.recruitment-form-grid,.candidate-details{grid-template-columns:1fr}}
   
 </style>
 </head>
@@ -2155,6 +2187,108 @@ body {
     <p id="hrStaffBarMessage" class="workspace-message">
       The bar chart updates when staff are registered.
     </p>
+  </div>
+</div>
+  <div class="recruitment-section">
+  <div class="recruitment-heading">
+    <div>
+      <h2>Recruitment Centre</h2>
+      <p>Publish vacancies and manage candidates applying to your school.</p>
+    </div>
+    <button type="button" class="primary-btn"
+      id="refreshRecruitment">↻ Refresh</button>
+  </div>
+
+  <div class="recruitment-metrics">
+    <div><small>Vacancies</small><strong id="recruitmentJobCount">0</strong></div>
+    <div><small>Published</small><strong id="recruitmentPublishedCount">0</strong></div>
+    <div><small>Applications</small><strong id="recruitmentApplicationCount">0</strong></div>
+    <div><small>Shortlisted</small><strong id="recruitmentShortlistedCount">0</strong></div>
+  </div>
+
+  <div class="panel recruitment-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Publish a New Vacancy</h2>
+        <p>Create a position that potential recruits can apply for.</p>
+      </div>
+      <span>HIRING</span>
+    </div>
+
+    <form id="vacancyForm">
+      <div class="recruitment-form-grid">
+        <label>Position title
+          <input id="vacancyTitle" required
+            placeholder="e.g. Mathematics Teacher">
+        </label>
+        <label>Department
+          <input id="vacancyDepartment"
+            placeholder="e.g. Mathematics">
+        </label>
+        <label>Employment type
+          <select id="vacancyType">
+            <option>Full-time</option>
+            <option>Part-time</option>
+            <option>Contract</option>
+            <option>Temporary</option>
+          </select>
+        </label>
+        <label>Work location
+          <input id="vacancyLocation" placeholder="e.g. Kigali">
+        </label>
+        <label>Application deadline
+          <input id="vacancyDeadline" type="date">
+        </label>
+        <label>Publication status
+          <select id="vacancyStatus">
+            <option value="draft">Save as draft</option>
+            <option value="published">Publish vacancy</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="recruitment-wide-label">Job description
+        <textarea id="vacancyDescription" required
+          placeholder="Describe the role and responsibilities..."></textarea>
+      </label>
+
+      <label class="recruitment-wide-label">Required qualifications
+        <textarea id="vacancyRequirements"
+          placeholder="List education, experience and skills required..."></textarea>
+      </label>
+
+      <button class="primary-btn" type="submit" id="saveVacancyButton">
+        Save Vacancy
+      </button>
+      <p id="vacancyFormMessage" class="workspace-message" role="status">
+        Create a draft or publish a vacancy for applicants.
+      </p>
+    </form>
+  </div>
+
+  <div class="panel recruitment-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Vacancy Board</h2>
+        <p>Manage the positions your school is advertising.</p>
+      </div>
+      <span id="vacancyBoardStatus">Loading...</span>
+    </div>
+    <div id="schoolVacancyList"></div>
+  </div>
+
+  <div class="panel recruitment-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Candidate Applications</h2>
+        <p>Review applicants and update their recruitment progress.</p>
+      </div>
+      <span id="candidateInboxCount">0 candidates</span>
+    </div>
+    <div id="candidateInboxMessage" class="workspace-message">
+      Applications will appear here when candidates apply.
+    </div>
+    <div id="candidateInbox"></div>
   </div>
 </div>
   <div class="panel staff-directory-panel">
@@ -3705,7 +3839,279 @@ document.getElementById("staffRoleFilter")
 document.getElementById("refreshStaffDirectory")
   ?.addEventListener("click", loadStaffWorkspace);
 
+function renderVacancyBoard(jobs) {
+  const list = document.getElementById("schoolVacancyList");
+  const published = jobs.filter(job => job.status === "published").length;
 
+  document.getElementById("recruitmentJobCount").textContent = jobs.length;
+  document.getElementById("recruitmentPublishedCount").textContent = published;
+
+  if (!jobs.length) {
+    list.innerHTML = `
+      <div class="workspace-message">
+        No vacancies yet. Create your first position above.
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = jobs.map(job => `
+    <article class="recruitment-job">
+      <div class="recruitment-job-top">
+        <div>
+          <h3>${escapeClassText(job.title)}</h3>
+          <p>${escapeClassText(job.department || "General department")}
+            · ${escapeClassText(job.employment_type)}
+            · ${escapeClassText(job.location || "Location not specified")}</p>
+        </div>
+        <span class="recruitment-status ${escapeClassText(job.status)}">
+          ${escapeClassText(job.status.toUpperCase())}
+        </span>
+      </div>
+      <p>${escapeClassText(job.description)}</p>
+      <p>Deadline: ${escapeClassText(job.application_deadline || "Not specified")}</p>
+      <div class="recruitment-actions">
+        ${job.status === "draft" ? `
+          <button data-job-action="published" data-job-id="${job.id}">
+            Publish
+          </button>` : ""}
+        ${job.status === "published" ? `
+          <button data-job-action="closed" data-job-id="${job.id}">
+            Close applications
+          </button>` : ""}
+        ${job.status === "closed" ? `
+          <button data-job-action="published" data-job-id="${job.id}">
+            Reopen vacancy
+          </button>` : ""}
+      </div>
+    </article>
+  `).join("");
+}
+
+function renderCandidateInbox(applications) {
+  const list = document.getElementById("candidateInbox");
+  const message = document.getElementById("candidateInboxMessage");
+
+  document.getElementById("candidateInboxCount").textContent =
+    `${applications.length} candidates`;
+
+  document.getElementById("recruitmentApplicationCount").textContent =
+    applications.length;
+
+  document.getElementById("recruitmentShortlistedCount").textContent =
+    applications.filter(item =>
+      item.application_status === "shortlisted"
+    ).length;
+
+  if (!applications.length) {
+    list.innerHTML = "";
+    message.textContent =
+      "No applications have been received yet. Published vacancies will appear to potential recruits.";
+    return;
+  }
+
+  message.textContent = "Applications received by your school.";
+
+  list.innerHTML = applications.map(app => `
+    <article class="candidate-card">
+      <div class="candidate-top">
+        <div>
+          <h3>${escapeClassText(app.full_name)}</h3>
+          <p>Applied for: ${escapeClassText(
+            app.job_title || "School vacancy"
+          )}</p>
+        </div>
+        <span class="recruitment-status ${escapeClassText(app.application_status)}">
+          ${escapeClassText(app.application_status.toUpperCase())}
+        </span>
+      </div>
+
+      <div class="candidate-details">
+        <div><strong>EMAIL</strong>${escapeClassText(app.email)}</div>
+        <div><strong>PHONE</strong>${escapeClassText(app.phone || "Not supplied")}</div>
+        <div><strong>QUALIFICATIONS</strong>${escapeClassText(app.qualifications || "Not supplied")}</div>
+        <div><strong>EXPERIENCE</strong>${escapeClassText(app.experience || "Not supplied")}</div>
+      </div>
+
+      ${app.cover_letter ? `
+        <p><strong>Cover letter:</strong><br>
+        ${escapeClassText(app.cover_letter)}</p>` : ""}
+
+      <div class="recruitment-actions">
+        <button data-application-action="reviewing"
+          data-application-id="${app.id}">Under review</button>
+        <button data-application-action="shortlisted"
+          data-application-id="${app.id}">Shortlist</button>
+        <button data-application-action="interview"
+          data-application-id="${app.id}">Interview</button>
+        <button data-application-action="selected"
+          data-application-id="${app.id}">Select</button>
+        <button data-application-action="rejected"
+          data-application-id="${app.id}">Reject</button>
+      </div>
+    </article>
+  `).join("");
+}
+
+async function loadRecruitmentWorkspace() {
+  const message = document.getElementById("vacancyBoardStatus");
+
+  if (!schoolPortalSupabase || !schoolPortalRecord?.id ||
+      schoolPortalRecord.owner_access) {
+    message.textContent = "Awaiting approved school connection";
+    document.getElementById("vacancyFormMessage").textContent =
+      "Connect an approved school account to manage recruitment.";
+    return;
+  }
+
+  message.textContent = "Loading vacancies and applications...";
+
+  const [jobsResult, applicationsResult] = await Promise.all([
+    schoolPortalSupabase
+      .from("school_job_postings")
+      .select("id,title,department,employment_type,location,description,requirements,application_deadline,status,created_at")
+      .eq("school_id", schoolPortalRecord.id)
+      .order("created_at", { ascending: false }),
+
+    schoolPortalSupabase
+      .from("school_job_applications")
+      .select("id,posting_id,full_name,email,phone,qualifications,experience,cover_letter,application_status,created_at")
+      .eq("school_id", schoolPortalRecord.id)
+      .order("created_at", { ascending: false })
+  ]);
+
+  if (jobsResult.error || applicationsResult.error) {
+    message.textContent =
+      "Could not load recruitment records: " +
+      (jobsResult.error?.message || applicationsResult.error?.message);
+    return;
+  }
+
+  const jobs = jobsResult.data || [];
+  const applications = (applicationsResult.data || []).map(app => ({
+    ...app,
+    job_title: jobs.find(job => job.id === app.posting_id)?.title
+      || "Vacancy"
+  }));
+
+  renderVacancyBoard(jobs);
+  renderCandidateInbox(applications);
+  message.textContent = "Recruitment records updated";
+}
+
+document.getElementById("vacancyForm")
+  ?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!schoolPortalSupabase || !schoolPortalRecord?.id ||
+        schoolPortalRecord.owner_access) return;
+
+    const button = document.getElementById("saveVacancyButton");
+    const message = document.getElementById("vacancyFormMessage");
+
+    const title = document.getElementById("vacancyTitle").value.trim();
+    const description =
+      document.getElementById("vacancyDescription").value.trim();
+
+    if (!title || !description) {
+      message.textContent = "Position title and job description are required.";
+      return;
+    }
+
+    const deadline =
+      document.getElementById("vacancyDeadline").value || null;
+
+    if (deadline && deadline < new Date().toISOString().slice(0, 10)) {
+      message.textContent = "Please choose a future application deadline.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Saving vacancy...";
+
+    const { error } = await schoolPortalSupabase
+      .from("school_job_postings")
+      .insert({
+        school_id: schoolPortalRecord.id,
+        title,
+        department:
+          document.getElementById("vacancyDepartment").value.trim() || null,
+        employment_type:
+          document.getElementById("vacancyType").value,
+        location:
+          document.getElementById("vacancyLocation").value.trim() || null,
+        description,
+        requirements:
+          document.getElementById("vacancyRequirements").value.trim() || null,
+        application_deadline: deadline,
+        status: document.getElementById("vacancyStatus").value,
+        created_by_user_id: schoolPortalUser?.id || null
+      });
+
+    button.disabled = false;
+    button.textContent = "Save Vacancy";
+
+    if (error) {
+      message.textContent = "Could not save vacancy: " + error.message;
+      return;
+    }
+
+    event.target.reset();
+    message.textContent = "Vacancy saved successfully.";
+    await loadRecruitmentWorkspace();
+  });
+
+document.getElementById("schoolVacancyList")
+  ?.addEventListener("click", async event => {
+    const button = event.target.closest("[data-job-action]");
+    if (!button) return;
+
+    const { error } = await schoolPortalSupabase
+      .from("school_job_postings")
+      .update({ status: button.dataset.jobAction })
+      .eq("id", button.dataset.jobId)
+      .eq("school_id", schoolPortalRecord.id);
+
+    if (error) {
+      document.getElementById("vacancyBoardStatus").textContent =
+        "Could not update vacancy: " + error.message;
+      return;
+    }
+
+    await loadRecruitmentWorkspace();
+  });
+
+document.getElementById("candidateInbox")
+  ?.addEventListener("click", async event => {
+    const button = event.target.closest("[data-application-action]");
+    if (!button) return;
+
+    const nextStatus = button.dataset.applicationAction;
+
+    if (nextStatus === "selected" &&
+        !confirm("Mark this candidate as selected? They will not be added to the staff directory until onboarding is completed.")) {
+      return;
+    }
+
+    const { error } = await schoolPortalSupabase
+      .from("school_job_applications")
+      .update({
+        application_status: nextStatus,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", button.dataset.applicationId)
+      .eq("school_id", schoolPortalRecord.id);
+
+    if (error) {
+      document.getElementById("candidateInboxMessage").textContent =
+        "Could not update candidate: " + error.message;
+      return;
+    }
+
+    await loadRecruitmentWorkspace();
+  });
+
+document.getElementById("refreshRecruitment")
+  ?.addEventListener("click", loadRecruitmentWorkspace);
 async function loadSchoolAnalytics() {
   const status = document.getElementById("dashboardDataStatus");
   const setStatus = message => {
@@ -4228,7 +4634,10 @@ function openSchoolWorkspace(page) {
   if (page === "School Profile") loadSchoolProfile();
   if (page === "Reports & Analytics") loadSchoolAnalytics();
   if (page === "Upgrade & Services") renderUpgradeRequests();
-  if (page === "Staff & Teachers") loadStaffWorkspace();
+  if (page === "Staff & Teachers") {
+  loadStaffWorkspace();
+  loadRecruitmentWorkspace();
+}
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
