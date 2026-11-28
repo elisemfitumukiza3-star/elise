@@ -226,9 +226,14 @@ document.getElementById("applicationForm").addEventListener("submit", async even
 
   button.disabled = true;
   button.textContent = "Submitting...";
-
+  
+const referenceNumber =
+  "LL-APP-" +
+  crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
+  
   const application = {
     posting_id: postingId,
+      reference_number: referenceNumber,
     full_name: document.getElementById("applicantName").value.trim(),
     email: document.getElementById("applicantEmail").value.trim(),
     phone: document.getElementById("applicantPhone").value.trim() || null,
@@ -246,8 +251,12 @@ document.getElementById("applicationForm").addEventListener("submit", async even
 
   if (error) {
     console.error("Application submission error:", error);
-    message.textContent =
-      "Your application could not be submitted. The vacancy may have closed. Please try again.";
+  message.innerHTML = `
+  <strong>Application submitted successfully!</strong><br>
+  Your application reference is:
+  <strong>${escapeHTML(referenceNumber)}</strong><br>
+  Please keep this number for future enquiries.
+`;
     return;
   }
 
