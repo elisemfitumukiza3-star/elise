@@ -5,11 +5,11 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        main: "index.html",
-        school: "school.html",
-        teacher: "teacher.html",
-        liveClass: "live-class.html"
-      }
+  main: "index.html",
+  school: "school.html",
+  teacher: "teacher.html",
+  careers: "careers.html"
+}
     }
   }
 });
