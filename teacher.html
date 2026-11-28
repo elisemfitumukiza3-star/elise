@@ -2874,7 +2874,53 @@ function escapeAssignmentText(value) {
   })[char]);
 }
 
-
+const schoolRoleWorkspaces = {
+  headteacher: {
+    label: "HEADTEACHER WORKSPACE",
+    pages: [
+      ["Academic Oversight", "▦"],
+      ["Staff & Teachers", "♧"],
+      ["Students & Enrolment", "♙"],
+      ["Classes & Streams", "▤"],
+      ["Examinations", "▣"],
+      ["Reports & Analytics", "▥"],
+      ["Messages", "✉"],
+      ["My Profile", "⚙"]
+    ]
+  },
+  accountant: {
+    label: "FINANCE & ACCOUNTS",
+    pages: [
+      ["Finance Dashboard", "⌂"],
+      ["Fee Management", "▤"],
+      ["Payments & Receipts", "▣"],
+      ["Expenses", "↗"],
+      ["Financial Reports", "▥"],
+      ["Bank Reconciliation", "⇄"],
+      ["My Profile", "⚙"]
+    ]
+  },
+  committee: {
+    label: "SCHOOL COMMITTEE",
+    pages: [
+      ["Committee Dashboard", "⌂"],
+      ["Meetings & Agendas", "▤"],
+      ["Attendance & Minutes", "▣"],
+      ["Resolutions", "✓"],
+      ["Budget Approvals", "▥"],
+      ["Oversight Reports", "▧"],
+      ["My Profile", "⚙"]
+    ]
+  },
+  staff: {
+    label: "STAFF WORKSPACE",
+    pages: [
+      ["My Duties", "▤"],
+      ["Announcements", "✉"],
+      ["My Profile", "⚙"]
+    ]
+  }
+};
 const teacherWorkspaces = {
   "My Classes": {
     description: "Create and manage your independent teaching classrooms."
