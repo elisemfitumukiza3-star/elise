@@ -5528,9 +5528,11 @@ function openSchoolWorkspace(page) {
   if (page === "Reports & Analytics") loadSchoolAnalytics();
   if (page === "Upgrade & Services") renderUpgradeRequests();
   if (page === "Staff & Teachers") {
-    if (page === "Students") loadSchoolStudents();
   loadStaffWorkspace();
   loadRecruitmentWorkspace();
+}
+  if (page === "Students") {
+  loadSchoolStudents();
 }
 }
 
