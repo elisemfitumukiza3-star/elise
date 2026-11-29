@@ -1976,6 +1976,8 @@ function renderHostLearners() {
 }
 
 // CERTIFICATES
+
+// CERTIFICATES
 async function loadHostCertificates() {
   if (!requireHostAccess()) return;
 
@@ -1989,10 +1991,30 @@ async function loadHostCertificates() {
 
   if (error) {
     list.textContent = "Could not load certificates: " + error.message;
+    $("hostCertificateCount").textContent = "—";
     return;
   }
 
-  hostCertificates = data || [];
+  // Remove repeated certificate records from the displayed list.
+  const seenCertificates = new Set();
+
+  hostCertificates = (data || []).filter(cert => {
+    const number = String(cert.certificate_number || "")
+      .trim()
+      .toUpperCase();
+
+    // Certificate numbers identify the same issued certificate.
+    // Fall back to the database ID when no number exists.
+    const uniqueKey = number
+      ? "certificate:" + number
+      : "record:" + cert.id;
+
+    if (seenCertificates.has(uniqueKey)) return false;
+
+    seenCertificates.add(uniqueKey);
+    return true;
+  });
+
   $("hostCertificateCount").textContent = hostCertificates.length;
 
   renderHostCertificates();
@@ -2000,7 +2022,9 @@ async function loadHostCertificates() {
 
 function renderHostCertificates() {
   const list = $("hostCertificatesList");
-  const term = $("hostCertificateSearch").value.trim().toLowerCase();
+  const term = $("hostCertificateSearch").value
+    .trim()
+    .toLowerCase();
 
   const matches = hostCertificates.filter(cert =>
     (cert.learner_name || "").toLowerCase().includes(term) ||
@@ -2011,12 +2035,28 @@ function renderHostCertificates() {
   list.innerHTML = matches.length
     ? matches.map(cert => `
         <article class="team-card">
-          <strong>${escapeHTML(cert.learner_name || "Learner")}</strong>
-          <p>Certificate number: ${escapeHTML(cert.certificate_number || "Unavailable")}</p>
-          <p>Course: ${escapeHTML(cert.course_title || "Unavailable")}</p>
-          <p>Score: ${escapeHTML(cert.score ?? "—")}</p>
+          <strong>
+            ${escapeHTML(cert.learner_name || "Learner")}
+          </strong>
+
+          <p>
+            Certificate number:
+            ${escapeHTML(cert.certificate_number || "Unavailable")}
+          </p>
+
+          <p>
+            Course:
+            ${escapeHTML(cert.course_title || "Unavailable")}
+          </p>
+
+          <p>
+            Score:
+            ${escapeHTML(cert.score ?? "—")}
+          </p>
+
           <p class="muted">
-            Issued: ${escapeHTML(cert.issued_at
+            Issued:
+            ${escapeHTML(cert.issued_at
               ? new Date(cert.issued_at).toLocaleDateString()
               : cert.completion_date || "Date unavailable")}
           </p>
