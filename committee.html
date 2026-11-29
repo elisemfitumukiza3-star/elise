@@ -706,14 +706,22 @@ main {
 
     <div class="nav-label">COMMITTEE WORKSPACE</div>
     <nav class="nav">
-      <button class="active" data-section="overview">◈ Overview</button>
-      <button data-section="teams">▦ Teams</button>
-      <button data-section="duties">☑ My Duties</button>
-      <button data-section="members">♙ Members</button>
-      <button data-section="parliament">▤ Parliament</button>
-      <button data-section="resolutions">✓ Resolutions</button>
-      <button data-section="profile">◎ My position</button>
-    </nav>
+  <button class="active" data-section="overview">◈ Overview</button>
+
+  <div class="nav-label">PLATFORM ADMINISTRATION</div>
+  <button data-section="learners" data-host-only="true">♙ Learners</button>
+  <button data-section="certificates" data-host-only="true">🎓 Certificates</button>
+  <button data-section="schools" data-host-only="true">🏫 Schools & Requests</button>
+  <button data-section="reports" data-host-only="true">▤ Reports & Safety</button>
+
+  <div class="nav-label">COMMITTEE WORKSPACE</div>
+  <button data-section="teams">▦ Teams</button>
+  <button data-section="duties">☑ My Duties</button>
+  <button data-section="members">♙ Members</button>
+  <button data-section="parliament">▤ Parliament</button>
+  <button data-section="resolutions">✓ Resolutions</button>
+  <button data-section="profile">◎ My position</button>
+</nav>
   </aside>
 
   <main>
@@ -874,7 +882,61 @@ main {
 
 </section>
 
+<!-- HOST: LEARNERS -->
+<section class="section" id="learners">
+  <div class="panel">
+    <h2>LearnLoop Learners</h2>
+    <p class="muted">Registered learner accounts across the platform.</p>
+    <div class="stat" id="hostLearnerCount">—</div>
+    <input id="hostLearnerSearch" placeholder="Search learners by name...">
+    <div id="hostLearnersList">Loading learners...</div>
+  </div>
+</section>
 
+<!-- HOST: CERTIFICATES -->
+<section class="section" id="certificates">
+  <div class="panel">
+    <h2>Issued Certificates</h2>
+    <p class="muted">Official certificates issued through LearnLoop.</p>
+    <div class="stat" id="hostCertificateCount">—</div>
+    <input id="hostCertificateSearch"
+      placeholder="Search by learner or certificate number...">
+    <div id="hostCertificatesList">Loading certificates...</div>
+  </div>
+</section>
+
+<!-- HOST: SCHOOLS -->
+<section class="section" id="schools">
+  <div class="panel">
+    <h2>School Update & Service Requests</h2>
+    <p class="muted">
+      Review requests submitted by registered schools.
+      Approved or rejected decisions are saved to the school's record.
+    </p>
+    <div id="hostSchoolRequestsList">Loading school requests...</div>
+  </div>
+
+  <div class="panel">
+    <h2>Registered Schools</h2>
+    <div class="stat" id="hostSchoolCount">—</div>
+    <div id="hostSchoolsList">Loading schools...</div>
+  </div>
+</section>
+
+<!-- HOST: REPORTS -->
+<section class="section" id="reports">
+  <div class="panel">
+    <h2>Community Reports</h2>
+    <p class="muted">Reports submitted about community posts.</p>
+    <div id="hostCommunityReportsList">Loading reports...</div>
+  </div>
+
+  <div class="panel">
+    <h2>Committee Daily Reports</h2>
+    <p class="muted">Review reports submitted by committee members.</p>
+    <div id="hostCommitteeReportsList">Loading committee reports...</div>
+  </div>
+</section>
       <section class="section" id="teams">
         <div id="createTeamPanel" class="panel" hidden>
           <h3>Create a committee team</h3>
@@ -992,6 +1054,9 @@ let currentMember = null;
 let members = [];
 let teams = [];
 let memberships = [];
+  let hostLearners = [];
+let hostCertificates = [];
+let hostSchools = [];
 
 const $ = id => document.getElementById(id);
 
@@ -1545,7 +1610,413 @@ await loadOverviewAnalytics();
     ? "Primary team: " + primaryTeam.name
     : "Primary team: Not assigned";
 }
+// ==========================================
+// HOST ADMINISTRATION WORKSPACES
+// ==========================================
 
+function requireHostAccess() {
+  if (isHost) return true;
+
+  alert("This section is restricted to the LearnLoop host.");
+  return false;
+}
+
+// LEARNERS
+async function loadHostLearners() {
+  if (!requireHostAccess()) return;
+
+  const list = $("hostLearnersList");
+  list.textContent = "Loading learners...";
+
+  const { data, error, count } = await supabase
+    .from("profiles")
+    .select("id,display_name,bio,created_at", { count: "exact" })
+    .order("display_name");
+
+  if (error) {
+    list.textContent = "Could not load learners: " + error.message;
+    return;
+  }
+
+  hostLearners = data || [];
+  $("hostLearnerCount").textContent = count ?? hostLearners.length;
+
+  renderHostLearners();
+}
+
+function renderHostLearners() {
+  const list = $("hostLearnersList");
+  const term = $("hostLearnerSearch").value.trim().toLowerCase();
+
+  const matches = hostLearners.filter(person =>
+    (person.display_name || "Learner").toLowerCase().includes(term)
+  );
+
+  list.innerHTML = matches.length
+    ? matches.map(person => `
+        <article class="team-card">
+          <strong>${escapeHTML(person.display_name || "LearnLoop Learner")}</strong>
+          <p class="muted">${escapeHTML(person.bio || "No biography provided.")}</p>
+          <small class="muted">
+            Registered: ${person.created_at
+              ? escapeHTML(new Date(person.created_at).toLocaleDateString())
+              : "Date unavailable"}
+          </small>
+        </article>
+      `).join("")
+    : '<p class="muted">No matching learners found.</p>';
+}
+
+// CERTIFICATES
+async function loadHostCertificates() {
+  if (!requireHostAccess()) return;
+
+  const list = $("hostCertificatesList");
+  list.textContent = "Loading certificates...";
+
+  const { data, error } = await supabase
+    .from("certificates")
+    .select("id,user_id,learner_name,course_title,score,certificate_number,completion_date,issued_at")
+    .order("issued_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Could not load certificates: " + error.message;
+    return;
+  }
+
+  hostCertificates = data || [];
+  $("hostCertificateCount").textContent = hostCertificates.length;
+
+  renderHostCertificates();
+}
+
+function renderHostCertificates() {
+  const list = $("hostCertificatesList");
+  const term = $("hostCertificateSearch").value.trim().toLowerCase();
+
+  const matches = hostCertificates.filter(cert =>
+    (cert.learner_name || "").toLowerCase().includes(term) ||
+    (cert.certificate_number || "").toLowerCase().includes(term) ||
+    (cert.course_title || "").toLowerCase().includes(term)
+  );
+
+  list.innerHTML = matches.length
+    ? matches.map(cert => `
+        <article class="team-card">
+          <strong>${escapeHTML(cert.learner_name || "Learner")}</strong>
+          <p>Certificate number: ${escapeHTML(cert.certificate_number || "Unavailable")}</p>
+          <p>Course: ${escapeHTML(cert.course_title || "Unavailable")}</p>
+          <p>Score: ${escapeHTML(cert.score ?? "—")}</p>
+          <p class="muted">
+            Issued: ${escapeHTML(cert.issued_at
+              ? new Date(cert.issued_at).toLocaleDateString()
+              : cert.completion_date || "Date unavailable")}
+          </p>
+        </article>
+      `).join("")
+    : '<p class="muted">No matching certificates found.</p>';
+}
+
+// SCHOOLS AND THEIR REQUESTS
+async function loadHostSchools() {
+  if (!requireHostAccess()) return;
+
+  $("hostSchoolRequestsList").textContent = "Loading school requests...";
+  $("hostSchoolsList").textContent = "Loading schools...";
+
+  const { data, error } = await supabase
+    .from("schools")
+    .select("id,school_name,location,profile_data")
+    .order("school_name");
+
+  if (error) {
+    $("hostSchoolRequestsList").textContent =
+      "Could not load school records: " + error.message;
+    $("hostSchoolsList").textContent = error.message;
+    return;
+  }
+
+  hostSchools = data || [];
+
+  $("hostSchoolCount").textContent = hostSchools.length;
+
+  renderHostSchools();
+  renderHostSchoolRequests();
+}
+
+function renderHostSchools() {
+  $("hostSchoolsList").innerHTML = hostSchools.length
+    ? hostSchools.map(school => `
+        <article class="team-card">
+          <strong>${escapeHTML(school.school_name || "Unnamed school")}</strong>
+          <p class="muted">${escapeHTML(school.location || "Location unavailable")}</p>
+        </article>
+      `).join("")
+    : '<p class="muted">No registered schools found.</p>';
+}
+
+function renderHostSchoolRequests() {
+  const requests = [];
+
+  hostSchools.forEach(school => {
+    const schoolRequests = Array.isArray(
+      school.profile_data?._upgradeRequests
+    ) ? school.profile_data._upgradeRequests : [];
+
+    schoolRequests.forEach((request, index) => {
+      requests.push({ school, request, index });
+    });
+  });
+
+  $("hostSchoolRequestsList").innerHTML = requests.length
+    ? requests.reverse().map(item => {
+        const { school, request, index } = item;
+        const pending = String(request.status || "")
+          .toLowerCase().includes("pending");
+
+        return `
+          <article class="team-card">
+            <h3>${escapeHTML(school.school_name || "School")}</h3>
+            <strong>${escapeHTML(request.service || "School request")}</strong>
+            <p>${escapeHTML(request.message || "No additional details provided.")}</p>
+            <p class="muted">
+              Submitted: ${escapeHTML(request.createdAt
+                ? new Date(request.createdAt).toLocaleString()
+                : "Date unavailable")}
+            </p>
+            <p>Status: <span class="tag">${escapeHTML(request.status || "Pending review")}</span></p>
+
+            ${pending ? `
+              <button data-school-request-action="approve"
+                data-school-id="${escapeHTML(school.id)}"
+                data-request-index="${index}">
+                Approve
+              </button>
+              <button class="danger"
+                data-school-request-action="reject"
+                data-school-id="${escapeHTML(school.id)}"
+                data-request-index="${index}">
+                Reject
+              </button>
+            ` : ""}
+          </article>
+        `;
+      }).join("")
+    : '<p class="muted">No school requests have been submitted.</p>';
+}
+
+// Save school request decisions
+$("hostSchoolRequestsList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-school-request-action]");
+  if (!button || !requireHostAccess()) return;
+
+  const school = hostSchools.find(
+    item => item.id === button.dataset.schoolId
+  );
+
+  const index = Number(button.dataset.requestIndex);
+  const action = button.dataset.schoolRequestAction;
+
+  if (!school || !Number.isInteger(index)) return;
+
+  const requests = [
+    ...(school.profile_data?._upgradeRequests || [])
+  ];
+
+  const request = requests[index];
+
+  if (!request || !String(request.status || "").toLowerCase().includes("pending")) {
+    alert("This request has already been reviewed.");
+    return;
+  }
+
+  const decision = action === "approve" ? "Approved" : "Rejected";
+
+  if (!confirm(`Are you sure you want to mark this request as ${decision.toLowerCase()}?`)) {
+    return;
+  }
+
+  button.disabled = true;
+
+  requests[index] = {
+    ...request,
+    status: decision,
+    reviewedAt: new Date().toISOString(),
+    reviewedBy: session.user.id
+  };
+
+  const nextProfileData = {
+    ...(school.profile_data || {}),
+    _upgradeRequests: requests
+  };
+
+  const { error } = await supabase
+    .from("schools")
+    .update({ profile_data: nextProfileData })
+    .eq("id", school.id);
+
+  if (error) {
+    alert("Could not save the decision: " + error.message);
+    button.disabled = false;
+    return;
+  }
+
+  school.profile_data = nextProfileData;
+
+  renderHostSchoolRequests();
+  alert("School request marked as " + decision + ".");
+});
+
+// COMMUNITY REPORTS
+async function loadHostCommunityReports() {
+  if (!requireHostAccess()) return;
+
+  const list = $("hostCommunityReportsList");
+  list.textContent = "Loading reports...";
+
+  const { data: reports, error } = await supabase
+    .from("reports")
+    .select("id,post_id,reporter_id,reason,status,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Could not load reports: " + error.message;
+    return;
+  }
+
+  if (!reports?.length) {
+    list.textContent = "No community reports have been submitted.";
+    return;
+  }
+
+  const postIds = [...new Set(reports.map(r => r.post_id).filter(Boolean))];
+  const reporterIds = [...new Set(reports.map(r => r.reporter_id).filter(Boolean))];
+
+  const [postsResult, profilesResult] = await Promise.all([
+    postIds.length
+      ? supabase.from("posts").select("id,body").in("id", postIds)
+      : Promise.resolve({ data: [] }),
+
+    reporterIds.length
+      ? supabase.from("profiles").select("id,display_name").in("id", reporterIds)
+      : Promise.resolve({ data: [] })
+  ]);
+
+  const posts = new Map((postsResult.data || []).map(p => [String(p.id), p]));
+  const profiles = new Map((profilesResult.data || []).map(p => [String(p.id), p]));
+
+  list.innerHTML = reports.map(report => `
+    <article class="team-card">
+      <h3>Reported community post</h3>
+      <p>${escapeHTML(posts.get(String(report.post_id))?.body || "Post unavailable.")}</p>
+      <p>Reporter: ${escapeHTML(
+        profiles.get(String(report.reporter_id))?.display_name || "Unknown learner"
+      )}</p>
+      <p>Reason: ${escapeHTML(report.reason || "Not specified")}</p>
+      <p>Status: ${escapeHTML(report.status || "Pending")}</p>
+      <p class="muted">
+        ${escapeHTML(report.created_at
+          ? new Date(report.created_at).toLocaleString()
+          : "Date unavailable")}
+      </p>
+    </article>
+  `).join("");
+}
+
+// COMMITTEE REPORTS
+async function loadHostCommitteeReports() {
+  if (!requireHostAccess()) return;
+
+  const list = $("hostCommitteeReportsList");
+  list.textContent = "Loading committee reports...";
+
+  const { data, error } = await supabase
+    .from("committee_reports")
+    .select("id,user_id,position,report_date,activities,results,challenges,pending_tasks,status,administrator_feedback")
+    .order("report_date", { ascending: false });
+
+  if (error) {
+    list.textContent = "Could not load committee reports: " + error.message;
+    return;
+  }
+
+  if (!data?.length) {
+    list.textContent = "No committee reports have been submitted.";
+    return;
+  }
+
+  list.innerHTML = data.map(report => `
+    <article class="team-card">
+      <h3>${escapeHTML(report.position || "Committee member")}</h3>
+      <p class="muted">Report date: ${escapeHTML(report.report_date || "Unavailable")}</p>
+      <p><strong>Activities:</strong> ${escapeHTML(report.activities || "Not provided")}</p>
+      <p><strong>Results:</strong> ${escapeHTML(report.results || "Not provided")}</p>
+      <p><strong>Challenges:</strong> ${escapeHTML(report.challenges || "None")}</p>
+      <p><strong>Pending tasks:</strong> ${escapeHTML(report.pending_tasks || "None")}</p>
+      <p><strong>Status:</strong> ${escapeHTML(report.status || "Pending")}</p>
+      <p><strong>Feedback:</strong> ${escapeHTML(report.administrator_feedback || "No feedback yet")}</p>
+
+      ${["pending", "revision_requested"].includes(report.status)
+        ? `
+          <button data-committee-review="reviewed"
+            data-report-id="${escapeHTML(report.id)}">
+            Mark reviewed
+          </button>
+          <button class="danger"
+            data-committee-review="revision_requested"
+            data-report-id="${escapeHTML(report.id)}">
+            Request revision
+          </button>
+        `
+        : ""}
+    </article>
+  `).join("");
+}
+
+$("hostCommitteeReportsList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-committee-review]");
+  if (!button || !requireHostAccess()) return;
+
+  const decision = button.dataset.committeeReview;
+  const reportId = button.dataset.reportId;
+
+  const feedback = prompt(
+    decision === "reviewed"
+      ? "Enter optional feedback:"
+      : "Explain what needs to be revised:"
+  );
+
+  if (feedback === null) return;
+
+  if (decision === "revision_requested" && !feedback.trim()) {
+    alert("Please explain what needs to be revised.");
+    return;
+  }
+
+  button.disabled = true;
+
+  const { error } = await supabase
+    .from("committee_reports")
+    .update({
+      status: decision,
+      administrator_feedback: feedback.trim() || null,
+      reviewed_by: session.user.id,
+      reviewed_at: new Date().toISOString()
+    })
+    .eq("id", reportId);
+
+  if (error) {
+    alert("Could not review report: " + error.message);
+    button.disabled = false;
+    return;
+  }
+
+  await loadHostCommitteeReports();
+}
+);
+  $("hostLearnerSearch").addEventListener("input", renderHostLearners);
+$("hostCertificateSearch").addEventListener("input", renderHostCertificates);
+  
 function renderMembers() {
   $("memberList").innerHTML = members.length
     ? members.map(member => `
@@ -1759,6 +2230,7 @@ $("memberList").addEventListener("click", async event => {
 
   await loadWorkspace();
 });
+  
 async function loadMyDuties() {
   if (isHost || !currentMember) {
     $("dutyRole").textContent = "Host";
