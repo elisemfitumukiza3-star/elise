@@ -210,55 +210,68 @@ jobList.addEventListener("click", event => {
   applicationPanel.scrollIntoView({ behavior:"smooth", block:"start" });
 });
 
-document.getElementById("applicationForm").addEventListener("submit", async event => {
-  event.preventDefault();
+document.getElementById("applicationForm")
+  .addEventListener("submit", async event => {
+    event.preventDefault();
 
-  const button = document.getElementById("submitApplication");
-  const message = document.getElementById("applicationMessage");
+    const form = event.target;
+    const button = document.getElementById("submitApplication");
+    const message = document.getElementById("applicationMessage");
 
-  const postingId = document.getElementById("applicationPostingId").value;
-  const job = availableJobs.find(item => item.id === postingId);
+    const postingId =
+      document.getElementById("applicationPostingId").value;
 
-  if (!job) {
-    message.textContent = "This vacancy is no longer available.";
-    return;
-  }
+    const job = availableJobs.find(item => item.id === postingId);
 
-  button.disabled = true;
-  button.textContent = "Submitting...";
-  
-const referenceNumber =
-  "LL-APP-" +
-  crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
-  
-  const application = {
-    posting_id: postingId,
-      reference_number: referenceNumber,
-    full_name: document.getElementById("applicantName").value.trim(),
-    email: document.getElementById("applicantEmail").value.trim(),
-    phone: document.getElementById("applicantPhone").value.trim() || null,
-    qualifications: document.getElementById("applicantQualifications").value.trim() || null,
-    experience: document.getElementById("applicantExperience").value.trim() || null,
-    cover_letter: document.getElementById("applicantCoverLetter").value.trim() || null
-  };
+    if (!job) {
+      message.textContent = "This vacancy is no longer available.";
+      return;
+    }
 
- if (error) {
-  console.error("Application submission error:", error);
-  message.textContent =
-    "Your application could not be submitted. Please try again.";
-  return;
-}
+    button.disabled = true;
+    button.textContent = "Submitting...";
+    message.textContent = "Sending your application...";
 
-event.target.reset();
-document.getElementById("applicationPostingId").value = postingId;
+    const referenceNumber =
+      "LL-APP-" +
+      crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
 
-message.innerHTML = `
-  <strong>Application submitted successfully!</strong><br>
-  Your application reference is:
-  <strong>${escapeHTML(referenceNumber)}</strong><br>
-  Please keep this number for future enquiries.
-`;
-});
+    try {
+      const { error } = await supabase
+        .from("school_job_applications")
+        .insert({
+          school_id: job.school_id,
+          posting_id: postingId,
+          reference_number: referenceNumber,
+          full_name: document.getElementById("applicantName").value.trim(),
+          email: document.getElementById("applicantEmail").value.trim(),
+          phone: document.getElementById("applicantPhone").value.trim() || null,
+          qualifications:
+            document.getElementById("applicantQualifications").value.trim() || null,
+          experience:
+            document.getElementById("applicantExperience").value.trim() || null,
+          cover_letter:
+            document.getElementById("applicantCoverLetter").value.trim() || null
+        });
+
+      if (error) throw error;
+
+      form.reset();
+      document.getElementById("applicationPostingId").value = postingId;
+
+      message.innerHTML = `
+        <strong>Application submitted successfully!</strong><br>
+        Reference: <strong>${escapeHTML(referenceNumber)}</strong>
+      `;
+    } catch (error) {
+      console.error("Application submission error:", error);
+      message.textContent =
+        "Application failed: " + error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Submit Application";
+    }
+  });
 
 loadJobs();
 </script>
