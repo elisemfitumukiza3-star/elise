@@ -5129,6 +5129,7 @@ async function loadStudentsWorkspace() {
 }
 
 
+
 const studentForm = document.getElementById("studentRegistrationForm");
 
 const studentSteps = [
@@ -5156,16 +5157,12 @@ studentNavigation.innerHTML = `
     </div>
   </div>
   <div class="student-question-actions">
-    <button type="button" id="studentPreviousQuestion">
-      ← Previous
-    </button>
-    <button type="button" class="primary-btn" id="studentNextQuestion">
-      Next →
-    </button>
+    <button type="button" id="studentPreviousQuestion">← Previous</button>
+    <button type="button" class="primary-btn" id="studentNextQuestion">Next →</button>
   </div>
 `;
 
-studentForm.insertBefore(studentNavigation, studentSteps[0]);
+studentForm.insertBefore(studentNavigation, studentActions);
 
 function renderStudentQuestion() {
   const total = studentSteps.length;
@@ -5193,7 +5190,7 @@ function renderStudentQuestion() {
 document.getElementById("studentNextQuestion")
   .addEventListener("click", () => {
     const field = studentSteps[studentQuestionIndex]
-      .querySelector("input,select,textarea");
+      .querySelector("input, select, textarea");
 
     if (field && !field.reportValidity()) return;
 
