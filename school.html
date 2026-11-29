@@ -5002,16 +5002,14 @@ document.getElementById("studentRegistrationForm")
       return;
     }
 
-    const admissionNumber =
-      document.getElementById("studentAdmissionNumber").value.trim();
+  
     const firstName =
       document.getElementById("studentFirstName").value.trim();
     const lastName =
       document.getElementById("studentLastName").value.trim();
-
-    if (!admissionNumber || !firstName || !lastName) {
+if (!firstName || !lastName) {
       message.textContent =
-        "Admission number, first name and last name are required.";
+        "First name and last name are required.";
       return;
     }
 
@@ -5021,7 +5019,6 @@ document.getElementById("studentRegistrationForm")
 
     const payload = {
       school_id: schoolPortalRecord.id,
-      admission_number: admissionNumber,
       first_name: firstName,
       last_name: lastName,
       gender: document.getElementById("studentGender").value || null,
@@ -5229,9 +5226,6 @@ function openSchoolWorkspace(page) {
   loadStaffWorkspace();
   loadRecruitmentWorkspace();
 }
-  if (page === "Students") {
-  loadSchoolStudents();
-}
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
@@ -5250,7 +5244,6 @@ window.addEventListener("portal:authorized", ({ detail }) => {
 renderUpgradeRequests();
   loadEnrollmentGrowthChart();
   loadStudentsWorkspace();
-  loadSchoolStudents();
 });
   
 </script>
