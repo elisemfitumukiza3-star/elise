@@ -207,6 +207,7 @@
     <nav class="nav">
       <button class="active" data-section="overview">◈ Overview</button>
       <button data-section="teams">▦ Teams</button>
+      <button data-section="duties">☑ My Duties</button>
       <button data-section="members">♙ Members</button>
       <button data-section="parliament">▤ Parliament</button>
       <button data-section="resolutions">✓ Resolutions</button>
@@ -310,7 +311,43 @@
           <span class="tag">Next development module</span>
         </div>
       </section>
+<section class="section" id="duties">
+  <div class="panel">
+    <h3>My Position and Responsibilities</h3>
+    <p id="dutyRole"></p>
+    <p id="dutyResponsibilities" class="muted"></p>
+  </div>
 
+  <div class="panel">
+    <h3>My Assigned Tasks</h3>
+    <div id="committeeDutyTasks">Loading tasks...</div>
+  </div>
+
+  <div class="panel">
+    <h3>Submit My Daily Report</h3>
+    <form id="committeeDailyReportForm">
+      <label>Report date
+        <input type="date" id="committeeReportDate" required>
+      </label>
+      <label>What did you accomplish?
+        <textarea id="committeeReportAccomplishments" required rows="4"></textarea>
+      </label>
+      <label>Challenges
+        <textarea id="committeeReportChallenges" rows="3"></textarea>
+      </label>
+      <label>Plans and pending tasks
+        <textarea id="committeeReportNextSteps" rows="3"></textarea>
+      </label>
+      <button type="submit">Submit daily report</button>
+      <p id="committeeReportMessage" class="message"></p>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>My Submitted Reports</h3>
+    <div id="committeeReportHistory">Loading reports...</div>
+  </div>
+</section>
       <section class="section" id="profile">
         <div class="panel">
           <h3>My committee position</h3>
@@ -691,7 +728,129 @@ $("memberList").addEventListener("click", async event => {
 
   await loadWorkspace();
 });
+async function loadMyDuties() {
+  if (isHost || !currentMember) {
+    $("dutyRole").textContent = "Host";
+    $("dutyResponsibilities").textContent =
+      "Host responsibilities are managed through the committee administration workspace.";
+    $("committeeDutyTasks").textContent =
+      "No personal committee tasks.";
+    $("committeeReportHistory").textContent =
+      "Host reports are managed through administration.";
+    $("committeeDailyReportForm").hidden = true;
+    return;
+  }
 
+  $("dutyRole").textContent =
+    "Position: " + (currentMember.role || "Committee Member");
+
+  $("dutyResponsibilities").textContent =
+    currentMember.responsibilities || "No responsibilities specified.";
+
+  const today = new Date();
+  $("committeeReportDate").value =
+    new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+      .toISOString().slice(0, 10);
+
+  const { data: tasks, error: taskError } = await supabase
+    .from("committee_tasks")
+    .select("id,title,description,status,created_at")
+    .eq("assigned_to", session.user.id)
+    .order("created_at", { ascending: false });
+
+  $("committeeDutyTasks").innerHTML = taskError
+    ? "Could not load tasks: " + escapeHTML(taskError.message)
+    : tasks?.length
+      ? tasks.map(task => `
+          <article class="team-card">
+            <h3>${escapeHTML(task.title || "Untitled task")}</h3>
+            <p>${escapeHTML(task.description || "No description")}</p>
+            <span class="tag">${escapeHTML(task.status || "Pending")}</span>
+          </article>
+        `).join("")
+      : "No tasks assigned yet.";
+
+  await loadMyReportHistory();
+}
+
+async function loadMyReportHistory() {
+  const container = $("committeeReportHistory");
+
+  const { data, error } = await supabase
+    .from("committee_reports")
+    .select("report_date,activities,challenges,pending_tasks,status,administrator_feedback")
+    .eq("user_id", session.user.id)
+    .order("report_date", { ascending: false });
+
+  if (error) {
+    container.textContent = "Could not load reports: " + error.message;
+    return;
+  }
+
+  container.innerHTML = data?.length
+    ? data.map(report => `
+        <article class="team-card">
+          <h3>${escapeHTML(report.report_date)}</h3>
+          <p><strong>Activities:</strong> ${escapeHTML(report.activities || "")}</p>
+          <p><strong>Challenges:</strong> ${escapeHTML(report.challenges || "None")}</p>
+          <p><strong>Pending tasks:</strong> ${escapeHTML(report.pending_tasks || "None")}</p>
+          <p><strong>Status:</strong> ${escapeHTML(report.status || "Pending")}</p>
+          <p><strong>Feedback:</strong> ${escapeHTML(report.administrator_feedback || "No feedback yet")}</p>
+        </article>
+      `).join("")
+    : "You have not submitted any reports yet.";
+}
+
+$("committeeDailyReportForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (isHost || !currentMember) return;
+
+  const button = event.target.querySelector('button[type="submit"]');
+  const message = $("committeeReportMessage");
+
+  button.disabled = true;
+  message.textContent = "Submitting report...";
+
+  try {
+    const { data: legacyMember, error: memberError } = await supabase
+      .from("committee_members")
+      .select("id,role")
+      .eq("user_id", session.user.id)
+      .eq("active", true)
+      .maybeSingle();
+
+    if (memberError) throw memberError;
+
+    if (!legacyMember) {
+      throw new Error("Your original committee membership record was not found.");
+    }
+
+    const { error } = await supabase
+      .from("committee_reports")
+      .insert({
+        member_id: legacyMember.id,
+        user_id: session.user.id,
+        position: currentMember.role || legacyMember.role,
+        report_date: $("committeeReportDate").value,
+        activities: $("committeeReportAccomplishments").value.trim(),
+        challenges: $("committeeReportChallenges").value.trim(),
+        pending_tasks: $("committeeReportNextSteps").value.trim()
+      });
+
+    if (error) throw error;
+
+    message.textContent = "Daily report submitted successfully.";
+    event.target.reset();
+
+    await loadMyDuties();
+  } catch (error) {
+    console.error("Committee report error:", error);
+    message.textContent = "Could not submit report: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 document.querySelectorAll("[data-section]").forEach(button => {
   button.addEventListener("click", () => {
     document.querySelectorAll(".section").forEach(section =>
