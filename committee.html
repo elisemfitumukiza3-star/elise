@@ -695,6 +695,24 @@ main {
     padding: 16px;
   }
 }
+    /* Final permanent sidebar layout override */
+.layout {
+  display: block;
+  min-height: 100vh;
+}
+
+main {
+  margin-left: 260px;
+  width: calc(100% - 260px);
+  min-width: 0;
+}
+
+@media(max-width:750px) {
+  main {
+    margin-left: 220px;
+    width: calc(100% - 220px);
+  }
+}
   </style>
 </head>
 
@@ -1088,7 +1106,10 @@ async function initialize() {
   }
 
   isHost = hostResult === true;
-
+document.querySelectorAll("[data-host-only]").forEach(item => {
+  item.style.display = isHost ? "" : "none";
+});
+  
   if (isHost) {
     currentMember = {
       role: "host",
@@ -2368,6 +2389,22 @@ document.querySelectorAll("[data-section]").forEach(button => {
     button.classList.add("active");
 
     $("pageTitle").textContent = button.textContent.trim();
+    const section = button.dataset.section;
+
+if (!isHost && [
+  "learners", "certificates", "schools", "reports"
+].includes(section)) {
+  return;
+}
+
+if (section === "learners") loadHostLearners();
+if (section === "certificates") loadHostCertificates();
+if (section === "schools") loadHostSchools();
+
+if (section === "reports") {
+  loadHostCommunityReports();
+  loadHostCommitteeReports();
+}
     if (button.dataset.section === "duties") {
   loadMyDuties();
 }
