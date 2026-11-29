@@ -2148,6 +2148,44 @@ body {
     grid-template-columns: 1fr;
   }
 }
+ /* Dark theme for Upgrade & Services form */
+#upgradeRequestForm label {
+  color: #dce8f8 !important;
+  font-weight: 700;
+}
+
+#upgradeRequestForm input,
+#upgradeRequestForm select {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  background: #111f34 !important;
+  color: #edf3fc !important;
+  border: 1px solid #405773 !important;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  color-scheme: dark;
+}
+
+#upgradeRequestForm input::placeholder {
+  color: #91a4bf !important;
+  opacity: 1;
+}
+
+#upgradeRequestForm input:focus,
+#upgradeRequestForm select:focus {
+  outline: none;
+  background: #111f34 !important;
+  color: #ffffff !important;
+  border-color: #35b8e8 !important;
+  box-shadow: 0 0 0 3px #35b8e822;
+}
+
+#upgradeRequestForm select option {
+  background: #172840;
+  color: #edf3fc;
+}
   
 </style>
 </head>
