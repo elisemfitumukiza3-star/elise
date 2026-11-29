@@ -4835,7 +4835,6 @@ document.getElementById("upgradeRequestForm")
 async function loadEnrollmentGrowthChart() {
   const status = document.getElementById("enrollmentChartStatus");
   const message = document.getElementById("enrollmentChartMessage");
-
   const line = document.getElementById("enrollmentLinePath");
   const area = document.getElementById("enrollmentAreaPath");
   const points = document.getElementById("enrollmentChartPoints");
@@ -4844,33 +4843,33 @@ async function loadEnrollmentGrowthChart() {
       schoolPortalRecord.owner_access) {
     status.textContent = "Awaiting school connection";
     message.textContent =
-      "The graph is ready. Connect an approved school account to display its records.";
+      "Connect an approved school account to display its records.";
     return;
   }
 
   const year = new Date().getFullYear();
-  const start = `${year}-01-01T00:00:00`;
-  const end = `${year + 1}-01-01T00:00:00`;
+  const start = `${year}-01-01`;
+  const end = `${year + 1}-01-01`;
 
   const { data, error } = await schoolPortalSupabase
-    .from("school_enrollments")
-    .select("created_at")
+    .from("school_students")
+    .select("admission_date")
     .eq("school_id", schoolPortalRecord.id)
-    .gte("created_at", start)
-    .lt("created_at", end);
+    .gte("admission_date", start)
+    .lt("admission_date", end);
 
   if (error) {
     status.textContent = "Data unavailable";
     message.textContent =
-      "Enrollment records could not be loaded: " + error.message;
+      "Student admission records could not be loaded: " + error.message;
     return;
   }
 
   const monthly = Array(12).fill(0);
 
   (data || []).forEach(record => {
-    if (!record.created_at) return;
-    const month = new Date(record.created_at).getMonth();
+    if (!record.admission_date) return;
+    const month = new Date(record.admission_date + "T00:00:00").getMonth();
     if (month >= 0 && month < 12) monthly[month]++;
   });
 
@@ -4888,12 +4887,11 @@ async function loadEnrollmentGrowthChart() {
   ).join(" ");
 
   line.setAttribute("d", linePath);
-  area.setAttribute("d",
-    `${linePath} L600,210 L0,210 Z`);
+  area.setAttribute("d", `${linePath} L600,210 L0,210 Z`);
 
   points.innerHTML = coords.map(point => `
     <circle cx="${point.x}" cy="${point.y}" r="4">
-      <title>${point.value} enrollment records</title>
+      <title>${point.value} student admissions</title>
     </circle>
   `).join("");
 
@@ -4905,10 +4903,9 @@ async function loadEnrollmentGrowthChart() {
 
   status.textContent = `${total} records this year`;
   message.textContent = total
-    ? `The graph now reflects ${total} actual enrollment records for ${year}.`
-    : `No enrollment records have been added for ${year} yet. The graph will grow automatically as records are created.`;
+    ? `The graph reflects ${total} student admissions for ${year}.`
+    : `No student admissions have been recorded for ${year} yet.`;
 }
-
 async function loadSchoolClasses() {
   if (!schoolPortalSupabase || !schoolPortalRecord?.id ||
       schoolPortalRecord.owner_access) {
