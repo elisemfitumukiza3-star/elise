@@ -5213,15 +5213,7 @@ renderStudentQuestion();
     }
   });
 
-document.getElementById("studentPreviousQuestion")
-  .addEventListener("click", () => {
-    if (studentQuestionIndex > 0) {
-      studentQuestionIndex--;
-      renderStudentQuestion();
-    }
-  });
 
-renderStudentQuestion();
 
 document.getElementById("studentRegistrationForm")
   ?.addEventListener("submit", async event => {
