@@ -595,6 +595,40 @@ body.sidebar-fixed aside::-webkit-scrollbar-thumb {
     overflow: visible;
   }
 }
+    /* Permanent fixed sidebar layout */
+body {
+  overflow-x: hidden;
+}
+
+aside {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 260px;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+main {
+  margin-left: 260px;
+  width: calc(100% - 260px);
+  min-width: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+@media (max-width: 750px) {
+  aside {
+    width: 220px;
+  }
+
+  main {
+    margin-left: 220px;
+    width: calc(100% - 220px);
+  }
+}
   </style>
 </head>
 
