@@ -237,53 +237,63 @@ document.getElementById("applicationForm")
       crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
 
     try {
-      
-const { data: savedApplication, error } = await supabase
-  .from("school_job_applications")
-  .insert({
-    school_id: job.school_id,
-    posting_id: postingId,
-    reference_number: referenceNumber,
-    full_name: document.getElementById("applicantName").value.trim(),
-    email: document.getElementById("applicantEmail").value.trim(),
-    phone: document.getElementById("applicantPhone").value.trim() || null,
-    qualifications:
-      document.getElementById("applicantQualifications").value.trim() || null,
-    experience:
-      document.getElementById("applicantExperience").value.trim() || null,
-    cover_letter:
-      document.getElementById("applicantCoverLetter").value.trim() || null
-  })
-  .select("id")
-  .single();
+      const { data: savedApplication, error } = await supabase
+        .from("school_job_applications")
+        .insert({
+          school_id: job.school_id,
+          posting_id: postingId,
+          reference_number: referenceNumber,
+          full_name: document.getElementById("applicantName").value.trim(),
+          email: document.getElementById("applicantEmail").value.trim(),
+          phone: document.getElementById("applicantPhone").value.trim() || null,
+          qualifications:
+            document.getElementById("applicantQualifications").value.trim() || null,
+          experience:
+            document.getElementById("applicantExperience").value.trim() || null,
+          cover_letter:
+            document.getElementById("applicantCoverLetter").value.trim() || null
+        })
+        .select("id")
+        .single();
 
-if (error) throw error;
+      if (error) throw error;
 
-// The application is saved. Now send its confirmation email.
-const { data: emailResult, error: emailError } =
-  await supabase.functions.invoke("send-vacancy-notification", {
-    body: {
-      applicationId: savedApplication.id,
-      status: "submitted"
+      const { data: emailResult, error: emailError } =
+        await supabase.functions.invoke("send-vacancy-notification", {
+          body: {
+            applicationId: savedApplication.id,
+            status: "submitted"
+          }
+        });
+
+      form.reset();
+      document.getElementById("applicationPostingId").value = "";
+
+      if (emailError || !emailResult?.success) {
+        console.error("Confirmation email error:", emailError || emailResult);
+
+        message.textContent =
+          "Your application was received, but the confirmation email could not be sent. Keep this reference: " +
+          referenceNumber;
+      } else {
+        message.textContent =
+          "Your application was successfully submitted! A confirmation email has been sent. Reference: " +
+          referenceNumber;
+      }
+
+      await loadJobs();
+
+    } catch (error) {
+      console.error("Application submission error:", error);
+      message.textContent =
+        "Application failed: " + error.message;
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Submit Application";
     }
   });
 
-form.reset();
-document.getElementById("applicationPostingId").value = postingId;
-
-if (emailError || !emailResult?.success) {
-  console.error("Confirmation email error:", emailError || emailResult);
-
-  message.textContent =
-    "Your application was received, but the confirmation email could not be sent. Please keep reference " +
-    referenceNumber + ".";
-} else {
-  message.textContent =
-    "Your application was successfully submitted! A confirmation email has been sent. Reference: " +
-    referenceNumber;
-}
-
-loadJobs();
 </script>
 </body>
 </html>
