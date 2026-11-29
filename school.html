@@ -4525,35 +4525,87 @@ document.getElementById("schoolVacancyList")
     await loadRecruitmentWorkspace();
   });
 
+
 document.getElementById("candidateInbox")
   ?.addEventListener("click", async event => {
     const button = event.target.closest("[data-application-action]");
     if (!button) return;
 
     const nextStatus = button.dataset.applicationAction;
+    const applicationId = button.dataset.applicationId;
+    const message = document.getElementById("candidateInboxMessage");
 
     if (nextStatus === "selected" &&
         !confirm("Mark this candidate as selected? They will not be added to the staff directory until onboarding is completed.")) {
       return;
     }
 
-    const { error } = await schoolPortalSupabase
-      .from("school_job_applications")
-      .update({
-        application_status: nextStatus,
-        updated_at: new Date().toISOString()
-      })
-      .eq("id", button.dataset.applicationId)
-      .eq("school_id", schoolPortalRecord.id);
+    button.disabled = true;
+    const originalText = button.textContent;
+    button.textContent = "Updating...";
 
-    if (error) {
-      document.getElementById("candidateInboxMessage").textContent =
-        "Could not update candidate: " + error.message;
-      return;
+    try {
+      const { data: existing, error: fetchError } =
+        await schoolPortalSupabase
+          .from("school_job_applications")
+          .select("id,application_status")
+          .eq("id", applicationId)
+          .eq("school_id", schoolPortalRecord.id)
+          .single();
+
+      if (fetchError || !existing) {
+        throw new Error(fetchError?.message || "Application not found.");
+      }
+
+      if (existing.application_status === nextStatus) {
+        message.textContent = "This application already has that status.";
+        return;
+      }
+
+      const { error } = await schoolPortalSupabase
+        .from("school_job_applications")
+        .update({
+          application_status: nextStatus,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", applicationId)
+        .eq("school_id", schoolPortalRecord.id);
+
+      if (error) throw error;
+
+      const emailStatus =
+        nextStatus === "reviewing" ? "under_review" : nextStatus;
+
+      const { error: emailError } =
+        await schoolPortalSupabase.functions.invoke(
+          "send-vacancy-notification",
+          {
+            body: {
+              applicationId,
+              status: emailStatus
+            }
+          }
+        );
+
+      if (emailError) {
+        message.textContent =
+          "Application updated, but notification failed: " +
+          emailError.message;
+      } else {
+        message.textContent =
+          "Application updated and applicant email notification sent.";
+      }
+
+      await loadRecruitmentWorkspace();
+
+    } catch (error) {
+      message.textContent = "Could not update application: " + error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
     }
-
-    await loadRecruitmentWorkspace();
   });
+
 document.getElementById("candidateInbox")
   ?.addEventListener("click", async event => {
     const button = event.target.closest("[data-onboard-application]");
