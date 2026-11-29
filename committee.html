@@ -554,6 +554,47 @@ main,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+    /* Sidebar pin mode */
+.sidebar-pin-control {
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  text-align: left;
+  background: #1b2940;
+  border: 1px solid #354563;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.sidebar-pin-control:hover {
+  background: #283451;
+}
+
+body.sidebar-fixed aside {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  align-self: start;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+body.sidebar-fixed aside::-webkit-scrollbar {
+  width: 5px;
+}
+
+body.sidebar-fixed aside::-webkit-scrollbar-thumb {
+  background: #354563;
+  border-radius: 10px;
+}
+
+@media (max-width: 750px) {
+  body.sidebar-fixed aside {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+}
   </style>
 </head>
 
@@ -561,8 +602,11 @@ main,
 <div class="layout">
 
   <aside>
-    <div class="brand">LEARNLOOP <span>/ COMMITTEE</span></div>
-
+<div class="brand">LEARNLOOP <span>/ COMMITTEE</span></div>
+<button type="button" id="sidebarPinButton"
+  class="sidebar-pin-control" aria-pressed="false">
+  📌 Pin sidebar
+</button>
     <div class="nav-label">COMMITTEE WORKSPACE</div>
     <nav class="nav">
       <button class="active" data-section="overview">◈ Overview</button>
@@ -864,7 +908,46 @@ function escapeHTML(value = "") {
 function showMessage(id, message) {
   $(id).textContent = message;
 }
+// Remember the user's sidebar preference
+const sidebarPinButton = $("sidebarPinButton");
 
+function updateSidebarPinMode(fixed) {
+  document.body.classList.toggle("sidebar-fixed", fixed);
+
+  sidebarPinButton.setAttribute("aria-pressed", String(fixed));
+  sidebarPinButton.textContent = fixed
+    ? "📌 Sidebar pinned · Unpin"
+    : "📌 Pin sidebar";
+
+  sidebarPinButton.title = fixed
+    ? "Click to allow the sidebar to scroll normally"
+    : "Click to keep the sidebar visible while scrolling";
+}
+
+let sidebarFixed = false;
+
+try {
+  sidebarFixed = localStorage.getItem("learnloopCommitteeSidebarFixed") === "true";
+} catch (error) {
+  console.warn("Sidebar preference could not be loaded:", error);
+}
+
+updateSidebarPinMode(sidebarFixed);
+
+sidebarPinButton.addEventListener("click", () => {
+  sidebarFixed = !document.body.classList.contains("sidebar-fixed");
+
+  updateSidebarPinMode(sidebarFixed);
+
+  try {
+    localStorage.setItem(
+      "learnloopCommitteeSidebarFixed",
+      String(sidebarFixed)
+    );
+  } catch (error) {
+    console.warn("Sidebar preference could not be saved:", error);
+  }
+});
 async function initialize() {
   const { data } = await supabase.auth.getSession();
   session = data.session;
