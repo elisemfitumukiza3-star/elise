@@ -1665,10 +1665,48 @@ ${renderSchoolPublicProfile(school)}
   container.innerHTML = schoolCards.join("");
 }
 
+async function redirectCommitteeWorkspace() {
+  if (!state.session?.user) return false;
+
+  // The host gets full committee administration access.
+  const { data: host, error: hostError } =
+    await supabase.rpc("is_learnloop_committee_host");
+
+  if (hostError) {
+    console.error("Committee host verification:", hostError);
+  }
+
+  if (host === true) {
+    window.location.replace("/committee.html");
+    return true;
+  }
+
+  // Registered active committee members use the same portal.
+  const { data: member, error: memberError } = await supabase
+    .from("committee_portal_members")
+    .select("id")
+    .eq("user_id", state.session.user.id)
+    .eq("active", true)
+    .maybeSingle();
+
+  if (memberError) {
+    console.error("Committee membership verification:", memberError);
+  }
+
+  if (member) {
+    window.location.replace("/committee.html");
+    return true;
+  }
+
+  return false;
+}
+
 async function afterLogin() {
+  if (await redirectCommitteeWorkspace()) return;
+
   await fetchProfile();
   updateAccountUI();
-   await updateCommitteeDutyNav();
+  await updateCommitteeDutyNav();
   await loadPosts();
   await updateDashboard();
 }
@@ -1679,9 +1717,13 @@ supabase.auth.onAuthStateChange((event, session) => {
 
   // Defer Supabase requests until the auth callback finishes.
   setTimeout(async () => {
-    if (session) {
-      await fetchProfile();
-    } else {
+   if (session) {
+  if (event === "INITIAL_SESSION") {
+    if (await redirectCommitteeWorkspace()) return;
+  }
+
+  await fetchProfile();
+} else {
       state.profile = null;
     }
 
