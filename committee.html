@@ -1390,6 +1390,9 @@ async function initialize() {
   }
 
   isHost = hostResult === true;
+  document.querySelectorAll("[data-host-only]").forEach(button => {
+  button.hidden = !isHost;
+});
 document.querySelectorAll("[data-host-only]").forEach(item => {
   item.style.display = isHost ? "" : "none";
 });
@@ -3305,8 +3308,11 @@ $("committeeDailyReportForm").addEventListener("submit", async event => {
     button.disabled = false;
   }
 });
+  
 document.querySelectorAll("[data-section]").forEach(button => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
+
+    if (button.dataset.hostOnly === "true" && !isHost) return;
     document.querySelectorAll(".section").forEach(section =>
       section.classList.remove("active")
     );
@@ -3319,6 +3325,9 @@ document.querySelectorAll("[data-section]").forEach(button => {
     button.classList.add("active");
 
     $("pageTitle").textContent = button.textContent.trim();
+    if (button.dataset.section === "learners") {
+  await loadLearnerIntelligence();
+}
     const section = button.dataset.section;
 
 if (!isHost && [
