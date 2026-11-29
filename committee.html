@@ -1039,7 +1039,7 @@ async function loadOverviewAnalytics() {
   const [reportsResult, tasksResult] = await Promise.all([
     supabase
       .from("committee_reports")
-      .select("report_date,status")
+    .select("report_date,status,user_id")
       .order("report_date", { ascending: false }),
 
     supabase
