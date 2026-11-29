@@ -167,7 +167,7 @@ async function loadJobs() {
 
   const { data, error } = await supabase
     .from("school_job_postings")
-    .select("id,title,department,employment_type,location,description,requirements,application_deadline,status,created_at")
+    .select("id,school_id,title,department,employment_type,location,description,requirements,application_deadline,status,created_at")
     .eq("status", "published")
     .order("created_at", { ascending: false });
 
