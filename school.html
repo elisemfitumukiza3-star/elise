@@ -5039,27 +5039,27 @@ async function loadStudentsWorkspace() {
   renderStudentDirectory();
 }
 
+
 const studentForm = document.getElementById("studentRegistrationForm");
-const studentQuestionLabels = [
-  ...studentForm.querySelectorAll(":scope > label")
+
+const studentSteps = [
+  ...studentForm.querySelectorAll(":scope > .profile-field")
 ];
 
-const studentSteps = studentQuestionLabels.map(label => {
-  const step = document.createElement("div");
-  step.className = "student-question-step";
-  label.parentNode.insertBefore(step, label);
-  step.appendChild(label);
-  return step;
-});
+const studentActions = studentForm.querySelector(
+  ':scope > div[style*="grid-column"]'
+);
 
-const studentActions = studentForm.querySelector(".wide");
 let studentQuestionIndex = 0;
 
 const studentNavigation = document.createElement("div");
+studentNavigation.className = "student-question-card";
+studentNavigation.style.gridColumn = "1 / -1";
+
 studentNavigation.innerHTML = `
   <div class="student-question-progress">
     <div class="student-question-progress-top">
-      <span>New Student Registration</span>
+      <span>NEW STUDENT REGISTRATION</span>
       <strong id="studentQuestionCount"></strong>
     </div>
     <div class="student-question-track">
@@ -5067,22 +5067,24 @@ studentNavigation.innerHTML = `
     </div>
   </div>
   <div class="student-question-actions">
-    <button type="button" id="studentPreviousQuestion">← Previous</button>
+    <button type="button" id="studentPreviousQuestion">
+      ← Previous
+    </button>
     <button type="button" class="primary-btn" id="studentNextQuestion">
       Next →
     </button>
   </div>
 `;
-studentNavigation.className = "student-question-card";
-studentForm.insertBefore(studentNavigation, studentActions);
+
+studentForm.insertBefore(studentNavigation, studentSteps[0]);
 
 function renderStudentQuestion() {
+  const total = studentSteps.length;
+  const current = studentQuestionIndex + 1;
+
   studentSteps.forEach((step, index) => {
     step.hidden = index !== studentQuestionIndex;
   });
-
-  const total = studentSteps.length;
-  const current = studentQuestionIndex + 1;
 
   document.getElementById("studentQuestionCount").textContent =
     `Question ${current} of ${total}`;
@@ -5094,12 +5096,9 @@ function renderStudentQuestion() {
     studentQuestionIndex === 0;
 
   const last = studentQuestionIndex === total - 1;
+
   document.getElementById("studentNextQuestion").hidden = last;
   studentActions.hidden = !last;
-
-  if (last) {
-    studentActions.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
 }
 
 document.getElementById("studentNextQuestion")
@@ -5112,6 +5111,19 @@ document.getElementById("studentNextQuestion")
     if (studentQuestionIndex < studentSteps.length - 1) {
       studentQuestionIndex++;
       renderStudentQuestion();
+    }
+  });
+
+document.getElementById("studentPreviousQuestion")
+  .addEventListener("click", () => {
+    if (studentQuestionIndex > 0) {
+      studentQuestionIndex--;
+      renderStudentQuestion();
+    }
+  });
+
+renderStudentQuestion();
+
     }
   });
 
