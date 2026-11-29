@@ -437,7 +437,123 @@ body {
     gap: 15px;
   }
 }
+/* Committee executive overview layout */
+.layout {
+  grid-template-columns: 245px minmax(0, 1fr);
+  width: 100%;
+  max-width: 100%;
+}
 
+main,
+.content,
+.section,
+#overview {
+  min-width: 0;
+  width: 100%;
+}
+
+.content {
+  max-width: none;
+  overflow-x: hidden;
+}
+
+.overview-intelligence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin-top: 18px;
+}
+
+.intelligence-panel {
+  min-width: 0;
+  overflow: hidden;
+  margin-bottom: 0;
+}
+
+.intelligence-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #29364d;
+  font-size: 13px;
+}
+
+.intelligence-row:last-child {
+  border-bottom: 0;
+}
+
+.intelligence-value {
+  color: #b6aaff;
+  font-weight: 800;
+}
+
+.intelligence-alert {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 9px;
+  background: #202d43;
+  border-left: 3px solid #e6a64c;
+  font-size: 13px;
+}
+
+.intelligence-alert.good {
+  border-left-color: #43b9a5;
+}
+
+.index-track {
+  height: 12px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #26354d;
+  margin: 15px 0;
+}
+
+.index-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #43b9a5, #8877ef);
+}
+
+.organization-team {
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid #34425d;
+  border-radius: 10px;
+  background: #17243a;
+}
+
+.organization-team strong {
+  color: #c9c0ff;
+}
+
+@media(max-width: 850px) {
+  .overview-intelligence-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media(max-width: 750px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overview-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media(max-width: 450px) {
+  .overview-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
   </style>
 </head>
 
@@ -497,6 +613,7 @@ body {
       <div class="stat" id="assignmentCount">—</div>
       <div class="muted">Member-to-team placements</div>
     </div>
+    
     <div class="panel">
       <div class="muted">REPORTS THIS MONTH</div>
       <div class="stat" id="monthlyReportCount">—</div>
@@ -566,7 +683,33 @@ body {
       Preparing committee performance summary...
     </p>
   </div>
+<div class="overview-intelligence-grid">
 
+  <div class="panel intelligence-panel">
+    <h3>Executive Intelligence Centre</h3>
+    <p class="muted">Live institutional insights</p>
+    <div id="executiveIntelligence"></div>
+  </div>
+
+  <div class="panel intelligence-panel">
+    <h3>Risk & Early Warning Centre</h3>
+    <p class="muted">Issues requiring executive attention</p>
+    <div id="riskAlerts"></div>
+  </div>
+
+  <div class="panel intelligence-panel">
+    <h3>Committee Performance Index</h3>
+    <p class="muted">A transparent operational-readiness measure</p>
+    <div id="performanceIndex"></div>
+  </div>
+
+  <div class="panel intelligence-panel">
+    <h3>Organizational Structure Map</h3>
+    <p class="muted">Teams, leaders and assigned members</p>
+    <div id="organizationMap"></div>
+  </div>
+
+</div>
   <div class="panel">
     <h3>Recent committee reports</h3>
     <div id="recentCommitteeReports">
@@ -1047,6 +1190,153 @@ async function loadOverviewAnalytics() {
     `${unassignedMessage} ${capacityMessage} ` +
     (reportError ? "Report analytics are currently unavailable. " : `${monthlyReports.length} reports have been submitted this month. `) +
     (taskError ? "Task analytics are currently unavailable." : `${tasks.length} total tasks are recorded.`);
+    // Executive Intelligence Centre
+  $("executiveIntelligence").innerHTML = `
+    <div class="intelligence-row">
+      <span>Active committee members</span>
+      <strong class="intelligence-value">${members.length}</strong>
+    </div>
+    <div class="intelligence-row">
+      <span>Operational teams</span>
+      <strong class="intelligence-value">${teams.length}</strong>
+    </div>
+    <div class="intelligence-row">
+      <span>Team assignments</span>
+      <strong class="intelligence-value">${memberships.length}</strong>
+    </div>
+    <div class="intelligence-row">
+      <span>Unassigned members</span>
+      <strong class="intelligence-value">${unassigned}</strong>
+    </div>
+    <div class="intelligence-row">
+      <span>Reports this month</span>
+      <strong class="intelligence-value">${reportError ? "Unavailable" : monthlyReports.length}</strong>
+    </div>
+  `;
+
+  // Risk and Early Warning Centre
+  const fullTeams = teams.filter(team =>
+    Number(team.member_limit || 0) > 0 &&
+    memberships.filter(item => item.team_id === team.id).length >=
+      Number(team.member_limit)
+  );
+
+  const alerts = [];
+
+  if (unassigned > 0) {
+    alerts.push(`${unassigned} active member(s) have no team assignment.`);
+  }
+
+  if (fullTeams.length > 0) {
+    alerts.push(`${fullTeams.length} team(s) have reached their member capacity.`);
+  }
+
+  if (!reportError && monthlyReports.length === 0) {
+    alerts.push("No committee reports have been recorded this month.");
+  }
+
+  if (!taskError && tasks.some(task =>
+    ["pending", "in_progress"].includes(
+      (task.status || "pending").toLowerCase()
+    )
+  )) {
+    alerts.push("There are tasks that still require attention.");
+  }
+
+  $("riskAlerts").innerHTML = alerts.length
+    ? alerts.map(alert => `
+        <div class="intelligence-alert">${escapeHTML(alert)}</div>
+      `).join("")
+    : `<div class="intelligence-alert good">
+         No current issues detected in the available records.
+       </div>`;
+
+  // Committee Performance Index
+  const assignedMembers = members.length - unassigned;
+  const teamCoverage = members.length
+    ? assignedMembers / members.length
+    : 0;
+
+  const reportingCoverage = members.length && !reportError
+    ? Math.min(1, new Set(monthlyReports.map(report => report.user_id).filter(Boolean)).size / members.length)
+    : 0;
+
+  const completedTasks = tasks.filter(task =>
+    ["completed", "complete", "done"].includes(
+      (task.status || "").toLowerCase()
+    )
+  ).length;
+
+  const taskCompletion = tasks.length
+    ? completedTasks / tasks.length
+    : 0;
+
+  const indexAvailable = !reportError && !taskError;
+
+  const performanceScore = indexAvailable
+    ? Math.round(
+        ((teamCoverage + reportingCoverage + taskCompletion) / 3) * 100
+      )
+    : null;
+
+  $("performanceIndex").innerHTML = indexAvailable
+    ? `
+      <div class="stat">${performanceScore}%</div>
+      <div class="index-track">
+        <div class="index-fill" style="width:${performanceScore}%"></div>
+      </div>
+      <div class="intelligence-row">
+        <span>Team coverage</span>
+        <strong>${Math.round(teamCoverage * 100)}%</strong>
+      </div>
+      <div class="intelligence-row">
+        <span>Monthly reporting coverage</span>
+        <strong>${Math.round(reportingCoverage * 100)}%</strong>
+      </div>
+      <div class="intelligence-row">
+        <span>Task completion</span>
+        <strong>${Math.round(taskCompletion * 100)}%</strong>
+      </div>
+      <p class="muted">
+        Equal-weight average of team coverage, monthly reporting coverage
+        and task completion. No records are counted as zero.
+      </p>
+    `
+    : `<p class="muted">
+         Performance index unavailable because report or task data could not be loaded.
+       </p>`;
+
+  // Organizational Structure Map
+  $("organizationMap").innerHTML = teams.length
+    ? teams.map(team => {
+        const teamMembers = memberships.filter(
+          item => item.team_id === team.id
+        );
+
+        const leader = members.find(
+          member => member.user_id === team.team_leader_user_id
+        );
+
+        const names = teamMembers.map(item => {
+          const person = members.find(
+            member => member.user_id === item.member_user_id
+          );
+          return escapeHTML(person?.display_name || "Committee member");
+        });
+
+        return `
+          <div class="organization-team">
+            <strong>${escapeHTML(team.name)}</strong>
+            <div class="muted">
+              Leader: ${escapeHTML(leader?.display_name || "Not appointed")}
+            </div>
+            <div class="muted" style="margin-top:8px">
+              ${names.join(" · ") || "No members assigned"}
+            </div>
+          </div>
+        `;
+      }).join("")
+    : `<p class="muted">Create teams to build the organizational map.</p>`;
 }
 
 async function loadWorkspace() {
