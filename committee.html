@@ -713,6 +713,111 @@ main {
     width: calc(100% - 220px);
   }
 }
+    /* Learner Intelligence Centre */
+.learner-stat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.learner-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.learner-chart-grid .chart-panel {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.learner-filter-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.learner-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.learner-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+  font-size: 13px;
+}
+
+.learner-table th,
+.learner-table td {
+  padding: 13px 11px;
+  border-bottom: 1px solid #29364d;
+  text-align: left;
+}
+
+.learner-table th {
+  color: #91a0ba;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.learner-table tr:hover {
+  background: #17243a;
+}
+
+.learner-table .learner-name {
+  color: #c9c0ff;
+  font-weight: 700;
+}
+
+.learner-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.learner-detail-item {
+  background: #17243a;
+  border: 1px solid #34425d;
+  border-radius: 10px;
+  padding: 15px;
+  min-width: 0;
+}
+
+.learner-detail-item strong {
+  display: block;
+  margin-bottom: 7px;
+}
+
+.learner-insight {
+  padding: 14px;
+  background: #17243a;
+  border-left: 3px solid #8877ef;
+  border-radius: 8px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+@media(max-width: 1050px) {
+  .learner-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media(max-width: 750px) {
+  .learner-chart-grid,
+  .learner-filter-grid,
+  .learner-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media(max-width: 450px) {
+  .learner-stat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
   </style>
 </head>
 
@@ -725,7 +830,10 @@ main {
     <div class="nav-label">COMMITTEE WORKSPACE</div>
     <nav class="nav">
   <button class="active" data-section="overview">◈ Overview</button>
-
+<button data-section="learners" data-host-only="true">
+  ♙ Learner Intelligence
+</button>
+      
   <div class="nav-label">PLATFORM ADMINISTRATION</div>
   <button data-section="learners" data-host-only="true">♙ Learners</button>
   <button data-section="certificates" data-host-only="true">🎓 Certificates</button>
@@ -954,6 +1062,182 @@ main {
     <p class="muted">Review reports submitted by committee members.</p>
     <div id="hostCommitteeReportsList">Loading committee reports...</div>
   </div>
+</section>
+      <section class="section" id="learners">
+
+  <div class="overview-heading">
+    <div>
+      <h2>Learner Intelligence Centre</h2>
+      <p class="muted">
+        Platform-wide learner population, institutional participation
+        and educational achievement analytics.
+      </p>
+    </div>
+    <button id="refreshLearnerAnalytics">↻ Refresh analytics</button>
+  </div>
+
+  <!-- EXECUTIVE STATISTICS -->
+  <div class="grid learner-stat-grid">
+
+    <div class="panel">
+      <div class="muted">REGISTERED PROFILES</div>
+      <div class="stat" id="liTotalProfiles">—</div>
+      <div class="muted">All registered learner profiles</div>
+    </div>
+
+    <div class="panel">
+      <div class="muted">SCHOOL-LINKED LEARNERS</div>
+      <div class="stat" id="liSchoolLearners">—</div>
+      <div class="muted">Unique learners enrolled in schools</div>
+    </div>
+
+    <div class="panel">
+      <div class="muted">INDEPENDENT LEARNERS</div>
+      <div class="stat" id="liIndependentLearners">—</div>
+      <div class="muted">No recorded school enrolment</div>
+    </div>
+
+    <div class="panel">
+      <div class="muted">NEW TODAY</div>
+      <div class="stat" id="liNewToday">—</div>
+      <div class="muted">Profiles registered today</div>
+    </div>
+
+    <div class="panel">
+      <div class="muted">NEW THIS WEEK</div>
+      <div class="stat" id="liNewWeek">—</div>
+      <div class="muted">Last seven days</div>
+    </div>
+
+    <div class="panel">
+      <div class="muted">NEW THIS MONTH</div>
+      <div class="stat" id="liNewMonth">—</div>
+      <div class="muted">Current calendar month</div>
+    </div>
+
+    <div class="panel">
+      <div class="muted">REGISTERED SCHOOLS</div>
+      <div class="stat" id="liSchoolCount">—</div>
+      <div class="muted">Schools with records in LearnLoop</div>
+    </div>
+
+    <div class="panel">
+      <div class="muted">CERTIFICATE HOLDERS</div>
+      <div class="stat" id="liCertificateHolders">—</div>
+      <div class="muted">Unique learners with issued certificates</div>
+    </div>
+
+  </div>
+
+  <!-- STATISTICAL CHARTS -->
+  <div class="overview-heading">
+    <div>
+      <h2>Learner statistical analysis</h2>
+      <p class="muted">Eight views of the learner population</p>
+    </div>
+    <span class="tag">LIVE DATA</span>
+  </div>
+
+  <div class="learner-chart-grid">
+
+    <div class="panel chart-panel">
+      <h3>Learner classification</h3>
+      <p class="muted">School-linked versus independent</p>
+      <div id="liClassificationChart" class="chart-content"></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h3>Registration growth</h3>
+      <p class="muted">New profiles over the last six months</p>
+      <div id="liGrowthChart" class="chart-content"></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h3>School participation</h3>
+      <p class="muted">Unique enrolled learners per school</p>
+      <div id="liSchoolChart" class="chart-content"></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h3>Enrolment status</h3>
+      <p class="muted">Distribution of school enrolment records</p>
+      <div id="liEnrollmentChart" class="chart-content"></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h3>Certificate achievements</h3>
+      <p class="muted">Certificates issued by course</p>
+      <div id="liCourseChart" class="chart-content"></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h3>Profile completeness</h3>
+      <p class="muted">Name, biography and profile picture</p>
+      <div id="liCompletenessChart" class="chart-content"></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h3>Registration patterns</h3>
+      <p class="muted">Registrations by day of the week</p>
+      <div id="liWeekdayChart" class="chart-content"></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h3>Certificate coverage</h3>
+      <p class="muted">Learners with and without certificates</p>
+      <div id="liCertificateChart" class="chart-content"></div>
+    </div>
+
+  </div>
+
+  <!-- EXECUTIVE INSIGHTS -->
+  <div class="panel">
+    <h3>Executive learner intelligence</h3>
+    <p class="muted">Automatically calculated observations</p>
+    <div id="liInsights">Preparing learner insights...</div>
+  </div>
+
+  <!-- LEARNER DIRECTORY -->
+  <div class="panel">
+    <div class="overview-heading">
+      <div>
+        <h2>Institutional learner directory</h2>
+        <p class="muted">Search and explore registered learner profiles.</p>
+      </div>
+      <button id="liExportButton">Export CSV</button>
+    </div>
+
+    <div class="learner-filter-grid">
+      <input id="liSearch"
+        placeholder="Search learner by name or biography...">
+
+      <select id="liAffiliationFilter">
+        <option value="all">All learners</option>
+        <option value="school">School-linked learners</option>
+        <option value="independent">Independent learners</option>
+      </select>
+
+      <select id="liSchoolFilter">
+        <option value="all">All schools</option>
+      </select>
+    </div>
+
+    <p class="muted" id="liDirectoryCount">Loading directory...</p>
+
+    <div id="liDirectory" class="learner-table-wrap">
+      Loading learner records...
+    </div>
+  </div>
+
+  <!-- INDIVIDUAL LEARNER DETAILS -->
+  <div class="panel" id="liLearnerDetailsPanel" hidden>
+    <div class="overview-heading">
+      <h3>Individual learner profile</h3>
+      <button id="liCloseDetails" class="danger">Close</button>
+    </div>
+    <div id="liLearnerDetails"></div>
+  </div>
+
 </section>
       <section class="section" id="teams">
         <div id="createTeamPanel" class="panel" hidden>
@@ -2037,6 +2321,652 @@ $("hostCommitteeReportsList").addEventListener("click", async event => {
 );
   $("hostLearnerSearch").addEventListener("input", renderHostLearners);
 $("hostCertificateSearch").addEventListener("input", renderHostCertificates);
+  // =============================================
+// LEARNLOOP LEARNER INTELLIGENCE CENTRE
+// =============================================
+
+let learnerProfiles = [];
+let learnerEnrollments = [];
+let learnerSchools = [];
+let learnerCertificates = [];
+
+let learnerEnrollmentAvailable = false;
+let learnerCertificateAvailable = false;
+let learnerSchoolsAvailable = false;
+
+async function fetchAllLearnerRows(buildQuery) {
+  const output = [];
+  const pageSize = 1000;
+  let offset = 0;
+
+  while (true) {
+    const { data, error } = await buildQuery()
+      .range(offset, offset + pageSize - 1);
+
+    if (error) throw error;
+
+    output.push(...(data || []));
+
+    if (!data || data.length < pageSize) break;
+
+    offset += pageSize;
+  }
+
+  return output;
+}
+
+function learnerDateKey(date) {
+  const local = new Date(
+    date.getTime() - date.getTimezoneOffset() * 60000
+  );
+
+  return local.toISOString().slice(0, 10);
+}
+
+function learnerProfileSchools(userId) {
+  return learnerEnrollments
+    .filter(item => item.student_id === userId)
+    .map(item => learnerSchools.find(
+      school => school.id === item.school_id
+    ))
+    .filter(Boolean);
+}
+
+function renderLearnerLine(containerId, entries) {
+  const container = $(containerId);
+
+  if (!entries.length) {
+    container.innerHTML =
+      '<div class="chart-empty">No registration history available.</div>';
+    return;
+  }
+
+  const maximum = Math.max(1, ...entries.map(item => item.value));
+
+  const points = entries.map((item, index) => ({
+    x: 30 + (index / Math.max(1, entries.length - 1)) * 300,
+    y: 145 - (item.value / maximum) * 115,
+    label: item.label
+  }));
+
+  const line = points.map(point =>
+    `${point.x},${point.y}`
+  ).join(" ");
+
+  const area = `30,145 ${line} 330,145`;
+
+  container.innerHTML = `
+    <svg class="line-chart" viewBox="0 0 360 180"
+      preserveAspectRatio="none">
+
+      ${[30,65,100,145].map(y => `
+        <line x1="25" y1="${y}" x2="340" y2="${y}"
+          stroke="#34415a" stroke-dasharray="4 5"/>
+      `).join("")}
+
+      <polygon points="${area}"
+        fill="#8877ef" opacity=".14"/>
+
+      <polyline points="${line}"
+        fill="none" stroke="#a394ff"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+      ${points.map((point, index) => `
+        <circle cx="${point.x}" cy="${point.y}"
+          r="4" fill="#43b9a5"/>
+        <text x="${point.x}" y="165"
+          text-anchor="middle">${escapeHTML(point.label)}</text>
+      `).join("")}
+    </svg>
+
+    <p class="muted">
+      Total registrations: ${entries.reduce(
+        (sum, item) => sum + item.value, 0
+      )}
+    </p>
+  `;
+}
+
+function getFilteredLearners() {
+  const search = $("liSearch").value.trim().toLowerCase();
+  const affiliation = $("liAffiliationFilter").value;
+  const schoolId = $("liSchoolFilter").value;
+
+  return learnerProfiles.filter(profile => {
+    const schools = learnerProfileSchools(profile.id);
+    const linked = schools.length > 0;
+
+    const matchesSearch =
+      (profile.display_name || "").toLowerCase().includes(search) ||
+      (profile.bio || "").toLowerCase().includes(search);
+
+    const matchesAffiliation =
+      affiliation === "all" ||
+      (affiliation === "school" && linked) ||
+      (affiliation === "independent" && !linked);
+
+    const matchesSchool =
+      schoolId === "all" ||
+      learnerEnrollments.some(item =>
+        item.student_id === profile.id &&
+        item.school_id === schoolId
+      );
+
+    return matchesSearch && matchesAffiliation && matchesSchool;
+  });
+}
+
+function renderLearnerDirectory() {
+  const container = $("liDirectory");
+  const filtered = getFilteredLearners();
+
+  $("liDirectoryCount").textContent =
+    `Showing ${filtered.length} of ${learnerProfiles.length} registered profiles`;
+
+  container.innerHTML = filtered.length
+    ? `
+      <table class="learner-table">
+        <thead>
+          <tr>
+            <th>Learner</th>
+            <th>School affiliation</th>
+            <th>Registration</th>
+            <th>Certificates</th>
+            <th>Profile</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map(profile => {
+            const schools = learnerProfileSchools(profile.id);
+            const certificateCount = learnerCertificates.filter(
+              cert => cert.user_id === profile.id
+            ).length;
+
+            return `
+              <tr>
+                <td class="learner-name">
+                  ${escapeHTML(profile.display_name || "LearnLoop learner")}
+                </td>
+                <td>
+                  ${learnerEnrollmentAvailable
+                    ? escapeHTML(schools.map(s => s.school_name).join(", ") ||
+                        "Independent")
+                    : "Unavailable"}
+                </td>
+                <td>
+                  ${escapeHTML(profile.created_at
+                    ? new Date(profile.created_at).toLocaleDateString()
+                    : "Unavailable")}
+                </td>
+                <td>
+                  ${learnerCertificateAvailable
+                    ? certificateCount
+                    : "Unavailable"}
+                </td>
+                <td>
+                  <button data-li-learner="${escapeHTML(profile.id)}">
+                    View
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `
+    : '<p class="muted">No learners match these filters.</p>';
+}
+
+function showLearnerDetails(userId) {
+  const profile = learnerProfiles.find(item => item.id === userId);
+  if (!profile) return;
+
+  const schools = learnerProfileSchools(userId);
+
+  const certificates = learnerCertificates.filter(
+    cert => cert.user_id === userId
+  );
+
+  $("liLearnerDetails").innerHTML = `
+    <div class="learner-detail-grid">
+
+      <div class="learner-detail-item">
+        <strong>Learner name</strong>
+        ${escapeHTML(profile.display_name || "LearnLoop learner")}
+      </div>
+
+      <div class="learner-detail-item">
+        <strong>Registration date</strong>
+        ${escapeHTML(profile.created_at
+          ? new Date(profile.created_at).toLocaleString()
+          : "Unavailable")}
+      </div>
+
+      <div class="learner-detail-item">
+        <strong>School affiliation</strong>
+        ${learnerEnrollmentAvailable
+          ? escapeHTML(schools.map(s => s.school_name).join(", ") ||
+              "Independent learner")
+          : "Unavailable"}
+      </div>
+
+      <div class="learner-detail-item">
+        <strong>Issued certificates</strong>
+        ${learnerCertificateAvailable
+          ? certificates.length
+          : "Unavailable"}
+      </div>
+
+      <div class="learner-detail-item">
+        <strong>Biography</strong>
+        ${escapeHTML(profile.bio || "No biography provided.")}
+      </div>
+
+      <div class="learner-detail-item">
+        <strong>Certificate courses</strong>
+        ${learnerCertificateAvailable
+          ? escapeHTML(certificates.map(c => c.course_title).join(", ") ||
+              "No certificates recorded")
+          : "Unavailable"}
+      </div>
+
+    </div>
+  `;
+
+  $("liLearnerDetailsPanel").hidden = false;
+
+  $("liLearnerDetailsPanel").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+function renderLearnerInsights() {
+  const total = learnerProfiles.length;
+
+  const linked = learnerEnrollmentAvailable
+    ? new Set(learnerEnrollments.map(item => item.student_id)
+        .filter(id => learnerProfiles.some(p => p.id === id))).size
+    : null;
+
+  const independent = linked === null ? null : total - linked;
+
+  const certificateHolders = learnerCertificateAvailable
+    ? new Set(learnerCertificates.map(item => item.user_id).filter(Boolean)).size
+    : null;
+
+  const insights = [];
+
+  if (linked !== null && total > 0) {
+    insights.push(
+      `${linked} learners are connected to schools, while ${independent} have no recorded school enrolment.`
+    );
+  }
+
+  if (certificateHolders !== null && total > 0) {
+    insights.push(
+      `${certificateHolders} learners have at least one issued certificate.`
+    );
+  }
+
+  if (learnerSchoolsAvailable && learnerSchools.length) {
+    insights.push(
+      `${learnerSchools.length} registered school records are available for institutional comparison.`
+    );
+  }
+
+  const thisMonth = new Date();
+  const monthStart = new Date(
+    thisMonth.getFullYear(), thisMonth.getMonth(), 1
+  );
+
+  const monthly = learnerProfiles.filter(profile =>
+    profile.created_at &&
+    new Date(profile.created_at) >= monthStart
+  ).length;
+
+  insights.push(`${monthly} new learner profiles were registered this month.`);
+
+  $("liInsights").innerHTML = insights.length
+    ? insights.map(message => `
+        <div class="learner-insight">${escapeHTML(message)}</div>
+      `).join("")
+    : '<p class="muted">Insights are unavailable.</p>';
+}
+
+function renderLearnerAnalytics() {
+  const profiles = learnerProfiles;
+  const total = profiles.length;
+
+  const now = new Date();
+  const todayKey = learnerDateKey(now);
+
+  const today = profiles.filter(p =>
+    p.created_at && learnerDateKey(new Date(p.created_at)) === todayKey
+  ).length;
+
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() - 6);
+  weekStart.setHours(0, 0, 0, 0);
+
+  const week = profiles.filter(p =>
+    p.created_at && new Date(p.created_at) >= weekStart
+  ).length;
+
+  const monthStart = new Date(
+    now.getFullYear(), now.getMonth(), 1
+  );
+
+  const month = profiles.filter(p =>
+    p.created_at && new Date(p.created_at) >= monthStart
+  ).length;
+
+  const schoolIds = new Set(
+    learnerEnrollments.map(item => item.student_id)
+      .filter(id => profiles.some(p => p.id === id))
+  );
+
+  const linked = schoolIds.size;
+  const independent = total - linked;
+
+  const certificateUsers = new Set(
+    learnerCertificates.map(cert => cert.user_id).filter(Boolean)
+  );
+
+  $("liTotalProfiles").textContent = total;
+  $("liSchoolLearners").textContent =
+    learnerEnrollmentAvailable ? linked : "—";
+  $("liIndependentLearners").textContent =
+    learnerEnrollmentAvailable ? independent : "—";
+  $("liNewToday").textContent = today;
+  $("liNewWeek").textContent = week;
+  $("liNewMonth").textContent = month;
+  $("liSchoolCount").textContent =
+    learnerSchoolsAvailable ? learnerSchools.length : "—";
+  $("liCertificateHolders").textContent =
+    learnerCertificateAvailable ? certificateUsers.size : "—";
+
+  // 1. School-linked vs independent
+  if (learnerEnrollmentAvailable) {
+    renderDonut("liClassificationChart", [
+      { label: "School-linked", value: linked },
+      { label: "Independent", value: independent }
+    ]);
+  } else {
+    $("liClassificationChart").innerHTML =
+      '<p class="chart-empty">School enrolment data unavailable.</p>';
+  }
+
+  // 2. Six-month registration growth
+  const months = [];
+
+  for (let i = 5; i >= 0; i--) {
+    const date = new Date(
+      now.getFullYear(), now.getMonth() - i, 1
+    );
+
+    const nextMonth = new Date(
+      date.getFullYear(), date.getMonth() + 1, 1
+    );
+
+    months.push({
+      label: date.toLocaleDateString("en", { month: "short" }),
+      value: profiles.filter(profile => {
+        if (!profile.created_at) return false;
+        const created = new Date(profile.created_at);
+        return created >= date && created < nextMonth;
+      }).length
+    });
+  }
+
+  renderLearnerLine("liGrowthChart", months);
+
+  // 3. Unique learners per school
+  if (learnerEnrollmentAvailable && learnerSchoolsAvailable) {
+    const schoolStats = learnerSchools.map(school => ({
+      label: school.school_name || "Unnamed school",
+      value: new Set(
+        learnerEnrollments
+          .filter(item => item.school_id === school.id)
+          .map(item => item.student_id)
+      ).size
+    })).sort((a, b) => b.value - a.value).slice(0, 8);
+
+    renderBars("liSchoolChart", schoolStats);
+  } else {
+    $("liSchoolChart").innerHTML =
+      '<p class="chart-empty">School statistics unavailable.</p>';
+  }
+
+  // 4. Enrolment records by status
+  if (learnerEnrollmentAvailable) {
+    const statuses = {};
+
+    learnerEnrollments.forEach(item => {
+      const status = item.enrollment_status || "Unspecified";
+      statuses[status] = (statuses[status] || 0) + 1;
+    });
+
+    renderDonut(
+      "liEnrollmentChart",
+      Object.entries(statuses).map(([label, value]) => ({
+        label,
+        value
+      }))
+    );
+  } else {
+    $("liEnrollmentChart").innerHTML =
+      '<p class="chart-empty">Enrolment data unavailable.</p>';
+  }
+
+  // 5. Certificates by course
+  if (learnerCertificateAvailable) {
+    const courses = {};
+
+    learnerCertificates.forEach(cert => {
+      const course = cert.course_title || "Unspecified course";
+      courses[course] = (courses[course] || 0) + 1;
+    });
+
+    renderBars(
+      "liCourseChart",
+      Object.entries(courses)
+        .map(([label, value]) => ({ label, value }))
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 8)
+    );
+  } else {
+    $("liCourseChart").innerHTML =
+      '<p class="chart-empty">Certificate data unavailable.</p>';
+  }
+
+  // 6. Profile completeness
+  const complete = profiles.filter(p =>
+    p.display_name?.trim() &&
+    p.bio?.trim() &&
+    p.avatar_url
+  ).length;
+
+  renderDonut("liCompletenessChart", [
+    { label: "Complete profiles", value: complete },
+    { label: "Needs completion", value: total - complete }
+  ]);
+
+  // 7. Registrations by weekday
+  const weekdays = [
+    "Sunday", "Monday", "Tuesday",
+    "Wednesday", "Thursday", "Friday", "Saturday"
+  ];
+
+  const weekdayCounts = weekdays.map(day => ({
+    label: day,
+    value: profiles.filter(p =>
+      p.created_at &&
+      new Date(p.created_at).getDay() === weekdays.indexOf(day)
+    ).length
+  }));
+
+  renderBars("liWeekdayChart", weekdayCounts);
+
+  // 8. Certificate coverage
+  if (learnerCertificateAvailable) {
+    renderDonut("liCertificateChart", [
+      { label: "Certificate holders", value: certificateUsers.size },
+      { label: "Without certificates", value: total - certificateUsers.size }
+    ]);
+  } else {
+    $("liCertificateChart").innerHTML =
+      '<p class="chart-empty">Certificate data unavailable.</p>';
+  }
+
+  renderLearnerInsights();
+}
+
+async function loadLearnerIntelligence() {
+  if (!isHost) return;
+
+  $("liDirectory").textContent = "Loading learner records...";
+
+  try {
+    const results = await Promise.allSettled([
+
+      fetchAllLearnerRows(() =>
+        supabase.from("profiles")
+          .select("id,display_name,bio,avatar_url,created_at,updated_at")
+          .order("created_at", { ascending: true })
+      ),
+
+      fetchAllLearnerRows(() =>
+        supabase.from("school_enrollments")
+          .select("student_id,school_id,class_id,enrollment_status")
+          .order("student_id")
+      ),
+
+      fetchAllLearnerRows(() =>
+        supabase.from("schools")
+          .select("id,school_name,location")
+          .order("school_name")
+      ),
+
+      fetchAllLearnerRows(() =>
+        supabase.from("certificates")
+          .select("id,user_id,learner_name,course_title,score,certificate_number,completion_date,issued_at")
+          .order("issued_at", { ascending: true })
+      )
+
+    ]);
+
+    if (results[0].status === "rejected") {
+      throw results[0].reason;
+    }
+
+    learnerProfiles = results[0].value || [];
+
+    learnerEnrollmentAvailable = results[1].status === "fulfilled";
+    learnerSchoolsAvailable = results[2].status === "fulfilled";
+    learnerCertificateAvailable = results[3].status === "fulfilled";
+
+    learnerEnrollments = learnerEnrollmentAvailable
+      ? results[1].value || []
+      : [];
+
+    learnerSchools = learnerSchoolsAvailable
+      ? results[2].value || []
+      : [];
+
+    learnerCertificates = learnerCertificateAvailable
+      ? results[3].value || []
+      : [];
+
+    if (!learnerEnrollmentAvailable) {
+      console.error("Learner enrolment error:", results[1].reason);
+    }
+
+    if (!learnerSchoolsAvailable) {
+      console.error("Learner school error:", results[2].reason);
+    }
+
+    if (!learnerCertificateAvailable) {
+      console.error("Learner certificate error:", results[3].reason);
+    }
+
+    $("liSchoolFilter").innerHTML =
+      '<option value="all">All schools</option>' +
+      learnerSchools.map(school => `
+        <option value="${escapeHTML(school.id)}">
+          ${escapeHTML(school.school_name || "Unnamed school")}
+        </option>
+      `).join("");
+
+    renderLearnerAnalytics();
+    renderLearnerDirectory();
+
+  } catch (error) {
+    console.error("Learner Intelligence error:", error);
+
+    $("liDirectory").textContent =
+      "Could not load learner profiles: " + error.message;
+
+    $("liInsights").textContent =
+      "Learner analytics could not be prepared.";
+  }
+}
+
+// Directory controls
+$("liSearch").addEventListener("input", renderLearnerDirectory);
+$("liAffiliationFilter").addEventListener("change", renderLearnerDirectory);
+$("liSchoolFilter").addEventListener("change", renderLearnerDirectory);
+
+$("liDirectory").addEventListener("click", event => {
+  const button = event.target.closest("[data-li-learner]");
+  if (button) showLearnerDetails(button.dataset.liLearner);
+});
+
+$("liCloseDetails").addEventListener("click", () => {
+  $("liLearnerDetailsPanel").hidden = true;
+});
+
+$("refreshLearnerAnalytics").addEventListener("click", async event => {
+  event.currentTarget.disabled = true;
+  await loadLearnerIntelligence();
+  event.currentTarget.disabled = false;
+});
+
+$("liExportButton").addEventListener("click", () => {
+  const filtered = getFilteredLearners();
+
+  const rows = [
+    ["Learner", "School", "Registration Date", "Certificate Count"],
+    ...filtered.map(profile => [
+      profile.display_name || "LearnLoop learner",
+      learnerProfileSchools(profile.id)
+        .map(s => s.school_name).join("; ") || "Independent",
+      profile.created_at || "",
+      learnerCertificates.filter(c => c.user_id === profile.id).length
+    ])
+  ];
+
+  const csv = rows.map(row =>
+    row.map(value =>
+      `"${String(value ?? "").replace(/"/g, '""')}"`
+    ).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob([csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "LearnLoop-Learner-Directory.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+});
   
 function renderMembers() {
   $("memberList").innerHTML = members.length
