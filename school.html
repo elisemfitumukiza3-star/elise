@@ -1977,6 +1977,46 @@ body {
 .candidate-details div{padding:10px;background:#122139;border-radius:7px;overflow-wrap:anywhere}
 .candidate-details strong{display:block;color:#91a9c5;font-size:10px;margin-bottom:4px}
 @media(max-width:700px){.recruitment-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.recruitment-form-grid,.candidate-details{grid-template-columns:1fr}}
+  /* STUDENT MANAGEMENT WORKSPACE */
+.student-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0}
+.student-stat{padding:19px;background:#172943;border:1px solid #29415f;border-radius:12px}
+.student-stat small{display:block;color:#9fb1c9;font-size:11px}
+.student-stat strong{display:block;color:#fff;font-size:27px;margin-top:8px}
+.student-stat span{font-size:10px;color:#39c5e8}
+.student-charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.student-panel{background:#172943;border:1px solid #29415f;border-radius:12px;padding:20px;min-width:0}
+.student-panel h2{color:#fff;font-size:15px;margin:0}
+.student-panel p{color:#9fb1c9;font-size:11px}
+.student-bar-list{display:grid;gap:13px;margin-top:20px}
+.student-bar-row{display:grid;grid-template-columns:75px 1fr 35px;gap:10px;align-items:center;color:#dce7f5;font-size:11px}
+.student-bar-track{height:12px;background:#263b57;border-radius:20px;overflow:hidden}
+.student-bar-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#35b8e8,#6488d8)}
+.student-pie-layout{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:18px}
+.student-pie{width:155px;height:155px;flex-shrink:0;border-radius:50%;background:#263b57;position:relative}
+.student-pie:after{content:"";position:absolute;inset:36px;border-radius:50%;background:#172943}
+.student-pie-total{position:absolute;z-index:1;inset:0;display:grid;place-content:center;text-align:center;color:#fff;font-size:23px;font-weight:800}
+.student-pie-total small{display:block;font-size:9px;color:#9fb1c9;font-weight:500}
+.student-legend{display:grid;gap:9px;color:#dce7f5;font-size:11px}
+.student-legend div{display:flex;align-items:center;gap:8px}
+.student-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.student-tools{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.student-tools input,.student-tools select,.student-form input,.student-form select{width:100%;min-height:43px;padding:11px 12px;background:#101e32;border:1px solid #344a67;border-radius:8px;color:#edf3fc}
+.student-tools input{flex:1;min-width:210px}
+.student-tools select{width:auto;min-width:150px}
+.student-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.student-form label{display:grid;gap:6px;color:#bdcbe0;font-size:11px;font-weight:700}
+.student-form .wide{grid-column:1/-1}
+.student-form input:focus,.student-form select:focus,.student-tools input:focus{outline:none;border-color:#35b8e8}
+.student-table-wrap{overflow-x:auto}
+.student-table{width:100%;border-collapse:collapse;min-width:720px}
+.student-table th,.student-table td{padding:13px 11px;text-align:left;border-bottom:1px solid #2a3d58;font-size:11px;color:#dce7f5}
+.student-table th{color:#91a8c5;font-size:10px;text-transform:uppercase;letter-spacing:.6px}
+.student-status{display:inline-block;padding:5px 8px;border-radius:20px;background:#214b46;color:#a5f0d3;font-size:10px}
+.student-status.pending{background:#594827;color:#ffe0a0}
+.student-status.inactive,.student-status.transferred,.student-status.graduated{background:#3a4658;color:#c3d0e0}
+.student-message{padding:12px;background:#20344f;border:1px solid #344c6b;border-radius:8px;color:#b9cbe1;font-size:12px;margin:12px 0}
+@media(max-width:900px){.student-overview{grid-template-columns:repeat(2,1fr)}.student-charts{grid-template-columns:1fr}}
+@media(max-width:600px){.student-form{grid-template-columns:1fr}.student-form .wide{grid-column:auto}.student-pie-layout{justify-content:center}}
   
 </style>
 </head>
@@ -2318,7 +2358,151 @@ body {
     <div id="staffDirectoryList"></div>
   </div>
 </section>
+<section id="studentsWorkspace" class="workspace-section">
+  <div class="workspace-heading">
+    <div>
+      <h1>Student Management</h1>
+      <p>Register learners directly, manage admissions and monitor your student population.</p>
+    </div>
+    <button class="primary-btn" id="refreshStudents" type="button">↻ Refresh</button>
+  </div>
 
+  <div class="student-overview">
+    <div class="student-stat"><small>Total registered students</small><strong id="studentTotal">—</strong><span>All school records</span></div>
+    <div class="student-stat"><small>Active students</small><strong id="studentActive">—</strong><span>Currently enrolled</span></div>
+    <div class="student-stat"><small>Pending registrations</small><strong id="studentPending">—</strong><span>Awaiting confirmation</span></div>
+    <div class="student-stat"><small>Classes represented</small><strong id="studentClassCount">—</strong><span>With registered students</span></div>
+  </div>
+
+  <div class="student-charts">
+    <div class="student-panel">
+      <h2>Student Population by Class</h2>
+      <p>Compare the number of registered learners in each class.</p>
+      <div id="studentClassBars" class="student-bar-list">
+        <p>Waiting for student records...</p>
+      </div>
+    </div>
+    <div class="student-panel">
+      <h2>Student Enrollment Status</h2>
+      <p>See how the school's student population is distributed by status.</p>
+      <div class="student-pie-layout">
+        <div id="studentStatusPie" class="student-pie">
+          <div class="student-pie-total"><span id="studentPieTotal">0</span><small>STUDENTS</small></div>
+        </div>
+        <div id="studentStatusLegend" class="student-legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="student-panel" style="margin-bottom:18px">
+    <div class="panel-head">
+      <div>
+        <h2>Register a Student Directly</h2>
+        <p>The school can enrol its own learners without requiring them to submit an application.</p>
+      </div>
+      <span>DIRECT ENROLMENT</span>
+    </div>
+
+    <form id="studentRegistrationForm" class="student-form">
+      <label>Admission number
+        <input id="studentAdmissionNumber" required placeholder="e.g. LL-2026-001">
+      </label>
+      <label>First name
+        <input id="studentFirstName" required placeholder="Student first name">
+      </label>
+      <label>Last name
+        <input id="studentLastName" required placeholder="Student last name">
+      </label>
+      <label>Gender
+        <select id="studentGender">
+          <option value="">Select gender</option>
+          <option value="Female">Female</option>
+          <option value="Male">Male</option>
+          <option value="Other">Other</option>
+          <option value="Prefer not to say">Prefer not to say</option>
+        </select>
+      </label>
+      <label>Date of birth
+        <input id="studentDateOfBirth" type="date">
+      </label>
+      <label>Class
+        <select id="studentClass">
+          <option value="">Select class (optional)</option>
+        </select>
+      </label>
+      <label>Academic year
+        <input id="studentAcademicYear" placeholder="e.g. 2026">
+      </label>
+      <label>Admission date
+        <input id="studentAdmissionDate" type="date">
+      </label>
+      <label>Enrollment status
+        <select id="studentEnrollmentStatus">
+          <option value="active">Active</option>
+          <option value="pending">Pending</option>
+        </select>
+      </label>
+      <label>Guardian full name
+        <input id="studentGuardianName" placeholder="Parent or guardian">
+      </label>
+      <label>Guardian relationship
+        <input id="studentGuardianRelationship" placeholder="e.g. Mother, Father">
+      </label>
+      <label>Guardian phone
+        <input id="studentGuardianPhone" type="tel" placeholder="+250...">
+      </label>
+      <label>Guardian email
+        <input id="studentGuardianEmail" type="email" placeholder="guardian@example.com">
+      </label>
+      <label>Student phone
+        <input id="studentPhone" type="tel" placeholder="Optional">
+      </label>
+      <label>Student email
+        <input id="studentEmail" type="email" placeholder="Optional">
+      </label>
+      <label class="wide">Home address
+        <input id="studentAddress" placeholder="Student's home address">
+      </label>
+      <div class="wide">
+        <button class="primary-btn" id="saveStudentButton" type="submit">＋ Register Student</button>
+        <p id="studentFormMessage" class="student-message" role="status">Complete the required fields to register a learner in your school.</p>
+      </div>
+    </form>
+  </div>
+
+  <div class="student-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Student Directory</h2>
+        <p>Search, review and manage learners registered by your school.</p>
+      </div>
+      <span id="studentDirectoryCount">0 students</span>
+    </div>
+    <div class="student-tools">
+      <input id="studentSearch" type="search" placeholder="Search name or admission number...">
+      <select id="studentStatusFilter">
+        <option value="all">All statuses</option>
+        <option value="active">Active</option>
+        <option value="pending">Pending</option>
+        <option value="inactive">Inactive</option>
+        <option value="transferred">Transferred</option>
+        <option value="graduated">Graduated</option>
+      </select>
+      <select id="studentClassFilter">
+        <option value="all">All classes</option>
+      </select>
+    </div>
+    <div id="studentDirectoryMessage" class="student-message">Connect your approved school account to load student records.</div>
+    <div class="student-table-wrap">
+      <table class="student-table">
+        <thead>
+          <tr><th>Admission No.</th><th>Student</th><th>Class</th><th>Guardian</th><th>Guardian Phone</th><th>Status</th><th>Admission Date</th></tr>
+        </thead>
+        <tbody id="studentDirectoryRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
 <section id="classesWorkspace" class="workspace-section">
   <div class="workspace-heading">
     <div>
@@ -4650,7 +4834,285 @@ document.getElementById("menuButton")
   ?.addEventListener("click", () => {
     sidebar.classList.toggle("open");
   });
+let schoolStudentsCache = [];
+let schoolStudentClasses = [];
 
+function studentText(value) {
+  return escapeClassText(value || "");
+}
+
+function renderStudentCharts(students, classes) {
+  const statusNames = ["active", "pending", "inactive", "transferred", "graduated"];
+  const statusColors = {
+    active: "#35c5a0",
+    pending: "#f2bd48",
+    inactive: "#8292a8",
+    transferred: "#8b82e8",
+    graduated: "#35b8e8"
+  };
+
+  const total = students.length;
+  const active = students.filter(s => s.enrollment_status === "active").length;
+  const pending = students.filter(s => s.enrollment_status === "pending").length;
+  const represented = new Set(students.filter(s => s.class_id).map(s => s.class_id)).size;
+
+  document.getElementById("studentTotal").textContent = total;
+  document.getElementById("studentActive").textContent = active;
+  document.getElementById("studentPending").textContent = pending;
+  document.getElementById("studentClassCount").textContent = represented;
+  document.getElementById("studentPieTotal").textContent = total;
+
+  const classCounts = classes.map(item => ({
+    name: item.class_name,
+    count: students.filter(s => s.class_id === item.id).length
+  }));
+
+  const unassigned = students.filter(s => !s.class_id).length;
+  if (unassigned) classCounts.push({name: "Unassigned", count: unassigned});
+
+  const maxCount = Math.max(1, ...classCounts.map(item => item.count));
+  document.getElementById("studentClassBars").innerHTML =
+    classCounts.length
+      ? classCounts.map(item => `
+          <div class="student-bar-row">
+            <span>${studentText(item.name)}</span>
+            <div class="student-bar-track">
+              <span style="width:${(item.count / maxCount) * 100}%"></span>
+            </div>
+            <strong>${item.count}</strong>
+          </div>
+        `).join("")
+      : '<p>No classes have been created yet.</p>';
+
+  const counts = statusNames.map(status => ({
+    status,
+    count: students.filter(s => s.enrollment_status === status).length
+  }));
+
+  let current = 0;
+  const segments = counts.filter(item => item.count > 0).map(item => {
+    const start = current;
+    current += (item.count / Math.max(1, total)) * 100;
+    return `${statusColors[item.status]} ${start}% ${current}%`;
+  });
+
+  const pie = document.getElementById("studentStatusPie");
+  pie.style.background = total
+    ? `conic-gradient(${segments.join(", ")})`
+    : "#263b57";
+
+  document.getElementById("studentStatusLegend").innerHTML =
+    counts.map(item => `
+      <div>
+        <i style="background:${statusColors[item.status]}"></i>
+        <span>${item.status.charAt(0).toUpperCase() + item.status.slice(1)}: ${item.count}</span>
+      </div>
+    `).join("");
+}
+
+function renderStudentDirectory() {
+  const query = document.getElementById("studentSearch").value.trim().toLowerCase();
+  const status = document.getElementById("studentStatusFilter").value;
+  const classId = document.getElementById("studentClassFilter").value;
+
+  const filtered = schoolStudentsCache.filter(student => {
+    const name = `${student.first_name} ${student.last_name}`.toLowerCase();
+    const matchesText =
+      name.includes(query) ||
+      String(student.admission_number || "").toLowerCase().includes(query);
+
+    return matchesText &&
+      (status === "all" || student.enrollment_status === status) &&
+      (classId === "all" || student.class_id === classId);
+  });
+
+  const classNames = Object.fromEntries(
+    schoolStudentClasses.map(item => [item.id, item.class_name])
+  );
+
+  document.getElementById("studentDirectoryCount").textContent =
+    `${filtered.length} ${filtered.length === 1 ? "student" : "students"}`;
+
+  document.getElementById("studentDirectoryRows").innerHTML =
+    filtered.map(student => `
+      <tr>
+        <td>${studentText(student.admission_number)}</td>
+        <td><strong>${studentText(student.first_name)} ${studentText(student.last_name)}</strong></td>
+        <td>${studentText(classNames[student.class_id] || "Unassigned")}</td>
+        <td>${studentText(student.guardian_name || "—")}</td>
+        <td>${studentText(student.guardian_phone || "—")}</td>
+        <td><span class="student-status ${studentText(student.enrollment_status)}">${studentText(student.enrollment_status)}</span></td>
+        <td>${studentText(student.admission_date || "—")}</td>
+      </tr>
+    `).join("");
+
+  document.getElementById("studentDirectoryMessage").textContent =
+    filtered.length
+      ? `${filtered.length} student record(s) displayed.`
+      : "No students match these search and filter settings.";
+}
+
+async function loadStudentsWorkspace() {
+  const message = document.getElementById("studentDirectoryMessage");
+
+  if (!schoolPortalSupabase || !schoolPortalRecord?.id ||
+      schoolPortalRecord.owner_access) {
+    message.textContent =
+      "A real approved school account is required to load and register students.";
+    return;
+  }
+
+  message.textContent = "Loading your school's student records...";
+
+  const [classesResult, studentsResult] = await Promise.all([
+    schoolPortalSupabase
+      .from("school_classes")
+      .select("id,class_name,academic_year")
+      .eq("school_id", schoolPortalRecord.id)
+      .order("class_name"),
+    schoolPortalSupabase
+      .from("school_students")
+      .select("id,admission_number,first_name,last_name,gender,date_of_birth,student_email,student_phone,address,guardian_name,guardian_relationship,guardian_phone,guardian_email,class_id,academic_year,admission_date,enrollment_status")
+      .eq("school_id", schoolPortalRecord.id)
+      .order("created_at", {ascending: false})
+  ]);
+
+  if (classesResult.error) {
+    message.textContent = "Could not load classes: " + classesResult.error.message;
+    return;
+  }
+
+  if (studentsResult.error) {
+    message.textContent = "Could not load students: " + studentsResult.error.message;
+    return;
+  }
+
+  schoolStudentClasses = classesResult.data || [];
+  schoolStudentsCache = studentsResult.data || [];
+
+  const classOptions = schoolStudentClasses.map(item =>
+    `<option value="${item.id}">${studentText(item.class_name)}</option>`
+  ).join("");
+
+  document.getElementById("studentClass").innerHTML =
+    '<option value="">Select class (optional)</option>' + classOptions;
+
+  document.getElementById("studentClassFilter").innerHTML =
+    '<option value="all">All classes</option>' + classOptions;
+
+  renderStudentCharts(schoolStudentsCache, schoolStudentClasses);
+  renderStudentDirectory();
+}
+
+document.getElementById("studentRegistrationForm")
+  ?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const message = document.getElementById("studentFormMessage");
+    const button = document.getElementById("saveStudentButton");
+
+    if (!schoolPortalSupabase || !schoolPortalRecord?.id ||
+        schoolPortalRecord.owner_access) {
+      message.textContent =
+        "A real approved school account is required before students can be registered.";
+      return;
+    }
+
+    const admissionNumber =
+      document.getElementById("studentAdmissionNumber").value.trim();
+    const firstName =
+      document.getElementById("studentFirstName").value.trim();
+    const lastName =
+      document.getElementById("studentLastName").value.trim();
+
+    if (!admissionNumber || !firstName || !lastName) {
+      message.textContent =
+        "Admission number, first name and last name are required.";
+      return;
+    }
+
+    const selectedClass = schoolStudentClasses.find(item =>
+      item.id === document.getElementById("studentClass").value
+    );
+
+    const payload = {
+      school_id: schoolPortalRecord.id,
+      admission_number: admissionNumber,
+      first_name: firstName,
+      last_name: lastName,
+      gender: document.getElementById("studentGender").value || null,
+      date_of_birth: document.getElementById("studentDateOfBirth").value || null,
+      class_id: selectedClass?.id || null,
+      academic_year:
+        document.getElementById("studentAcademicYear").value.trim() ||
+        selectedClass?.academic_year ||
+        null,
+      admission_date:
+        document.getElementById("studentAdmissionDate").value ||
+        new Date().toISOString().slice(0, 10),
+      enrollment_status:
+        document.getElementById("studentEnrollmentStatus").value,
+      guardian_name:
+        document.getElementById("studentGuardianName").value.trim() || null,
+      guardian_relationship:
+        document.getElementById("studentGuardianRelationship").value.trim() || null,
+      guardian_phone:
+        document.getElementById("studentGuardianPhone").value.trim() || null,
+      guardian_email:
+        document.getElementById("studentGuardianEmail").value.trim() || null,
+      student_phone:
+        document.getElementById("studentPhone").value.trim() || null,
+      student_email:
+        document.getElementById("studentEmail").value.trim() || null,
+      address:
+        document.getElementById("studentAddress").value.trim() || null,
+      created_by: schoolPortalUser?.id || null
+    };
+
+    button.disabled = true;
+    button.textContent = "Registering...";
+    message.textContent = "Saving the student record...";
+
+    const { error } = await schoolPortalSupabase
+      .from("school_students")
+      .insert(payload);
+
+    button.disabled = false;
+    button.textContent = "＋ Register Student";
+
+    if (error) {
+      message.textContent =
+        error.code === "23505"
+          ? "That admission number is already registered in this school."
+          : "Student registration failed: " + error.message;
+      return;
+    }
+
+    event.target.reset();
+    document.getElementById("studentAdmissionDate").value =
+      new Date().toISOString().slice(0, 10);
+
+    message.textContent =
+      "Student successfully registered in your school's directory.";
+
+    await loadStudentsWorkspace();
+    await loadSchoolAnalytics();
+  });
+
+document.getElementById("studentSearch")
+  ?.addEventListener("input", renderStudentDirectory);
+
+document.getElementById("studentStatusFilter")
+  ?.addEventListener("change", renderStudentDirectory);
+
+document.getElementById("studentClassFilter")
+  ?.addEventListener("change", renderStudentDirectory);
+
+document.getElementById("refreshStudents")
+  ?.addEventListener("click", loadStudentsWorkspace);
+
+document.getElementById("studentAdmissionDate").value =
+  new Date().toISOString().slice(0, 10);
 const schoolPageTargets = {
   "Dashboard": "dashboardWorkspace",
   "School Profile": "schoolProfileWorkspace",
@@ -4728,7 +5190,8 @@ function openSchoolPage(page) {
 const schoolWorkspaceTargets = {
   "Dashboard": "dashboardWorkspace",
   "School Profile": "schoolProfileWorkspace",
-    "Staff & Teachers": "staffWorkspace",
+  "Staff & Teachers": "staffWorkspace",
+  "Students": "studentsWorkspace",
   "Classes & Streams": "classesWorkspace",
   "Reports & Analytics": "analyticsWorkspace",
   "Upgrade & Services": "upgradeWorkspace"
@@ -4774,6 +5237,7 @@ function openSchoolWorkspace(page) {
   target.classList.add("active");
 
   if (page === "Classes & Streams") loadSchoolClasses();
+  if (page === "Students") loadStudentsWorkspace();
   if (page === "School Profile") loadSchoolProfile();
   if (page === "Reports & Analytics") loadSchoolAnalytics();
   if (page === "Upgrade & Services") renderUpgradeRequests();
@@ -4798,6 +5262,7 @@ window.addEventListener("portal:authorized", ({ detail }) => {
   loadSchoolAnalytics();
 renderUpgradeRequests();
   loadEnrollmentGrowthChart();
+  loadStudentsWorkspace();
 });
   
 </script>
