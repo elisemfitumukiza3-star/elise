@@ -185,6 +185,172 @@
     .danger { background: #7e3546; }
     .message { color: #b6e7c7; margin: 12px 0; }
 
+.overview-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin: 28px 0 16px;
+  flex-wrap: wrap;
+}
+
+.overview-heading h2 {
+  margin: 0 0 5px;
+}
+
+.overview-stats .panel {
+  min-height: 125px;
+}
+
+.overview-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.chart-panel {
+  min-height: 310px;
+  margin-bottom: 0;
+}
+
+.chart-panel h3 {
+  margin-bottom: 5px;
+}
+
+.chart-content {
+  margin-top: 22px;
+  min-height: 190px;
+}
+
+.donut-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.donut-chart {
+  width: 155px;
+  height: 155px;
+  border-radius: 50%;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.donut-chart::after {
+  content: "";
+  position: absolute;
+  inset: 30px;
+  border-radius: 50%;
+  background: #121e32;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 1;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.donut-center small {
+  color: #91a0ba;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.chart-legend {
+  display: grid;
+  gap: 11px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.bar-list {
+  display: grid;
+  gap: 17px;
+}
+
+.bar-item {
+  display: grid;
+  gap: 7px;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.bar-track {
+  height: 10px;
+  border-radius: 20px;
+  background: #26354d;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: #8877ef;
+}
+
+.capacity-fill {
+  background: #43b9a5;
+}
+
+.line-chart {
+  width: 100%;
+  height: 190px;
+  overflow: visible;
+}
+
+.line-chart text {
+  fill: #91a0ba;
+  font-size: 10px;
+}
+
+.chart-empty {
+  color: #91a0ba;
+  font-size: 13px;
+  padding: 35px 5px;
+  text-align: center;
+}
+
+@media(max-width: 750px) {
+  .overview-chart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .overview-heading {
+    align-items: flex-start;
+  }
+
+  .chart-panel {
+    min-height: 290px;
+  }
+}
+
     @media(max-width: 750px) {
       .layout { grid-template-columns: 1fr; }
       aside { border-right: 0; border-bottom: 1px solid #26334b; }
@@ -234,30 +400,118 @@
         </p>
       </div>
 
-      <section class="section active" id="overview">
-        <div class="grid">
-          <div class="panel">
-            <div class="muted">ACTIVE COMMITTEE MEMBERS</div>
-            <div class="stat" id="memberCount">—</div>
-          </div>
-          <div class="panel">
-            <div class="muted">ACTIVE TEAMS</div>
-            <div class="stat" id="teamCount">—</div>
-          </div>
-          <div class="panel">
-            <div class="muted">YOUR POSITION</div>
-            <div class="stat" id="roleDisplay" style="font-size:21px">—</div>
-          </div>
-        </div>
+     
+<section class="section active" id="overview">
 
-        <div class="panel">
-          <h3>Committee briefing</h3>
-          <p class="muted">
-            This is the central workspace for committee coordination,
-            team management and institutional decisions.
-          </p>
-        </div>
-      </section>
+  <div class="grid overview-stats">
+    <div class="panel">
+      <div class="muted">ACTIVE MEMBERS</div>
+      <div class="stat" id="memberCount">—</div>
+      <div class="muted">Registered committee members</div>
+    </div>
+    <div class="panel">
+      <div class="muted">ACTIVE TEAMS</div>
+      <div class="stat" id="teamCount">—</div>
+      <div class="muted">Operational teams</div>
+    </div>
+    <div class="panel">
+      <div class="muted">TEAM ASSIGNMENTS</div>
+      <div class="stat" id="assignmentCount">—</div>
+      <div class="muted">Member-to-team placements</div>
+    </div>
+    <div class="panel">
+      <div class="muted">REPORTS THIS MONTH</div>
+      <div class="stat" id="monthlyReportCount">—</div>
+      <div class="muted">Submitted daily reports</div>
+    </div>
+    <div class="panel">
+      <div class="muted">PENDING TASKS</div>
+      <div class="stat" id="pendingTaskCount">—</div>
+      <div class="muted">Tasks awaiting completion</div>
+    </div>
+    <div class="panel">
+      <div class="muted">AVAILABLE TEAM PLACES</div>
+      <div class="stat" id="availableCapacity">—</div>
+      <div class="muted">Unfilled team capacity</div>
+    </div>
+  </div>
+
+  <div class="overview-heading">
+    <div>
+      <h2>Committee performance analytics</h2>
+      <p class="muted">Live statistics from committee records</p>
+    </div>
+    <span class="tag">EXECUTIVE OVERVIEW</span>
+  </div>
+
+  <div class="overview-chart-grid">
+    <div class="panel chart-panel">
+      <h3>Leadership composition</h3>
+      <p class="muted">Distribution of committee positions</p>
+      <div id="roleChart" class="chart-content"></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h3>Team participation</h3>
+      <p class="muted">Members assigned versus unassigned</p>
+      <div id="participationChart" class="chart-content"></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h3>Members per team</h3>
+      <p class="muted">Distribution of team memberships</p>
+      <div id="teamMembersChart" class="chart-content"></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h3>Team capacity</h3>
+      <p class="muted">Current occupancy against capacity</p>
+      <div id="capacityChart" class="chart-content"></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h3>Daily reporting activity</h3>
+      <p class="muted">Reports submitted over the last seven days</p>
+      <div id="reportsChart" class="chart-content"></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h3>Task management</h3>
+      <p class="muted">Distribution of assigned task statuses</p>
+      <div id="taskChart" class="chart-content"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Executive briefing</h3>
+    <p id="executiveBriefing" class="muted">
+      Preparing committee performance summary...
+    </p>
+  </div>
+
+  <div class="panel">
+    <h3>Recent committee reports</h3>
+    <div id="recentCommitteeReports">
+      Loading recent reports...
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Institutional information</h3>
+    <div class="grid">
+      <div>
+        <div class="muted">YOUR ACCESS LEVEL</div>
+        <div class="stat" id="roleDisplay" style="font-size:20px">—</div>
+      </div>
+      <div>
+        <div class="muted">ACTIVE COMMITTEE MEMBERSHIP</div>
+        <div class="stat" id="overviewMemberTotal">—</div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
 
       <section class="section" id="teams">
         <div id="createTeamPanel" class="panel" hidden>
@@ -451,6 +705,272 @@ async function initialize() {
   await loadWorkspace();
 }
 
+const chartColors = [
+  "#8877ef", "#43b9a5", "#e6a64c",
+  "#e36f91", "#579de0", "#a78bfa"
+];
+
+function renderDonut(containerId, entries) {
+  const container = $(containerId);
+  const valid = entries.filter(item => item.value > 0);
+  const total = valid.reduce((sum, item) => sum + item.value, 0);
+
+  if (!total) {
+    container.innerHTML = '<div class="chart-empty">No records available yet.</div>';
+    return;
+  }
+
+  let current = 0;
+  const segments = valid.map((item, index) => {
+    const start = current;
+    current += item.value / total * 100;
+    return `${chartColors[index % chartColors.length]} ${start}% ${current}%`;
+  });
+
+  container.innerHTML = `
+    <div class="donut-layout">
+      <div class="donut-chart"
+        style="background:conic-gradient(${segments.join(",")})">
+        <div class="donut-center">
+          ${total}
+          <small>TOTAL</small>
+        </div>
+      </div>
+      <div class="chart-legend">
+        ${valid.map((item, index) => `
+          <div class="legend-item">
+            <span class="legend-dot"
+              style="background:${chartColors[index % chartColors.length]}"></span>
+            ${escapeHTML(item.label)}
+            <strong>${item.value}</strong>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderBars(containerId, entries, capacity = false) {
+  const container = $(containerId);
+
+  if (!entries.length) {
+    container.innerHTML = '<div class="chart-empty">No records available yet.</div>';
+    return;
+  }
+
+  const maximum = Math.max(1, ...entries.map(item => item.value));
+
+  container.innerHTML = `
+    <div class="bar-list">
+      ${entries.map(item => {
+        const percentage = Math.min(100, item.value / maximum * 100);
+        return `
+          <div class="bar-item">
+            <div class="bar-label">
+              <span>${escapeHTML(item.label)}</span>
+              <strong>${item.value}${item.capacity !== undefined ? " / " + item.capacity : ""}</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${capacity ? "capacity-fill" : ""}"
+                style="width:${percentage}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function renderReportLine(containerId, entries) {
+  const container = $(containerId);
+  const max = Math.max(1, ...entries.map(item => item.value));
+
+  const points = entries.map((item, index) => ({
+    x: 30 + index * 50,
+    y: 145 - (item.value / max) * 115,
+    label: item.label,
+    value: item.value
+  }));
+
+  const line = points.map(point => `${point.x},${point.y}`).join(" ");
+  const area = `30,145 ${line} 330,145`;
+
+  container.innerHTML = `
+    <svg class="line-chart" viewBox="0 0 360 180" preserveAspectRatio="none">
+      ${[30, 65, 100, 145].map(y => `
+        <line x1="25" y1="${y}" x2="340" y2="${y}"
+          stroke="#34415a" stroke-dasharray="4 5"/>
+      `).join("")}
+      <polygon points="${area}" fill="#8877ef" opacity=".13"/>
+      <polyline points="${line}" fill="none" stroke="#a394ff"
+        stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      ${points.map(point => `
+        <circle cx="${point.x}" cy="${point.y}" r="4"
+          fill="#43b9a5" stroke="#121e32" stroke-width="2"/>
+        <text x="${point.x}" y="165" text-anchor="middle">${point.label}</text>
+      `).join("")}
+    </svg>
+    <div class="muted">Daily submissions · Total: ${entries.reduce((sum, item) => sum + item.value, 0)}</div>
+  `;
+}
+
+async function loadOverviewAnalytics() {
+  const [reportsResult, tasksResult] = await Promise.all([
+    supabase
+      .from("committee_reports")
+      .select("report_date,status")
+      .order("report_date", { ascending: false }),
+
+    supabase
+      .from("committee_tasks")
+      .select("id,status")
+  ]);
+
+  const reportError = reportsResult.error;
+  const taskError = tasksResult.error;
+
+  const reports = reportsResult.data || [];
+  const tasks = tasksResult.data || [];
+
+  const assignedUsers = new Set(
+    memberships.map(item => item.member_user_id)
+  );
+
+  const unassigned = members.filter(
+    member => !assignedUsers.has(member.user_id)
+  ).length;
+
+  const roleEntries = [
+    { label: "Chairperson", value: members.filter(m => m.role === "chairperson").length },
+    { label: "Secretary", value: members.filter(m => m.role === "secretary").length },
+    { label: "Treasurer", value: members.filter(m => m.role === "treasurer").length },
+    { label: "Members", value: members.filter(m => m.role === "member").length }
+  ];
+
+  renderDonut("roleChart", roleEntries);
+
+  renderDonut("participationChart", [
+    { label: "Assigned", value: members.length - unassigned },
+    { label: "Unassigned", value: unassigned }
+  ]);
+
+  renderBars("teamMembersChart", teams.map(team => ({
+    label: team.name,
+    value: memberships.filter(item => item.team_id === team.id).length
+  })));
+
+  const totalCapacity = teams.reduce(
+    (sum, team) => sum + Number(team.member_limit || 0), 0
+  );
+
+  const usedCapacity = teams.reduce(
+    (sum, team) => sum + memberships.filter(item => item.team_id === team.id).length,
+    0
+  );
+
+  renderBars("capacityChart", teams.map(team => ({
+    label: team.name,
+    value: memberships.filter(item => item.team_id === team.id).length,
+    capacity: Number(team.member_limit || 0)
+  })), true);
+
+  $("assignmentCount").textContent = memberships.length;
+  $("availableCapacity").textContent = Math.max(0, totalCapacity - usedCapacity);
+
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  const monthlyReports = reports.filter(report =>
+    report.report_date && new Date(report.report_date) >= monthStart
+  );
+
+  $("monthlyReportCount").textContent = reportError
+    ? "—"
+    : monthlyReports.length;
+
+  const today = new Date();
+  const lastSevenDays = [];
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - i);
+
+    const key = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0")
+    ].join("-");
+
+    lastSevenDays.push({
+      key,
+      label: date.toLocaleDateString("en", { weekday: "short" }),
+      value: reports.filter(report => report.report_date === key).length
+    });
+  }
+
+  if (reportError) {
+    $("reportsChart").innerHTML =
+      '<div class="chart-empty">Report statistics could not be loaded.</div>';
+    $("recentCommitteeReports").textContent = reportError.message;
+  } else {
+    renderReportLine("reportsChart", lastSevenDays);
+
+    $("recentCommitteeReports").innerHTML = reports.length
+      ? reports.slice(0, 5).map(report => `
+          <div class="member-row">
+            <div>
+              <strong>${escapeHTML(report.report_date || "Undated report")}</strong>
+              <div class="muted">Committee daily report</div>
+            </div>
+            <span class="tag">${escapeHTML(report.status || "Pending")}</span>
+          </div>
+        `).join("")
+      : '<p class="muted">No committee reports have been submitted yet.</p>';
+  }
+
+  const taskStatuses = {};
+  tasks.forEach(task => {
+    const status = (task.status || "pending").toLowerCase();
+    taskStatuses[status] = (taskStatuses[status] || 0) + 1;
+  });
+
+  if (taskError) {
+    $("taskChart").innerHTML =
+      '<div class="chart-empty">Task statistics could not be loaded.</div>';
+    $("pendingTaskCount").textContent = "—";
+  } else {
+    const taskEntries = Object.entries(taskStatuses).map(([status, value]) => ({
+      label: status.replace(/_/g, " "),
+      value
+    }));
+
+    renderDonut("taskChart", taskEntries);
+
+    $("pendingTaskCount").textContent =
+      tasks.filter(task =>
+        ["pending", "in_progress"].includes(
+          (task.status || "pending").toLowerCase()
+        )
+      ).length;
+  }
+
+  $("overviewMemberTotal").textContent = members.length;
+
+  const unassignedMessage = unassigned
+    ? `${unassigned} committee member(s) have not yet joined a team.`
+    : "All active committee members have at least one team assignment.";
+
+  const capacityMessage = totalCapacity - usedCapacity < 0
+    ? "Team membership currently exceeds the combined registered capacity."
+    : `${Math.max(0, totalCapacity - usedCapacity)} team places remain available.`;
+
+  $("executiveBriefing").textContent =
+    `${members.length} active members are organised into ${teams.length} active teams. ` +
+    `${unassignedMessage} ${capacityMessage} ` +
+    (reportError ? "Report analytics are currently unavailable. " : `${monthlyReports.length} reports have been submitted this month. `) +
+    (taskError ? "Task analytics are currently unavailable." : `${tasks.length} total tasks are recorded.`);
+}
+
 async function loadWorkspace() {
   const { data: memberRows, error: memberError } = await supabase
     .from("committee_portal_members")
@@ -504,7 +1024,9 @@ async function loadWorkspace() {
   $("teamCount").textContent = teams.length;
 
   renderMembers();
-  renderTeams();
+renderTeams();
+
+await loadOverviewAnalytics();
 
   const primaryTeam = teams.find(
     team => team.id === currentMember.primary_team_id
