@@ -939,46 +939,7 @@ function escapeHTML(value = "") {
 function showMessage(id, message) {
   $(id).textContent = message;
 }
-// Remember the user's sidebar preference
-const sidebarPinButton = $("sidebarPinButton");
 
-function updateSidebarPinMode(fixed) {
-  document.body.classList.toggle("sidebar-fixed", fixed);
-
-  sidebarPinButton.setAttribute("aria-pressed", String(fixed));
-  sidebarPinButton.textContent = fixed
-    ? "📌 Sidebar pinned · Unpin"
-    : "📌 Pin sidebar";
-
-  sidebarPinButton.title = fixed
-    ? "Click to allow the sidebar to scroll normally"
-    : "Click to keep the sidebar visible while scrolling";
-}
-
-let sidebarFixed = false;
-
-try {
-  sidebarFixed = localStorage.getItem("learnloopCommitteeSidebarFixed") === "true";
-} catch (error) {
-  console.warn("Sidebar preference could not be loaded:", error);
-}
-
-updateSidebarPinMode(sidebarFixed);
-
-sidebarPinButton.addEventListener("click", () => {
-  sidebarFixed = !document.body.classList.contains("sidebar-fixed");
-
-  updateSidebarPinMode(sidebarFixed);
-
-  try {
-    localStorage.setItem(
-      "learnloopCommitteeSidebarFixed",
-      String(sidebarFixed)
-    );
-  } catch (error) {
-    console.warn("Sidebar preference could not be saved:", error);
-  }
-});
 async function initialize() {
   const { data } = await supabase.auth.getSession();
   session = data.session;
