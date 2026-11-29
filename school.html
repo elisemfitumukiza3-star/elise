@@ -2068,7 +2068,58 @@ body {
   border: 0;
   cursor: pointer;
 }
- 
+.student-question-card {
+  background: #f7f9fc;
+  border: 1px solid #e1e7f0;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.student-question-step[hidden],
+.student-question-actions button[hidden],
+.student-question-card [hidden] {
+  display: none !important;
+}
+
+.student-question-track {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.student-question-track span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg,#4569a8,#35b8e8);
+  transition: width .25s;
+}
+
+.student-question-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 22px;
+  gap: 12px;
+}
+
+.student-chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 20px 0;
+}
+
+.student-question-step {
+  grid-column: 1 / -1;
+}
+
+@media(max-width:700px) {
+  .student-chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+  
 </style>
 </head>
 <body>
@@ -2425,7 +2476,22 @@ body {
     <div class="metric"><div><strong id="studentPending">0</strong><small>Pending students</small></div></div>
     <div class="metric"><div><strong id="studentClasses">0</strong><small>Classes represented</small></div></div>
   </div>
+<div class="student-chart-grid">
+  <div class="panel">
+    <h2>Students by Class</h2>
+    <div id="studentClassBars"></div>
+  </div>
 
+  <div class="panel">
+    <h2>Enrollment Status</h2>
+    <div class="student-pie-layout">
+      <div id="studentStatusPie">
+        <span id="studentPieTotal">0</span>
+      </div>
+      <div id="studentStatusLegend"></div>
+    </div>
+  </div>
+</div>
   <div class="panel">
     <div class="panel-head">
       <h2>Direct Student Registration</h2>
@@ -2471,6 +2537,11 @@ body {
         <label>Guardian name</label>
         <input id="studentGuardian">
       </div>
+      <div class="profile-field">
+  <label>Guardian relationship</label>
+  <input id="studentGuardianRelationship"
+         placeholder="e.g. Parent">
+</div>
       <div class="profile-field">
         <label>Guardian phone</label>
         <input id="studentGuardianPhone" type="tel">
