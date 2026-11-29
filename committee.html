@@ -865,6 +865,9 @@ document.querySelectorAll("[data-section]").forEach(button => {
     button.classList.add("active");
 
     $("pageTitle").textContent = button.textContent.trim();
+    if (button.dataset.section === "duties") {
+  loadMyDuties();
+}
   });
 });
 
