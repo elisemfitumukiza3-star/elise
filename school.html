@@ -5191,10 +5191,11 @@ if (!firstName || !lastName) {
     button.textContent = "Registering...";
     message.textContent = "Saving the student record...";
 
-    const { error } = await schoolPortalSupabase
-      .from("school_students")
-      .insert(payload);
-
+   const { data, error } = await schoolPortalSupabase
+  .from("school_students")
+  .insert(payload)
+  .select("admission_number")
+  .single();
     button.disabled = false;
     button.textContent = "＋ Register Student";
 
@@ -5211,8 +5212,8 @@ if (!firstName || !lastName) {
       new Date().toISOString().slice(0, 10);
 
     message.textContent =
-      "Student successfully registered in your school's directory.";
-
+  `Congratulations! Student registered successfully. Admission number: ${data.admission_number}`;
+    
     await loadStudentsWorkspace();
     await loadSchoolAnalytics();
   });
