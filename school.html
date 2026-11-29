@@ -5026,15 +5026,25 @@ document.getElementById("menuButton")
   ?.addEventListener("click", () => {
     sidebar.classList.toggle("open");
   });
+
 let schoolStudentClasses = [];
 
 function studentText(value) {
-  return escapeClassText(value || "");
+  return escapeClassText(value ?? "");
+}
+
+function studentMessage(text) {
+  const el = document.getElementById("studentDirectoryMessage");
+  if (el) el.textContent = text;
+}
+
+function studentClassName(id) {
+  return schoolStudentClasses.find(c => c.id === id)?.class_name || "Unassigned";
 }
 
 function renderStudentCharts(students, classes) {
-  const statusNames = ["active", "pending", "inactive", "transferred", "graduated"];
-  const statusColors = {
+  const statuses = ["active", "pending", "inactive", "transferred", "graduated"];
+  const colors = {
     active: "#35c5a0",
     pending: "#f2bd48",
     inactive: "#8292a8",
@@ -5043,60 +5053,61 @@ function renderStudentCharts(students, classes) {
   };
 
   const total = students.length;
-  const active = students.filter(s => s.enrollment_status === "active").length;
-  const pending = students.filter(s => s.enrollment_status === "pending").length;
-  const represented = new Set(students.filter(s => s.class_id).map(s => s.class_id)).size;
-
   document.getElementById("studentTotal").textContent = total;
-  document.getElementById("studentActive").textContent = active;
-  document.getElementById("studentPending").textContent = pending;
-  document.getElementById("studentClasses").textContent = represented;
+  document.getElementById("studentActive").textContent =
+    students.filter(s => s.enrollment_status === "active").length;
+  document.getElementById("studentPending").textContent =
+    students.filter(s => s.enrollment_status === "pending").length;
+  document.getElementById("studentClasses").textContent =
+    new Set(students.filter(s => s.class_id).map(s => s.class_id)).size;
   document.getElementById("studentPieTotal").textContent = total;
 
-  const classCounts = classes.map(item => ({
-    name: item.class_name,
-    count: students.filter(s => s.class_id === item.id).length
+  const classCounts = classes.map(c => ({
+    name: c.class_name,
+    count: students.filter(s => s.class_id === c.id).length
   }));
 
   const unassigned = students.filter(s => !s.class_id).length;
-  if (unassigned) classCounts.push({name: "Unassigned", count: unassigned});
+  if (unassigned) classCounts.push({ name: "Unassigned", count: unassigned });
 
-  const maxCount = Math.max(1, ...classCounts.map(item => item.count));
+  const max = Math.max(1, ...classCounts.map(c => c.count));
+
   document.getElementById("studentClassBars").innerHTML =
     classCounts.length
-      ? classCounts.map(item => `
-          <div class="student-bar-row">
-            <span>${studentText(item.name)}</span>
-            <div class="student-bar-track">
-              <span style="width:${(item.count / maxCount) * 100}%"></span>
-            </div>
-            <strong>${item.count}</strong>
+      ? classCounts.map(c => `
+        <div class="student-bar-row">
+          <span>${studentText(c.name)}</span>
+          <div class="student-bar-track">
+            <span style="width:${c.count / max * 100}%"></span>
           </div>
-        `).join("")
-      : '<p>No classes have been created yet.</p>';
+          <strong>${c.count}</strong>
+        </div>
+      `).join("")
+      : "<p>No classes created yet.</p>";
 
-  const counts = statusNames.map(status => ({
-    status,
-    count: students.filter(s => s.enrollment_status === status).length
-  }));
+  let position = 0;
+  const segments = statuses
+    .map(status => ({
+      status,
+      count: students.filter(s => s.enrollment_status === status).length
+    }))
+    .filter(item => item.count)
+    .map(item => {
+      const start = position;
+      position += item.count / Math.max(1, total) * 100;
+      return `${colors[item.status]} ${start}% ${position}%`;
+    });
 
-  let current = 0;
-  const segments = counts.filter(item => item.count > 0).map(item => {
-    const start = current;
-    current += (item.count / Math.max(1, total)) * 100;
-    return `${statusColors[item.status]} ${start}% ${current}%`;
-  });
-
-  const pie = document.getElementById("studentStatusPie");
-  pie.style.background = total
-    ? `conic-gradient(${segments.join(", ")})`
-    : "#263b57";
+  document.getElementById("studentStatusPie").style.background =
+    total ? `conic-gradient(${segments.join(",")})` : "#263b57";
 
   document.getElementById("studentStatusLegend").innerHTML =
-    counts.map(item => `
+    statuses.map(status => `
       <div>
-        <i style="background:${statusColors[item.status]}"></i>
-        <span>${item.status.charAt(0).toUpperCase() + item.status.slice(1)}: ${item.count}</span>
+        <i style="background:${colors[status]}"></i>
+        <span>${status}: ${
+          students.filter(s => s.enrollment_status === status).length
+        }</span>
       </div>
     `).join("");
 }
@@ -5108,52 +5119,658 @@ function renderStudentDirectory() {
 
   const filtered = schoolStudentsCache.filter(student => {
     const name = `${student.first_name} ${student.last_name}`.toLowerCase();
-    const matchesText =
+    const matches =
       name.includes(query) ||
       String(student.admission_number || "").toLowerCase().includes(query);
 
-    return matchesText &&
+    return matches &&
       (status === "all" || student.enrollment_status === status) &&
       (classId === "all" || student.class_id === classId);
   });
 
-  const classNames = Object.fromEntries(
-    schoolStudentClasses.map(item => [item.id, item.class_name])
-  );
-
   document.getElementById("studentDirectoryCount").textContent =
-    `${filtered.length} ${filtered.length === 1 ? "student" : "students"}`;
+    `${filtered.length} students`;
 
   document.getElementById("studentDirectoryRows").innerHTML =
     filtered.map(student => `
       <tr>
         <td>${studentText(student.admission_number)}</td>
         <td><strong>${studentText(student.first_name)} ${studentText(student.last_name)}</strong></td>
-        <td>${studentText(classNames[student.class_id] || "Unassigned")}</td>
+        <td>${studentText(studentClassName(student.class_id))}</td>
         <td>${studentText(student.guardian_name || "—")}</td>
         <td>${studentText(student.guardian_phone || "—")}</td>
-        <td><span class="student-status ${studentText(student.enrollment_status)}">${studentText(student.enrollment_status)}</span></td>
+        <td>${studentText(student.enrollment_status)}</td>
         <td>${studentText(student.admission_date || "—")}</td>
+        <td>
+          <button type="button" data-student-profile="${student.id}">Open</button>
+        </td>
       </tr>
     `).join("");
 
   document.getElementById("studentDirectoryMessage").textContent =
     filtered.length
-      ? `${filtered.length} student record(s) displayed.`
-      : "No students match these search and filter settings.";
+      ? `${filtered.length} student records displayed.`
+      : "No students match these filters.";
 }
 
+/* STUDENT MANAGEMENT PANEL */
+function createStudentManagementPanel() {
+  if (document.getElementById("studentManagementPanel")) return;
+
+  const directory = document.getElementById("studentsWorkspace")
+    .querySelector("#studentDirectoryRows")
+    .closest(".panel");
+
+  const panel = document.createElement("div");
+  panel.id = "studentManagementPanel";
+  panel.className = "panel";
+  panel.style.marginTop = "18px";
+
+  panel.innerHTML = `
+    <div class="panel-head">
+      <div>
+        <h2>Student Management Centre</h2>
+        <p>Open a student record to manage their school information.</p>
+      </div>
+      <button type="button" id="closeStudentProfile">Close</button>
+    </div>
+
+    <div id="studentProfileContent">
+      <p class="workspace-message">Select a student from the directory to open their profile.</p>
+    </div>
+  `;
+
+  directory.after(panel);
+
+  document.getElementById("closeStudentProfile").addEventListener("click", () => {
+    document.getElementById("studentProfileContent").innerHTML =
+      '<p class="workspace-message">Select a student from the directory to open their profile.</p>';
+  });
+}
+
+async function openStudentProfile(studentId) {
+  const student = schoolStudentsCache.find(s => s.id === studentId);
+  if (!student) return;
+
+  const panel = document.getElementById("studentManagementPanel");
+  const content = document.getElementById("studentProfileContent");
+
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  content.innerHTML = `
+    <h2>${studentText(student.first_name)} ${studentText(student.last_name)}</h2>
+    <p>Admission number: <strong>${studentText(student.admission_number)}</strong></p>
+
+    <div class="profile-fields">
+      <div class="profile-field">
+        <label>First name</label>
+        <input id="editStudentFirst" value="${studentText(student.first_name)}">
+      </div>
+      <div class="profile-field">
+        <label>Last name</label>
+        <input id="editStudentLast" value="${studentText(student.last_name)}">
+      </div>
+      <div class="profile-field">
+        <label>Gender</label>
+        <select id="editStudentGender">
+          <option value="">Not specified</option>
+          <option ${student.gender === "Female" ? "selected" : ""}>Female</option>
+          <option ${student.gender === "Male" ? "selected" : ""}>Male</option>
+          <option ${student.gender === "Other" ? "selected" : ""}>Other</option>
+        </select>
+      </div>
+      <div class="profile-field">
+        <label>Date of birth</label>
+        <input id="editStudentDOB" type="date" value="${studentText(student.date_of_birth)}">
+      </div>
+      <div class="profile-field">
+        <label>Class</label>
+        <select id="editStudentClass">
+          <option value="">Unassigned</option>
+          ${schoolStudentClasses.map(c => `
+            <option value="${c.id}" ${student.class_id === c.id ? "selected" : ""}>
+              ${studentText(c.class_name)}
+            </option>
+          `).join("")}
+        </select>
+      </div>
+      <div class="profile-field">
+        <label>Academic year</label>
+        <input id="editStudentYear" value="${studentText(student.academic_year)}">
+      </div>
+      <div class="profile-field">
+        <label>Student phone</label>
+        <input id="editStudentPhone" value="${studentText(student.student_phone)}">
+      </div>
+      <div class="profile-field">
+        <label>Student email</label>
+        <input id="editStudentEmail" type="email" value="${studentText(student.student_email)}">
+      </div>
+      <div class="profile-field">
+        <label>Guardian name</label>
+        <input id="editStudentGuardian" value="${studentText(student.guardian_name)}">
+      </div>
+      <div class="profile-field">
+        <label>Guardian relationship</label>
+        <input id="editStudentRelationship" value="${studentText(student.guardian_relationship)}">
+      </div>
+      <div class="profile-field">
+        <label>Guardian phone</label>
+        <input id="editStudentGuardianPhone" value="${studentText(student.guardian_phone)}">
+      </div>
+      <div class="profile-field">
+        <label>Guardian email</label>
+        <input id="editStudentGuardianEmail" type="email" value="${studentText(student.guardian_email)}">
+      </div>
+      <div class="profile-field">
+        <label>Home address</label>
+        <input id="editStudentAddress" value="${studentText(student.address)}">
+      </div>
+      <div class="profile-field">
+        <label>Enrollment status</label>
+        <select id="editStudentStatus">
+          ${["active", "pending", "inactive", "transferred", "graduated"].map(s =>
+            `<option value="${s}" ${student.enrollment_status === s ? "selected" : ""}>${s}</option>`
+          ).join("")}
+        </select>
+      </div>
+    </div>
+
+    <div class="profile-actions">
+      <button class="primary-btn" id="saveStudentProfile">Save Student Details</button>
+      <button class="primary-btn" id="studentAttendanceButton">Attendance</button>
+      <button class="primary-btn" id="studentAcademicButton">Academic Records</button>
+      <button class="primary-btn" id="studentFeesButton">Fees</button>
+      <button class="primary-btn" id="studentDocumentsButton">Documents</button>
+      <button class="primary-btn" id="studentDeleteButton" style="background:#a52a2a">Delete Student</button>
+    </div>
+
+    <div id="studentExtraWorkspace" style="margin-top:22px"></div>
+    <p id="studentProfileMessage" class="workspace-message"></p>
+  `;
+
+  document.getElementById("saveStudentProfile").onclick = async () => {
+    const payload = {
+      first_name: document.getElementById("editStudentFirst").value.trim(),
+      last_name: document.getElementById("editStudentLast").value.trim(),
+      gender: document.getElementById("editStudentGender").value || null,
+      date_of_birth: document.getElementById("editStudentDOB").value || null,
+      class_id: document.getElementById("editStudentClass").value || null,
+      academic_year: document.getElementById("editStudentYear").value.trim() || null,
+      student_phone: document.getElementById("editStudentPhone").value.trim() || null,
+      student_email: document.getElementById("editStudentEmail").value.trim() || null,
+      guardian_name: document.getElementById("editStudentGuardian").value.trim() || null,
+      guardian_relationship: document.getElementById("editStudentRelationship").value.trim() || null,
+      guardian_phone: document.getElementById("editStudentGuardianPhone").value.trim() || null,
+      guardian_email: document.getElementById("editStudentGuardianEmail").value.trim() || null,
+      address: document.getElementById("editStudentAddress").value.trim() || null,
+      enrollment_status: document.getElementById("editStudentStatus").value
+    };
+
+    if (!payload.first_name || !payload.last_name) {
+      alert("First and last name are required.");
+      return;
+    }
+
+    const { error } = await schoolPortalSupabase
+      .from("school_students")
+      .update(payload)
+      .eq("id", student.id)
+      .eq("school_id", schoolPortalRecord.id);
+
+    if (error) {
+      document.getElementById("studentProfileMessage").textContent =
+        "Could not save changes: " + error.message;
+      return;
+    }
+
+    document.getElementById("studentProfileMessage").textContent =
+      "Student profile updated successfully.";
+
+    await loadStudentsWorkspace();
+    await openStudentProfile(student.id);
+  };
+
+  document.getElementById("studentDeleteButton").onclick = async () => {
+    if (!confirm("Delete this student record? This cannot be undone.")) return;
+
+    const { error } = await schoolPortalSupabase
+      .from("school_students")
+      .delete()
+      .eq("id", student.id)
+      .eq("school_id", schoolPortalRecord.id);
+
+    if (error) {
+      document.getElementById("studentProfileMessage").textContent =
+        "Could not delete student: " + error.message;
+      return;
+    }
+
+    document.getElementById("studentProfileContent").innerHTML =
+      '<p class="workspace-message">Student record deleted.</p>';
+
+    await loadStudentsWorkspace();
+    await loadSchoolAnalytics();
+  };
+
+  document.getElementById("studentAttendanceButton").onclick =
+    () => renderStudentAttendance(student);
+
+  document.getElementById("studentAcademicButton").onclick =
+    () => renderStudentAcademics(student);
+
+  document.getElementById("studentFeesButton").onclick =
+    () => renderStudentFees(student);
+
+  document.getElementById("studentDocumentsButton").onclick =
+    () => renderStudentDocuments(student);
+}
+
+/* ATTENDANCE */
+function renderStudentAttendance(student) {
+  const area = document.getElementById("studentExtraWorkspace");
+
+  area.innerHTML = `
+    <h3>Attendance Register</h3>
+    <form id="studentAttendanceForm" class="profile-fields">
+      <div class="profile-field">
+        <label>Date</label>
+        <input type="date" id="attendanceDate" value="${new Date().toISOString().slice(0, 10)}" required>
+      </div>
+      <div class="profile-field">
+        <label>Attendance status</label>
+        <select id="attendanceStatus">
+          <option value="present">Present</option>
+          <option value="absent">Absent</option>
+          <option value="late">Late</option>
+          <option value="excused">Excused</option>
+        </select>
+      </div>
+      <div class="profile-field">
+        <label>Notes</label>
+        <input id="attendanceNotes" placeholder="Optional note">
+      </div>
+      <div class="profile-field">
+        <button class="primary-btn">Save Attendance</button>
+      </div>
+    </form>
+    <div id="attendanceHistory"></div>
+  `;
+
+  document.getElementById("studentAttendanceForm").onsubmit = async event => {
+    event.preventDefault();
+
+    const { error } = await schoolPortalSupabase
+      .from("school_student_attendance")
+      .insert({
+        school_id: schoolPortalRecord.id,
+        student_id: student.id,
+        attendance_date: document.getElementById("attendanceDate").value,
+        status: document.getElementById("attendanceStatus").value,
+        notes: document.getElementById("attendanceNotes").value.trim() || null,
+        recorded_by: schoolPortalUser?.id || null
+      });
+
+    if (error) {
+      alert("Attendance could not be saved: " + error.message);
+      return;
+    }
+
+    alert("Attendance saved successfully.");
+    renderStudentAttendance(student);
+  };
+
+  schoolPortalSupabase
+    .from("school_student_attendance")
+    .select("*")
+    .eq("school_id", schoolPortalRecord.id)
+    .eq("student_id", student.id)
+    .order("attendance_date", { ascending: false })
+    .then(({ data, error }) => {
+      const history = document.getElementById("attendanceHistory");
+      if (!history) return;
+
+      history.innerHTML = error
+        ? `<p>${studentText(error.message)}</p>`
+        : `<h4>Attendance History</h4>
+          <div style="overflow-x:auto">
+            <table style="width:100%;text-align:left">
+              <thead><tr><th>Date</th><th>Status</th><th>Notes</th></tr></thead>
+              <tbody>${(data || []).map(r => `
+                <tr>
+                  <td>${studentText(r.attendance_date)}</td>
+                  <td>${studentText(r.status)}</td>
+                  <td>${studentText(r.notes || "—")}</td>
+                </tr>
+              `).join("")}</tbody>
+            </table>
+          </div>`;
+    });
+}
+
+/* ACADEMIC RECORDS */
+function renderStudentAcademics(student) {
+  const area = document.getElementById("studentExtraWorkspace");
+
+  area.innerHTML = `
+    <h3>Academic Records</h3>
+    <form id="studentAcademicForm" class="profile-fields">
+      <div class="profile-field">
+        <label>Subject</label>
+        <input id="academicSubject" required>
+      </div>
+      <div class="profile-field">
+        <label>Term</label>
+        <input id="academicTerm" placeholder="Term 1">
+      </div>
+      <div class="profile-field">
+        <label>Assessment</label>
+        <input id="academicAssessment" placeholder="Mid-term examination">
+      </div>
+      <div class="profile-field">
+        <label>Marks obtained</label>
+        <input id="academicMarks" type="number" min="0" step="0.01" required>
+      </div>
+      <div class="profile-field">
+        <label>Maximum marks</label>
+        <input id="academicMaximum" type="number" min="1" value="100" required>
+      </div>
+      <div class="profile-field">
+        <label>Remarks</label>
+        <input id="academicRemarks">
+      </div>
+      <div class="profile-field">
+        <button class="primary-btn">Save Academic Record</button>
+      </div>
+    </form>
+    <div id="academicHistory"></div>
+  `;
+
+  document.getElementById("studentAcademicForm").onsubmit = async event => {
+    event.preventDefault();
+
+    const marks = Number(document.getElementById("academicMarks").value);
+    const maximum = Number(document.getElementById("academicMaximum").value);
+
+    if (maximum <= 0 || marks < 0 || marks > maximum) {
+      alert("Enter valid marks within the maximum score.");
+      return;
+    }
+
+    const { error } = await schoolPortalSupabase
+      .from("school_student_academic_records")
+      .insert({
+        school_id: schoolPortalRecord.id,
+        student_id: student.id,
+        subject: document.getElementById("academicSubject").value.trim(),
+        academic_year: student.academic_year || null,
+        term: document.getElementById("academicTerm").value.trim() || null,
+        assessment_name: document.getElementById("academicAssessment").value.trim() || null,
+        marks_obtained: marks,
+        max_marks: maximum,
+        grade: null,
+        remarks: document.getElementById("academicRemarks").value.trim() || null
+      });
+
+    if (error) {
+      alert("Academic record could not be saved: " + error.message);
+      return;
+    }
+
+    alert("Academic record saved.");
+    renderStudentAcademics(student);
+  };
+
+  schoolPortalSupabase
+    .from("school_student_academic_records")
+    .select("*")
+    .eq("school_id", schoolPortalRecord.id)
+    .eq("student_id", student.id)
+    .order("created_at", { ascending: false })
+    .then(({ data, error }) => {
+      const history = document.getElementById("academicHistory");
+      if (!history) return;
+
+      history.innerHTML = error
+        ? `<p>${studentText(error.message)}</p>`
+        : `<h4>Academic History</h4>
+          <div style="overflow-x:auto">
+            <table style="width:100%;text-align:left">
+              <thead><tr><th>Subject</th><th>Term</th><th>Assessment</th><th>Score</th><th>Remarks</th></tr></thead>
+              <tbody>${(data || []).map(r => `
+                <tr>
+                  <td>${studentText(r.subject)}</td>
+                  <td>${studentText(r.term || "—")}</td>
+                  <td>${studentText(r.assessment_name || "—")}</td>
+                  <td>${studentText(r.marks_obtained)} / ${studentText(r.max_marks)}</td>
+                  <td>${studentText(r.remarks || "—")}</td>
+                </tr>
+              `).join("")}</tbody>
+            </table>
+          </div>`;
+    });
+}
+
+/* FEES */
+function renderStudentFees(student) {
+  const area = document.getElementById("studentExtraWorkspace");
+
+  area.innerHTML = `
+    <h3>Student Fees & Payments</h3>
+    <form id="studentFeeForm" class="profile-fields">
+      <div class="profile-field">
+        <label>Fee description</label>
+        <input id="feeDescription" placeholder="Tuition, transport..." required>
+      </div>
+      <div class="profile-field">
+        <label>Amount due</label>
+        <input id="feeDue" type="number" min="0" step="0.01" required>
+      </div>
+      <div class="profile-field">
+        <label>Amount paid</label>
+        <input id="feePaid" type="number" min="0" step="0.01" value="0" required>
+      </div>
+      <div class="profile-field">
+        <label>Due date</label>
+        <input id="feeDueDate" type="date">
+      </div>
+      <div class="profile-field">
+        <label>Notes</label>
+        <input id="feeNotes">
+      </div>
+      <div class="profile-field">
+        <button class="primary-btn">Save Fee Record</button>
+      </div>
+    </form>
+    <div id="feeHistory"></div>
+  `;
+
+  document.getElementById("studentFeeForm").onsubmit = async event => {
+    event.preventDefault();
+
+    const due = Number(document.getElementById("feeDue").value);
+    const paid = Number(document.getElementById("feePaid").value);
+
+    if (due < 0 || paid < 0 || paid > due) {
+      alert("The amount paid must be between zero and the amount due.");
+      return;
+    }
+
+    const { error } = await schoolPortalSupabase
+      .from("school_student_fees")
+      .insert({
+        school_id: schoolPortalRecord.id,
+        student_id: student.id,
+        fee_type: document.getElementById("feeDescription").value.trim(),
+        amount_due: due,
+        amount_paid: paid,
+        due_date: document.getElementById("feeDueDate").value || null,
+        status: paid >= due ? "paid" : paid > 0 ? "partial" : "unpaid",
+        notes: document.getElementById("feeNotes").value.trim() || null
+      });
+
+    if (error) {
+      alert("Fee record could not be saved: " + error.message);
+      return;
+    }
+
+    alert("Fee record saved.");
+    renderStudentFees(student);
+  };
+
+  schoolPortalSupabase
+    .from("school_student_fees")
+    .select("*")
+    .eq("school_id", schoolPortalRecord.id)
+    .eq("student_id", student.id)
+    .order("created_at", { ascending: false })
+    .then(({ data, error }) => {
+      const history = document.getElementById("feeHistory");
+      if (!history) return;
+
+      history.innerHTML = error
+        ? `<p>${studentText(error.message)}</p>`
+        : `<h4>Fee History</h4>
+          <div style="overflow-x:auto">
+            <table style="width:100%;text-align:left">
+              <thead><tr><th>Description</th><th>Due</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+              <tbody>${(data || []).map(r => `
+                <tr>
+                  <td>${studentText(r.fee_type)}</td>
+                  <td>${studentText(r.amount_due)}</td>
+                  <td>${studentText(r.amount_paid)}</td>
+                  <td>${Number(r.amount_due || 0) - Number(r.amount_paid || 0)}</td>
+                  <td>${studentText(r.status)}</td>
+                </tr>
+              `).join("")}</tbody>
+            </table>
+          </div>`;
+    });
+}
+
+/* STUDENT DOCUMENTS */
+function renderStudentDocuments(student) {
+  const area = document.getElementById("studentExtraWorkspace");
+
+  area.innerHTML = `
+    <h3>Student Documents</h3>
+    <form id="studentDocumentForm" class="profile-fields">
+      <div class="profile-field">
+        <label>Document name</label>
+        <input id="studentDocumentName" required>
+      </div>
+      <div class="profile-field">
+        <label>Document type</label>
+        <select id="studentDocumentType">
+          <option value="identity">Identity document</option>
+          <option value="report">Report</option>
+          <option value="transfer">Transfer document</option>
+          <option value="medical">Medical document</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="profile-field">
+        <label>Select file</label>
+        <input id="studentDocumentFile" type="file" required>
+      </div>
+      <div class="profile-field">
+        <button class="primary-btn">Upload Document</button>
+      </div>
+    </form>
+    <div id="studentDocumentHistory"></div>
+  `;
+
+  document.getElementById("studentDocumentForm").onsubmit = async event => {
+    event.preventDefault();
+
+    const file = document.getElementById("studentDocumentFile").files[0];
+    if (!file) return;
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = `school-student-documents/${schoolPortalRecord.id}/${student.id}/${Date.now()}-${safeName}`;
+
+    const { error: uploadError } = await schoolPortalSupabase.storage
+      .from("learning-files")
+      .upload(path, file, { upsert: false });
+
+    if (uploadError) {
+      alert("Document upload failed: " + uploadError.message);
+      return;
+    }
+
+    const { error } = await schoolPortalSupabase
+      .from("school_student_documents")
+      .insert({
+        school_id: schoolPortalRecord.id,
+        student_id: student.id,
+        document_name: document.getElementById("studentDocumentName").value.trim(),
+        file_path: path,
+        document_type: document.getElementById("studentDocumentType").value,
+        uploaded_by: schoolPortalUser?.id || null
+      });
+
+    if (error) {
+      alert("File uploaded, but its document record could not be saved: " + error.message);
+      return;
+    }
+
+    alert("Student document uploaded successfully.");
+    renderStudentDocuments(student);
+  };
+
+  schoolPortalSupabase
+    .from("school_student_documents")
+    .select("*")
+    .eq("school_id", schoolPortalRecord.id)
+    .eq("student_id", student.id)
+    .order("created_at", { ascending: false })
+    .then(({ data, error }) => {
+      const history = document.getElementById("studentDocumentHistory");
+      if (!history) return;
+
+      history.innerHTML = error
+        ? `<p>${studentText(error.message)}</p>`
+        : `<h4>Uploaded Documents</h4>
+          ${(data || []).map(r => `
+            <div class="workspace-message">
+              <strong>${studentText(r.document_name)}</strong>
+              · ${studentText(r.document_type)}
+              <button type="button" data-student-file="${studentText(r.file_path)}">
+                Open document
+              </button>
+            </div>
+          `).join("")}`;
+    });
+}
+
+/* DOCUMENT OPENING */
+document.addEventListener("click", async event => {
+  const fileButton = event.target.closest("[data-student-file]");
+  if (!fileButton) return;
+
+  const { data, error } = await schoolPortalSupabase.storage
+    .from("learning-files")
+    .createSignedUrl(fileButton.dataset.studentFile, 300);
+
+  if (error) {
+    alert("Could not open document: " + error.message);
+    return;
+  }
+
+  window.open(data.signedUrl, "_blank", "noopener");
+});
+
+/* LOAD STUDENTS AND CLASSES */
 async function loadStudentsWorkspace() {
   const message = document.getElementById("studentDirectoryMessage");
 
   if (!schoolPortalSupabase || !schoolPortalRecord?.id ||
       schoolPortalRecord.owner_access) {
-    message.textContent =
-      "A real approved school account is required to load and register students.";
+    message.textContent = "Connect an approved school account to manage students.";
     return;
   }
 
-  message.textContent = "Loading your school's student records...";
+  message.textContent = "Loading student records...";
 
   const [classesResult, studentsResult] = await Promise.all([
     schoolPortalSupabase
@@ -5161,11 +5778,12 @@ async function loadStudentsWorkspace() {
       .select("id,class_name,academic_year")
       .eq("school_id", schoolPortalRecord.id)
       .order("class_name"),
+
     schoolPortalSupabase
       .from("school_students")
       .select("id,admission_number,first_name,last_name,gender,date_of_birth,student_email,student_phone,address,guardian_name,guardian_relationship,guardian_phone,guardian_email,class_id,academic_year,admission_date,enrollment_status")
       .eq("school_id", schoolPortalRecord.id)
-      .order("created_at", {ascending: false})
+      .order("created_at", { ascending: false })
   ]);
 
   if (classesResult.error) {
@@ -5181,38 +5799,31 @@ async function loadStudentsWorkspace() {
   schoolStudentClasses = classesResult.data || [];
   schoolStudentsCache = studentsResult.data || [];
 
-  const classOptions = schoolStudentClasses.map(item =>
-    `<option value="${item.id}">${studentText(item.class_name)}</option>`
+  const options = schoolStudentClasses.map(c =>
+    `<option value="${c.id}">${studentText(c.class_name)}</option>`
   ).join("");
 
   document.getElementById("studentClass").innerHTML =
-    '<option value="">Select class (optional)</option>' + classOptions;
+    '<option value="">Select class (optional)</option>' + options;
 
   document.getElementById("studentClassFilter").innerHTML =
-    '<option value="all">All classes</option>' + classOptions;
+    '<option value="all">All classes</option>' + options;
 
   renderStudentCharts(schoolStudentsCache, schoolStudentClasses);
   renderStudentDirectory();
+  createStudentManagementPanel();
 }
 
-
-
+/* GUIDED REGISTRATION */
 const studentForm = document.getElementById("studentRegistrationForm");
-
-const studentSteps = [
-  ...studentForm.querySelectorAll(":scope > .profile-field")
-];
-
-const studentActions = studentForm.querySelector(
-  ':scope > div[style*="grid-column"]'
-);
+const studentSteps = [...studentForm.querySelectorAll(":scope > .profile-field")];
+const studentActions = studentForm.querySelector(':scope > div[style*="grid-column"]');
 
 let studentQuestionIndex = 0;
 
 const studentNavigation = document.createElement("div");
 studentNavigation.className = "student-question-card";
 studentNavigation.style.gridColumn = "1 / -1";
-
 studentNavigation.innerHTML = `
   <div class="student-question-progress">
     <div class="student-question-progress-top">
@@ -5249,133 +5860,279 @@ function renderStudentQuestion() {
     studentQuestionIndex === 0;
 
   const last = studentQuestionIndex === total - 1;
-
   document.getElementById("studentNextQuestion").hidden = last;
   studentActions.hidden = !last;
 }
 
-document.getElementById("studentNextQuestion")
-  .addEventListener("click", () => {
-    const field = studentSteps[studentQuestionIndex]
-      .querySelector("input, select, textarea");
+document.getElementById("studentNextQuestion").addEventListener("click", () => {
+  const field = studentSteps[studentQuestionIndex]
+    .querySelector("input, select, textarea");
 
-    if (field && !field.reportValidity()) return;
+  if (field && !field.reportValidity()) return;
 
-    if (studentQuestionIndex < studentSteps.length - 1) {
-      studentQuestionIndex++;
-      renderStudentQuestion();
-    }
-  });
+  if (studentQuestionIndex < studentSteps.length - 1) {
+    studentQuestionIndex++;
+    renderStudentQuestion();
+  }
+});
 
-document.getElementById("studentPreviousQuestion")
-  .addEventListener("click", () => {
-    if (studentQuestionIndex > 0) {
-      studentQuestionIndex--;
-      renderStudentQuestion();
-    }
-  });
+document.getElementById("studentPreviousQuestion").addEventListener("click", () => {
+  if (studentQuestionIndex > 0) {
+    studentQuestionIndex--;
+    renderStudentQuestion();
+  }
+});
 
 renderStudentQuestion();
 
-document.getElementById("studentRegistrationForm")
-  ?.addEventListener("submit", async event => {
-    event.preventDefault();
+/* REGISTER STUDENT — CORRECT FIELD IDS */
+studentForm.addEventListener("submit", async event => {
+  event.preventDefault();
 
-    const message = document.getElementById("studentFormMessage");
-    const button = document.getElementById("registerStudentButton");
-  
-    const firstName =
-      document.getElementById("studentFirstName").value.trim();
-    const lastName =
-      document.getElementById("studentLastName").value.trim();
-if (!firstName || !lastName) {
-      message.textContent =
-        "First name and last name are required.";
-      return;
-    }
+  const message = document.getElementById("studentFormMessage");
+  const button = document.getElementById("registerStudentButton");
 
-    const selectedClass = schoolStudentClasses.find(item =>
-      item.id === document.getElementById("studentClass").value
-    );
+  if (!schoolPortalSupabase || !schoolPortalRecord?.id ||
+      schoolPortalRecord.owner_access) {
+    message.textContent = "An approved school account is required.";
+    return;
+  }
 
-    const payload = {
-      school_id: schoolPortalRecord.id,
-      first_name: firstName,
-      last_name: lastName,
-      gender: document.getElementById("studentGender").value || null,
-      date_of_birth: document.getElementById("studentDateOfBirth").value || null,
-      class_id: selectedClass?.id || null,
-      academic_year:
-        document.getElementById("studentAcademicYear").value.trim() ||
-        selectedClass?.academic_year ||
-        null,
-      admission_date:
-        document.getElementById("studentAdmissionDate").value ||
-        new Date().toISOString().slice(0, 10),
-      enrollment_status:
-        document.getElementById("studentEnrollmentStatus").value,
-      guardian_name:
-        document.getElementById("studentGuardianName").value.trim() || null,
-      guardian_relationship:
-        document.getElementById("studentGuardianRelationship").value.trim() || null,
-      guardian_phone:
-        document.getElementById("studentGuardianPhone").value.trim() || null,
-      guardian_email:
-        document.getElementById("studentGuardianEmail").value.trim() || null,
-      student_phone:
-        document.getElementById("studentPhone").value.trim() || null,
-      student_email:
-        document.getElementById("studentEmail").value.trim() || null,
-      address:
-        document.getElementById("studentAddress").value.trim() || null,
-      created_by: schoolPortalUser?.id || null
-    };
+  const firstName = document.getElementById("studentFirstName").value.trim();
+  const lastName = document.getElementById("studentLastName").value.trim();
 
-    button.disabled = true;
-    button.textContent = "Registering...";
-    message.textContent = "Saving the student record...";
+  if (!firstName || !lastName) {
+    message.textContent = "First name and last name are required.";
+    return;
+  }
 
-   const { data, error } = await schoolPortalSupabase
-  .from("school_students")
-  .insert(payload)
-  .select("admission_number")
-  .single();
-    button.disabled = false;
-    button.textContent = "＋ Register Student";
+  const selectedClass = schoolStudentClasses.find(c =>
+    c.id === document.getElementById("studentClass").value
+  );
 
-    if (error) {
-      message.textContent =
-        error.code === "23505"
-          ? "That admission number is already registered in this school."
-          : "Student registration failed: " + error.message;
-      return;
-    }
+  const payload = {
+    school_id: schoolPortalRecord.id,
+    first_name: firstName,
+    last_name: lastName,
+    gender: document.getElementById("studentGender").value || null,
+    date_of_birth: document.getElementById("studentDOB").value || null,
+    class_id: selectedClass?.id || null,
+    academic_year:
+      document.getElementById("studentYear").value.trim() ||
+      selectedClass?.academic_year || null,
+    admission_date:
+      document.getElementById("studentAdmissionDate").value ||
+      new Date().toISOString().slice(0, 10),
+    enrollment_status: document.getElementById("studentStatus").value,
+    guardian_name: document.getElementById("studentGuardian").value.trim() || null,
+    guardian_relationship:
+      document.getElementById("studentGuardianRelationship").value.trim() || null,
+    guardian_phone:
+      document.getElementById("studentGuardianPhone").value.trim() || null,
+    guardian_email:
+      document.getElementById("studentGuardianEmail").value.trim() || null,
+    student_phone: document.getElementById("studentPhone").value.trim() || null,
+    student_email: document.getElementById("studentEmail").value.trim() || null,
+    address: document.getElementById("studentAddress").value.trim() || null,
+    created_by: schoolPortalUser?.id || null
+  };
 
-    event.target.reset();
-    document.getElementById("studentAdmissionDate").value =
-      new Date().toISOString().slice(0, 10);
+  button.disabled = true;
+  button.textContent = "Registering...";
+  message.textContent = "Saving student record...";
 
-    message.textContent =
-  `Congratulations! Student registered successfully. Admission number: ${data.admission_number}`;
-    
-    await loadStudentsWorkspace();
-    await loadSchoolAnalytics();
+  const { data, error } = await schoolPortalSupabase
+    .from("school_students")
+    .insert(payload)
+    .select("admission_number")
+    .single();
+
+  button.disabled = false;
+  button.textContent = "＋ Register Student";
+
+  if (error) {
+    message.textContent = "Registration failed: " + error.message;
+    return;
+  }
+
+  studentForm.reset();
+  studentQuestionIndex = 0;
+  renderStudentQuestion();
+
+  document.getElementById("studentAdmissionDate").value =
+    new Date().toISOString().slice(0, 10);
+
+  message.textContent =
+    `Congratulations! Student registered successfully. Admission number: ${data.admission_number}`;
+
+  await loadStudentsWorkspace();
+  await loadSchoolAnalytics();
+});
+
+/* DIRECTORY ACTIONS AND FILTERS */
+document.getElementById("studentDirectoryRows").addEventListener("click", event => {
+  const button = event.target.closest("[data-student-profile]");
+  if (button) openStudentProfile(button.dataset.studentProfile);
+});
+
+document.getElementById("studentSearch").addEventListener("input", renderStudentDirectory);
+document.getElementById("studentStatusFilter").addEventListener("change", renderStudentDirectory);
+document.getElementById("studentClassFilter").addEventListener("change", renderStudentDirectory);
+document.getElementById("refreshStudents").addEventListener("click", loadStudentsWorkspace);
+
+/* CSV EXPORT */
+function exportStudentsCSV() {
+  const columns = [
+    "admission_number", "first_name", "last_name", "gender",
+    "date_of_birth", "student_email", "student_phone", "address",
+    "guardian_name", "guardian_relationship", "guardian_phone",
+    "guardian_email", "academic_year", "admission_date", "enrollment_status"
+  ];
+
+  const escapeCSV = value =>
+    `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+  const rows = [
+    columns.join(","),
+    ...schoolStudentsCache.map(student =>
+      columns.map(key => escapeCSV(student[key])).join(",")
+    )
+  ];
+
+  const blob = new Blob([rows.join("\n")], {
+    type: "text/csv;charset=utf-8;"
   });
 
-document.getElementById("studentSearch")
-  ?.addEventListener("input", renderStudentDirectory);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "learnloop-students.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
-document.getElementById("studentStatusFilter")
-  ?.addEventListener("change", renderStudentDirectory);
+/* CSV IMPORT */
+async function importStudentsCSV(file) {
+  const text = await file.text();
+  const lines = text.split(/\r?\n/).filter(line => line.trim());
 
-document.getElementById("studentClassFilter")
-  ?.addEventListener("change", renderStudentDirectory);
+  if (lines.length < 2) {
+    alert("The CSV file has no student records.");
+    return;
+  }
 
-document.getElementById("refreshStudents")
-  ?.addEventListener("click", loadStudentsWorkspace);
+  const headers = lines[0].split(",").map(h =>
+    h.trim().replace(/^"|"$/g, "")
+  );
 
+  const required = ["first_name", "last_name"];
+  if (!required.every(key => headers.includes(key))) {
+    alert("CSV must include first_name and last_name columns.");
+    return;
+  }
+
+  const parseLine = line => {
+    const values = [];
+    let value = "";
+    let quoted = false;
+
+    for (let i = 0; i < line.length; i++) {
+      const char = line[i];
+
+      if (char === '"' && line[i + 1] === '"' && quoted) {
+        value += '"';
+        i++;
+      } else if (char === '"') {
+        quoted = !quoted;
+      } else if (char === "," && !quoted) {
+        values.push(value);
+        value = "";
+      } else {
+        value += char;
+      }
+    }
+
+    values.push(value);
+    return values;
+  };
+
+  const records = lines.slice(1).map(line => {
+    const values = parseLine(line);
+    const record = {};
+
+    headers.forEach((header, index) => {
+      record[header] = values[index] || null;
+    });
+
+    return {
+      school_id: schoolPortalRecord.id,
+      first_name: record.first_name,
+      last_name: record.last_name,
+      gender: record.gender,
+      date_of_birth: record.date_of_birth,
+      student_email: record.student_email,
+      student_phone: record.student_phone,
+      address: record.address,
+      guardian_name: record.guardian_name,
+      guardian_relationship: record.guardian_relationship,
+      guardian_phone: record.guardian_phone,
+      guardian_email: record.guardian_email,
+      academic_year: record.academic_year,
+      admission_date: record.admission_date || new Date().toISOString().slice(0, 10),
+      enrollment_status: record.enrollment_status || "active",
+      created_by: schoolPortalUser?.id || null
+    };
+  }).filter(r => r.first_name && r.last_name);
+
+  if (!records.length) {
+    alert("No valid student rows were found.");
+    return;
+  }
+
+  const { error } = await schoolPortalSupabase
+    .from("school_students")
+    .insert(records);
+
+  if (error) {
+    alert("Import failed: " + error.message);
+    return;
+  }
+
+  alert(`${records.length} student records imported successfully.`);
+  await loadStudentsWorkspace();
+  await loadSchoolAnalytics();
+}
+
+/* ADD IMPORT AND EXPORT CONTROLS */
+const studentTools = document.createElement("div");
+studentTools.className = "profile-actions";
+studentTools.innerHTML = `
+  <button type="button" class="primary-btn" id="exportStudentsCSV">
+    Export Students CSV
+  </button>
+  <label class="primary-btn" style="display:inline-block">
+    Import Students CSV
+    <input type="file" id="importStudentsCSV" accept=".csv,text/csv" hidden>
+  </label>
+`;
+
+document.querySelector("#studentsWorkspace .workspace-heading")
+  .after(studentTools);
+
+document.getElementById("exportStudentsCSV").onclick = exportStudentsCSV;
+
+document.getElementById("importStudentsCSV").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  await importStudentsCSV(file);
+  event.target.value = "";
+};
+
+/* INITIAL DATE */
 document.getElementById("studentAdmissionDate").value =
   new Date().toISOString().slice(0, 10);
+  
 const schoolPageTargets = {
   "Dashboard": "dashboardWorkspace",
   "School Profile": "schoolProfileWorkspace",
