@@ -1995,23 +1995,15 @@ async function loadHostCertificates() {
     return;
   }
 
-  // Remove repeated certificate records from the displayed list.
-  const seenCertificates = new Set();
+  const seen = new Set();
 
   hostCertificates = (data || []).filter(cert => {
-    const number = String(cert.certificate_number || "")
-      .trim()
-      .toUpperCase();
+    const key = String(cert.certificate_number || "").trim().toUpperCase()
+      || String(cert.id);
 
-    // Certificate numbers identify the same issued certificate.
-    // Fall back to the database ID when no number exists.
-    const uniqueKey = number
-      ? "certificate:" + number
-      : "record:" + cert.id;
+    if (seen.has(key)) return false;
 
-    if (seenCertificates.has(uniqueKey)) return false;
-
-    seenCertificates.add(uniqueKey);
+    seen.add(key);
     return true;
   });
 
