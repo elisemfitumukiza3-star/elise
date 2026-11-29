@@ -5197,20 +5197,25 @@ document.getElementById("studentNextQuestion")
     if (studentQuestionIndex < studentSteps.length - 1) {
       studentQuestionIndex++;
       renderStudentQuestion();
+    }
+  });
+
+document.getElementById("studentPreviousQuestion")
+  .addEventListener("click", () => {
+    if (studentQuestionIndex > 0) {
+      studentQuestionIndex--;
+      renderStudentQuestion();
+    }
+  });
+
+renderStudentQuestion();
 
 document.getElementById("studentRegistrationForm")
   ?.addEventListener("submit", async event => {
     event.preventDefault();
 
     const message = document.getElementById("studentFormMessage");
-const button = document.getElementById("registerStudentButton");
-    if (!schoolPortalSupabase || !schoolPortalRecord?.id ||
-        schoolPortalRecord.owner_access) {
-      message.textContent =
-        "A real approved school account is required before students can be registered.";
-      return;
-    }
-
+    const button = document.getElementById("registerStudentButton");
   
     const firstName =
       document.getElementById("studentFirstName").value.trim();
