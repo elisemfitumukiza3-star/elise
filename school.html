@@ -2017,7 +2017,58 @@ body {
 .student-message{padding:12px;background:#20344f;border:1px solid #344c6b;border-radius:8px;color:#b9cbe1;font-size:12px;margin:12px 0}
 @media(max-width:900px){.student-overview{grid-template-columns:repeat(2,1fr)}.student-charts{grid-template-columns:1fr}}
 @media(max-width:600px){.student-form{grid-template-columns:1fr}.student-form .wide{grid-column:auto}.student-pie-layout{justify-content:center}}
-  
+ 
+.student-question-progress {
+  margin: 20px 0;
+}
+.student-question-progress-top {
+  display: flex;
+  justify-content: space-between;
+  color: #aebfd5;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.student-question-track {
+  height: 8px;
+  background: #263a55;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.student-question-track span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg,#35b8e8,#57d4bd);
+  transition: width .25s;
+}
+.student-question-card {
+  padding: 28px;
+  min-height: 250px;
+  background: #172840;
+  border: 1px solid #344a66;
+  border-radius: 14px;
+}
+.student-question-card h3 {
+  color: #fff;
+  font-size: 22px;
+  margin-bottom: 22px;
+}
+.student-question-step[hidden],
+.student-registration-actions[hidden] {
+  display: none !important;
+}
+.student-question-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+.student-question-actions button {
+  padding: 12px 20px;
+  border-radius: 8px;
+  border: 0;
+  cursor: pointer;
+}
+ 
 </style>
 </head>
 <body>
