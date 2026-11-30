@@ -2,4705 +2,766 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>LearnLoop | Committee Portal</title>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: #0b1120;
-      color: #eef2ff;
-      font-family: Inter, Arial, sans-serif;
-    }
-
-    button, input, select, textarea { font: inherit; }
-
-    button {
-      cursor: pointer;
-      border: 0;
-      border-radius: 9px;
-      padding: 11px 15px;
-      background: #7665e8;
-      color: white;
-      font-weight: 700;
-    }
-
-    button:hover { background: #8b7cf1; }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #34415a;
-      border-radius: 9px;
-      background: #111c30;
-      color: white;
-      margin-top: 7px;
-    }
-
-    label {
-      display: block;
-      margin: 12px 0;
-      color: #cbd5e1;
-      font-size: 13px;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 245px 1fr;
-      min-height: 100vh;
-    }
-
-    aside {
-      background: #101a2d;
-      border-right: 1px solid #26334b;
-      padding: 25px 16px;
-    }
-
-    .brand {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      padding: 8px 10px 28px;
-    }
-
-    .brand span { color: #9c8cff; }
-
-    .nav-label {
-      color: #7787a4;
-      font-size: 10px;
-      letter-spacing: 2px;
-      margin: 25px 10px 10px;
-    }
-
-    .nav button {
-      display: block;
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      color: #aab7ce;
-      margin: 5px 0;
-      font-weight: 500;
-    }
-
-    .nav button.active,
-    .nav button:hover {
-      background: #283451;
-      color: white;
-    }
-
-    main { min-width: 0; }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 15px;
-      padding: 20px 30px;
-      border-bottom: 1px solid #26334b;
-      background: #101a2d;
-    }
-
-    header h2 { margin: 0; font-size: 18px; }
-
-    .content { padding: 30px; max-width: 1250px; }
-
-    .welcome {
-      padding: 28px;
-      border: 1px solid #3b3c70;
-      border-radius: 16px;
-      background: linear-gradient(120deg, #24254d, #17253a);
-      margin-bottom: 24px;
-    }
-
-    .welcome h1 { margin: 0 0 8px; font-size: 27px; }
-    .welcome p { color: #bdc7df; margin-bottom: 0; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
-    }
-
-    .panel {
-      background: #121e32;
-      border: 1px solid #2a3852;
-      border-radius: 13px;
-      padding: 20px;
-      margin-bottom: 18px;
-      min-width: 0;
-    }
-
-    .panel h3 { margin-top: 0; }
-
-    .stat {
-      font-size: 30px;
-      font-weight: 900;
-      margin: 12px 0 4px;
-      color: #b6aaff;
-    }
-
-    .muted { color: #91a0ba; font-size: 13px; }
-
-    .team-card {
-      background: #17243a;
-      border: 1px solid #34425d;
-      border-radius: 12px;
-      padding: 17px;
-      margin: 12px 0;
-    }
-
-    .team-card h3 { margin: 0 0 7px; }
-
-    .member-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 0;
-      border-bottom: 1px solid #29364d;
-    }
-
-    .member-row:last-child { border-bottom: 0; }
-
-    .member-row select { max-width: 170px; }
-
-    .tag {
-      display: inline-block;
-      padding: 5px 9px;
-      border-radius: 20px;
-      background: #302d61;
-      color: #d6ceff;
-      font-size: 11px;
-      text-transform: uppercase;
-    }
-
-    .section { display: none; }
-    .section.active { display: block; }
-
-    .danger { background: #7e3546; }
-    .message { color: #b6e7c7; margin: 12px 0; }
-
-.overview-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin: 28px 0 16px;
-  flex-wrap: wrap;
-}
-
-.overview-heading h2 {
-  margin: 0 0 5px;
-}
-
-.overview-stats .panel {
-  min-height: 125px;
-}
-
-.overview-chart-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.chart-panel {
-  min-height: 310px;
-  margin-bottom: 0;
-}
-
-.chart-panel h3 {
-  margin-bottom: 5px;
-}
-
-.chart-content {
-  margin-top: 22px;
-  min-height: 190px;
-}
-
-.donut-layout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 25px;
-  flex-wrap: wrap;
-}
-
-.donut-chart {
-  width: 155px;
-  height: 155px;
-  border-radius: 50%;
-  position: relative;
-  flex-shrink: 0;
-}
-
-.donut-chart::after {
-  content: "";
-  position: absolute;
-  inset: 30px;
-  border-radius: 50%;
-  background: #121e32;
-}
-
-.donut-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  z-index: 1;
-  font-size: 22px;
-  font-weight: 900;
-}
-
-.donut-center small {
-  color: #91a0ba;
-  font-size: 10px;
-  font-weight: 500;
-}
-
-.chart-legend {
-  display: grid;
-  gap: 11px;
-}
-
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #cbd5e1;
-  font-size: 12px;
-}
-
-.legend-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  flex-shrink: 0;
-}
-
-.bar-list {
-  display: grid;
-  gap: 17px;
-}
-
-.bar-item {
-  display: grid;
-  gap: 7px;
-}
-
-.bar-label {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12px;
-  color: #cbd5e1;
-}
-
-.bar-track {
-  height: 10px;
-  border-radius: 20px;
-  background: #26354d;
-  overflow: hidden;
-}
-
-.bar-fill {
-  height: 100%;
-  border-radius: 20px;
-  background: #8877ef;
-}
-
-.capacity-fill {
-  background: #43b9a5;
-}
-
-.line-chart {
-  width: 100%;
-  height: 190px;
-  overflow: visible;
-}
-
-.line-chart text {
-  fill: #91a0ba;
-  font-size: 10px;
-}
-
-.chart-empty {
-  color: #91a0ba;
-  font-size: 13px;
-  padding: 35px 5px;
-  text-align: center;
-}
-
-@media(max-width: 750px) {
-  .overview-chart-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .overview-heading {
-    align-items: flex-start;
-  }
-
-  .chart-panel {
-    min-height: 290px;
-  }
-}
-
-    @media(max-width: 750px) {
-      .layout { grid-template-columns: 1fr; }
-      aside { border-right: 0; border-bottom: 1px solid #26334b; }
-      .nav { display: flex; overflow-x: auto; gap: 5px; }
-      .nav button { min-width: max-content; }
-      .nav-label { display: none; }
-      .content { padding: 17px; }
-      header { padding: 16px; }
-    }
-    
-/* Executive overview: responsive width correction */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-.section,
-#overview,
-.overview-stats,
-.overview-chart-grid,
-.overview-heading,
-.panel,
-.chart-panel,
-.chart-content {
-  min-width: 0;
-  max-width: 100%;
-}
-
-#overview {
-  width: 100%;
-  overflow-x: hidden;
-}
-
-.overview-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: 100%;
-  gap: 14px;
-}
-
-.overview-chart-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: 100%;
-  gap: 14px;
-}
-
-.chart-panel {
-  overflow: hidden;
-}
-
-.chart-content,
-.chart-content svg {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.donut-layout {
-  max-width: 100%;
-  min-width: 0;
-}
-
-@media (max-width: 1000px) {
-  .overview-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 650px) {
-  .overview-stats,
-  .overview-chart-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .donut-layout {
-    gap: 15px;
-  }
-}
-/* Committee executive overview layout */
-.layout {
-  grid-template-columns: 245px minmax(0, 1fr);
-  width: 100%;
-  max-width: 100%;
-}
-
-main,
-.content,
-.section,
-#overview {
-  min-width: 0;
-  width: 100%;
-}
-
-.content {
-  max-width: none;
-  overflow-x: hidden;
-}
-
-.overview-intelligence-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  width: 100%;
-  margin-top: 18px;
-}
-
-.intelligence-panel {
-  min-width: 0;
-  overflow: hidden;
-  margin-bottom: 0;
-}
-
-.intelligence-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid #29364d;
-  font-size: 13px;
-}
-
-.intelligence-row:last-child {
-  border-bottom: 0;
-}
-
-.intelligence-value {
-  color: #b6aaff;
-  font-weight: 800;
-}
-
-.intelligence-alert {
-  padding: 12px;
-  margin: 10px 0;
-  border-radius: 9px;
-  background: #202d43;
-  border-left: 3px solid #e6a64c;
-  font-size: 13px;
-}
-
-.intelligence-alert.good {
-  border-left-color: #43b9a5;
-}
-
-.index-track {
-  height: 12px;
-  border-radius: 20px;
-  overflow: hidden;
-  background: #26354d;
-  margin: 15px 0;
-}
-
-.index-fill {
-  height: 100%;
-  border-radius: 20px;
-  background: linear-gradient(90deg, #43b9a5, #8877ef);
-}
-
-.organization-team {
-  padding: 13px;
-  margin: 10px 0;
-  border: 1px solid #34425d;
-  border-radius: 10px;
-  background: #17243a;
-}
-
-.organization-team strong {
-  color: #c9c0ff;
-}
-
-@media(max-width: 850px) {
-  .overview-intelligence-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media(max-width: 750px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .overview-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .overview-chart-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media(max-width: 450px) {
-  .overview-stats {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-    /* Sidebar pin mode */
-.sidebar-pin-control {
-  width: 100%;
-  margin: 0 0 18px;
-  padding: 10px 12px;
-  text-align: left;
-  background: #1b2940;
-  border: 1px solid #354563;
-  color: #cbd5e1;
-  font-size: 12px;
-}
-
-.sidebar-pin-control:hover {
-  background: #283451;
-}
-
-body.sidebar-fixed aside {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  align-self: start;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-
-body.sidebar-fixed aside::-webkit-scrollbar {
-  width: 5px;
-}
-
-body.sidebar-fixed aside::-webkit-scrollbar-thumb {
-  background: #354563;
-  border-radius: 10px;
-}
-
-@media (max-width: 750px) {
-  body.sidebar-fixed aside {
-    position: static;
-    height: auto;
-    overflow: visible;
-  }
-}
-    /* Permanent fixed sidebar layout */
-body {
-  overflow-x: hidden;
-}
-
-aside {
-  position: fixed !important;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 260px;
-  height: 100vh;
-  overflow-y: auto;
-  z-index: 1000;
-}
-
-main {
-  margin-left: 260px;
-  width: calc(100% - 260px);
-  min-width: 0;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-@media (max-width: 750px) {
-  aside {
-    width: 220px;
-  }
-
-  main {
-    margin-left: 220px;
-    width: calc(100% - 220px);
-  }
-}
-    .layout {
-  display: block;
-  min-height: 100vh;
-}
-
-aside {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: 245px;
-  height: 100vh;
-  overflow-y: auto;
-  background: #101a2d;
-  border-right: 1px solid #26334b;
-  padding: 25px 16px;
-  z-index: 1000;
-}
-
-main {
-  margin-left: 245px;
-  width: calc(100% - 245px);
-  min-width: 0;
-  min-height: 100vh;
-}
-
-.content {
-  padding: 30px;
-  max-width: none;
-  width: 100%;
-  min-width: 0;
-}
-
-@media(max-width: 750px) {
-  aside {
-    position: relative;
-    width: 100%;
-    height: auto;
-    inset: auto;
-  }
-
-  main {
-    margin-left: 0;
-    width: 100%;
-  }
-
-  .nav {
-    display: flex;
-    overflow-x: auto;
-    gap: 5px;
-  }
-
-  .nav button {
-    min-width: max-content;
-  }
-
-  .nav-label {
-    display: none;
-  }
-
-  .content {
-    padding: 17px;
-  }
-
-  header {
-    padding: 16px;
-  }
-}
-    
-/* FINAL COMMITTEE WORKSPACE LAYOUT */
-.layout {
-  display: grid;
-  grid-template-columns: 245px minmax(0, 1fr);
-  width: 100%;
-  min-height: 100vh;
-}
-
-.layout > aside {
-  position: sticky;
-  top: 0;
-  width: auto;
-  height: 100vh;
-  overflow-y: auto;
-  align-self: start;
-}
-
-.layout > main {
-  margin: 0 !important;
-  width: 100% !important;
-  min-width: 0;
-}
-
-.layout .content {
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-}
-
-.host-action-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media(max-width: 750px) {
-  .layout {
-    display: block;
-  }
-
-  .layout > aside {
-    position: relative;
-    top: auto;
-    width: 100%;
-    height: auto;
-    max-height: none;
-    overflow: visible;
-    padding: 12px;
-  }
-
-  .layout > main {
-    margin: 0 !important;
-    width: 100% !important;
-  }
-
-  .nav {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 5px;
-  }
-
-  .nav button {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: max-content;
-  }
-
-  .nav-label {
-    display: none;
-  }
-
-  .content {
-    padding: 14px;
-  }
-
-  header {
-    padding: 14px;
-    flex-wrap: wrap;
-  }
-
-  .host-action-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-    /* Learner Intelligence Centre */
-.learner-stat-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.learner-chart-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  width: 100%;
-}
-
-.learner-chart-grid .chart-panel {
-  min-width: 0;
-  overflow: hidden;
-}
-
-.learner-filter-grid {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.learner-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.learner-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 650px;
-  font-size: 13px;
-}
-
-.learner-table th,
-.learner-table td {
-  padding: 13px 11px;
-  border-bottom: 1px solid #29364d;
-  text-align: left;
-}
-
-.learner-table th {
-  color: #91a0ba;
-  font-size: 11px;
-  text-transform: uppercase;
-}
-
-.learner-table tr:hover {
-  background: #17243a;
-}
-
-.learner-table .learner-name {
-  color: #c9c0ff;
-  font-weight: 700;
-}
-
-.learner-detail-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.learner-detail-item {
-  background: #17243a;
-  border: 1px solid #34425d;
-  border-radius: 10px;
-  padding: 15px;
-  min-width: 0;
-}
-
-.learner-detail-item strong {
-  display: block;
-  margin-bottom: 7px;
-}
-
-.learner-insight {
-  padding: 14px;
-  background: #17243a;
-  border-left: 3px solid #8877ef;
-  border-radius: 8px;
-  margin: 10px 0;
-  font-size: 13px;
-}
-
-@media(max-width: 1050px) {
-  .learner-stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media(max-width: 750px) {
-  .learner-chart-grid,
-  .learner-filter-grid,
-  .learner-detail-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media(max-width: 450px) {
-  .learner-stat-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-    
-/* INSTITUTIONAL MANAGEMENT CENTRE */
-#schools .panel {
-  min-width: 0;
-  overflow: hidden;
-}
-
-#hostSchoolsList {
-  display: grid;
-  gap: 11px;
-}
-
-.school-management-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 15px;
-  padding: 17px;
-  background: #17243a;
-  border: 1px solid #34425d;
-  border-radius: 11px;
-}
-
-.school-management-card h3 {
-  margin: 0 0 7px;
-  color: #d9d3ff;
-}
-
-.school-management-card p {
-  margin: 5px 0;
-}
-
-.school-management-card button {
-  white-space: nowrap;
-}
-
-.school-profile-information {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.school-profile-information > div {
-  background: #17243a;
-  border: 1px solid #34425d;
-  border-radius: 10px;
-  padding: 15px;
-  overflow-wrap: anywhere;
-}
-
-.school-profile-information strong {
-  display: block;
-  margin-bottom: 7px;
-  color: #b6aaff;
-}
-
-@media(max-width: 750px) {
-  .school-management-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .school-profile-information {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-
-/* ============================================
-   LEARNLOOP COMMITTEE — SCHOOL-LEVEL APP SHELL
-   ============================================ */
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06284b">
+<title>LearnLoop | Committee Governance</title>
+
+<style>
 :root {
-  --committee-navy: #101d35;
-  --committee-navy-dark: #0b1930;
-  --committee-blue: #35b8e8;
-  --committee-gold: #e9b957;
-  --committee-bg: #101a2d;
-  --committee-panel: #192840;
-  --committee-border: #ffffff14;
-  --committee-muted: #a3b2c8;
+  --navy:#06284b;
+  --navy2:#0b3965;
+  --gold:#e9b957;
+  --blue:#2878df;
+  --bg:#f2f6fc;
+  --white:#fff;
+  --text:#142c4c;
+  --muted:#75849a;
+  --border:#e6edf5;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:270px;
+  flex-shrink:0;
+  background:linear-gradient(180deg,#062b50,#031c38);
+  color:white;
+  padding:25px 17px;
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  position:sticky;
+  top:0;
+  overflow-y:auto;
+  z-index:20;
+}
+.brand{
+  font-size:25px;
+  font-weight:850;
+  padding:5px 12px 25px;
+}
+.brand span{color:var(--gold)}
+.brand small{
+  display:block;
+  font-size:10px;
+  letter-spacing:2px;
+  color:#a9bdd2;
+  margin-top:6px;
+}
+.nav-label{
+  font-size:10px;
+  color:#819ab5;
+  letter-spacing:1.7px;
+  padding:15px 13px 8px;
+}
+.nav{display:grid;gap:3px}
+.nav button{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  border:0;
+  background:transparent;
+  color:#dce7f4;
+  text-align:left;
+  padding:12px 13px;
+  border-radius:9px;
+  font-size:12px;
+  transition:.18s;
+}
+.nav button:hover{background:#ffffff13}
+.nav button.active{
+  background:linear-gradient(90deg,#f4d28b,#e9b957);
+  color:#08294c;
+  font-weight:750;
+}
+.nav-icon{
+  width:25px;
+  height:25px;
+  border:1px solid currentColor;
+  border-radius:7px;
+  display:grid;
+  place-items:center;
+  font-size:9px;
+  font-weight:800;
+  flex-shrink:0;
+}
+.sidebar-bottom{
+  margin-top:auto;
+  border-top:1px solid #ffffff25;
+  padding:18px 12px 5px;
+  color:#bdcce0;
+  font-size:11px;
+  line-height:1.7;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* MAIN AREA */
+.main{flex:1;min-width:0}
+.topbar{
+  min-height:76px;
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  padding:0 27px;
+  gap:18px;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.menu{
+  display:none;
+  border:0;
+  background:none;
+  color:var(--navy);
+  font-size:24px;
+}
+.page-title{
+  font-size:17px;
+  font-weight:800;
+  color:var(--navy);
+  white-space:nowrap;
+}
+.search{
+  flex:1;
+  max-width:520px;
+  margin-left:15px;
+}
+.search input{
+  width:100%;
+  padding:12px 17px;
+  border:1px solid #e2eaf4;
+  border-radius:30px;
+  background:#f6f9fd;
+  outline:none;
+}
+.search input:focus{border-color:var(--blue)}
+.top-actions{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.workspace-label{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--navy);
+}
+.avatar{
+  width:37px;
+  height:37px;
+  border-radius:50%;
+  background:#e9eff8;
+  color:var(--navy);
+  display:grid;
+  place-items:center;
+  font-weight:800;
 }
 
-html,
-body {
-  width: 100%;
-  min-height: 100%;
-  margin: 0;
-  overflow-x: hidden;
+/* CONTENT */
+.content{
+  padding:25px;
+  max-width:1700px;
+  margin:auto;
+}
+.workspace-section{display:none}
+.workspace-section.active{display:block}
+.heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-bottom:20px;
+}
+.heading h1{
+  margin:0;
+  color:var(--navy);
+  font-size:25px;
+}
+.heading p{
+  margin:7px 0 0;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+}
+.eyebrow{
+  color:#9b762c;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.8px;
+  text-transform:uppercase;
 }
 
-body {
-  background: var(--committee-bg);
-  color: #edf3fc;
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+/* OVERVIEW HERO */
+.hero{
+  min-height:225px;
+  border-radius:17px;
+  padding:30px 34px;
+  background:linear-gradient(105deg,#06284b,#0b3965 65%,#28608a);
+  color:white;
+  display:flex;
+  align-items:center;
+  position:relative;
+  overflow:hidden;
+}
+.hero:after{
+  content:"LL";
+  position:absolute;
+  right:7%;
+  font-size:120px;
+  font-weight:900;
+  color:#ffffff;
+  opacity:.07;
+}
+.hero-content{position:relative;z-index:1;max-width:700px}
+.hero .eyebrow{color:#f5d48f}
+.hero h1{font-size:29px;margin:13px 0}
+.hero p{
+  color:#e1eaf4;
+  line-height:1.7;
+  font-size:13px;
+  max-width:620px;
+}
+.hero-tag{
+  display:inline-block;
+  margin-top:12px;
+  padding:8px 12px;
+  border:1px solid #ffffff45;
+  border-radius:7px;
+  font-size:11px;
+  color:#f7e5bd;
 }
 
-/* MAIN APPLICATION STRUCTURE */
-
-.layout {
-  display: grid !important;
-  grid-template-columns: 255px minmax(0, 1fr) !important;
-  width: 100%;
-  min-height: 100vh;
-  max-width: 100%;
+/* CARDS */
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  margin:19px 0;
+}
+.metric,.panel,.module-card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:14px;
+  box-shadow:0 4px 15px #18365b09;
+}
+.metric{
+  padding:19px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  min-width:0;
+}
+.metric-icon{
+  width:46px;
+  height:46px;
+  border-radius:12px;
+  background:#edf4ff;
+  color:var(--navy);
+  display:grid;
+  place-items:center;
+  font-size:12px;
+  font-weight:900;
+  flex-shrink:0;
+}
+.metric strong{
+  display:block;
+  font-size:23px;
+  color:var(--navy);
+}
+.metric small{color:var(--muted);font-size:11px}
+.metric .value{font-size:10px;color:#8a96a8;margin-top:5px}
+.panel{padding:21px;min-width:0}
+.panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:16px;
+}
+.panel h2,.panel h3{
+  margin:0;
+  color:var(--navy);
+}
+.panel h2{font-size:16px}
+.panel h3{font-size:14px}
+.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.dashboard-grid{
+  display:grid;
+  grid-template-columns:1.15fr 1fr;
+  gap:17px;
+}
+.activity{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 0;
+  border-bottom:1px solid #edf1f6;
+  font-size:12px;
+}
+.activity:last-child{border:0}
+.activity-icon{
+  width:34px;
+  height:34px;
+  border-radius:9px;
+  background:#edf4ff;
+  color:var(--navy);
+  display:grid;
+  place-items:center;
+  font-size:10px;
+  font-weight:800;
+}
+.activity small{
+  display:block;
+  color:var(--muted);
+  margin-top:4px;
+}
+.module-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+}
+.module-card{
+  padding:19px;
+  min-height:125px;
+}
+.module-card .module-number{
+  color:#a47c2c;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+.module-card h3{
+  color:var(--navy);
+  font-size:14px;
+  margin:12px 0 7px;
+}
+.module-card p{
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  margin:0;
+}
+.placeholder{
+  margin-top:18px;
+  padding:23px;
+  border:1px dashed #cbd8e8;
+  border-radius:12px;
+  background:#f9fbfe;
+  color:#71839b;
+  font-size:12px;
+  line-height:1.7;
+}
+.footer{
+  padding:25px 5px;
+  color:#8190a4;
+  font-size:11px;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.overlay{
+  display:none;
 }
 
-.layout > aside {
-  position: sticky !important;
-  inset: auto !important;
-  top: 0;
-  align-self: start;
-  width: 255px !important;
-  height: 100vh;
-  max-height: 100vh;
-  overflow-y: auto;
-  padding: 25px 15px;
-  background: linear-gradient(180deg, #101d35, #08172e);
-  border-right: 1px solid #ffffff12;
-  z-index: 100;
+/* RESPONSIVE */
+@media(max-width:1100px){
+  .sidebar{width:245px}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-
-.layout > main {
-  width: 100% !important;
-  min-width: 0;
-  min-height: 100vh;
-  margin: 0 !important;
-  overflow-x: hidden;
-  background: #101a2d;
-}
-
-/* SIDEBAR BRANDING */
-
-.layout .brand {
-  padding: 5px 12px 30px;
-  color: #fff;
-  font-size: 23px;
-  font-weight: 850;
-  letter-spacing: -.5px;
-}
-
-.layout .brand span {
-  color: var(--committee-blue);
-}
-
-.layout .nav-label {
-  padding: 15px 13px 8px;
-  margin: 8px 0 4px;
-  color: #8195b3;
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 1.7px;
-}
-
-.layout .nav {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.layout .nav button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 12px 14px;
-  margin: 2px 0;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  background: transparent;
-  color: #c6d3e6;
-  font-size: 13px;
-  font-weight: 550;
-  text-align: left;
-  transition: .2s ease;
-}
-
-.layout .nav button:hover {
-  background: #ffffff10;
-  color: white;
-}
-
-.layout .nav button.active {
-  background: linear-gradient(100deg, #25aeda, #48c8ef);
-  color: #06243b;
-  font-weight: 800;
-  box-shadow: 0 5px 18px #28b9e933;
-}
-
-/* PROFESSIONAL TOP HEADER */
-
-.layout > main > header {
-  position: sticky;
-  top: 0;
-  z-index: 80;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  min-height: 76px;
-  padding: 0 27px;
-  background: #17243a;
-  border-bottom: 1px solid #ffffff12;
-  backdrop-filter: blur(12px);
-}
-
-.layout header h2 {
-  margin: 0;
-  color: #fff;
-  font-size: 18px;
-  font-weight: 800;
-}
-
-.layout header .muted {
-  margin-top: 5px;
-  color: #a3b2c8;
-  font-size: 11px;
-  letter-spacing: .7px;
-}
-
-.layout header .danger {
-  background: #7e3546;
-  border-radius: 8px;
-  padding: 11px 16px;
-}
-
-/* CONTENT CANVAS */
-
-.layout .content {
-  width: 100%;
-  max-width: 1800px;
-  min-width: 0;
-  margin: 0 auto;
-  padding: 27px;
-}
-
-.layout .section {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* LARGE WELCOME BANNER */
-
-.layout .welcome {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 220px;
-  overflow: hidden;
-  padding: 30px 36px;
-  margin-bottom: 22px;
-  border: 1px solid #ffffff14;
-  border-radius: 15px;
-  background: linear-gradient(
-    115deg,
-    #142b4b,
-    #17466b,
-    #176c82
-  );
-  box-shadow: 0 12px 35px #0003;
-}
-
-.layout .welcome::after {
-  content: "🏛️";
-  position: absolute;
-  right: 7%;
-  bottom: 5px;
-  font-size: 115px;
-  opacity: .16;
-  pointer-events: none;
-}
-
-.layout .welcome h1 {
-  position: relative;
-  z-index: 1;
-  margin: 13px 0;
-  color: white;
-  font-size: 31px;
-  font-weight: 850;
-  letter-spacing: -.7px;
-}
-
-.layout .welcome p {
-  position: relative;
-  z-index: 1;
-  max-width: 650px;
-  color: #d2e1f1;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.layout .welcome .tag {
-  position: relative;
-  z-index: 1;
-  color: #f5d48f;
-  background: #ffffff12;
-  border: 1px solid #ffffff20;
-  letter-spacing: 1px;
-  font-weight: 800;
-}
-
-/* STATISTICS AND PANELS */
-
-.layout .grid,
-.layout .overview-stats,
-.layout .overview-chart-grid,
-.layout .overview-intelligence-grid {
-  width: 100%;
-  min-width: 0;
-}
-
-.layout .overview-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
-  margin: 20px 0;
-}
-
-.layout .panel,
-.layout .team-card {
-  min-width: 0;
-  padding: 21px;
-  border: 1px solid var(--committee-border);
-  border-radius: 13px;
-  background: var(--committee-panel);
-  color: #edf3fc;
-  box-shadow: 0 8px 24px #0002;
-}
-
-.layout .panel h2,
-.layout .panel h3 {
-  color: #f3f7ff;
-  font-weight: 750;
-}
-
-.layout .panel p {
-  color: #b5c4d9;
-  line-height: 1.6;
-}
-
-.layout .overview-stats .panel {
-  position: relative;
-  min-height: 135px;
-  overflow: hidden;
-  border-top: 2px solid #35b8e8;
-}
-
-.layout .overview-stats .panel:nth-child(2) {
-  border-top-color: #e9b957;
-}
-
-.layout .overview-stats .panel:nth-child(3) {
-  border-top-color: #ec679e;
-}
-
-.layout .overview-stats .panel:nth-child(4) {
-  border-top-color: #25c6b0;
-}
-
-.layout .stat {
-  margin: 12px 0 5px;
-  color: #fff;
-  font-size: 29px;
-  font-weight: 850;
-  letter-spacing: -.6px;
-}
-
-.layout .muted {
-  color: var(--committee-muted);
-  font-size: 12px;
-}
-
-/* CHARTS AND INTELLIGENCE */
-
-.layout .overview-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin: 27px 0 17px;
-}
-
-.layout .overview-heading h2 {
-  margin: 0 0 6px;
-  color: #f3f7ff;
-  font-size: 18px;
-}
-
-.layout .overview-chart-grid,
-.layout .overview-intelligence-grid,
-.layout .learner-chart-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 18px;
-}
-
-.layout .chart-panel {
-  min-width: 0;
-  min-height: 290px;
-  overflow: hidden;
-  margin-bottom: 0;
-}
-
-.layout .chart-content {
-  width: 100%;
-  min-width: 0;
-  margin-top: 20px;
-}
-
-.layout .chart-content svg,
-.layout svg,
-.layout canvas,
-.layout img {
-  max-width: 100%;
-}
-
-/* TABLES AND FORMS */
-
-.layout .learner-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.layout input,
-.layout select,
-.layout textarea {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 12px 14px;
-  border: 1px solid #3b506c;
-  border-radius: 8px;
-  background: #111f34;
-  color: #f2f7ff;
-}
-
-.layout input:focus,
-.layout select:focus,
-.layout textarea:focus {
-  outline: none;
-  border-color: #39bce6;
-  box-shadow: 0 0 0 3px #39bce622;
-}
-
-.layout .member-row {
-  border-bottom-color: #ffffff12;
-}
-
-.layout .team-card {
-  background: linear-gradient(145deg, #203751, #192b43);
-}
-
-/* HOST WORKSPACE SHORTCUTS */
-
-.layout .host-action-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 15px;
-}
-
-.layout .host-action-grid .panel {
-  min-height: 155px;
-  transition: transform .2s, border-color .2s;
-}
-
-.layout .host-action-grid .panel:hover {
-  transform: translateY(-3px);
-  border-color: #35b8e8;
-}
-
-/* RESPONSIVE TABLET */
-
-@media (max-width: 1100px) {
-  .layout {
-    grid-template-columns: 225px minmax(0, 1fr) !important;
+@media(max-width:760px){
+  .sidebar{
+    position:fixed;
+    left:-285px;
+    top:0;
+    bottom:0;
+    width:270px;
+    height:100vh;
+    transition:left .22s ease;
   }
-
-  .layout > aside {
-    width: 225px !important;
+  .sidebar.open{left:0}
+  .overlay.show{
+    display:block;
+    position:fixed;
+    inset:0;
+    background:#06172b70;
+    z-index:15;
   }
-
-  .layout .overview-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .layout .host-action-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .layout .content {
-    padding: 20px;
-  }
+  .menu{display:block}
+  .topbar{padding:0 13px;gap:10px}
+  .page-title{font-size:14px}
+  .search{display:none}
+  .workspace-label span{display:none}
+  .content{padding:15px}
+  .hero{padding:24px;min-height:220px}
+  .hero h1{font-size:23px}
+  .dashboard-grid{grid-template-columns:1fr}
+  .module-grid{grid-template-columns:1fr 1fr}
+  .footer{flex-direction:column}
 }
-
-/* RESPONSIVE MOBILE */
-
-@media (max-width: 750px) {
- 
-/* LEARNLOOP GOVERNANCE — SCHOOL-LEVEL APP DESIGN */
-
-.layout {
-  display: flex !important;
-  align-items: stretch;
-  width: 100%;
-  min-height: 100vh;
-  background: #f2f6fc;
+@media(max-width:430px){
+  .metrics{grid-template-columns:1fr 1fr;gap:9px}
+  .metric{padding:12px;gap:8px}
+  .metric-icon{width:35px;height:35px}
+  .metric strong{font-size:19px}
+  .module-grid{grid-template-columns:1fr}
+  .heading h1{font-size:21px}
 }
-
-.layout > aside {
-  position: sticky !important;
-  inset: auto !important;
-  top: 0;
-  flex: 0 0 270px;
-  width: 270px !important;
-  height: 100vh;
-  overflow-y: auto;
-  align-self: flex-start;
-  padding: 25px 17px;
-  background: linear-gradient(180deg,#062b50,#031c38);
-  color: #fff;
-  border: 0;
-  z-index: 100;
-}
-
-.layout .brand {
-  padding: 5px 12px 30px;
-  color: white;
-  font-size: 25px;
-  font-weight: 850;
-}
-
-.layout .brand span {
-  color: #e9b957;
-}
-
-.layout .nav-label {
-  color: #819ab5;
-  font-size: 10px;
-  letter-spacing: 1.7px;
-  padding: 15px 13px 8px;
-  margin: 0;
-}
-
-.layout .nav {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.layout .nav button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 43px;
-  margin: 3px 0;
-  padding: 13px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: #dce7f4;
-  text-align: left;
-  font-size: 13px;
-}
-
-.layout .nav button:hover {
-  background: #ffffff13;
-}
-
-.layout .nav button.active {
-  background: linear-gradient(90deg,#f4d28b,#e9b957);
-  color: #08294c;
-  font-weight: 750;
-}
-
-.layout > main {
-  flex: 1 1 auto;
-  min-width: 0;
-  width: auto !important;
-  margin: 0 !important;
-  background: #f2f6fc;
-}
-
-/* Top navigation */
-.layout > main > header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  min-height: 76px;
-  padding: 0 27px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  background: #fff;
-  border-bottom: 1px solid #e7edf5;
-}
-
-.layout > main > header h2 {
-  color: #06284b;
-  font-size: 18px;
-  font-weight: 800;
-}
-
-.layout > main > header .muted {
-  color: #75849a;
-  font-size: 11px;
-}
-
-/* Main workspace */
-.layout .content {
-  width: 100%;
-  max-width: 1700px;
-  margin: 0 auto;
-  padding: 24px 25px;
-  min-width: 0;
-}
-
-.layout .welcome {
-  position: relative;
-  overflow: hidden;
-  min-height: 245px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 30px 36px;
-  margin-bottom: 20px;
-  border: 0;
-  border-radius: 18px;
-  background: linear-gradient(
-    100deg,
-    #06284b,
-    #0b3965 55%,
-    #28608a
-  );
-  color: white;
-}
-
-.layout .welcome::after {
-  content: "🏛️";
-  position: absolute;
-  right: 7%;
-  bottom: 8px;
-  font-size: 130px;
-  opacity: .22;
-  pointer-events: none;
-}
-
-.layout .welcome h1 {
-  position: relative;
-  z-index: 1;
-  color: white;
-  font-size: 32px;
-  line-height: 1.2;
-  margin: 13px 0;
-}
-
-.layout .welcome p {
-  position: relative;
-  z-index: 1;
-  max-width: 650px;
-  color: #e1eaf4;
-  line-height: 1.6;
-  font-size: 14px;
-}
-
-.layout .welcome .tag {
-  position: relative;
-  z-index: 1;
-  width: fit-content;
-  background: #ffffff18;
-  color: #f5d48f;
-  border: 1px solid #ffffff25;
-}
-
-/* School-style dashboard cards */
-.layout .panel,
-.layout .team-card {
-  background: #fff;
-  color: #142c4c;
-  border: 1px solid #e8edf5;
-  border-radius: 15px;
-  box-shadow: 0 4px 15px #18365b09;
-}
-
-.layout .panel h2,
-.layout .panel h3 {
-  color: #06284b;
-}
-
-.layout .muted {
-  color: #75849a;
-}
-
-.layout .stat {
-  color: #2878df;
-}
-
-.layout .overview-stats {
-  display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: 18px;
-}
-
-.layout .overview-stats .panel {
-  min-height: 125px;
-  padding: 20px;
-}
-
-.layout .overview-chart-grid,
-.layout .overview-intelligence-grid {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 18px;
-}
-
-.layout .chart-panel {
-  min-height: 300px;
-  padding: 22px;
-}
-
-.layout .donut-chart::after {
-  background: #fff;
-}
-
-.layout .legend-item,
-.layout .bar-label {
-  color: #52647c;
-}
-
-.layout .bar-track,
-.layout .index-track {
-  background: #e8edf5;
-}
-
-.layout .intelligence-row {
-  border-color: #edf1f6;
-  color: #52647c;
-}
-
-.layout .intelligence-value {
-  color: #2878df;
-}
-
-.layout .intelligence-alert,
-.layout .learner-detail-item,
-.layout .organization-team {
-  background: #f1f6fd;
-  border-color: #e5ebf3;
-  color: #142c4c;
-}
-
-.layout .organization-team strong {
-  color: #06284b;
-}
-
-.layout .learner-table th,
-.layout .learner-table td {
-  border-color: #edf1f6;
-  color: #52647c;
-}
-
-.layout .learner-table tr:hover {
-  background: #f1f6fd;
-}
-
-.layout input,
-.layout select,
-.layout textarea {
-  background: #fff;
-  color: #142c4c;
-  border: 1px solid #dce5f0;
-}
-
-.layout .school-management-card {
-  background: #fff;
-  border-color: #e5ebf3;
-}
-
-.layout .school-management-card h3 {
-  color: #06284b;
-}
-
-/* Tablet */
-@media(max-width: 1100px) {
-  .layout > aside {
-    flex-basis: 225px;
-    width: 225px !important;
-  }
-
-  .layout .overview-stats {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-
-  .layout .content {
-    padding: 19px;
-  }
-}
-
-/* Mobile: compact horizontal navigation for this stage */
-@media(max-width: 760px) {
-  .layout {
-    display: block !important;
-  }
-
-  .layout > aside {
-    position: sticky !important;
-    top: 0;
-    width: 100% !important;
-    height: auto;
-    max-height: 145px;
-    padding: 10px 12px;
-    overflow: hidden;
-  }
-
-  .layout .brand {
-    padding: 4px 7px 9px;
-    font-size: 18px;
-  }
-
-  .layout .nav {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 5px;
-  }
-
-  .layout .nav button {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: max-content;
-    min-height: 37px;
-    padding: 9px 12px;
-    font-size: 12px;
-  }
-
-  .layout .nav-label {
-    display: none;
-  }
-
-  .layout > main {
-    width: 100% !important;
-    margin: 0 !important;
-  }
-
-  .layout > main > header {
-    position: relative;
-    padding: 13px;
-    flex-wrap: wrap;
-  }
-
-  .layout .content {
-    padding: 14px;
-  }
-
-  .layout .welcome {
-    min-height: 220px;
-    padding: 23px;
-  }
-
-  .layout .welcome h1 {
-    font-size: 25px;
-  }
-
-  .layout .overview-stats {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-
-  .layout .overview-chart-grid,
-  .layout .overview-intelligence-grid {
-    grid-template-columns: minmax(0,1fr);
-  }
-}
-
-@media(max-width: 390px) {
-  .layout .overview-stats {
-    grid-template-columns: minmax(0,1fr);
-  }
-
-  .layout .content {
-    padding: 11px;
-  }
-}
-
-  </style>
+</style>
 </head>
 
 <body>
-<div class="layout">
+<div class="app">
 
-  <aside>
-<div class="brand">LEARNLOOP <span>/ COMMITTEE</span></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      Learn<span>Loop</span>
+      <small>COMMITTEE GOVERNANCE</small>
+    </div>
 
-    <div class="nav-label">COMMITTEE WORKSPACE</div>
-   
-<button class="active" data-section="overview">
-  ◈ Committee Overview
-</button>
+    <div class="nav-label">GOVERNANCE WORKSPACE</div>
+    <nav class="nav" id="mainNavigation">
 
-<button data-section="host-dashboard" data-host-only="true">
-  ◈ Host Command Centre
-</button>
+      <button class="active" data-section="overview">
+        <span class="nav-icon">01</span> Executive Overview
+      </button>
+      <button data-section="host">
+        <span class="nav-icon">02</span> Host Command Centre
+      </button>
+      <button data-section="governance">
+        <span class="nav-icon">03</span> Governance & Leadership
+      </button>
+      <button data-section="appointments">
+        <span class="nav-icon">04</span> Appointments
+      </button>
+      <button data-section="departments">
+        <span class="nav-icon">05</span> Departments & Teams
+      </button>
+      <button data-section="recruitment">
+        <span class="nav-icon">06</span> Recruitment & Vacancies
+      </button>
+      <button data-section="members">
+        <span class="nav-icon">07</span> Committee Members
+      </button>
+      <button data-section="duties">
+        <span class="nav-icon">08</span> Responsibilities & Duties
+      </button>
+      <button data-section="performance">
+        <span class="nav-icon">09</span> Reports & Performance
+      </button>
+      <button data-section="decisions">
+        <span class="nav-icon">10</span> Decisions & Resolutions
+      </button>
+      <button data-section="certificates">
+        <span class="nav-icon">11</span> Certificates & Recognition
+      </button>
+      <button data-section="administration">
+        <span class="nav-icon">12</span> Platform Administration
+      </button>
+      <button data-section="settings">
+        <span class="nav-icon">13</span> Settings
+      </button>
+    </nav>
 
-<div class="nav-label" data-host-only="true">
-  PLATFORM INTELLIGENCE
-</div>
-
-<button data-section="learners" data-host-only="true">
-  ♙ Learner Intelligence
-</button>
-
-<button data-section="host-learners" data-host-only="true">
-  ♙ Learner Directory
-</button>
-
-<div class="nav-label" data-host-only="true">
-  PLATFORM ADMINISTRATION
-</div>
-
-<button data-section="certificates" data-host-only="true">
-  🎓 Certificates
-</button>
-
-<button data-section="schools" data-host-only="true">
-  🏫 Schools & Requests
-</button>
-
-<button data-section="reports" data-host-only="true">
-  ▤ Reports & Safety
-</button>
-
-<div class="nav-label">
-  COMMITTEE OPERATIONS
-</div>
-
-<button data-section="teams">▦ Teams</button>
-<button data-section="duties">☑ My Duties</button>
-<button data-section="members">♙ Members</button>
-<button data-section="parliament">▤ Parliament</button>
-<button data-section="resolutions">✓ Resolutions</button>
-<button data-section="profile">◎ My Position</button>
-
+    <div class="sidebar-bottom">
+      <strong>LearnLoop Rwanda</strong><br>
+      LEARN • SHARE • GROW<br>
+      <span>Committee Governance Workspace</span>
+    </div>
   </aside>
 
-  <main>
-    <header>
-      <div>
-        <h2 id="pageTitle">Committee Overview</h2>
-        <div class="muted">LEARNLOOP RWANDA · OFFICIAL COMMITTEE</div>
+  <div class="overlay" id="sidebarOverlay"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu" id="menuButton" aria-label="Open navigation">☰</button>
+      <div class="page-title" id="pageTitle">Executive Overview</div>
+
+      <div class="search">
+        <input id="workspaceSearch" type="search"
+          placeholder="Search workspace sections...">
       </div>
-      <button id="logoutButton" class="danger">Log out</button>
+
+      <div class="top-actions">
+        <div class="workspace-label">
+          <div class="avatar">LL</div>
+          <span>Committee Workspace</span>
+        </div>
+      </div>
     </header>
 
     <div class="content">
 
-      <div class="welcome">
-        <div class="tag">PRIVATE COMMITTEE WORKSPACE</div>
-        <h1 id="welcomeTitle">Welcome to the Committee</h1>
-        <p id="welcomeDescription">
-          Leadership, teamwork and institutional responsibility.
-        </p>
-      </div>
-
-     
-<section class="section active" id="overview">
-
-  <div class="grid overview-stats">
-    <div class="panel">
-      <div class="muted">ACTIVE MEMBERS</div>
-      <div class="stat" id="memberCount">—</div>
-      <div class="muted">Registered committee members</div>
-    </div>
-    <div class="panel">
-      <div class="muted">ACTIVE TEAMS</div>
-      <div class="stat" id="teamCount">—</div>
-      <div class="muted">Operational teams</div>
-    </div>
-    <div class="panel">
-      <div class="muted">TEAM ASSIGNMENTS</div>
-      <div class="stat" id="assignmentCount">—</div>
-      <div class="muted">Member-to-team placements</div>
-    </div>
-    
-    <div class="panel">
-      <div class="muted">REPORTS THIS MONTH</div>
-      <div class="stat" id="monthlyReportCount">—</div>
-      <div class="muted">Submitted daily reports</div>
-    </div>
-    <div class="panel">
-      <div class="muted">PENDING TASKS</div>
-      <div class="stat" id="pendingTaskCount">—</div>
-      <div class="muted">Tasks awaiting completion</div>
-    </div>
-    <div class="panel">
-      <div class="muted">AVAILABLE TEAM PLACES</div>
-      <div class="stat" id="availableCapacity">—</div>
-      <div class="muted">Unfilled team capacity</div>
-    </div>
-  </div>
-
-  <div class="overview-heading">
-    <div>
-      <h2>Committee performance analytics</h2>
-      <p class="muted">Live statistics from committee records</p>
-    </div>
-    <span class="tag">EXECUTIVE OVERVIEW</span>
-  </div>
-
-  <div class="overview-chart-grid">
-    <div class="panel chart-panel">
-      <h3>Leadership composition</h3>
-      <p class="muted">Distribution of committee positions</p>
-      <div id="roleChart" class="chart-content"></div>
-    </div>
-
-    <div class="panel chart-panel">
-      <h3>Team participation</h3>
-      <p class="muted">Members assigned versus unassigned</p>
-      <div id="participationChart" class="chart-content"></div>
-    </div>
-
-    <div class="panel chart-panel">
-      <h3>Members per team</h3>
-      <p class="muted">Distribution of team memberships</p>
-      <div id="teamMembersChart" class="chart-content"></div>
-    </div>
-
-    <div class="panel chart-panel">
-      <h3>Team capacity</h3>
-      <p class="muted">Current occupancy against capacity</p>
-      <div id="capacityChart" class="chart-content"></div>
-    </div>
-
-    <div class="panel chart-panel">
-      <h3>Daily reporting activity</h3>
-      <p class="muted">Reports submitted over the last seven days</p>
-      <div id="reportsChart" class="chart-content"></div>
-    </div>
-
-    <div class="panel chart-panel">
-      <h3>Task management</h3>
-      <p class="muted">Distribution of assigned task statuses</p>
-      <div id="taskChart" class="chart-content"></div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h3>Executive briefing</h3>
-    <p id="executiveBriefing" class="muted">
-      Preparing committee performance summary...
-    </p>
-  </div>
-<div class="overview-intelligence-grid">
-
-  <div class="panel intelligence-panel">
-    <h3>Executive Intelligence Centre</h3>
-    <p class="muted">Live institutional insights</p>
-    <div id="executiveIntelligence"></div>
-  </div>
-
-  <div class="panel intelligence-panel">
-    <h3>Risk & Early Warning Centre</h3>
-    <p class="muted">Issues requiring executive attention</p>
-    <div id="riskAlerts"></div>
-  </div>
-
-  <div class="panel intelligence-panel">
-    <h3>Committee Performance Index</h3>
-    <p class="muted">A transparent operational-readiness measure</p>
-    <div id="performanceIndex"></div>
-  </div>
-
-  <div class="panel intelligence-panel">
-    <h3>Organizational Structure Map</h3>
-    <p class="muted">Teams, leaders and assigned members</p>
-    <div id="organizationMap"></div>
-  </div>
-
-</div>
-  <div class="panel">
-    <h3>Recent committee reports</h3>
-    <div id="recentCommitteeReports">
-      Loading recent reports...
-    </div>
-  </div>
-
-  <div class="panel">
-    <h3>Institutional information</h3>
-    <div class="grid">
-      <div>
-        <div class="muted">YOUR ACCESS LEVEL</div>
-        <div class="stat" id="roleDisplay" style="font-size:20px">—</div>
-      </div>
-      <div>
-        <div class="muted">ACTIVE COMMITTEE MEMBERSHIP</div>
-        <div class="stat" id="overviewMemberTotal">—</div>
-      </div>
-    </div>
-  </div>
-
-</section>
-
-<!-- HOST COMMAND CENTRE -->
-<section class="section" id="host-dashboard">
-
-  <div class="welcome">
-    <span class="tag">PLATFORM ADMINISTRATION</span>
-    <h1>LearnLoop Administration Centre</h1>
-    <p>Manage platform operations, institutional services, learners and governance from one central workspace.</p>
-  </div>
-
-  <div class="overview-heading">
-    <div>
-      <h2>Platform at a glance</h2>
-      <p class="muted">Live totals from available platform records.</p>
-    </div>
-    <button id="refreshHostDashboard">↻ Refresh</button>
-  </div>
-
-  <div class="grid overview-stats">
-    <div class="panel">
-      <div class="muted">REGISTERED INSTITUTIONS</div>
-      <div class="stat" id="hostDashSchools">—</div>
-      <p class="muted">School records</p>
-    </div>
-
-    <div class="panel">
-      <div class="muted">REGISTERED PROFILES</div>
-      <div class="stat" id="hostDashProfiles">—</div>
-      <p class="muted">Platform accounts</p>
-    </div>
-
-    <div class="panel">
-      <div class="muted">ISSUED CERTIFICATES</div>
-      <div class="stat" id="hostDashCertificates">—</div>
-      <p class="muted">Certificate records</p>
-    </div>
-
-    <div class="panel">
-      <div class="muted">COMMUNITY REPORTS</div>
-      <div class="stat" id="hostDashReports">—</div>
-      <p class="muted">Submitted reports</p>
-    </div>
-    <div class="panel">
-  <div class="muted">ACTIVE COMMITTEE MEMBERS</div>
-  <div class="stat" id="hostDashMembers">—</div>
-  <p class="muted">Currently active members</p>
-</div>
-
-<div class="panel">
-  <div class="muted">ACTIVE COMMITTEE TEAMS</div>
-  <div class="stat" id="hostDashTeams">—</div>
-  <p class="muted">Operational teams</p>
-</div>
-
-<div class="panel">
-  <div class="muted">PENDING COMMUNITY REPORTS</div>
-  <div class="stat" id="hostDashPendingReports">—</div>
-  <p class="muted">Reports awaiting review</p>
-</div>
-
-<div class="panel">
-  <div class="muted">PENDING COMMITTEE REPORTS</div>
-  <div class="stat" id="hostDashPendingCommittee">—</div>
-  <p class="muted">Reports awaiting review or revision</p>
-</div>
-  </div>
-
-  <div class="overview-heading">
-    <div>
-      <h2>Administration workspaces</h2>
-      <p class="muted">Open a management centre to perform platform operations.</p>
-    </div>
-  </div>
-
-  <div class="grid host-action-grid">
-
-    <div class="panel">
-      <h3>Institutional Management</h3>
-      <p class="muted">Schools, verification, institutional requests and administrators.</p>
-      <button data-section="schools">Open workspace →</button>
-    </div>
-
-    <div class="panel">
-      <h3>Learner Intelligence</h3>
-      <p class="muted">Learner population, enrolments, achievements and engagement.</p>
-      <button data-section="learners">Open workspace →</button>
-    </div>
-
-    <div class="panel">
-      <h3>Certificate Administration</h3>
-      <p class="muted">Issued certificates and certificate records.</p>
-      <button data-section="certificates">Open workspace →</button>
-    </div>
-
-    <div class="panel">
-      <h3>Reports & Safety</h3>
-      <p class="muted">Community reports and committee reporting.</p>
-      <button data-section="reports">Open workspace →</button>
-    </div>
-
-    <div class="panel">
-      <h3>Committee Governance</h3>
-      <p class="muted">Teams, members, duties and organisational oversight.</p>
-      <button data-section="teams">Open workspace →</button>
-    </div>
-
-    <div class="panel">
-      <h3>Personal Administration</h3>
-      <p class="muted">Your position and host responsibilities.</p>
-      <button data-section="profile">Open workspace →</button>
-    </div>
-
-  </div>
-
-  <div class="panel">
-    <h3>Administrative operating principles</h3>
-    <div class="intelligence-row">
-      <span>Institutional accountability</span>
-      <strong>Enabled</strong>
-    </div>
-    <div class="intelligence-row">
-      <span>Committee governance</span>
-      <strong>Enabled</strong>
-    </div>
-    <div class="intelligence-row">
-      <span>Host-only administration</span>
-      <strong>Restricted</strong>
-    </div>
-    <p class="muted">Administrative actions should be recorded and access-controlled as their respective modules are implemented.</p>
-  </div>
-
-</section>
-
-<!-- HOST: LEARNERS -->
-<section class="section" id="host-learners">
-        <div class="panel">
-    <h2>LearnLoop Learners</h2>
-    <p class="muted">Registered learner accounts across the platform.</p>
-    <div class="stat" id="hostLearnerCount">—</div>
-    <input id="hostLearnerSearch" placeholder="Search learners by name...">
-    <div id="hostLearnersList">Loading learners...</div>
-  </div>
-</section>
-
-<!-- HOST: CERTIFICATES -->
-<section class="section" id="certificates">
-  <div class="panel">
-    <h2>Issued Certificates</h2>
-    <p class="muted">Official certificates issued through LearnLoop.</p>
-    <div class="stat" id="hostCertificateCount">—</div>
-    <input id="hostCertificateSearch"
-      placeholder="Search by learner or certificate number...">
-    <div id="hostCertificatesList">Loading certificates...</div>
-  </div>
-</section>
-
-<!-- LEGACY HOST LEARNER LIST -->
-     
-<section class="section" id="schools">
-
-  <div class="overview-heading">
-    <div>
-      <span class="tag">HOST ADMINISTRATION</span>
-      <h2>Institutional Management Centre</h2>
-      <p class="muted">Manage registered institutions, institutional records and school services.</p>
-    </div>
-    <button id="refreshHostSchools">↻ Refresh records</button>
-  </div>
-
-  <div class="grid overview-stats">
-    <div class="panel">
-      <div class="muted">REGISTERED INSTITUTIONS</div>
-      <div class="stat" id="hostSchoolCount">—</div>
-      <p class="muted">School records in LearnLoop</p>
-    </div>
-    <div class="panel">
-      <div class="muted">WITH LOCATION</div>
-      <div class="stat" id="hostSchoolLocatedCount">—</div>
-      <p class="muted">Records with a recorded location</p>
-    </div>
-    <div class="panel">
-      <div class="muted">PROFILE INFORMATION</div>
-      <div class="stat" id="hostSchoolProfileCount">—</div>
-      <p class="muted">Records with profile information</p>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="overview-heading">
-      <div>
-        <h3>Institutional Registry</h3>
-        <p class="muted">Search and inspect registered school records.</p>
-      </div>
-      <span class="tag">SCHOOL DIRECTORY</span>
-    </div>
-
-    <div class="learner-filter-grid">
-      <input id="hostSchoolSearch" placeholder="Search by school name or location...">
-      <select id="hostSchoolLocationFilter">
-        <option value="all">All locations</option>
-      </select>
-      <button id="clearHostSchoolFilters" class="danger">Clear filters</button>
-    </div>
-
-    <p class="muted" id="hostSchoolResultsCount">Loading institutions...</p>
-    <div id="hostSchoolsList">Loading school records...</div>
-  </div>
-
-  <div class="panel" id="hostSchoolDetailsPanel" hidden>
-    <div class="overview-heading">
-      <div>
-        <h3>Institution profile</h3>
-        <p class="muted">Institutional record and available information.</p>
-      </div>
-      <button id="closeHostSchoolDetails" class="danger">Close</button>
-    </div>
-    <div id="hostSchoolDetails"></div>
-  </div>
-
-  <div class="panel">
-    <div class="overview-heading">
-      <div>
-        <h3>Institutional Service Desk</h3>
-        <p class="muted">School requests, service issues and administrative decisions.</p>
-      </div>
-      <span class="tag">REQUEST MANAGEMENT</span>
-    </div>
-    <div id="hostSchoolRequestsList">
-      The request-management connection will be added in the next stage.
-    </div>
-  </div>
-
-</section>
-
-<!-- HOST: REPORTS -->
-<section class="section" id="reports">
-  <div class="panel">
-    <h2>Community Reports</h2>
-    <p class="muted">Reports submitted about community posts.</p>
-    <div id="hostCommunityReportsList">Loading reports...</div>
-  </div>
-
-  <div class="panel">
-    <h2>Committee Daily Reports</h2>
-    <p class="muted">Review reports submitted by committee members.</p>
-    <div id="hostCommitteeReportsList">Loading committee reports...</div>
-  </div>
-</section>
-      <section class="section" id="learners">
-
-  <div class="overview-heading">
-    <div>
-      <h2>Learner Intelligence Centre</h2>
-      <p class="muted">
-        Platform-wide learner population, institutional participation
-        and educational achievement analytics.
-      </p>
-    </div>
-    <button id="refreshLearnerAnalytics">↻ Refresh analytics</button>
-  </div>
-
-  <!-- EXECUTIVE STATISTICS -->
-  <div class="grid learner-stat-grid">
-
-    <div class="panel">
-      <div class="muted">REGISTERED PROFILES</div>
-      <div class="stat" id="liTotalProfiles">—</div>
-      <div class="muted">All registered learner profiles</div>
-    </div>
-
-    <div class="panel">
-      <div class="muted">SCHOOL-LINKED LEARNERS</div>
-      <div class="stat" id="liSchoolLearners">—</div>
-      <div class="muted">Unique learners enrolled in schools</div>
-    </div>
-
-    <div class="panel">
-      <div class="muted">INDEPENDENT LEARNERS</div>
-      <div class="stat" id="liIndependentLearners">—</div>
-      <div class="muted">No recorded school enrolment</div>
-    </div>
-
-    <div class="panel">
-      <div class="muted">NEW TODAY</div>
-      <div class="stat" id="liNewToday">—</div>
-      <div class="muted">Profiles registered today</div>
-    </div>
-
-    <div class="panel">
-      <div class="muted">NEW THIS WEEK</div>
-      <div class="stat" id="liNewWeek">—</div>
-      <div class="muted">Last seven days</div>
-    </div>
-
-    <div class="panel">
-      <div class="muted">NEW THIS MONTH</div>
-      <div class="stat" id="liNewMonth">—</div>
-      <div class="muted">Current calendar month</div>
-    </div>
-
-    <div class="panel">
-      <div class="muted">REGISTERED SCHOOLS</div>
-      <div class="stat" id="liSchoolCount">—</div>
-      <div class="muted">Schools with records in LearnLoop</div>
-    </div>
-
-    <div class="panel">
-      <div class="muted">CERTIFICATE HOLDERS</div>
-      <div class="stat" id="liCertificateHolders">—</div>
-      <div class="muted">Unique learners with issued certificates</div>
-    </div>
-
-  </div>
-
-  <!-- STATISTICAL CHARTS -->
-  <div class="overview-heading">
-    <div>
-      <h2>Learner statistical analysis</h2>
-      <p class="muted">Eight views of the learner population</p>
-    </div>
-    <span class="tag">LIVE DATA</span>
-  </div>
-
-  <div class="learner-chart-grid">
-
-    <div class="panel chart-panel">
-      <h3>Learner classification</h3>
-      <p class="muted">School-linked versus independent</p>
-      <div id="liClassificationChart" class="chart-content"></div>
-    </div>
-
-    <div class="panel chart-panel">
-      <h3>Registration growth</h3>
-      <p class="muted">New profiles over the last six months</p>
-      <div id="liGrowthChart" class="chart-content"></div>
-    </div>
-
-    <div class="panel chart-panel">
-      <h3>School participation</h3>
-      <p class="muted">Unique enrolled learners per school</p>
-      <div id="liSchoolChart" class="chart-content"></div>
-    </div>
-
-    <div class="panel chart-panel">
-      <h3>Enrolment status</h3>
-      <p class="muted">Distribution of school enrolment records</p>
-      <div id="liEnrollmentChart" class="chart-content"></div>
-    </div>
-
-    <div class="panel chart-panel">
-      <h3>Certificate achievements</h3>
-      <p class="muted">Certificates issued by course</p>
-      <div id="liCourseChart" class="chart-content"></div>
-    </div>
-
-    <div class="panel chart-panel">
-      <h3>Profile completeness</h3>
-      <p class="muted">Name, biography and profile picture</p>
-      <div id="liCompletenessChart" class="chart-content"></div>
-    </div>
-
-    <div class="panel chart-panel">
-      <h3>Registration patterns</h3>
-      <p class="muted">Registrations by day of the week</p>
-      <div id="liWeekdayChart" class="chart-content"></div>
-    </div>
-
-    <div class="panel chart-panel">
-      <h3>Certificate coverage</h3>
-      <p class="muted">Learners with and without certificates</p>
-      <div id="liCertificateChart" class="chart-content"></div>
-    </div>
-
-  </div>
-
-  <!-- EXECUTIVE INSIGHTS -->
-  <div class="panel">
-    <h3>Executive learner intelligence</h3>
-    <p class="muted">Automatically calculated observations</p>
-    <div id="liInsights">Preparing learner insights...</div>
-  </div>
-
-  <!-- LEARNER DIRECTORY -->
-  <div class="panel">
-    <div class="overview-heading">
-      <div>
-        <h2>Institutional learner directory</h2>
-        <p class="muted">Search and explore registered learner profiles.</p>
-      </div>
-      <button id="liExportButton">Export CSV</button>
-    </div>
-
-    <div class="learner-filter-grid">
-      <input id="liSearch"
-        placeholder="Search learner by name or biography...">
-
-      <select id="liAffiliationFilter">
-        <option value="all">All learners</option>
-        <option value="school">School-linked learners</option>
-        <option value="independent">Independent learners</option>
-      </select>
-
-      <select id="liSchoolFilter">
-        <option value="all">All schools</option>
-      </select>
-    </div>
-
-    <p class="muted" id="liDirectoryCount">Loading directory...</p>
-
-    <div id="liDirectory" class="learner-table-wrap">
-      Loading learner records...
-    </div>
-  </div>
-
-  <!-- INDIVIDUAL LEARNER DETAILS -->
-  <div class="panel" id="liLearnerDetailsPanel" hidden>
-    <div class="overview-heading">
-      <h3>Individual learner profile</h3>
-      <button id="liCloseDetails" class="danger">Close</button>
-    </div>
-    <div id="liLearnerDetails"></div>
-  </div>
-
-</section>
-      <section class="section" id="teams">
-        <div id="createTeamPanel" class="panel" hidden>
-          <h3>Create a committee team</h3>
-          <form id="createTeamForm">
-            <label>Team name
-              <input id="newTeamName" required placeholder="e.g. Information Technology">
-            </label>
-            <label>Team description
-              <textarea id="newTeamDescription" rows="3"></textarea>
-            </label>
-            <label>Initial member capacity
-              <input id="newTeamLimit" type="number" min="1" value="5" required>
-            </label>
-            <button type="submit">Create team</button>
-          </form>
-          <p class="message" id="teamCreateMessage"></p>
+      <!-- 01 EXECUTIVE OVERVIEW -->
+      <section class="workspace-section active" id="overview">
+        <div class="hero">
+          <div class="hero-content">
+            <div class="eyebrow">LEARNLOOP RWANDA · GOVERNANCE</div>
+            <h1>Committee Executive Overview</h1>
+            <p>
+              A central workspace for leadership, governance,
+              appointments, recruitment, accountability and the
+              strategic coordination of LearnLoop Rwanda.
+            </p>
+            <span class="hero-tag">Governance & Leadership Workspace</span>
+          </div>
         </div>
 
-        <div class="panel">
-          <h3>Committee teams</h3>
-          <div id="teamList">Loading teams...</div>
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-icon">01</div>
+            <div><strong>—</strong><small>Committee Members</small><div class="value">Awaiting data connection</div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-icon">02</div>
+            <div><strong>—</strong><small>Active Departments</small><div class="value">Awaiting data connection</div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-icon">03</div>
+            <div><strong>—</strong><small>Open Vacancies</small><div class="value">Awaiting data connection</div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-icon">04</div>
+            <div><strong>—</strong><small>Pending Decisions</small><div class="value">Awaiting data connection</div></div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Governance Priorities</h2>
+              <span class="muted">Workspace roadmap</span>
+            </div>
+            <div class="activity">
+              <div class="activity-icon">01</div>
+              <div><strong>Leadership structure</strong><small>Define positions and governance responsibilities</small></div>
+            </div>
+            <div class="activity">
+              <div class="activity-icon">02</div>
+              <div><strong>Appointments</strong><small>Establish a transparent appointment process</small></div>
+            </div>
+            <div class="activity">
+              <div class="activity-icon">03</div>
+              <div><strong>Departments</strong><small>Organise teams, coordinators and members</small></div>
+            </div>
+            <div class="activity">
+              <div class="activity-icon">04</div>
+              <div><strong>Accountability</strong><small>Track duties, reports and decisions</small></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Workspace Modules</h2>
+            </div>
+            <p class="muted">Navigate directly to a governance area.</p>
+            <div class="module-grid">
+              <div class="module-card">
+                <span class="module-number">01</span>
+                <h3>Leadership</h3>
+                <p>Governance structure and offices.</p>
+              </div>
+              <div class="module-card">
+                <span class="module-number">02</span>
+                <h3>Appointments</h3>
+                <p>Appointments and office terms.</p>
+              </div>
+              <div class="module-card">
+                <span class="module-number">03</span>
+                <h3>Recruitment</h3>
+                <p>Vacancies and applications.</p>
+              </div>
+              <div class="module-card">
+                <span class="module-number">04</span>
+                <h3>Departments</h3>
+                <p>Teams and coordination.</p>
+              </div>
+              <div class="module-card">
+                <span class="module-number">05</span>
+                <h3>Performance</h3>
+                <p>Reports and accountability.</p>
+              </div>
+              <div class="module-card">
+                <span class="module-number">06</span>
+                <h3>Administration</h3>
+                <p>Platform-level oversight.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section class="section" id="members">
-        <div class="panel">
-          <h3>Committee directory</h3>
-          <div id="memberList">Loading members...</div>
+      <!-- 02 HOST COMMAND CENTRE -->
+      <section class="workspace-section" id="host">
+        <div class="heading">
+          <div><h1>Host Command Centre</h1><p>Central oversight and platform-level governance controls.</p></div>
         </div>
+        <div class="placeholder">The Host Command Centre will contain platform oversight, committee authorisations, governance controls, approvals, audit activity and administrative tools. Host-only access will be enforced through server-side verification.</div>
       </section>
 
-      <section class="section" id="parliament">
-        <div class="panel">
-          <h3>Committee Parliament</h3>
-          <p class="muted">
-            The formal meeting and decision-making workspace.
-            Motions, debates, attendance and voting will be connected here.
-          </p>
-          <span class="tag">Next development module</span>
+      <!-- 03 GOVERNANCE -->
+      <section class="workspace-section" id="governance">
+        <div class="heading">
+          <div><h1>Governance & Leadership</h1><p>Define the official leadership structure and the responsibilities of each office.</p></div>
         </div>
+        <div class="placeholder">The governance structure will include Platform Host / Administrator, Committee Chairperson, Vice Chairperson, Secretary General, Treasurer / Finance Officer, Directors and Committee Coordinators and Members.</div>
       </section>
 
-      <section class="section" id="resolutions">
-        <div class="panel">
-          <h3>Official resolutions</h3>
-          <p class="muted">
-            Approved decisions and their official reference numbers
-            will be recorded here.
-          </p>
-          <span class="tag">Next development module</span>
+      <!-- 04 APPOINTMENTS -->
+      <section class="workspace-section" id="appointments">
+        <div class="heading">
+          <div><h1>Appointments</h1><p>Manage leadership appointments, office terms and appointment history.</p></div>
         </div>
-      </section>
-<section class="section" id="duties">
-  <div class="panel">
-    <h3>My Position and Responsibilities</h3>
-    <p id="dutyRole"></p>
-    <p id="dutyResponsibilities" class="muted"></p>
-  </div>
-
-  <div class="panel">
-    <h3>My Assigned Tasks</h3>
-    <div id="committeeDutyTasks">Loading tasks...</div>
-  </div>
-
-  <div class="panel">
-    <h3>Submit My Daily Report</h3>
-    <form id="committeeDailyReportForm">
-      <label>Report date
-        <input type="date" id="committeeReportDate" required>
-      </label>
-      <label>What did you accomplish?
-        <textarea id="committeeReportAccomplishments" required rows="4"></textarea>
-      </label>
-      <label>Challenges
-        <textarea id="committeeReportChallenges" rows="3"></textarea>
-      </label>
-      <label>Plans and pending tasks
-        <textarea id="committeeReportNextSteps" rows="3"></textarea>
-      </label>
-      <button type="submit">Submit daily report</button>
-      <p id="committeeReportMessage" class="message"></p>
-    </form>
-  </div>
-
-  <div class="panel">
-    <h3>My Submitted Reports</h3>
-    <div id="committeeReportHistory">Loading reports...</div>
-  </div>
-</section>
-      <section class="section" id="profile">
-        <div class="panel">
-          <h3>My committee position</h3>
-          <p id="profileRole"></p>
-          <p id="profileTeam" class="muted"></p>
-          <p class="muted">
-            Your permissions are determined by your approved committee
-            membership and assigned responsibilities.
-          </p>
-        </div>
+        <div class="placeholder">This workspace will support position creation, appointment approvals, start and end dates, office status, responsibilities and appointment history.</div>
       </section>
 
+      <!-- 05 DEPARTMENTS -->
+      <section class="workspace-section" id="departments">
+        <div class="heading">
+          <div><h1>Departments & Teams</h1><p>Organise committee work into departments, teams and projects.</p></div>
+        </div>
+        <div class="placeholder">This workspace will manage departments, team leaders, coordinators, membership, capacity, objectives and departmental activity.</div>
+      </section>
+
+      <!-- 06 RECRUITMENT -->
+      <section class="workspace-section" id="recruitment">
+        <div class="heading">
+          <div><h1>Recruitment & Vacancies</h1><p>Publish opportunities and manage the committee recruitment process.</p></div>
+        </div>
+        <div class="placeholder">This workspace will support vacancy drafts, approvals, public publication, applications, candidate reviews, selection and appointments.</div>
+      </section>
+
+      <!-- 07 MEMBERS -->
+      <section class="workspace-section" id="members">
+        <div class="heading">
+          <div><h1>Committee Members</h1><p>Manage member records, membership status and committee participation.</p></div>
+        </div>
+        <div class="placeholder">This workspace will provide member directories, profiles, roles, department assignments and membership history.</div>
+      </section>
+
+      <!-- 08 DUTIES -->
+      <section class="workspace-section" id="duties">
+        <div class="heading">
+          <div><h1>Responsibilities & Duties</h1><p>Assign responsibilities and monitor completion of committee duties.</p></div>
+        </div>
+        <div class="placeholder">This workspace will include duty assignments, deadlines, work plans, progress updates, evidence and accountability records.</div>
+      </section>
+
+      <!-- 09 PERFORMANCE -->
+      <section class="workspace-section" id="performance">
+        <div class="heading">
+          <div><h1>Reports & Performance</h1><p>Review committee activity, departmental reports and organisational performance.</p></div>
+        </div>
+        <div class="placeholder">This workspace will include reporting periods, performance indicators, submitted reports, review workflows and statistical dashboards.</div>
+      </section>
+
+      <!-- 10 DECISIONS -->
+      <section class="workspace-section" id="decisions">
+        <div class="heading">
+          <div><h1>Decisions & Resolutions</h1><p>Record formal committee decisions and monitor their implementation.</p></div>
+        </div>
+        <div class="placeholder">This workspace will include meeting decisions, resolutions, responsible officers, approval records, deadlines and implementation tracking.</div>
+      </section>
+
+      <!-- 11 CERTIFICATES -->
+      <section class="workspace-section" id="certificates">
+        <div class="heading">
+          <div><h1>Certificates & Recognition</h1><p>Coordinate official committee recognition and certificates.</p></div>
+        </div>
+        <div class="placeholder">This workspace will manage recognition categories, certificate requests, approval, issuance and verification.</div>
+      </section>
+
+      <!-- 12 ADMINISTRATION -->
+      <section class="workspace-section" id="administration">
+        <div class="heading">
+          <div><h1>Platform Administration</h1><p>Manage authorised platform-level administrative operations.</p></div>
+        </div>
+        <div class="placeholder">This workspace will contain carefully permission-controlled platform administration tools, access oversight and administrative records.</div>
+      </section>
+
+      <!-- 13 SETTINGS -->
+      <section class="workspace-section" id="settings">
+        <div class="heading">
+          <div><h1>Settings</h1><p>Configure workspace preferences and governance settings.</p></div>
+        </div>
+        <div class="placeholder">This workspace will contain authorised workspace preferences, notification settings, governance configuration and access controls.</div>
+      </section>
+
+      <footer class="footer">
+        <span>LearnLoop Rwanda · LEARN • SHARE • GROW</span>
+        <span>Committee Governance Workspace</span>
+      </footer>
     </div>
   </main>
 </div>
 
-<script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./src/config.js";
+<script>
+const navigation = document.getElementById("mainNavigation");
+const sections = document.querySelectorAll(".workspace-section");
+const pageTitle = document.getElementById("pageTitle");
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("sidebarOverlay");
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+function openSection(sectionId, button) {
+  const target = document.getElementById(sectionId);
+  if (!target) return;
 
-let session = null;
-let isHost = false;
-let currentMember = null;
-let members = [];
-let teams = [];
-let memberships = [];
-  let hostLearners = [];
-let hostCertificates = [];
-let hostSchools = [];
+  sections.forEach(section => section.classList.remove("active"));
+  target.classList.add("active");
 
-const $ = id => document.getElementById(id);
-
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
-  })[char]);
-}
-
-function showMessage(id, message) {
-  $(id).textContent = message;
-}
-
-async function initialize() {
-  const { data } = await supabase.auth.getSession();
-  session = data.session;
-
-  if (!session) {
-    window.location.replace("/");
-    return;
-  }
-
-  const { data: hostResult, error: hostError } =
-    await supabase.rpc("is_learnloop_committee_host");
-
-  if (hostError) {
-    console.error("Host verification error:", hostError);
-  }
-
-  isHost = hostResult === true;
-  document.querySelectorAll("[data-host-only]").forEach(button => {
-  button.hidden = !isHost;
-});
-document.querySelectorAll("[data-host-only]").forEach(item => {
-  item.style.display = isHost ? "" : "none";
-});
-  
-  if (isHost) {
-    currentMember = {
-      role: "host",
-      primary_team_id: null
-    };
-  } else {
-    const { data: member, error } = await supabase
-      .from("committee_portal_members")
-      .select("*")
-      .eq("user_id", session.user.id)
-      .eq("active", true)
-      .maybeSingle();
-
-    if (error || !member) {
-      document.body.innerHTML =
-        "<main style='padding:40px;color:white;background:#0b1120'>" +
-        "<h2>Committee access unavailable</h2>" +
-        "<p>Your account does not have active committee access.</p>" +
-        "<a href='/' style='color:#b6aaff'>Return to LearnLoop</a></main>";
-      return;
-    }
-
-    currentMember = member;
-  }
-
-  $("welcomeTitle").textContent = isHost
-    ? "Welcome, Host"
-    : "Welcome to the Committee";
-
-  $("roleDisplay").textContent = isHost
-    ? "Host"
-    : currentMember.role;
-
-  $("profileRole").textContent =
-    "Position: " + (isHost ? "Host" : currentMember.role);
-
-  if (isHost) {
-    $("createTeamPanel").hidden = false;
-  }
-
-  await loadWorkspace();
-}
-
-const chartColors = [
-  "#8877ef", "#43b9a5", "#e6a64c",
-  "#e36f91", "#579de0", "#a78bfa"
-];
-
-function renderDonut(containerId, entries) {
-  const container = $(containerId);
-  const valid = entries.filter(item => item.value > 0);
-  const total = valid.reduce((sum, item) => sum + item.value, 0);
-
-  if (!total) {
-    container.innerHTML = '<div class="chart-empty">No records available yet.</div>';
-    return;
-  }
-
-  let current = 0;
-  const segments = valid.map((item, index) => {
-    const start = current;
-    current += item.value / total * 100;
-    return `${chartColors[index % chartColors.length]} ${start}% ${current}%`;
+  navigation.querySelectorAll("button").forEach(item => {
+    item.classList.remove("active");
   });
 
-  container.innerHTML = `
-    <div class="donut-layout">
-      <div class="donut-chart"
-        style="background:conic-gradient(${segments.join(",")})">
-        <div class="donut-center">
-          ${total}
-          <small>TOTAL</small>
-        </div>
-      </div>
-      <div class="chart-legend">
-        ${valid.map((item, index) => `
-          <div class="legend-item">
-            <span class="legend-dot"
-              style="background:${chartColors[index % chartColors.length]}"></span>
-            ${escapeHTML(item.label)}
-            <strong>${item.value}</strong>
-          </div>
-        `).join("")}
-      </div>
-    </div>
-  `;
-}
-
-function renderBars(containerId, entries, capacity = false) {
-  const container = $(containerId);
-
-  if (!entries.length) {
-    container.innerHTML = '<div class="chart-empty">No records available yet.</div>';
-    return;
-  }
-
-  const maximum = Math.max(1, ...entries.map(item => item.value));
-
-  container.innerHTML = `
-    <div class="bar-list">
-      ${entries.map(item => {
-        const percentage = Math.min(100, item.value / maximum * 100);
-        return `
-          <div class="bar-item">
-            <div class="bar-label">
-              <span>${escapeHTML(item.label)}</span>
-              <strong>${item.value}${item.capacity !== undefined ? " / " + item.capacity : ""}</strong>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill ${capacity ? "capacity-fill" : ""}"
-                style="width:${percentage}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("")}
-    </div>
-  `;
-}
-
-function renderReportLine(containerId, entries) {
-  const container = $(containerId);
-  const max = Math.max(1, ...entries.map(item => item.value));
-
-  const points = entries.map((item, index) => ({
-    x: 30 + index * 50,
-    y: 145 - (item.value / max) * 115,
-    label: item.label,
-    value: item.value
-  }));
-
-  const line = points.map(point => `${point.x},${point.y}`).join(" ");
-  const area = `30,145 ${line} 330,145`;
-
-  container.innerHTML = `
-    <svg class="line-chart" viewBox="0 0 360 180" preserveAspectRatio="none">
-      ${[30, 65, 100, 145].map(y => `
-        <line x1="25" y1="${y}" x2="340" y2="${y}"
-          stroke="#34415a" stroke-dasharray="4 5"/>
-      `).join("")}
-      <polygon points="${area}" fill="#8877ef" opacity=".13"/>
-      <polyline points="${line}" fill="none" stroke="#a394ff"
-        stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      ${points.map(point => `
-        <circle cx="${point.x}" cy="${point.y}" r="4"
-          fill="#43b9a5" stroke="#121e32" stroke-width="2"/>
-        <text x="${point.x}" y="165" text-anchor="middle">${point.label}</text>
-      `).join("")}
-    </svg>
-    <div class="muted">Daily submissions · Total: ${entries.reduce((sum, item) => sum + item.value, 0)}</div>
-  `;
-}
-
-async function loadOverviewAnalytics() {
-  const [reportsResult, tasksResult] = await Promise.all([
-    supabase
-      .from("committee_reports")
-    .select("report_date,status,user_id")
-      .order("report_date", { ascending: false }),
-
-    supabase
-      .from("committee_tasks")
-      .select("id,status")
-  ]);
-
-  const reportError = reportsResult.error;
-  const taskError = tasksResult.error;
-
-  const reports = reportsResult.data || [];
-  const tasks = tasksResult.data || [];
-
-  const assignedUsers = new Set(
-    memberships.map(item => item.member_user_id)
-  );
-
-  const unassigned = members.filter(
-    member => !assignedUsers.has(member.user_id)
-  ).length;
-
- const officialPositions = [
-  "Committee Chairperson",
-  "Vice Chairperson",
-  "Secretary General",
-  "Treasurer / Finance Officer",
-  "Director of Education",
-  "Director of Partnerships",
-  "Director of Technology",
-  "Director of Communications",
-  "Director of Welfare & Safeguarding",
-  "Committee Coordinator",
-  "Committee Member"
-];
-
-const roleEntries = officialPositions.map(role => ({
-  label: role,
-  value: members.filter(member => member.role === role).length
-}));
-
-  renderDonut("roleChart", roleEntries);
-
-  renderDonut("participationChart", [
-    { label: "Assigned", value: members.length - unassigned },
-    { label: "Unassigned", value: unassigned }
-  ]);
-
-  renderBars("teamMembersChart", teams.map(team => ({
-    label: team.name,
-    value: memberships.filter(item => item.team_id === team.id).length
-  })));
-
-  const totalCapacity = teams.reduce(
-    (sum, team) => sum + Number(team.member_limit || 0), 0
-  );
-
-  const usedCapacity = teams.reduce(
-    (sum, team) => sum + memberships.filter(item => item.team_id === team.id).length,
-    0
-  );
-
-  renderBars("capacityChart", teams.map(team => ({
-    label: team.name,
-    value: memberships.filter(item => item.team_id === team.id).length,
-    capacity: Number(team.member_limit || 0)
-  })), true);
-
-  $("assignmentCount").textContent = memberships.length;
-  $("availableCapacity").textContent = Math.max(0, totalCapacity - usedCapacity);
-
-  const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-
-  const monthlyReports = reports.filter(report =>
-    report.report_date && new Date(report.report_date) >= monthStart
-  );
-
-  $("monthlyReportCount").textContent = reportError
-    ? "—"
-    : monthlyReports.length;
-
-  const today = new Date();
-  const lastSevenDays = [];
-
-  for (let i = 6; i >= 0; i--) {
-    const date = new Date(today);
-    date.setDate(today.getDate() - i);
-
-    const key = [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, "0"),
-      String(date.getDate()).padStart(2, "0")
-    ].join("-");
-
-    lastSevenDays.push({
-      key,
-      label: date.toLocaleDateString("en", { weekday: "short" }),
-      value: reports.filter(report => report.report_date === key).length
-    });
-  }
-
-  if (reportError) {
-    $("reportsChart").innerHTML =
-      '<div class="chart-empty">Report statistics could not be loaded.</div>';
-    $("recentCommitteeReports").textContent = reportError.message;
-  } else {
-    renderReportLine("reportsChart", lastSevenDays);
-
-    $("recentCommitteeReports").innerHTML = reports.length
-      ? reports.slice(0, 5).map(report => `
-          <div class="member-row">
-            <div>
-              <strong>${escapeHTML(report.report_date || "Undated report")}</strong>
-              <div class="muted">Committee daily report</div>
-            </div>
-            <span class="tag">${escapeHTML(report.status || "Pending")}</span>
-          </div>
-        `).join("")
-      : '<p class="muted">No committee reports have been submitted yet.</p>';
-  }
-
-  const taskStatuses = {};
-  tasks.forEach(task => {
-    const status = (task.status || "pending").toLowerCase();
-    taskStatuses[status] = (taskStatuses[status] || 0) + 1;
-  });
-
-  if (taskError) {
-    $("taskChart").innerHTML =
-      '<div class="chart-empty">Task statistics could not be loaded.</div>';
-    $("pendingTaskCount").textContent = "—";
-  } else {
-    const taskEntries = Object.entries(taskStatuses).map(([status, value]) => ({
-      label: status.replace(/_/g, " "),
-      value
-    }));
-
-    renderDonut("taskChart", taskEntries);
-
-    $("pendingTaskCount").textContent =
-      tasks.filter(task =>
-        ["pending", "in_progress"].includes(
-          (task.status || "pending").toLowerCase()
-        )
-      ).length;
-  }
-
-  $("overviewMemberTotal").textContent = members.length;
-
-  const unassignedMessage = unassigned
-    ? `${unassigned} committee member(s) have not yet joined a team.`
-    : "All active committee members have at least one team assignment.";
-
-  const capacityMessage = totalCapacity - usedCapacity < 0
-    ? "Team membership currently exceeds the combined registered capacity."
-    : `${Math.max(0, totalCapacity - usedCapacity)} team places remain available.`;
-
-  $("executiveBriefing").textContent =
-    `${members.length} active members are organised into ${teams.length} active teams. ` +
-    `${unassignedMessage} ${capacityMessage} ` +
-    (reportError ? "Report analytics are currently unavailable. " : `${monthlyReports.length} reports have been submitted this month. `) +
-    (taskError ? "Task analytics are currently unavailable." : `${tasks.length} total tasks are recorded.`);
-    // Executive Intelligence Centre
-  $("executiveIntelligence").innerHTML = `
-    <div class="intelligence-row">
-      <span>Active committee members</span>
-      <strong class="intelligence-value">${members.length}</strong>
-    </div>
-    <div class="intelligence-row">
-      <span>Operational teams</span>
-      <strong class="intelligence-value">${teams.length}</strong>
-    </div>
-    <div class="intelligence-row">
-      <span>Team assignments</span>
-      <strong class="intelligence-value">${memberships.length}</strong>
-    </div>
-    <div class="intelligence-row">
-      <span>Unassigned members</span>
-      <strong class="intelligence-value">${unassigned}</strong>
-    </div>
-    <div class="intelligence-row">
-      <span>Reports this month</span>
-      <strong class="intelligence-value">${reportError ? "Unavailable" : monthlyReports.length}</strong>
-    </div>
-  `;
-
-  // Risk and Early Warning Centre
-  const fullTeams = teams.filter(team =>
-    Number(team.member_limit || 0) > 0 &&
-    memberships.filter(item => item.team_id === team.id).length >=
-      Number(team.member_limit)
-  );
-
-  const alerts = [];
-
-  if (unassigned > 0) {
-    alerts.push(`${unassigned} active member(s) have no team assignment.`);
-  }
-
-  if (fullTeams.length > 0) {
-    alerts.push(`${fullTeams.length} team(s) have reached their member capacity.`);
-  }
-
-  if (!reportError && monthlyReports.length === 0) {
-    alerts.push("No committee reports have been recorded this month.");
-  }
-
-  if (!taskError && tasks.some(task =>
-    ["pending", "in_progress"].includes(
-      (task.status || "pending").toLowerCase()
-    )
-  )) {
-    alerts.push("There are tasks that still require attention.");
-  }
-
-  $("riskAlerts").innerHTML = alerts.length
-    ? alerts.map(alert => `
-        <div class="intelligence-alert">${escapeHTML(alert)}</div>
-      `).join("")
-    : `<div class="intelligence-alert good">
-         No current issues detected in the available records.
-       </div>`;
-
-  // Committee Performance Index
-  const assignedMembers = members.length - unassigned;
-  const teamCoverage = members.length
-    ? assignedMembers / members.length
-    : 0;
-
-  const reportingCoverage = members.length && !reportError
-    ? Math.min(1, new Set(monthlyReports.map(report => report.user_id).filter(Boolean)).size / members.length)
-    : 0;
-
-  const completedTasks = tasks.filter(task =>
-    ["completed", "complete", "done"].includes(
-      (task.status || "").toLowerCase()
-    )
-  ).length;
-
-  const taskCompletion = tasks.length
-    ? completedTasks / tasks.length
-    : 0;
-
-  const indexAvailable = !reportError && !taskError;
-
-  const performanceScore = indexAvailable
-    ? Math.round(
-        ((teamCoverage + reportingCoverage + taskCompletion) / 3) * 100
-      )
-    : null;
-
-  $("performanceIndex").innerHTML = indexAvailable
-    ? `
-      <div class="stat">${performanceScore}%</div>
-      <div class="index-track">
-        <div class="index-fill" style="width:${performanceScore}%"></div>
-      </div>
-      <div class="intelligence-row">
-        <span>Team coverage</span>
-        <strong>${Math.round(teamCoverage * 100)}%</strong>
-      </div>
-      <div class="intelligence-row">
-        <span>Monthly reporting coverage</span>
-        <strong>${Math.round(reportingCoverage * 100)}%</strong>
-      </div>
-      <div class="intelligence-row">
-        <span>Task completion</span>
-        <strong>${Math.round(taskCompletion * 100)}%</strong>
-      </div>
-      <p class="muted">
-        Equal-weight average of team coverage, monthly reporting coverage
-        and task completion. No records are counted as zero.
-      </p>
-    `
-    : `<p class="muted">
-         Performance index unavailable because report or task data could not be loaded.
-       </p>`;
-
-  // Organizational Structure Map
-  $("organizationMap").innerHTML = teams.length
-    ? teams.map(team => {
-        const teamMembers = memberships.filter(
-          item => item.team_id === team.id
-        );
-
-        const leader = members.find(
-          member => member.user_id === team.team_leader_user_id
-        );
-
-        const names = teamMembers.map(item => {
-          const person = members.find(
-            member => member.user_id === item.member_user_id
-          );
-          return escapeHTML(person?.display_name || "Committee member");
-        });
-
-        return `
-          <div class="organization-team">
-            <strong>${escapeHTML(team.name)}</strong>
-            <div class="muted">
-              Leader: ${escapeHTML(leader?.display_name || "Not appointed")}
-            </div>
-            <div class="muted" style="margin-top:8px">
-              ${names.join(" · ") || "No members assigned"}
-            </div>
-          </div>
-        `;
-      }).join("")
-    : `<p class="muted">Create teams to build the organizational map.</p>`;
-}
-
-async function loadWorkspace() {
-  const { data: memberRows, error: memberError } = await supabase
-    .from("committee_portal_members")
-    .select("*")
-    .eq("active", true)
-    .order("appointed_at", { ascending: true });
-
-  if (memberError) throw memberError;
-
-  members = memberRows || [];
-
-  const ids = members.map(member => member.user_id);
-
-  let profiles = [];
-
-  if (ids.length) {
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("id,display_name")
-      .in("id", ids);
-
-    if (error) throw error;
-    profiles = data || [];
-  }
-
-  members = members.map(member => ({
-    ...member,
-    display_name:
-      profiles.find(profile => profile.id === member.user_id)?.display_name ||
-      "Committee member"
-  }));
-
-  const { data: teamRows, error: teamError } = await supabase
-    .from("committee_teams")
-    .select("*")
-    .eq("is_active", true)
-    .order("created_at", { ascending: true });
-
-  if (teamError) throw teamError;
-  teams = teamRows || [];
-
-  const { data: membershipRows, error: membershipError } =
-    await supabase
-      .from("committee_team_memberships")
-      .select("*");
-
-  if (membershipError) throw membershipError;
-  memberships = membershipRows || [];
-
-  $("memberCount").textContent = members.length;
-  $("teamCount").textContent = teams.length;
-
-  renderMembers();
-renderTeams();
-
-await loadOverviewAnalytics();
-
-  const primaryTeam = teams.find(
-    team => team.id === currentMember.primary_team_id
-  );
-
-  $("profileTeam").textContent = primaryTeam
-    ? "Primary team: " + primaryTeam.name
-    : "Primary team: Not assigned";
-}
-// ==========================================
-// HOST ADMINISTRATION WORKSPACES
-// ==========================================
-
-function requireHostAccess() {
-  if (isHost) return true;
-
-  alert("This section is restricted to the LearnLoop host.");
-  return false;
-}
-async function loadHostDashboard() {
-  if (!requireHostAccess()) return;
-
-  const metrics = [
-    {
-      id: "hostDashSchools",
-      query: () => supabase.from("schools")
-        .select("id", { count: "exact", head: true })
-    },
-    {
-      id: "hostDashProfiles",
-      query: () => supabase.from("profiles")
-        .select("id", { count: "exact", head: true })
-    },
-    {
-      id: "hostDashCertificates",
-      query: () => supabase.from("certificates")
-        .select("id", { count: "exact", head: true })
-    },
-    {
-      id: "hostDashReports",
-      query: () => supabase.from("reports")
-        .select("id", { count: "exact", head: true })
-    },
-    {
-      id: "hostDashMembers",
-      query: () => supabase.from("committee_portal_members")
-        .select("id", { count: "exact", head: true })
-        .eq("active", true)
-    },
-    {
-      id: "hostDashTeams",
-      query: () => supabase.from("committee_teams")
-        .select("id", { count: "exact", head: true })
-        .eq("is_active", true)
-    },
-    {
-      id: "hostDashPendingReports",
-      query: () => supabase.from("reports")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "pending")
-    },
-    {
-      id: "hostDashPendingCommittee",
-      query: () => supabase.from("committee_reports")
-        .select("id", { count: "exact", head: true })
-        .in("status", ["pending", "revision_requested"])
-    }
-  ];
-
-  metrics.forEach(metric => {
-    $(metric.id).textContent = "Loading...";
-  });
-
-  const results = await Promise.allSettled(
-    metrics.map(metric => metric.query())
-  );
-
-  results.forEach((result, index) => {
-    const element = $(metrics[index].id);
-
-    if (result.status === "fulfilled" && !result.value.error) {
-      element.textContent =
-        (result.value.count ?? 0).toLocaleString();
-    } else {
-      element.textContent = "Unavailable";
-      console.error(
-        "Host metric failed:",
-        metrics[index].id,
-        result.status === "rejected"
-          ? result.reason
-          : result.value.error
-      );
-    }
-  });
-}
-$("refreshHostDashboard").addEventListener(
-  "click",
-  loadHostDashboard
-);
-
-// LEARNERS
-async function loadHostLearners() {
-  if (!requireHostAccess()) return;
-
-  const list = $("hostLearnersList");
-  list.textContent = "Loading learners...";
-
-  const { data, error, count } = await supabase
-    .from("profiles")
-    .select("id,display_name,bio,created_at", { count: "exact" })
-    .order("display_name");
-
-  if (error) {
-    list.textContent = "Could not load learners: " + error.message;
-    return;
-  }
-
-  hostLearners = data || [];
-  $("hostLearnerCount").textContent = count ?? hostLearners.length;
-
-  renderHostLearners();
-}
-
-function renderHostLearners() {
-  const list = $("hostLearnersList");
-  const term = $("hostLearnerSearch").value.trim().toLowerCase();
-
-  const matches = hostLearners.filter(person =>
-    (person.display_name || "Learner").toLowerCase().includes(term)
-  );
-
-  list.innerHTML = matches.length
-    ? matches.map(person => `
-        <article class="team-card">
-          <strong>${escapeHTML(person.display_name || "LearnLoop Learner")}</strong>
-          <p class="muted">${escapeHTML(person.bio || "No biography provided.")}</p>
-          <small class="muted">
-            Registered: ${person.created_at
-              ? escapeHTML(new Date(person.created_at).toLocaleDateString())
-              : "Date unavailable"}
-          </small>
-        </article>
-      `).join("")
-    : '<p class="muted">No matching learners found.</p>';
-}
-
-
-// CERTIFICATES
-async function loadHostCertificates() {
-  if (!requireHostAccess()) return;
-
-  const list = $("hostCertificatesList");
-  list.textContent = "Loading certificates...";
-
-  const { data, error } = await supabase
-    .from("certificates")
-    .select("id,user_id,learner_name,course_title,score,certificate_number,completion_date,issued_at")
-    .order("issued_at", { ascending: false });
-
-  if (error) {
-    list.textContent = "Could not load certificates: " + error.message;
-    $("hostCertificateCount").textContent = "—";
-    return;
-  }
-
-  const seen = new Set();
-
-  hostCertificates = (data || []).filter(cert => {
-    const key = String(cert.certificate_number || "").trim().toUpperCase()
-      || String(cert.id);
-
-    if (seen.has(key)) return false;
-
-    seen.add(key);
-    return true;
-  });
-
-  $("hostCertificateCount").textContent = hostCertificates.length;
-
-  renderHostCertificates();
-}
-
-function renderHostCertificates() {
-  const list = $("hostCertificatesList");
-  const term = $("hostCertificateSearch").value
-    .trim()
-    .toLowerCase();
-
-  const matches = hostCertificates.filter(cert =>
-    (cert.learner_name || "").toLowerCase().includes(term) ||
-    (cert.certificate_number || "").toLowerCase().includes(term) ||
-    (cert.course_title || "").toLowerCase().includes(term)
-  );
-
-  list.innerHTML = matches.length
-    ? matches.map(cert => `
-        <article class="team-card">
-          <strong>
-            ${escapeHTML(cert.learner_name || "Learner")}
-          </strong>
-
-          <p>
-            Certificate number:
-            ${escapeHTML(cert.certificate_number || "Unavailable")}
-          </p>
-
-          <p>
-            Course:
-            ${escapeHTML(cert.course_title || "Unavailable")}
-          </p>
-
-          <p>
-            Score:
-            ${escapeHTML(cert.score ?? "—")}
-          </p>
-
-          <p class="muted">
-            Issued:
-            ${escapeHTML(cert.issued_at
-              ? new Date(cert.issued_at).toLocaleDateString()
-              : cert.completion_date || "Date unavailable")}
-          </p>
-        </article>
-      `).join("")
-    : '<p class="muted">No matching certificates found.</p>';
-}
-
-// SCHOOLS AND THEIR REQUESTS
-
-// INSTITUTIONAL MANAGEMENT CENTRE
-async function loadHostSchools() {
-  if (!requireHostAccess()) return;
-
-  $("hostSchoolsList").textContent = "Loading institutions...";
-
-  const { data, error } = await supabase
-    .from("schools")
-    .select("id,school_name,location,profile_data")
-    .order("school_name");
-
-  if (error) {
-    $("hostSchoolsList").textContent =
-      "Could not load institutions: " + error.message;
-    return;
-  }
-
-  hostSchools = data || [];
-
-  $("hostSchoolCount").textContent = hostSchools.length;
-  $("hostSchoolLocatedCount").textContent =
-    hostSchools.filter(s => String(s.location || "").trim()).length;
-  $("hostSchoolProfileCount").textContent =
-    hostSchools.filter(s =>
-      s.profile_data &&
-      typeof s.profile_data === "object" &&
-      Object.keys(s.profile_data).length > 0
-    ).length;
-
-  const locations = [...new Set(
-    hostSchools.map(s => String(s.location || "").trim())
-      .filter(Boolean)
-  )].sort();
-
-  $("hostSchoolLocationFilter").innerHTML =
-    '<option value="all">All locations</option>' +
-    locations.map(location =>
-      `<option value="${escapeHTML(location)}">${escapeHTML(location)}</option>`
-    ).join("");
-
-  renderHostSchools();
-}
-
-function renderHostSchools() {
-  const term = $("hostSchoolSearch").value.trim().toLowerCase();
-  const location = $("hostSchoolLocationFilter").value;
-
-  const matches = hostSchools.filter(school => {
-    const name = String(school.school_name || "").toLowerCase();
-    const place = String(school.location || "").toLowerCase();
-
-    return (!term || name.includes(term) || place.includes(term)) &&
-      (location === "all" || school.location === location);
-  });
-
-  $("hostSchoolResultsCount").textContent =
-    `${matches.length} of ${hostSchools.length} institutions`;
-
-  $("hostSchoolsList").innerHTML = matches.length
-    ? matches.map(school => `
-        <article class="school-management-card">
-          <div>
-            <h3>${escapeHTML(school.school_name || "Unnamed institution")}</h3>
-            <p class="muted">
-              ${escapeHTML(school.location || "Location not recorded")}
-            </p>
-            <span class="tag">REGISTERED RECORD</span>
-          </div>
-          <button data-open-school="${escapeHTML(school.id)}">
-            View institution
-          </button>
-        </article>
-      `).join("")
-    : '<p class="muted">No matching institutions found.</p>';
-}
-
-function openHostSchoolDetails(schoolId) {
-  const school = hostSchools.find(
-    item => String(item.id) === String(schoolId)
-  );
-
-  if (!school) return;
-
-  $("hostSchoolDetailsPanel").hidden = false;
-
-  const profile = school.profile_data &&
-    typeof school.profile_data === "object"
-      ? school.profile_data
-      : {};
-
-  $("hostSchoolDetails").innerHTML = `
-    <div class="school-profile-information">
-      <div>
-        <strong>Institution name</strong>
-        ${escapeHTML(school.school_name || "Not recorded")}
-      </div>
-      <div>
-        <strong>Location</strong>
-        ${escapeHTML(school.location || "Not recorded")}
-      </div>
-      <div>
-        <strong>Database record ID</strong>
-        ${escapeHTML(school.id)}
-      </div>
-      <div>
-        <strong>Profile information fields</strong>
-        ${Object.keys(profile).length}
-      </div>
-    </div>
-    <p class="muted">
-      This is the existing institutional record. Verification and editing
-      controls will be connected after we confirm the school's actual
-      profile fields and permissions.
-    </p>
-  `;
-
-  $("hostSchoolDetailsPanel").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-}
-
-// Registry interactions
-$("hostSchoolSearch").addEventListener("input", renderHostSchools);
-$("hostSchoolLocationFilter").addEventListener("change", renderHostSchools);
-
-$("clearHostSchoolFilters").addEventListener("click", () => {
-  $("hostSchoolSearch").value = "";
-  $("hostSchoolLocationFilter").value = "all";
-  renderHostSchools();
-});
-
-$("refreshHostSchools").addEventListener("click", loadHostSchools);
-
-$("hostSchoolsList").addEventListener("click", event => {
-  const button = event.target.closest("[data-open-school]");
-  if (!button) return;
-
-  openHostSchoolDetails(button.dataset.openSchool);
-});
-
-$("closeHostSchoolDetails").addEventListener("click", () => {
-  $("hostSchoolDetailsPanel").hidden = true;
-});
-
-
-// COMMUNITY REPORTS
-async function loadHostCommunityReports() {
-  if (!requireHostAccess()) return;
-
-  const list = $("hostCommunityReportsList");
-  list.textContent = "Loading reports...";
-
-  const { data: reports, error } = await supabase
-    .from("reports")
-    .select("id,post_id,reporter_id,reason,status,created_at")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    list.textContent = "Could not load reports: " + error.message;
-    return;
-  }
-
-  if (!reports?.length) {
-    list.textContent = "No community reports have been submitted.";
-    return;
-  }
-
-  const postIds = [...new Set(reports.map(r => r.post_id).filter(Boolean))];
-  const reporterIds = [...new Set(reports.map(r => r.reporter_id).filter(Boolean))];
-
-  const [postsResult, profilesResult] = await Promise.all([
-    postIds.length
-      ? supabase.from("posts").select("id,body").in("id", postIds)
-      : Promise.resolve({ data: [] }),
-
-    reporterIds.length
-      ? supabase.from("profiles").select("id,display_name").in("id", reporterIds)
-      : Promise.resolve({ data: [] })
-  ]);
-
-  const posts = new Map((postsResult.data || []).map(p => [String(p.id), p]));
-  const profiles = new Map((profilesResult.data || []).map(p => [String(p.id), p]));
-
-  list.innerHTML = reports.map(report => `
-    <article class="team-card">
-      <h3>Reported community post</h3>
-      <p>${escapeHTML(posts.get(String(report.post_id))?.body || "Post unavailable.")}</p>
-      <p>Reporter: ${escapeHTML(
-        profiles.get(String(report.reporter_id))?.display_name || "Unknown learner"
-      )}</p>
-      <p>Reason: ${escapeHTML(report.reason || "Not specified")}</p>
-      <p>Status: ${escapeHTML(report.status || "Pending")}</p>
-      <p class="muted">
-        ${escapeHTML(report.created_at
-          ? new Date(report.created_at).toLocaleString()
-          : "Date unavailable")}
-      </p>
-    </article>
-  `).join("");
-}
-
-// COMMITTEE REPORTS
-async function loadHostCommitteeReports() {
-  if (!requireHostAccess()) return;
-
-  const list = $("hostCommitteeReportsList");
-  list.textContent = "Loading committee reports...";
-
-  const { data, error } = await supabase
-    .from("committee_reports")
-    .select("id,user_id,position,report_date,activities,results,challenges,pending_tasks,status,administrator_feedback")
-    .order("report_date", { ascending: false });
-
-  if (error) {
-    list.textContent = "Could not load committee reports: " + error.message;
-    return;
-  }
-
-  if (!data?.length) {
-    list.textContent = "No committee reports have been submitted.";
-    return;
-  }
-
-  list.innerHTML = data.map(report => `
-    <article class="team-card">
-      <h3>${escapeHTML(report.position || "Committee member")}</h3>
-      <p class="muted">Report date: ${escapeHTML(report.report_date || "Unavailable")}</p>
-      <p><strong>Activities:</strong> ${escapeHTML(report.activities || "Not provided")}</p>
-      <p><strong>Results:</strong> ${escapeHTML(report.results || "Not provided")}</p>
-      <p><strong>Challenges:</strong> ${escapeHTML(report.challenges || "None")}</p>
-      <p><strong>Pending tasks:</strong> ${escapeHTML(report.pending_tasks || "None")}</p>
-      <p><strong>Status:</strong> ${escapeHTML(report.status || "Pending")}</p>
-      <p><strong>Feedback:</strong> ${escapeHTML(report.administrator_feedback || "No feedback yet")}</p>
-
-      ${["pending", "revision_requested"].includes(report.status)
-        ? `
-          <button data-committee-review="reviewed"
-            data-report-id="${escapeHTML(report.id)}">
-            Mark reviewed
-          </button>
-          <button class="danger"
-            data-committee-review="revision_requested"
-            data-report-id="${escapeHTML(report.id)}">
-            Request revision
-          </button>
-        `
-        : ""}
-    </article>
-  `).join("");
-}
-
-$("hostCommitteeReportsList").addEventListener("click", async event => {
-  const button = event.target.closest("[data-committee-review]");
-  if (!button || !requireHostAccess()) return;
-
-  const decision = button.dataset.committeeReview;
-  const reportId = button.dataset.reportId;
-
-  const feedback = prompt(
-    decision === "reviewed"
-      ? "Enter optional feedback:"
-      : "Explain what needs to be revised:"
-  );
-
-  if (feedback === null) return;
-
-  if (decision === "revision_requested" && !feedback.trim()) {
-    alert("Please explain what needs to be revised.");
-    return;
-  }
-
-  button.disabled = true;
-
-  const { error } = await supabase
-    .from("committee_reports")
-    .update({
-      status: decision,
-      administrator_feedback: feedback.trim() || null,
-      reviewed_by: session.user.id,
-      reviewed_at: new Date().toISOString()
-    })
-    .eq("id", reportId);
-
-  if (error) {
-    alert("Could not review report: " + error.message);
-    button.disabled = false;
-    return;
-  }
-
-  await loadHostCommitteeReports();
-}
-);
-  $("hostLearnerSearch").addEventListener("input", renderHostLearners);
-$("hostCertificateSearch").addEventListener("input", renderHostCertificates);
-  // =============================================
-// LEARNLOOP LEARNER INTELLIGENCE CENTRE
-// =============================================
-
-let learnerProfiles = [];
-let learnerEnrollments = [];
-let learnerSchools = [];
-let learnerCertificates = [];
-
-let learnerEnrollmentAvailable = false;
-let learnerCertificateAvailable = false;
-let learnerSchoolsAvailable = false;
-
-async function fetchAllLearnerRows(buildQuery) {
-  const output = [];
-  const pageSize = 1000;
-  let offset = 0;
-
-  while (true) {
-    const { data, error } = await buildQuery()
-      .range(offset, offset + pageSize - 1);
-
-    if (error) throw error;
-
-    output.push(...(data || []));
-
-    if (!data || data.length < pageSize) break;
-
-    offset += pageSize;
-  }
-
-  return output;
-}
-
-function learnerDateKey(date) {
-  const local = new Date(
-    date.getTime() - date.getTimezoneOffset() * 60000
-  );
-
-  return local.toISOString().slice(0, 10);
-}
-
-function learnerProfileSchools(userId) {
-  return learnerEnrollments
-    .filter(item => item.student_id === userId)
-    .map(item => learnerSchools.find(
-      school => school.id === item.school_id
-    ))
-    .filter(Boolean);
-}
-
-function renderLearnerLine(containerId, entries) {
-  const container = $(containerId);
-
-  if (!entries.length) {
-    container.innerHTML =
-      '<div class="chart-empty">No registration history available.</div>';
-    return;
-  }
-
-  const maximum = Math.max(1, ...entries.map(item => item.value));
-
-  const points = entries.map((item, index) => ({
-    x: 30 + (index / Math.max(1, entries.length - 1)) * 300,
-    y: 145 - (item.value / maximum) * 115,
-    label: item.label
-  }));
-
-  const line = points.map(point =>
-    `${point.x},${point.y}`
-  ).join(" ");
-
-  const area = `30,145 ${line} 330,145`;
-
-  container.innerHTML = `
-    <svg class="line-chart" viewBox="0 0 360 180"
-      preserveAspectRatio="none">
-
-      ${[30,65,100,145].map(y => `
-        <line x1="25" y1="${y}" x2="340" y2="${y}"
-          stroke="#34415a" stroke-dasharray="4 5"/>
-      `).join("")}
-
-      <polygon points="${area}"
-        fill="#8877ef" opacity=".14"/>
-
-      <polyline points="${line}"
-        fill="none" stroke="#a394ff"
-        stroke-width="3"
-        stroke-linecap="round"
-        stroke-linejoin="round"/>
-
-      ${points.map((point, index) => `
-        <circle cx="${point.x}" cy="${point.y}"
-          r="4" fill="#43b9a5"/>
-        <text x="${point.x}" y="165"
-          text-anchor="middle">${escapeHTML(point.label)}</text>
-      `).join("")}
-    </svg>
-
-    <p class="muted">
-      Total registrations: ${entries.reduce(
-        (sum, item) => sum + item.value, 0
-      )}
-    </p>
-  `;
-}
-
-function getFilteredLearners() {
-  const search = $("liSearch").value.trim().toLowerCase();
-  const affiliation = $("liAffiliationFilter").value;
-  const schoolId = $("liSchoolFilter").value;
-
-  return learnerProfiles.filter(profile => {
-    const schools = learnerProfileSchools(profile.id);
-    const linked = schools.length > 0;
-
-    const matchesSearch =
-      (profile.display_name || "").toLowerCase().includes(search) ||
-      (profile.bio || "").toLowerCase().includes(search);
-
-    const matchesAffiliation =
-      affiliation === "all" ||
-      (affiliation === "school" && linked) ||
-      (affiliation === "independent" && !linked);
-
-    const matchesSchool =
-      schoolId === "all" ||
-      learnerEnrollments.some(item =>
-        item.student_id === profile.id &&
-        item.school_id === schoolId
-      );
-
-    return matchesSearch && matchesAffiliation && matchesSchool;
-  });
-}
-
-function renderLearnerDirectory() {
-  const container = $("liDirectory");
-  const filtered = getFilteredLearners();
-
-  $("liDirectoryCount").textContent =
-    `Showing ${filtered.length} of ${learnerProfiles.length} registered profiles`;
-
-  container.innerHTML = filtered.length
-    ? `
-      <table class="learner-table">
-        <thead>
-          <tr>
-            <th>Learner</th>
-            <th>School affiliation</th>
-            <th>Registration</th>
-            <th>Certificates</th>
-            <th>Profile</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${filtered.map(profile => {
-            const schools = learnerProfileSchools(profile.id);
-            const certificateCount = learnerCertificates.filter(
-              cert => cert.user_id === profile.id
-            ).length;
-
-            return `
-              <tr>
-                <td class="learner-name">
-                  ${escapeHTML(profile.display_name || "LearnLoop learner")}
-                </td>
-                <td>
-                  ${learnerEnrollmentAvailable
-                    ? escapeHTML(schools.map(s => s.school_name).join(", ") ||
-                        "Independent")
-                    : "Unavailable"}
-                </td>
-                <td>
-                  ${escapeHTML(profile.created_at
-                    ? new Date(profile.created_at).toLocaleDateString()
-                    : "Unavailable")}
-                </td>
-                <td>
-                  ${learnerCertificateAvailable
-                    ? certificateCount
-                    : "Unavailable"}
-                </td>
-                <td>
-                  <button data-li-learner="${escapeHTML(profile.id)}">
-                    View
-                  </button>
-                </td>
-              </tr>
-            `;
-          }).join("")}
-        </tbody>
-      </table>
-    `
-    : '<p class="muted">No learners match these filters.</p>';
-}
-
-function showLearnerDetails(userId) {
-  const profile = learnerProfiles.find(item => item.id === userId);
-  if (!profile) return;
-
-  const schools = learnerProfileSchools(userId);
-
-  const certificates = learnerCertificates.filter(
-    cert => cert.user_id === userId
-  );
-
-  $("liLearnerDetails").innerHTML = `
-    <div class="learner-detail-grid">
-
-      <div class="learner-detail-item">
-        <strong>Learner name</strong>
-        ${escapeHTML(profile.display_name || "LearnLoop learner")}
-      </div>
-
-      <div class="learner-detail-item">
-        <strong>Registration date</strong>
-        ${escapeHTML(profile.created_at
-          ? new Date(profile.created_at).toLocaleString()
-          : "Unavailable")}
-      </div>
-
-      <div class="learner-detail-item">
-        <strong>School affiliation</strong>
-        ${learnerEnrollmentAvailable
-          ? escapeHTML(schools.map(s => s.school_name).join(", ") ||
-              "Independent learner")
-          : "Unavailable"}
-      </div>
-
-      <div class="learner-detail-item">
-        <strong>Issued certificates</strong>
-        ${learnerCertificateAvailable
-          ? certificates.length
-          : "Unavailable"}
-      </div>
-
-      <div class="learner-detail-item">
-        <strong>Biography</strong>
-        ${escapeHTML(profile.bio || "No biography provided.")}
-      </div>
-
-      <div class="learner-detail-item">
-        <strong>Certificate courses</strong>
-        ${learnerCertificateAvailable
-          ? escapeHTML(certificates.map(c => c.course_title).join(", ") ||
-              "No certificates recorded")
-          : "Unavailable"}
-      </div>
-
-    </div>
-  `;
-
-  $("liLearnerDetailsPanel").hidden = false;
-
-  $("liLearnerDetailsPanel").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-}
-
-function renderLearnerInsights() {
-  const total = learnerProfiles.length;
-
-  const linked = learnerEnrollmentAvailable
-    ? new Set(learnerEnrollments.map(item => item.student_id)
-        .filter(id => learnerProfiles.some(p => p.id === id))).size
-    : null;
-
-  const independent = linked === null ? null : total - linked;
-
-  const certificateHolders = learnerCertificateAvailable
-    ? new Set(learnerCertificates.map(item => item.user_id).filter(Boolean)).size
-    : null;
-
-  const insights = [];
-
-  if (linked !== null && total > 0) {
-    insights.push(
-      `${linked} learners are connected to schools, while ${independent} have no recorded school enrolment.`
-    );
-  }
-
-  if (certificateHolders !== null && total > 0) {
-    insights.push(
-      `${certificateHolders} learners have at least one issued certificate.`
-    );
-  }
-
-  if (learnerSchoolsAvailable && learnerSchools.length) {
-    insights.push(
-      `${learnerSchools.length} registered school records are available for institutional comparison.`
-    );
-  }
-
-  const thisMonth = new Date();
-  const monthStart = new Date(
-    thisMonth.getFullYear(), thisMonth.getMonth(), 1
-  );
-
-  const monthly = learnerProfiles.filter(profile =>
-    profile.created_at &&
-    new Date(profile.created_at) >= monthStart
-  ).length;
-
-  insights.push(`${monthly} new learner profiles were registered this month.`);
-
-  $("liInsights").innerHTML = insights.length
-    ? insights.map(message => `
-        <div class="learner-insight">${escapeHTML(message)}</div>
-      `).join("")
-    : '<p class="muted">Insights are unavailable.</p>';
-}
-
-function renderLearnerAnalytics() {
-  const profiles = learnerProfiles;
-  const total = profiles.length;
-
-  const now = new Date();
-  const todayKey = learnerDateKey(now);
-
-  const today = profiles.filter(p =>
-    p.created_at && learnerDateKey(new Date(p.created_at)) === todayKey
-  ).length;
-
-  const weekStart = new Date(now);
-  weekStart.setDate(now.getDate() - 6);
-  weekStart.setHours(0, 0, 0, 0);
-
-  const week = profiles.filter(p =>
-    p.created_at && new Date(p.created_at) >= weekStart
-  ).length;
-
-  const monthStart = new Date(
-    now.getFullYear(), now.getMonth(), 1
-  );
-
-  const month = profiles.filter(p =>
-    p.created_at && new Date(p.created_at) >= monthStart
-  ).length;
-
-  const schoolIds = new Set(
-    learnerEnrollments.map(item => item.student_id)
-      .filter(id => profiles.some(p => p.id === id))
-  );
-
-  const linked = schoolIds.size;
-  const independent = total - linked;
-
-  const certificateUsers = new Set(
-    learnerCertificates.map(cert => cert.user_id).filter(Boolean)
-  );
-
-  $("liTotalProfiles").textContent = total;
-  $("liSchoolLearners").textContent =
-    learnerEnrollmentAvailable ? linked : "—";
-  $("liIndependentLearners").textContent =
-    learnerEnrollmentAvailable ? independent : "—";
-  $("liNewToday").textContent = today;
-  $("liNewWeek").textContent = week;
-  $("liNewMonth").textContent = month;
-  $("liSchoolCount").textContent =
-    learnerSchoolsAvailable ? learnerSchools.length : "—";
-  $("liCertificateHolders").textContent =
-    learnerCertificateAvailable ? certificateUsers.size : "—";
-
-  // 1. School-linked vs independent
-  if (learnerEnrollmentAvailable) {
-    renderDonut("liClassificationChart", [
-      { label: "School-linked", value: linked },
-      { label: "Independent", value: independent }
-    ]);
-  } else {
-    $("liClassificationChart").innerHTML =
-      '<p class="chart-empty">School enrolment data unavailable.</p>';
-  }
-
-  // 2. Six-month registration growth
-  const months = [];
-
-  for (let i = 5; i >= 0; i--) {
-    const date = new Date(
-      now.getFullYear(), now.getMonth() - i, 1
-    );
-
-    const nextMonth = new Date(
-      date.getFullYear(), date.getMonth() + 1, 1
-    );
-
-    months.push({
-      label: date.toLocaleDateString("en", { month: "short" }),
-      value: profiles.filter(profile => {
-        if (!profile.created_at) return false;
-        const created = new Date(profile.created_at);
-        return created >= date && created < nextMonth;
-      }).length
-    });
-  }
-
-  renderLearnerLine("liGrowthChart", months);
-
-  // 3. Unique learners per school
-  if (learnerEnrollmentAvailable && learnerSchoolsAvailable) {
-    const schoolStats = learnerSchools.map(school => ({
-      label: school.school_name || "Unnamed school",
-      value: new Set(
-        learnerEnrollments
-          .filter(item => item.school_id === school.id)
-          .map(item => item.student_id)
-      ).size
-    })).sort((a, b) => b.value - a.value).slice(0, 8);
-
-    renderBars("liSchoolChart", schoolStats);
-  } else {
-    $("liSchoolChart").innerHTML =
-      '<p class="chart-empty">School statistics unavailable.</p>';
-  }
-
-  // 4. Enrolment records by status
-  if (learnerEnrollmentAvailable) {
-    const statuses = {};
-
-    learnerEnrollments.forEach(item => {
-      const status = item.enrollment_status || "Unspecified";
-      statuses[status] = (statuses[status] || 0) + 1;
-    });
-
-    renderDonut(
-      "liEnrollmentChart",
-      Object.entries(statuses).map(([label, value]) => ({
-        label,
-        value
-      }))
-    );
-  } else {
-    $("liEnrollmentChart").innerHTML =
-      '<p class="chart-empty">Enrolment data unavailable.</p>';
-  }
-
-  // 5. Certificates by course
-  if (learnerCertificateAvailable) {
-    const courses = {};
-
-    learnerCertificates.forEach(cert => {
-      const course = cert.course_title || "Unspecified course";
-      courses[course] = (courses[course] || 0) + 1;
-    });
-
-    renderBars(
-      "liCourseChart",
-      Object.entries(courses)
-        .map(([label, value]) => ({ label, value }))
-        .sort((a, b) => b.value - a.value)
-        .slice(0, 8)
-    );
-  } else {
-    $("liCourseChart").innerHTML =
-      '<p class="chart-empty">Certificate data unavailable.</p>';
-  }
-
-  // 6. Profile completeness
-  const complete = profiles.filter(p =>
-    p.display_name?.trim() &&
-    p.bio?.trim() &&
-    p.avatar_url
-  ).length;
-
-  renderDonut("liCompletenessChart", [
-    { label: "Complete profiles", value: complete },
-    { label: "Needs completion", value: total - complete }
-  ]);
-
-  // 7. Registrations by weekday
-  const weekdays = [
-    "Sunday", "Monday", "Tuesday",
-    "Wednesday", "Thursday", "Friday", "Saturday"
-  ];
-
-  const weekdayCounts = weekdays.map(day => ({
-    label: day,
-    value: profiles.filter(p =>
-      p.created_at &&
-      new Date(p.created_at).getDay() === weekdays.indexOf(day)
-    ).length
-  }));
-
-  renderBars("liWeekdayChart", weekdayCounts);
-
-  // 8. Certificate coverage
-  if (learnerCertificateAvailable) {
-    renderDonut("liCertificateChart", [
-      { label: "Certificate holders", value: certificateUsers.size },
-      { label: "Without certificates", value: total - certificateUsers.size }
-    ]);
-  } else {
-    $("liCertificateChart").innerHTML =
-      '<p class="chart-empty">Certificate data unavailable.</p>';
-  }
-
-  renderLearnerInsights();
-}
-
-async function loadLearnerIntelligence() {
-  if (!isHost) return;
-
-  $("liDirectory").textContent = "Loading learner records...";
-
-  try {
-    const results = await Promise.allSettled([
-
-      fetchAllLearnerRows(() =>
-        supabase.from("profiles")
-          .select("id,display_name,bio,avatar_url,created_at,updated_at")
-          .order("created_at", { ascending: true })
-      ),
-
-      fetchAllLearnerRows(() =>
-        supabase.from("school_enrollments")
-          .select("student_id,school_id,class_id,enrollment_status")
-          .order("student_id")
-      ),
-
-      fetchAllLearnerRows(() =>
-        supabase.from("schools")
-          .select("id,school_name,location")
-          .order("school_name")
-      ),
-
-      fetchAllLearnerRows(() =>
-        supabase.from("certificates")
-          .select("id,user_id,learner_name,course_title,score,certificate_number,completion_date,issued_at")
-          .order("issued_at", { ascending: true })
-      )
-
-    ]);
-
-    if (results[0].status === "rejected") {
-      throw results[0].reason;
-    }
-
-    learnerProfiles = results[0].value || [];
-
-    learnerEnrollmentAvailable = results[1].status === "fulfilled";
-    learnerSchoolsAvailable = results[2].status === "fulfilled";
-    learnerCertificateAvailable = results[3].status === "fulfilled";
-
-    learnerEnrollments = learnerEnrollmentAvailable
-      ? results[1].value || []
-      : [];
-
-    learnerSchools = learnerSchoolsAvailable
-      ? results[2].value || []
-      : [];
-
-    learnerCertificates = learnerCertificateAvailable
-      ? results[3].value || []
-      : [];
-
-    if (!learnerEnrollmentAvailable) {
-      console.error("Learner enrolment error:", results[1].reason);
-    }
-
-    if (!learnerSchoolsAvailable) {
-      console.error("Learner school error:", results[2].reason);
-    }
-
-    if (!learnerCertificateAvailable) {
-      console.error("Learner certificate error:", results[3].reason);
-    }
-
-    $("liSchoolFilter").innerHTML =
-      '<option value="all">All schools</option>' +
-      learnerSchools.map(school => `
-        <option value="${escapeHTML(school.id)}">
-          ${escapeHTML(school.school_name || "Unnamed school")}
-        </option>
-      `).join("");
-
-    renderLearnerAnalytics();
-    renderLearnerDirectory();
-
-  } catch (error) {
-    console.error("Learner Intelligence error:", error);
-
-    $("liDirectory").textContent =
-      "Could not load learner profiles: " + error.message;
-
-    $("liInsights").textContent =
-      "Learner analytics could not be prepared.";
-  }
-}
-
-// Directory controls
-$("liSearch").addEventListener("input", renderLearnerDirectory);
-$("liAffiliationFilter").addEventListener("change", renderLearnerDirectory);
-$("liSchoolFilter").addEventListener("change", renderLearnerDirectory);
-
-$("liDirectory").addEventListener("click", event => {
-  const button = event.target.closest("[data-li-learner]");
-  if (button) showLearnerDetails(button.dataset.liLearner);
-});
-
-$("liCloseDetails").addEventListener("click", () => {
-  $("liLearnerDetailsPanel").hidden = true;
-});
-
-$("refreshLearnerAnalytics").addEventListener("click", async event => {
-  event.currentTarget.disabled = true;
-  await loadLearnerIntelligence();
-  event.currentTarget.disabled = false;
-});
-
-$("liExportButton").addEventListener("click", () => {
-  const filtered = getFilteredLearners();
-
-  const rows = [
-    ["Learner", "School", "Registration Date", "Certificate Count"],
-    ...filtered.map(profile => [
-      profile.display_name || "LearnLoop learner",
-      learnerProfileSchools(profile.id)
-        .map(s => s.school_name).join("; ") || "Independent",
-      profile.created_at || "",
-      learnerCertificates.filter(c => c.user_id === profile.id).length
-    ])
-  ];
-
-  const csv = rows.map(row =>
-    row.map(value =>
-      `"${String(value ?? "").replace(/"/g, '""')}"`
-    ).join(",")
-  ).join("\r\n");
-
-  const blob = new Blob([csv], {
-    type: "text/csv;charset=utf-8;"
-  });
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = "LearnLoop-Learner-Directory.csv";
-  link.click();
-
-  URL.revokeObjectURL(url);
-});
-  
-function renderMembers() {
-  $("memberList").innerHTML = members.length
-    ? members.map(member => `
-      <div class="member-row">
-        <div>
-          <strong>${escapeHTML(member.display_name)}</strong>
-          <div class="muted">${escapeHTML(member.role)}</div>
-        </div>
-        <span class="tag">Active</span>
-        ${isHost ? `
-          <select data-role-user="${member.user_id}">
-           ${[
-  "Committee Member",
-  "Committee Coordinator",
-  "Committee Chairperson",
-  "Vice Chairperson",
-  "Secretary General",
-  "Treasurer / Finance Officer",
-  "Director of Education",
-  "Director of Partnerships",
-  "Director of Technology",
-  "Director of Communications",
-  "Director of Welfare & Safeguarding"
-].map(role => `
-  <option value="${role}" ${member.role === role ? "selected" : ""}>
-    ${role}
-  </option>
-`).join("")}
-          </select>
-          <button data-save-role="${member.id}">Save role</button>
-        ` : ""}
-      </div>
-    `).join("")
-    : "<p class='muted'>No active committee members found.</p>";
-}
-
-function renderTeams() {
-  $("teamList").innerHTML = teams.length
-    ? teams.map(team => {
-      const teamMembers = memberships.filter(
-        item => item.team_id === team.id
-      );
-
-      const leader = members.find(
-        member => member.user_id === team.team_leader_user_id
-      );
-
-      return `
-        <article class="team-card">
-          <h3>${escapeHTML(team.name)}</h3>
-          <p class="muted">${escapeHTML(team.description || "Committee team")}</p>
-          <p>Team leader: <strong>${escapeHTML(leader?.display_name || "Not appointed")}</strong></p>
-          <p class="muted">
-            ${teamMembers.length} assigned members · Capacity ${team.member_limit}
-          </p>
-
-          ${isHost ? `
-            <label>Appoint team leader
-              <select data-leader-team="${team.id}">
-                <option value="">Choose a leader</option>
-                ${members.map(member => `
-                  <option value="${member.user_id}"
-                    ${team.team_leader_user_id === member.user_id ? "selected" : ""}>
-                    ${escapeHTML(member.display_name)}
-                  </option>
-                `).join("")}
-              </select>
-            </label>
-            <button data-save-leader="${team.id}">Save team leader</button>
-
-            <label>Add a team member
-              <select data-add-member="${team.id}">
-                <option value="">Choose a member</option>
-                ${members
-                  .filter(member => !teamMembers.some(
-                    item => item.member_user_id === member.user_id
-                  ))
-                  .map(member => `
-                    <option value="${member.user_id}">
-                      ${escapeHTML(member.display_name)}
-                    </option>
-                  `).join("")}
-              </select>
-            </label>
-            <button data-assign-member="${team.id}">Assign member</button>
-          ` : ""}
-
-          <div class="muted" style="margin-top:15px">
-            ${teamMembers.map(item => {
-              const person = members.find(
-                member => member.user_id === item.member_user_id
-              );
-              return escapeHTML(person?.display_name || "Member");
-            }).join(" · ") || "No team members assigned yet"}
-          </div>
-        </article>
-      `;
-    }).join("")
-    : "<p class='muted'>No teams have been created yet.</p>";
-}
-
-$("createTeamForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!isHost) return;
-
-  const name = $("newTeamName").value.trim();
-  const description = $("newTeamDescription").value.trim();
-  const member_limit = Number($("newTeamLimit").value);
-
-  if (!name || !Number.isInteger(member_limit) || member_limit < 1) return;
-
-  const { error } = await supabase
-    .from("committee_teams")
-    .insert({ name, description, member_limit });
-
-  if (error) {
-    showMessage("teamCreateMessage", error.message);
-    return;
-  }
-
-  event.target.reset();
-  $("newTeamLimit").value = 5;
-  showMessage("teamCreateMessage", "Team created successfully.");
-  await loadWorkspace();
-});
-
-$("teamList").addEventListener("click", async event => {
-  if (!isHost) return;
-
-  const leaderButton = event.target.closest("[data-save-leader]");
-  const memberButton = event.target.closest("[data-assign-member]");
-
-  if (leaderButton) {
-    const teamId = leaderButton.dataset.saveLeader;
-    const userId = document.querySelector(
-      `[data-leader-team="${teamId}"]`
-    ).value;
-
-    if (!userId) return;
-
-    const { error } = await supabase
-      .from("committee_teams")
-      .update({ team_leader_user_id: userId })
-      .eq("id", teamId);
-
-    if (error) {
-      alert(error.message);
-      return;
-    }
-
-    const { error: membershipError } = await supabase
-      .from("committee_team_memberships")
-      .upsert({
-        team_id: teamId,
-        member_user_id: userId,
-        is_primary: false,
-        assigned_by: session.user.id
-      }, { onConflict: "team_id,member_user_id" });
-
-    if (membershipError) {
-      alert(membershipError.message);
-      return;
-    }
-
-    await loadWorkspace();
-  }
-
-  if (memberButton) {
-    const teamId = memberButton.dataset.assignMember;
-    const userId = document.querySelector(
-      `[data-add-member="${teamId}"]`
-    ).value;
-
-    if (!userId) return;
-
-    const team = teams.find(item => item.id === teamId);
-    const currentCount = memberships.filter(
-      item => item.team_id === teamId
-    ).length;
-
-    if (currentCount >= team.member_limit) {
-      alert("This team has reached its current member capacity.");
-      return;
-    }
-
-    const { error } = await supabase
-      .from("committee_team_memberships")
-      .insert({
-        team_id: teamId,
-        member_user_id: userId,
-        is_primary: false,
-        assigned_by: session.user.id
-      });
-
-    if (error) {
-      alert(error.message);
-      return;
-    }
-
-    await loadWorkspace();
-  }
-});
-
-$("memberList").addEventListener("click", async event => {
-  const button = event.target.closest("[data-save-role]");
-  if (!button || !isHost) return;
-
-  const memberId = button.dataset.saveRole;
-  const row = members.find(member => member.id === memberId);
-  const role = document.querySelector(
-    `[data-role-user="${row.user_id}"]`
-  ).value;
-
-  const { error } = await supabase
-    .from("committee_portal_members")
-    .update({ role })
-    .eq("id", memberId);
-
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  await loadWorkspace();
- 
-});
-  
-async function loadMyDuties() {
-  if (isHost || !currentMember) {
-    $("dutyRole").textContent = "Host";
-    $("dutyResponsibilities").textContent =
-      "Host responsibilities are managed through the committee administration workspace.";
-    $("committeeDutyTasks").textContent =
-      "No personal committee tasks.";
-    $("committeeReportHistory").textContent =
-      "Host reports are managed through administration.";
-    $("committeeDailyReportForm").hidden = true;
-    return;
-  }
-
-  $("dutyRole").textContent =
-    "Position: " + (currentMember.role || "Committee Member");
-
-  $("dutyResponsibilities").textContent =
-    currentMember.responsibilities || "No responsibilities specified.";
-
-  const today = new Date();
-  $("committeeReportDate").value =
-    new Date(today.getTime() - today.getTimezoneOffset() * 60000)
-      .toISOString().slice(0, 10);
-
-  const { data: tasks, error: taskError } = await supabase
-    .from("committee_tasks")
-    .select("id,title,description,status,created_at")
-    .eq("assigned_to", session.user.id)
-    .order("created_at", { ascending: false });
-
-  $("committeeDutyTasks").innerHTML = taskError
-    ? "Could not load tasks: " + escapeHTML(taskError.message)
-    : tasks?.length
-      ? tasks.map(task => `
-          <article class="team-card">
-            <h3>${escapeHTML(task.title || "Untitled task")}</h3>
-            <p>${escapeHTML(task.description || "No description")}</p>
-            <span class="tag">${escapeHTML(task.status || "Pending")}</span>
-          </article>
-        `).join("")
-      : "No tasks assigned yet.";
-
-  await loadMyReportHistory();
-}
-
-async function loadMyReportHistory() {
-  const container = $("committeeReportHistory");
-
-  const { data, error } = await supabase
-    .from("committee_reports")
-    .select("report_date,activities,challenges,pending_tasks,status,administrator_feedback")
-    .eq("user_id", session.user.id)
-    .order("report_date", { ascending: false });
-
-  if (error) {
-    container.textContent = "Could not load reports: " + error.message;
-    return;
-  }
-
-  container.innerHTML = data?.length
-    ? data.map(report => `
-        <article class="team-card">
-          <h3>${escapeHTML(report.report_date)}</h3>
-          <p><strong>Activities:</strong> ${escapeHTML(report.activities || "")}</p>
-          <p><strong>Challenges:</strong> ${escapeHTML(report.challenges || "None")}</p>
-          <p><strong>Pending tasks:</strong> ${escapeHTML(report.pending_tasks || "None")}</p>
-          <p><strong>Status:</strong> ${escapeHTML(report.status || "Pending")}</p>
-          <p><strong>Feedback:</strong> ${escapeHTML(report.administrator_feedback || "No feedback yet")}</p>
-        </article>
-      `).join("")
-    : "You have not submitted any reports yet.";
-}
-
-$("committeeDailyReportForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  if (isHost || !currentMember) return;
-
-  const button = event.target.querySelector('button[type="submit"]');
-  const message = $("committeeReportMessage");
-
-  button.disabled = true;
-  message.textContent = "Submitting report...";
-
-  try {
-    const { data: legacyMember, error: memberError } = await supabase
-      .from("committee_members")
-      .select("id,role")
-      .eq("user_id", session.user.id)
-      .eq("active", true)
-      .maybeSingle();
-
-    if (memberError) throw memberError;
-
-    if (!legacyMember) {
-      throw new Error("Your original committee membership record was not found.");
-    }
-
-    const { error } = await supabase
-      .from("committee_reports")
-      .insert({
-        member_id: legacyMember.id,
-        user_id: session.user.id,
-        position: currentMember.role || legacyMember.role,
-        report_date: $("committeeReportDate").value,
-        activities: $("committeeReportAccomplishments").value.trim(),
-        challenges: $("committeeReportChallenges").value.trim(),
-        pending_tasks: $("committeeReportNextSteps").value.trim()
-      });
-
-    if (error) throw error;
-
-    message.textContent = "Daily report submitted successfully.";
-    event.target.reset();
-
-    await loadMyDuties();
-  } catch (error) {
-    console.error("Committee report error:", error);
-    message.textContent = "Could not submit report: " + error.message;
-  } finally {
-    button.disabled = false;
-  }
-});
-  
-document.querySelectorAll("[data-section]").forEach(button => {
-  button.addEventListener("click", async () => {
-    const section = button.dataset.section;
-
-    if (button.dataset.hostOnly === "true" && !isHost) return;
-
-    // Hide all workspaces
-    document.querySelectorAll(".section").forEach(item => {
-      item.classList.remove("active");
-    });
-
-    // Reset navigation
-    document.querySelectorAll("[data-section]").forEach(item => {
-      item.classList.remove("active");
-    });
-
-    // Open the selected workspace
-    const targetSection = $(section);
-
-    if (!targetSection) {
-      console.error("Workspace not found:", section);
-      return;
-    }
-
-    targetSection.classList.add("active");
+  if (button) {
     button.classList.add("active");
+    pageTitle.textContent = button.textContent.trim();
+  }
 
-    $("pageTitle").textContent = button.textContent.trim();
+  sidebar.classList.remove("open");
+  overlay.classList.remove("show");
 
-    // Load only the selected workspace
-    try {
-      if (section === "host-dashboard") {
-  await loadHostDashboard();
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-if (section === "learners") {
-  await loadLearnerIntelligence();
-}
+navigation.addEventListener("click", event => {
+  const button = event.target.closest("button[data-section]");
+  if (!button) return;
+  openSection(button.dataset.section, button);
+});
 
-if (section === "host-learners") {
-  await loadHostLearners();
-}
-      if (section === "certificates") {
-        await loadHostCertificates();
-      }
+document.getElementById("menuButton").addEventListener("click", () => {
+  sidebar.classList.toggle("open");
+  overlay.classList.toggle("show");
+});
 
-      if (section === "schools") {
-        await loadHostSchools();
-      }
+overlay.addEventListener("click", () => {
+  sidebar.classList.remove("open");
+  overlay.classList.remove("show");
+});
 
-      if (section === "reports") {
-        await Promise.all([
-          loadHostCommunityReports(),
-          loadHostCommitteeReports()
-        ]);
-      }
+document.getElementById("workspaceSearch").addEventListener("input", event => {
+  const query = event.target.value.trim().toLowerCase();
 
-      if (section === "duties") {
-        await loadMyDuties();
-      }
-    
-    } catch (error) {
-      console.error("Workspace loading error:", error);
-    }
+  navigation.querySelectorAll("button[data-section]").forEach(button => {
+    button.hidden = !button.textContent.toLowerCase().includes(query);
   });
-});
-
-$("logoutButton").addEventListener("click", async () => {
-  await supabase.auth.signOut();
-  window.location.replace("/");
-});
-
-initialize().catch(error => {
-  console.error("Committee portal error:", error);
-  document.querySelector(".content").innerHTML =
-    "<div class='panel'><h2>Portal could not load</h2><p>" +
-    escapeHTML(error.message) + "</p></div>";
 });
 </script>
 </body>
