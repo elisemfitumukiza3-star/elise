@@ -1176,12 +1176,130 @@ button{cursor:pointer}
 
 
       <!-- 03 GOVERNANCE -->
-      <section class="workspace-section" id="governance">
-        <div class="heading">
-          <div><h1>Governance & Leadership</h1><p>Define the official leadership structure and the responsibilities of each office.</p></div>
+     
+<section class="workspace-section" id="governance">
+  <div class="heading">
+    <div>
+      <span class="eyebrow">Institutional structure</span>
+      <h1>Governance & Leadership</h1>
+      <p>Establish the official offices, leadership hierarchy and institutional structure of LearnLoop Committee.</p>
+    </div>
+    <button type="button" class="host-refresh-button" id="governanceRefreshButton">
+      Refresh governance
+    </button>
+  </div>
+
+  <div id="governanceMessage" class="muted" aria-live="polite">
+    Loading governance records...
+  </div>
+
+  <div id="governanceWorkspace">
+    <div class="host-stat-grid">
+      <article class="host-stat-card">
+        <span>Established offices</span>
+        <strong id="governanceTotalPositions">0</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Occupied offices</span>
+        <strong id="governanceOccupiedPositions">0</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Vacant offices</span>
+        <strong id="governanceVacantPositions">0</strong>
+      </article>
+    </div>
+
+    <div class="host-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Establish a Leadership Office</h2>
         </div>
-        <div class="placeholder">The governance structure will include Platform Host / Administrator, Committee Chairperson, Vice Chairperson, Secretary General, Treasurer / Finance Officer, Directors and Committee Coordinators and Members.</div>
-      </section>
+        <p class="muted">Create an official position in the Committee governance structure.</p>
+
+        <form id="governancePositionForm" class="host-form">
+          <label for="governancePositionTitle">Official position title</label>
+          <input id="governancePositionTitle" required maxlength="120"
+            placeholder="e.g. Secretary General">
+
+          <label for="governancePositionLevel">Leadership level</label>
+          <select id="governancePositionLevel" required>
+            <option value="">Choose level</option>
+            <option value="executive">Executive leadership</option>
+            <option value="senior">Senior leadership</option>
+            <option value="director">Directorate</option>
+            <option value="coordinator">Coordination</option>
+            <option value="officer">Officer</option>
+            <option value="member">Committee membership</option>
+          </select>
+
+          <label for="governancePositionDepartment">Responsible department</label>
+          <select id="governancePositionDepartment">
+            <option value="">No department assigned</option>
+          </select>
+
+          <label for="governancePositionDescription">Office mandate and responsibilities</label>
+          <textarea id="governancePositionDescription" rows="4"
+            maxlength="2000"
+            placeholder="Describe the purpose and responsibilities of this office..."></textarea>
+
+          <button type="submit">Create official position</button>
+        </form>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Governance Principles</h2>
+        </div>
+        <div class="host-safeguard">
+          <strong>Clear institutional hierarchy</strong>
+          <p>Every office has a defined title and leadership level.</p>
+        </div>
+        <div class="host-safeguard">
+          <strong>Departmental accountability</strong>
+          <p>Offices can be associated with a responsible department.</p>
+        </div>
+        <div class="host-safeguard">
+          <strong>Appointment integrity</strong>
+          <p>Creating an office does not automatically appoint a person. Appointments are managed separately.</p>
+        </div>
+        <div class="host-safeguard">
+          <strong>Historical accountability</strong>
+          <p>Governance changes are recorded in the Committee audit log.</p>
+        </div>
+      </article>
+    </div>
+
+    <article class="panel host-directory-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Official Leadership Structure</h2>
+          <p class="muted">All established Committee offices and their current status.</p>
+        </div>
+        <input id="governancePositionSearch" type="search"
+          placeholder="Search offices...">
+      </div>
+
+      <div class="host-table-wrap">
+        <table class="host-table">
+          <thead>
+            <tr>
+              <th>Office</th>
+              <th>Leadership level</th>
+              <th>Department</th>
+              <th>Current office holder</th>
+              <th>Status</th>
+              <th>Control</th>
+            </tr>
+          </thead>
+          <tbody id="governancePositionsBody">
+            <tr><td colspan="6">Loading leadership structure...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+</section>
+
 
       <!-- 04 APPOINTMENTS -->
       <section class="workspace-section" id="appointments">
