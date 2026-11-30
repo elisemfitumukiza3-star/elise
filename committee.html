@@ -1326,12 +1326,73 @@ button{cursor:pointer}
       </section>
 
       <!-- 07 MEMBERS -->
-      <section class="workspace-section" id="members">
-        <div class="heading">
-          <div><h1>Committee Members</h1><p>Manage member records, membership status and committee participation.</p></div>
+     
+<section class="workspace-section" id="members">
+  <div class="heading">
+    <div>
+      <span class="eyebrow">Membership directory</span>
+      <h1>Committee Members</h1>
+      <p>Official directory of existing Committee members, their responsibilities and membership status.</p>
+    </div>
+    <button type="button" class="host-refresh-button" id="membersRefreshButton">
+      Refresh members
+    </button>
+  </div>
+
+  <div id="membersWorkspaceMessage" class="muted" aria-live="polite">
+    Loading Committee members...
+  </div>
+
+  <div id="membersWorkspace">
+    <div class="host-stat-grid">
+      <article class="host-stat-card">
+        <span>Total Committee members</span>
+        <strong id="membersTotalCount">0</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Active members</span>
+        <strong id="membersActiveCount">0</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Suspended members</span>
+        <strong id="membersSuspendedCount">0</strong>
+      </article>
+    </div>
+
+    <article class="panel host-directory-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Official Member Directory</h2>
+          <p class="muted">Existing member accounts and their original Committee responsibilities.</p>
         </div>
-        <div class="placeholder">This workspace will provide member directories, profiles, roles, department assignments and membership history.</div>
-      </section>
+        <input
+          id="membersDirectorySearch"
+          type="search"
+          placeholder="Search name, email, role or responsibility..."
+        >
+      </div>
+
+      <div class="host-table-wrap">
+        <table class="host-table">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Email</th>
+              <th>Original role</th>
+              <th>Responsibilities</th>
+              <th>Access status</th>
+              <th>Member since</th>
+            </tr>
+          </thead>
+          <tbody id="membersDirectoryBody">
+            <tr><td colspan="6">Loading member records...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+</section>
+
 
       <!-- 08 DUTIES -->
       <section class="workspace-section" id="duties">
