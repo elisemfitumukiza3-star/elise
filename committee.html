@@ -695,24 +695,91 @@ main {
     padding: 16px;
   }
 }
-    /* Final permanent sidebar layout override */
+    
+/* FINAL COMMITTEE WORKSPACE LAYOUT */
 .layout {
-  display: block;
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  width: 100%;
   min-height: 100vh;
 }
 
-main {
-  margin-left: 260px;
-  width: calc(100% - 260px);
+.layout > aside {
+  position: sticky;
+  top: 0;
+  width: auto;
+  height: 100vh;
+  overflow-y: auto;
+  align-self: start;
+}
+
+.layout > main {
+  margin: 0 !important;
+  width: 100% !important;
   min-width: 0;
 }
 
-@media(max-width:750px) {
-  main {
-    margin-left: 220px;
-    width: calc(100% - 220px);
+.layout .content {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+
+.host-action-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media(max-width: 750px) {
+  .layout {
+    display: block;
+  }
+
+  .layout > aside {
+    position: relative;
+    top: auto;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 12px;
+  }
+
+  .layout > main {
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 5px;
+  }
+
+  .nav button {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: max-content;
+  }
+
+  .nav-label {
+    display: none;
+  }
+
+  .content {
+    padding: 14px;
+  }
+
+  header {
+    padding: 14px;
+    flex-wrap: wrap;
+  }
+
+  .host-action-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
+
     /* Learner Intelligence Centre */
 .learner-stat-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3659,6 +3726,25 @@ $("memberList").addEventListener("click", async event => {
   }
 
   await loadWorkspace();
+  if (isHost) {
+  document.querySelectorAll(".section").forEach(section =>
+    section.classList.remove("active")
+  );
+
+  document.querySelectorAll("[data-section]").forEach(button =>
+    button.classList.remove("active")
+  );
+
+  $("host-dashboard").classList.add("active");
+
+  document.querySelector(
+    '[data-section="host-dashboard"]'
+  ).classList.add("active");
+
+  $("pageTitle").textContent = "Host Command Centre";
+
+  await loadHostDashboard();
+}
 });
   
 async function loadMyDuties() {
