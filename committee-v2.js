@@ -1902,6 +1902,7 @@ async function loadAppointmentsWorkspace() {
   }
 }
 
+
 function renderAppointmentOptions() {
   const memberSelect = $("appointmentMember");
   const positionSelect = $("appointmentPosition");
@@ -1912,66 +1913,41 @@ function renderAppointmentOptions() {
       ${appointmentMembers.map(member => `
         <option value="${escapeHTML(member.user_id)}">
           ${escapeHTML(member.display_name || member.email || member.user_id)}
+          ${member.legacy_role ? " — " + escapeHTML(member.legacy_role) : ""}
         </option>
       `).join("")}
     `;
-    memberSelect.disabled =
-      !appointmentsIsHost || appointmentMembers.length === 0;
+    memberSelect.disabled = appointmentMembers.length === 0;
   }
 
   if (positionSelect) {
-    const vacant = appointmentPositions.filter(position =>
-      isSeniorOffice(position) && position.status === "vacant"
-    );
+    const isVacant = position =>
+      String(position.status || "").trim().toLowerCase() === "vacant";
 
     positionSelect.innerHTML = `
-      <option value="">Select one of the eight senior offices</option>
-      ${vacant.map(position => `
-        <option value="${escapeHTML(position.id)}">
+      <option value="">Select a leadership office</option>
+      ${appointmentPositions.map(position => `
+        <option
+          value="${escapeHTML(position.id)}"
+          ${isVacant(position) ? "" : "disabled"}
+        >
           ${escapeHTML(position.title)}
+          — ${isVacant(position) ? "Available" : escapeHTML(position.status || "Unavailable")}
         </option>
       `).join("")}
     `;
 
-    positionSelect.disabled =
-      !appointmentsIsHost || vacant.length === 0;
+    positionSelect.disabled = appointmentPositions.length === 0;
   }
 
-  const assistantMemberSelect = $("officeAssistantMember");
-
-  if (assistantMemberSelect) {
-    assistantMemberSelect.innerHTML = `
-      <option value="">Select an active Committee member</option>
-      ${appointmentMembers
-        .filter(member => member.user_id !== appointmentsCurrentUserId)
-        .map(member => `
-          <option value="${escapeHTML(member.user_id)}">
-            ${escapeHTML(member.display_name || member.email || member.user_id)}
-          </option>
-        `).join("")}
-    `;
-  }
-
-  const officeSelect = $("officeAssistantLeaderAppointment");
-
-  if (officeSelect) {
-    officeSelect.innerHTML = `
-      <option value="">Select your office</option>
-      ${appointmentsOwnOffices.map(item => {
-        const position = getAppointmentPosition(item);
-        return `
-          <option value="${escapeHTML(item.id)}">
-            ${escapeHTML(position?.title || "Senior office")}
-          </option>
-        `;
-      }).join("")}
-    `;
-
-    officeSelect.disabled = appointmentsOwnOffices.length === 0;
-
-    if (appointmentsOwnOffices.length === 1) {
-      officeSelect.value = appointmentsOwnOffices[0].id;
-    }
+  if (!appointmentPositions.length) {
+    $("appointmentsMessage").textContent =
+      "No leadership office records were returned. Check the Governance workspace.";
+  } else if (!appointmentPositions.some(position =>
+    String(position.status || "").trim().toLowerCase() === "vacant"
+  )) {
+    $("appointmentsMessage").textContent =
+      "Leadership offices were loaded, but none currently have vacant status. Check their status in Governance.";
   }
 }
 
