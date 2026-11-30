@@ -1302,12 +1302,151 @@ button{cursor:pointer}
 
 
       <!-- 04 APPOINTMENTS -->
-      <section class="workspace-section" id="appointments">
-        <div class="heading">
-          <div><h1>Appointments</h1><p>Manage leadership appointments, office terms and appointment history.</p></div>
+    
+<section class="workspace-section" id="appointments">
+  <div class="heading">
+    <div>
+      <span class="eyebrow">Leadership appointments</span>
+      <h1>Appointments & Office Allocation</h1>
+      <p>Appoint existing Committee members to established leadership offices and manage their terms of service.</p>
+    </div>
+    <button type="button" class="host-refresh-button" id="appointmentsRefreshButton">
+      Refresh appointments
+    </button>
+  </div>
+
+  <div id="appointmentsMessage" class="muted" aria-live="polite">
+    Loading appointment workspace...
+  </div>
+
+  <div id="appointmentsWorkspace">
+    <div class="host-stat-grid">
+      <article class="host-stat-card">
+        <span>Active appointments</span>
+        <strong id="appointmentsActiveCount">0</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Available offices</span>
+        <strong id="appointmentsVacantCount">0</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Eligible members</span>
+        <strong id="appointmentsEligibleCount">0</strong>
+      </article>
+    </div>
+
+    <div class="host-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Grant a Leadership Position</h2>
         </div>
-        <div class="placeholder">This workspace will support position creation, appointment approvals, start and end dates, office status, responsibilities and appointment history.</div>
-      </section>
+        <p class="muted">Choose an existing active member and an available office.</p>
+
+        <form id="grantAppointmentForm" class="host-form">
+          <label for="appointmentMember">Committee member</label>
+          <select id="appointmentMember" required>
+            <option value="">Loading members...</option>
+          </select>
+
+          <label for="appointmentPosition">Leadership position</label>
+          <select id="appointmentPosition" required>
+            <option value="">Loading vacant offices...</option>
+          </select>
+
+          <label for="appointmentStartDate">Appointment start date</label>
+          <input id="appointmentStartDate" type="date" required>
+
+          <label for="appointmentEndDate">Appointment end date</label>
+          <input id="appointmentEndDate" type="date">
+
+          <label for="appointmentMandate">Appointment mandate / special instructions</label>
+          <textarea id="appointmentMandate" rows="3" maxlength="1500"
+            placeholder="Optional appointment instructions..."></textarea>
+
+          <button type="submit" id="grantAppointmentButton">
+            Confirm leadership appointment
+          </button>
+        </form>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Appointment Rules</h2>
+        </div>
+        <div class="host-safeguard">
+          <strong>Eligible membership</strong>
+          <p>Only active Committee members can be appointed.</p>
+        </div>
+        <div class="host-safeguard">
+          <strong>One office at a time</strong>
+          <p>An office must be vacant before it can receive a new appointment.</p>
+        </div>
+        <div class="host-safeguard">
+          <strong>Defined terms</strong>
+          <p>Every appointment must have a start date. An end date can be specified.</p>
+        </div>
+        <div class="host-safeguard">
+          <strong>Governance synchronisation</strong>
+          <p>Successful appointments mark the relevant office as occupied and update the governance directory.</p>
+        </div>
+      </article>
+    </div>
+
+    <article class="panel host-directory-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Current Office Holders</h2>
+          <p class="muted">Members currently serving in official positions.</p>
+        </div>
+      </div>
+      <div class="host-table-wrap">
+        <table class="host-table">
+          <thead>
+            <tr>
+              <th>Appointee</th>
+              <th>Position</th>
+              <th>Start date</th>
+              <th>End date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="appointmentsActiveBody">
+            <tr><td colspan="5">Loading current appointments...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel host-directory-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Appointment History</h2>
+          <p class="muted">Historical and current appointment records.</p>
+        </div>
+        <input id="appointmentsHistorySearch" type="search"
+          placeholder="Search appointment history...">
+      </div>
+      <div class="host-table-wrap">
+        <table class="host-table">
+          <thead>
+            <tr>
+              <th>Appointee</th>
+              <th>Position</th>
+              <th>Start date</th>
+              <th>End date</th>
+              <th>Status</th>
+              <th>Recorded</th>
+            </tr>
+          </thead>
+          <tbody id="appointmentsHistoryBody">
+            <tr><td colspan="6">Loading history...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+</section>
+
 
       <!-- 05 DEPARTMENTS -->
       <section class="workspace-section" id="departments">
