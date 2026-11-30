@@ -1217,6 +1217,231 @@ document.getElementById("workspaceSearch").addEventListener("input", event => {
     button.hidden = !button.textContent.toLowerCase().includes(query);
   });
 });
+  
+/* ==========================================
+   EXECUTIVE OVERVIEW — SIX CHART VISUALIZATIONS
+   Uses no invented statistics.
+========================================== */
+
+const executiveChartStyle = document.createElement("style");
+
+executiveChartStyle.textContent = `
+  .exec-visual {
+    width:100%;
+    min-height:185px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:12px 4px 4px;
+    position:relative;
+  }
+
+  .exec-visual svg {
+    width:100%;
+    max-width:440px;
+    height:auto;
+    display:block;
+    overflow:visible;
+  }
+
+  .exec-chart-caption {
+    text-align:center;
+    color:#75849a;
+    font-size:10px;
+    margin-top:7px;
+  }
+
+  .exec-chart-label {
+    fill:#75849a;
+    font-size:10px;
+  }
+
+  .exec-chart-track {
+    fill:#f0f4f9;
+    stroke:#dce5ef;
+    stroke-width:1;
+  }
+
+  .exec-chart-gridline {
+    stroke:#e8eef5;
+    stroke-width:1;
+    stroke-dasharray:4 5;
+  }
+
+  .exec-chart-empty-text {
+    fill:#75849a;
+    font-size:11px;
+    font-weight:700;
+  }
+
+  .exec-chart-empty-center {
+    fill:#06284b;
+    font-size:10px;
+    font-weight:800;
+  }
+
+  @media(max-width:600px) {
+    .exec-visual {
+      min-height:165px;
+    }
+  }
+`;
+
+document.head.appendChild(executiveChartStyle);
+
+function renderExecutiveEmptyCharts() {
+  const chartMarkup = {
+
+    execLeadershipChart: `
+      <div class="exec-visual">
+        <svg viewBox="0 0 340 190" role="img"
+          aria-label="Leadership composition chart awaiting records">
+          <circle cx="170" cy="90" r="61"
+            fill="none" stroke="#edf1f6" stroke-width="19"/>
+          <circle cx="170" cy="90" r="61"
+            fill="none" stroke="#c5d2e2" stroke-width="19"
+            stroke-dasharray="5 7"/>
+          <text x="170" y="87" text-anchor="middle"
+            class="exec-chart-empty-center">AWAITING</text>
+          <text x="170" y="103" text-anchor="middle"
+            class="exec-chart-label">DATA</text>
+          <text x="170" y="177" text-anchor="middle"
+            class="exec-chart-label">Occupied offices · Vacant offices</text>
+        </svg>
+      </div>
+      <div class="exec-chart-caption">
+        Leadership distribution will appear when verified position records are connected.
+      </div>
+    `,
+
+    execDepartmentChart: `
+      <div class="exec-visual">
+        <svg viewBox="0 0 390 190" role="img"
+          aria-label="Department performance chart awaiting records">
+          ${[35,75,115,155].map((y, i) => `
+            <text x="4" y="${y + 4}" class="exec-chart-label">
+              ${["Department 1","Department 2","Department 3","Department 4"][i]}
+            </text>
+            <rect x="112" y="${y - 10}" width="245" height="13"
+              rx="6" class="exec-chart-track"/>
+          `).join("")}
+          <text x="235" y="184" text-anchor="middle"
+            class="exec-chart-label">Performance data awaiting connection</text>
+        </svg>
+      </div>
+    `,
+
+    execRecruitmentChart: `
+      <div class="exec-visual">
+        <svg viewBox="0 0 360 200" role="img"
+          aria-label="Recruitment pipeline awaiting records">
+          ${[
+            {y:8,w:320,label:"Vacancies"},
+            {y:53,w:270,label:"Applications"},
+            {y:98,w:220,label:"Review"},
+            {y:143,w:170,label:"Selection"}
+          ].map(stage => `
+            <rect x="${(360-stage.w)/2}" y="${stage.y}"
+              width="${stage.w}" height="32" rx="7"
+              fill="#f2f6fb" stroke="#cbd8e8"/>
+            <text x="180" y="${stage.y+21}" text-anchor="middle"
+              class="exec-chart-label">${stage.label}</text>
+          `).join("")}
+        </svg>
+      </div>
+      <div class="exec-chart-caption">
+        Pipeline stages are shown without invented application counts.
+      </div>
+    `,
+
+    execActivityChart: `
+      <div class="exec-visual">
+        <svg viewBox="0 0 390 190" role="img"
+          aria-label="Governance activity trend awaiting records">
+          ${[25,65,105,145].map(y => `
+            <line x1="42" y1="${y}" x2="370" y2="${y}"
+              class="exec-chart-gridline"/>
+          `).join("")}
+          <line x1="42" y1="15" x2="42" y2="150"
+            stroke="#aab9ca"/>
+          <line x1="42" y1="150" x2="370" y2="150"
+            stroke="#aab9ca"/>
+          <path d="M42 83 L370 83"
+            fill="none" stroke="#c5d2e2"
+            stroke-width="2" stroke-dasharray="5 7"/>
+          <text x="205" y="79" text-anchor="middle"
+            class="exec-chart-empty-text">NO ACTIVITY DATA YET</text>
+          <text x="42" y="170" class="exec-chart-label">Earlier</text>
+          <text x="370" y="170" text-anchor="end"
+            class="exec-chart-label">Recent</text>
+        </svg>
+      </div>
+    `,
+
+    execAccountabilityChart: `
+      <div class="exec-visual">
+        <svg viewBox="0 0 390 190" role="img"
+          aria-label="Accountability and duties chart awaiting records">
+          ${[
+            {y:30,label:"Completed"},
+            {y:70,label:"Ongoing"},
+            {y:110,label:"Overdue"},
+            {y:150,label:"Pending"}
+          ].map(row => `
+            <text x="5" y="${row.y+4}" class="exec-chart-label">
+              ${row.label}
+            </text>
+            <rect x="105" y="${row.y-10}" width="255" height="13"
+              rx="6" class="exec-chart-track"/>
+          `).join("")}
+        </svg>
+      </div>
+      <div class="exec-chart-caption">
+        Duty status bars will reflect verified responsibility records.
+      </div>
+    `,
+
+    execDecisionChart: `
+      <div class="exec-visual">
+        <svg viewBox="0 0 360 190" role="img"
+          aria-label="Decisions and resolutions chart awaiting records">
+          <circle cx="125" cy="91" r="57"
+            fill="none" stroke="#edf1f6" stroke-width="19"/>
+          <circle cx="125" cy="91" r="57"
+            fill="none" stroke="#c5d2e2" stroke-width="19"
+            stroke-dasharray="5 7"/>
+          <text x="125" y="88" text-anchor="middle"
+            class="exec-chart-empty-center">AWAITING</text>
+          <text x="125" y="104" text-anchor="middle"
+            class="exec-chart-label">DATA</text>
+
+          <circle cx="225" cy="55" r="5" fill="#8da5c1"/>
+          <text x="239" y="59" class="exec-chart-label">Approved</text>
+
+          <circle cx="225" cy="90" r="5" fill="#b2c0d1"/>
+          <text x="239" y="94" class="exec-chart-label">Pending</text>
+
+          <circle cx="225" cy="125" r="5" fill="#d0d9e5"/>
+          <text x="239" y="129" class="exec-chart-label">Implemented</text>
+        </svg>
+      </div>
+      <div class="exec-chart-caption">
+        Decision categories will populate from actual resolutions.
+      </div>
+    `
+  };
+
+  Object.entries(chartMarkup).forEach(([id, markup]) => {
+    const container = document.getElementById(id);
+    if (!container) return;
+
+    container.classList.remove("executive-chart-empty");
+    container.innerHTML = markup;
+  });
+}
+
+renderExecutiveEmptyCharts();
+
 </script>
 </body>
 </html>
