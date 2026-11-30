@@ -1544,11 +1544,183 @@ function installGovernanceWorkspace() {
   loadGovernanceWorkspace();
 }
 
+let committeeMemberDirectory = [];
+
+function renderCommitteeMemberDirectory() {
+  const body = $("membersDirectoryBody");
+  if (!body) return;
+
+  const query = (
+    $("membersDirectorySearch")?.value || ""
+  ).trim().toLowerCase();
+
+  const filtered = committeeMemberDirectory.filter(member => {
+    const searchable = [
+      member.display_name,
+      member.email,
+      member.legacy_role,
+      member.legacy_responsibilities,
+      member.status,
+      member.user_id
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(query);
+  });
+
+  if (!filtered.length) {
+    body.innerHTML = `
+      <tr>
+        <td colspan="6">
+          No matching Committee members found.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  body.innerHTML = filtered.map(member => {
+    const displayName =
+      member.display_name ||
+      member.email?.split("@")[0] ||
+      "Unnamed member";
+
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHTML(displayName)}</strong>
+          <small style="display:block;color:#8795a7">
+            ${escapeHTML(member.user_id)}
+          </small>
+        </td>
+
+        <td>${escapeHTML(member.email || "—")}</td>
+
+        <td>
+          ${escapeHTML(member.legacy_role || "Committee Member")}
+        </td>
+
+        <td style="white-space:normal;min-width:180px">
+          ${escapeHTML(member.legacy_responsibilities || "Not specified")}
+        </td>
+
+        <td>
+          <span class="host-status-${escapeHTML(member.status)}">
+            ${escapeHTML(member.status)}
+          </span>
+        </td>
+
+        <td>
+          ${member.created_at
+            ? new Date(member.created_at).toLocaleDateString()
+            : "—"}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function loadCommitteeMembers() {
+  const workspace = $("membersWorkspace");
+  const message = $("membersWorkspaceMessage");
+
+  if (!workspace || !message) return;
+
+  message.textContent = "Verifying Host authority and loading members...";
+
+  try {
+    const { data:{user}, error:userError } =
+      await supabase.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) throw new Error("Your session has expired.");
+
+    const { data:access, error:accessError } = await supabase
+      .from("committee_v2_access")
+      .select("access_role,status")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (accessError) throw accessError;
+
+    if (
+      !access ||
+      access.access_role !== "host" ||
+      access.status !== "active"
+    ) {
+      workspace.hidden = true;
+      message.textContent =
+        "Host authorisation is required to view the official member directory.";
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("committee_v2_access")
+      .select(`
+        id,
+        user_id,
+        access_role,
+        status,
+        display_name,
+        email,
+        legacy_role,
+        legacy_responsibilities,
+        created_at
+      `)
+      .neq("access_role", "host")
+      .order("created_at", { ascending:false });
+
+    if (error) throw error;
+
+    committeeMemberDirectory = data || [];
+
+    const active = committeeMemberDirectory.filter(
+      member => member.status === "active"
+    ).length;
+
+    const suspended = committeeMemberDirectory.filter(
+      member => member.status === "suspended"
+    ).length;
+
+    $("membersTotalCount").textContent =
+      committeeMemberDirectory.length;
+
+    $("membersActiveCount").textContent = active;
+    $("membersSuspendedCount").textContent = suspended;
+
+    workspace.hidden = false;
+    renderCommitteeMemberDirectory();
+
+    message.textContent =
+      `Member directory updated successfully · ${new Date().toLocaleTimeString()}`;
+
+  } catch (error) {
+    console.error("Committee member directory error:", error);
+    workspace.hidden = true;
+    message.textContent =
+      "Could not load Committee members: " + error.message;
+  }
+}
+
+function installCommitteeMembersWorkspace() {
+  $("membersRefreshButton")?.addEventListener(
+    "click",
+    loadCommitteeMembers
+  );
+
+  $("membersDirectorySearch")?.addEventListener(
+    "input",
+    renderCommitteeMemberDirectory
+  );
+
+  loadCommitteeMembers();
+}
+
 async function startCommitteeV2() {
   installChartStyles();
   await loadCommitteeAnalytics();
   installHostCommandCentre();
     installGovernanceWorkspace();
+  installCommitteeMembersWorkspace();
   
   // Refresh after returning to the tab.
   document.addEventListener("visibilitychange", () => {
