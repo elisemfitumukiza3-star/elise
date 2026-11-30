@@ -760,10 +760,444 @@ function installChartStyles() {
   document.head.appendChild(style);
 }
 
+let hostCurrentUserId = null;
+let hostAccessRecords = [];
+
+function installHostStyles() {
+  const style = document.createElement("style");
+  style.textContent = `
+    .host-stat-grid {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:14px;
+      margin-bottom:18px;
+    }
+    .host-stat-card {
+      background:#fff;
+      border:1px solid #e6edf5;
+      border-radius:13px;
+      padding:19px;
+    }
+    .host-stat-card span {
+      display:block;
+      color:#75849a;
+      font-size:11px;
+    }
+    .host-stat-card strong {
+      display:block;
+      color:#06284b;
+      font-size:27px;
+      margin-top:9px;
+    }
+    .host-grid {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:17px;
+      margin-bottom:18px;
+    }
+    .host-form {
+      display:grid;
+      gap:9px;
+    }
+    .host-form label {
+      color:#52677f;
+      font-size:11px;
+      font-weight:700;
+    }
+    .host-form input,.host-directory-panel input {
+      width:100%;
+      min-width:0;
+      padding:11px 12px;
+      border:1px solid #dce5ef;
+      border-radius:8px;
+      background:#f9fbfe;
+      color:#142c4c;
+      outline:none;
+    }
+    .host-form input:focus,.host-directory-panel input:focus {
+      border-color:#2878df;
+    }
+    .host-form button,.host-refresh-button {
+      border:0;
+      border-radius:8px;
+      background:#06284b;
+      color:white;
+      padding:12px 15px;
+      font-weight:700;
+      font-size:11px;
+    }
+    .host-safeguard {
+      padding:13px 0;
+      border-bottom:1px solid #edf1f6;
+    }
+    .host-safeguard:last-child {border:0}
+    .host-safeguard strong {
+      color:#06284b;
+      font-size:12px;
+    }
+    .host-safeguard p {
+      color:#75849a;
+      font-size:11px;
+      line-height:1.6;
+      margin:6px 0 0;
+    }
+    .host-directory-panel {margin-bottom:18px}
+    .host-table-wrap {overflow-x:auto}
+    .host-table {
+      width:100%;
+      border-collapse:collapse;
+      font-size:11px;
+      text-align:left;
+    }
+    .host-table th,.host-table td {
+      padding:12px 10px;
+      border-bottom:1px solid #edf1f6;
+      white-space:nowrap;
+    }
+    .host-table th {
+      color:#75849a;
+      font-size:10px;
+      text-transform:uppercase;
+    }
+    .host-table td {color:#40566f}
+    .host-table button {
+      border:0;
+      border-radius:6px;
+      padding:7px 10px;
+      font-size:10px;
+      font-weight:700;
+      background:#edf4ff;
+      color:#174f88;
+    }
+    .host-table button.suspend {
+      background:#fff0f0;
+      color:#a32f36;
+    }
+    .host-role-host {color:#9b762c;font-weight:800}
+    .host-status-active {color:#168052;font-weight:800}
+    .host-status-suspended {color:#a32f36;font-weight:800}
+    .host-status-pending {color:#a47c2c;font-weight:800}
+    .host-audit-item {
+      padding:13px 0;
+      border-bottom:1px solid #edf1f6;
+      font-size:11px;
+      color:#40566f;
+    }
+    .host-audit-item:last-child {border:0}
+    .host-audit-item small {
+      display:block;
+      color:#8795a7;
+      margin-top:5px;
+    }
+    .host-notice {
+      padding:14px;
+      background:#fff0f0;
+      color:#a32f36;
+      border-radius:9px;
+      margin-bottom:15px;
+      font-size:12px;
+    }
+    @media(max-width:760px) {
+      .host-grid {grid-template-columns:1fr}
+      .host-stat-grid {grid-template-columns:1fr}
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+async function recordHostAudit(action, entityId, details = {}) {
+  const { error } = await supabase
+    .from("committee_v2_audit_log")
+    .insert({
+      actor_user_id: hostCurrentUserId,
+      action,
+      entity_type: "committee_access",
+      entity_id: entityId,
+      details
+    });
+
+  if (error) {
+    console.error("Host audit recording failed:", error);
+    throw new Error("The change could not be fully audited: " + error.message);
+  }
+}
+
+function renderHostAccessDirectory() {
+  const body = $("hostAccessTableBody");
+  if (!body) return;
+
+  const query = ($("hostAccessSearch")?.value || "").toLowerCase();
+
+  const filtered = hostAccessRecords.filter(item =>
+    [
+      item.display_name,
+      item.email,
+      item.user_id,
+      item.access_role,
+      item.status
+    ].join(" ").toLowerCase().includes(query)
+  );
+
+  if (!filtered.length) {
+    body.innerHTML = `
+      <tr><td colspan="6">No matching Committee access records.</td></tr>
+    `;
+    return;
+  }
+
+  body.innerHTML = filtered.map(item => {
+    const isHost = item.access_role === "host";
+    const statusClass = `host-status-${escapeHTML(item.status)}`;
+    const actionButton = isHost
+      ? `<span class="host-role-host">Protected Host</span>`
+      : item.status === "active"
+        ? `<button class="suspend" data-host-action="suspend" data-id="${escapeHTML(item.id)}">Suspend</button>`
+        : `<button data-host-action="activate" data-id="${escapeHTML(item.id)}">Activate</button>`;
+
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHTML(item.display_name || "Unnamed member")}</strong>
+          <small style="display:block;color:#8795a7">${escapeHTML(item.user_id)}</small>
+        </td>
+        <td>${escapeHTML(item.email || "—")}</td>
+        <td>${isHost ? "Host" : "Committee Member"}</td>
+        <td><span class="${statusClass}">${escapeHTML(item.status)}</span></td>
+        <td>${item.created_at ? new Date(item.created_at).toLocaleDateString() : "—"}</td>
+        <td>${actionButton}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function loadHostAuditActivity() {
+  const container = $("hostAuditList");
+  if (!container) return;
+
+  const { data, error } = await supabase
+    .from("committee_v2_audit_log")
+    .select("id,actor_user_id,action,entity_type,details,created_at")
+    .order("created_at", { ascending:false })
+    .limit(30);
+
+  if (error) throw error;
+
+  if (!data?.length) {
+    container.textContent = "No administrative activity has been recorded yet.";
+    return;
+  }
+
+  container.innerHTML = data.map(item => `
+    <div class="host-audit-item">
+      <strong>${escapeHTML(item.action)}</strong>
+      <span> · ${escapeHTML(item.entity_type)}</span>
+      <small>
+        ${escapeHTML(item.actor_user_id || "System")} ·
+        ${item.created_at ? new Date(item.created_at).toLocaleString() : ""}
+      </small>
+    </div>
+  `).join("");
+}
+
+async function loadHostCommandCentre() {
+  const workspace = $("hostCommandWorkspace");
+  const denied = $("hostAccessDenied");
+  if (!workspace || !denied) return;
+
+  try {
+    const { data:{user}, error:userError } = await supabase.auth.getUser();
+    if (userError) throw userError;
+    if (!user) throw new Error("Host session not found.");
+
+    const { data: ownAccess, error:accessError } = await supabase
+      .from("committee_v2_access")
+      .select("access_role,status")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (accessError) throw accessError;
+
+    if (
+      !ownAccess ||
+      ownAccess.access_role !== "host" ||
+      ownAccess.status !== "active"
+    ) {
+      workspace.hidden = true;
+      denied.hidden = false;
+      return;
+    }
+
+    hostCurrentUserId = user.id;
+    workspace.hidden = false;
+    denied.hidden = true;
+
+    const { data, error } = await supabase
+      .from("committee_v2_access")
+      .select("id,user_id,access_role,status,display_name,email,created_at")
+      .order("created_at", { ascending:false });
+
+    if (error) throw error;
+
+    hostAccessRecords = data || [];
+
+    const active = hostAccessRecords.filter(item => item.status === "active").length;
+    const restricted = hostAccessRecords.filter(item => item.status !== "active").length;
+
+    $("hostTotalAccess").textContent = hostAccessRecords.length;
+    $("hostActiveAccess").textContent = active;
+    $("hostRestrictedAccess").textContent = restricted;
+
+    renderHostAccessDirectory();
+    await loadHostAuditActivity();
+
+  } catch (error) {
+    console.error("Host Command Centre error:", error);
+    denied.hidden = false;
+    denied.textContent = "Host Command Centre could not load: " + error.message;
+  }
+}
+
+async function handleHostGrantAccess(event) {
+  event.preventDefault();
+
+  const message = $("hostGrantMessage");
+  const userId = $("hostNewUserId").value.trim();
+  const displayName = $("hostNewDisplayName").value.trim();
+  const email = $("hostNewEmail").value.trim();
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
+    message.textContent = "Enter a valid Supabase Auth UUID.";
+    return;
+  }
+
+  message.textContent = "Checking account...";
+
+  try {
+    const { data: existing, error:lookupError } = await supabase
+      .from("committee_v2_access")
+      .select("id,access_role,status")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (lookupError) throw lookupError;
+
+    if (existing?.access_role === "host") {
+      throw new Error("This account already has protected Host access. It cannot be changed here.");
+    }
+
+    let saved;
+
+    if (existing) {
+      const { data, error } = await supabase
+        .from("committee_v2_access")
+        .update({
+          status:"active",
+          display_name:displayName || null,
+          email:email || null
+        })
+        .eq("id", existing.id)
+        .select("id")
+        .single();
+
+      if (error) throw error;
+      saved = data;
+    } else {
+      const { data, error } = await supabase
+        .from("committee_v2_access")
+        .insert({
+          user_id:userId,
+          access_role:"committee_member",
+          status:"active",
+          display_name:displayName || null,
+          email:email || null
+        })
+        .select("id")
+        .single();
+
+      if (error) throw error;
+      saved = data;
+    }
+
+    await recordHostAudit(
+      existing ? "committee_member_reactivated" : "committee_member_access_granted",
+      saved.id,
+      { user_id:userId, display_name:displayName, email }
+    );
+
+    $("hostGrantAccessForm").reset();
+    message.textContent = "Committee Member access successfully activated.";
+    await loadHostCommandCentre();
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = error.message;
+  }
+}
+
+async function handleHostAccessAction(event) {
+  const button = event.target.closest("button[data-host-action]");
+  if (!button) return;
+
+  const record = hostAccessRecords.find(item => item.id === button.dataset.id);
+  if (!record || record.access_role === "host") {
+    showStatus("Protected Host access cannot be changed here.", "error");
+    return;
+  }
+
+  const nextStatus = button.dataset.hostAction === "suspend"
+    ? "suspended"
+    : "active";
+
+  const confirmed = window.confirm(
+    `${nextStatus === "suspended" ? "Suspend" : "Activate"} access for ${record.display_name || record.user_id}?`
+  );
+  if (!confirmed) return;
+
+  button.disabled = true;
+
+  try {
+    const { error } = await supabase
+      .from("committee_v2_access")
+      .update({ status:nextStatus })
+      .eq("id", record.id)
+      .neq("access_role", "host");
+
+    if (error) throw error;
+
+    await recordHostAudit(
+      nextStatus === "suspended"
+        ? "committee_member_suspended"
+        : "committee_member_activated",
+      record.id,
+      { user_id:record.user_id, previous_status:record.status, new_status:nextStatus }
+    );
+
+    await loadHostCommandCentre();
+    showStatus("Committee access updated and audit record created.", "success");
+
+  } catch (error) {
+    console.error(error);
+    showStatus("Access update failed: " + error.message, "error");
+    button.disabled = false;
+  }
+}
+
+function installHostCommandCentre() {
+  installHostStyles();
+
+  $("hostGrantAccessForm")?.addEventListener("submit", handleHostGrantAccess);
+  $("hostAccessTableBody")?.addEventListener("click", handleHostAccessAction);
+  $("hostAccessSearch")?.addEventListener("input", renderHostAccessDirectory);
+  $("hostRefreshButton")?.addEventListener("click", loadHostCommandCentre);
+
+  loadHostCommandCentre();
+}
+
 async function startCommitteeV2() {
   installChartStyles();
   await loadCommitteeAnalytics();
-
+  installHostCommandCentre();
+  
   // Refresh after returning to the tab.
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) loadCommitteeAnalytics();
