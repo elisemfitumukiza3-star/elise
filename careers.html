@@ -132,19 +132,27 @@ function escapeHTML(value) {
   })[char]);
 }
 
+
+const JOBS_PAGE_SIZE = 100;
+let jobsOffset = 0;
+let jobsHasMore = true;
+let jobsLoading = false;
+
 function renderJobs(search = "") {
   const term = search.trim().toLowerCase();
 
   const filtered = availableJobs.filter(job =>
     [job.title, job.department, job.location, job.description]
-      .some(value => String(value || "").toLowerCase().includes(term))
+      .some(value =>
+        String(value || "").toLowerCase().includes(term)
+      )
   );
 
   if (!filtered.length) {
     jobList.innerHTML = `
       <div class="empty">
         <h3>No matching vacancies</h3>
-        <p>Try another search or check again later for new opportunities.</p>
+        <p>Try another search or load more opportunities.</p>
       </div>`;
     return;
   }
@@ -152,17 +160,22 @@ function renderJobs(search = "") {
   jobList.innerHTML = filtered.map(job => `
     <article class="job-card">
       <h3>${escapeHTML(job.title)}</h3>
+
       <div class="job-meta">
         <span>${escapeHTML(job.department || "General")}</span>
         <span>${escapeHTML(job.employment_type || "Not specified")}</span>
         <span>${escapeHTML(job.location || "Location not specified")}</span>
       </div>
+
       <p>${escapeHTML(job.description)}</p>
+
       ${job.requirements ? `
         <p><strong>Requirements:</strong><br>
         ${escapeHTML(job.requirements)}</p>` : ""}
+
       <p><strong>Application deadline:</strong>
         ${escapeHTML(job.application_deadline || "Not specified")}</p>
+
       <button type="button" data-apply-job="${escapeHTML(job.id)}">
         Apply for this position →
       </button>
@@ -170,137 +183,73 @@ function renderJobs(search = "") {
   `).join("");
 }
 
-async function loadJobs() {
-  jobsMessage.textContent = "Loading available opportunities...";
+async function loadJobs(reset = false) {
+  if (jobsLoading) return;
 
-  const { data, error } = await supabase
-    .from("school_job_postings")
-    .select("id,school_id,title,department,employment_type,location,description,requirements,application_deadline,status,created_at")
-    .eq("status", "published")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    jobsMessage.textContent =
-      "Unable to load vacancies. Please try again later.";
-    console.error("Careers loading error:", error);
-    return;
+  if (reset) {
+    jobsOffset = 0;
+    jobsHasMore = true;
+    availableJobs = [];
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  if (!jobsHasMore) return;
 
-  availableJobs = (data || []).filter(job =>
-    !job.application_deadline || job.application_deadline >= today
-  );
+  jobsLoading = true;
+  jobsMessage.textContent = "Loading opportunities...";
 
-  jobsMessage.textContent = availableJobs.length
-    ? `${availableJobs.length} open ${availableJobs.length === 1 ? "opportunity" : "opportunities"}`
-    : "There are currently no published vacancies. Please check again later.";
+  const moreButton = document.getElementById("loadMoreJobs");
+  moreButton.disabled = true;
+  moreButton.textContent = "Loading...";
 
-  renderJobs(document.getElementById("jobSearch").value);
-}
+  try {
+    const { data, error } = await supabase
+      .from("school_job_postings")
+      .select("id,school_id,title,department,employment_type,location,description,requirements,application_deadline,status,created_at")
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .range(jobsOffset, jobsOffset + JOBS_PAGE_SIZE - 1);
 
-document.getElementById("jobSearch").addEventListener("input", event => {
-  renderJobs(event.target.value);
-});
+    if (error) throw error;
 
-jobList.addEventListener("click", event => {
-  const button = event.target.closest("[data-apply-job]");
-  if (!button) return;
+    const rows = data || [];
+    jobsOffset += rows.length;
+    jobsHasMore = rows.length === JOBS_PAGE_SIZE;
 
-  const job = availableJobs.find(item => item.id === button.dataset.applyJob);
-  if (!job) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const knownIds = new Set(availableJobs.map(job => job.id));
 
-  document.getElementById("applicationPostingId").value = job.id;
-  document.getElementById("selectedJobTitle").textContent = job.title;
-  document.getElementById("applicationMessage").textContent = "";
+    rows.forEach(job => {
+      const stillOpen =
+        !job.application_deadline ||
+        job.application_deadline >= today;
 
-  applicationPanel.style.display = "block";
-  applicationPanel.scrollIntoView({ behavior:"smooth", block:"start" });
-});
-
-document.getElementById("applicationForm")
-  .addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const form = event.target;
-    const button = document.getElementById("submitApplication");
-    const message = document.getElementById("applicationMessage");
-
-    const postingId =
-      document.getElementById("applicationPostingId").value;
-
-    const job = availableJobs.find(item => item.id === postingId);
-
-    if (!job) {
-      message.textContent = "This vacancy is no longer available.";
-      return;
-    }
-
-    button.disabled = true;
-    button.textContent = "Submitting...";
-    message.textContent = "Sending your application...";
-
-    const referenceNumber =
-      "LL-APP-" +
-      crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
-
-    try {
-      const { data: savedApplication, error } = await supabase
-        .from("school_job_applications")
-        .insert({
-          school_id: job.school_id,
-          posting_id: postingId,
-          reference_number: referenceNumber,
-          full_name: document.getElementById("applicantName").value.trim(),
-          email: document.getElementById("applicantEmail").value.trim(),
-          phone: document.getElementById("applicantPhone").value.trim() || null,
-          qualifications:
-            document.getElementById("applicantQualifications").value.trim() || null,
-          experience:
-            document.getElementById("applicantExperience").value.trim() || null,
-          cover_letter:
-            document.getElementById("applicantCoverLetter").value.trim() || null
-        })
-        .select("id")
-        .single();
-
-      if (error) throw error;
-
-      const { data: emailResult, error: emailError } =
-        await supabase.functions.invoke("send-vacancy-notification", {
-          body: {
-            applicationId: savedApplication.id,
-            status: "submitted"
-          }
-        });
-
-      form.reset();
-      document.getElementById("applicationPostingId").value = "";
-
-      if (emailError || !emailResult?.success) {
-        console.error("Confirmation email error:", emailError || emailResult);
-
-        message.textContent =
-          "Your application was received, but the confirmation email could not be sent. Keep this reference: " +
-          referenceNumber;
-      } else {
-        message.textContent =
-          "Your application was successfully submitted! A confirmation email has been sent. Reference: " +
-          referenceNumber;
+      if (stillOpen && !knownIds.has(job.id)) {
+        availableJobs.push(job);
+        knownIds.add(job.id);
       }
+    });
 
-      await loadJobs();
+    jobsMessage.textContent =
+      `${availableJobs.length} open opportunities loaded`;
 
-    } catch (error) {
-      console.error("Application submission error:", error);
-      message.textContent =
-        "Application failed: " + error.message;
-
-    } finally {
-      button.disabled = false;
-      button.textContent = "Submit Application";
+    if (!availableJobs.length && !jobsHasMore) {
+      jobsMessage.textContent =
+        "There are currently no published vacancies.";
     }
-  });
+
+    renderJobs(document.getElementById("jobSearch").value);
+
+    moreButton.hidden = !jobsHasMore;
+  } catch (error) {
+    console.error("Careers loading error:", error);
+    jobsMessage.textContent =
+      "Unable to load vacancies: " + error.message;
+  } finally {
+    jobsLoading = false;
+    moreButton.disabled = false;
+    moreButton.textContent = "Load more opportunities";
+  }
+}
 
 </script>
 </body>
