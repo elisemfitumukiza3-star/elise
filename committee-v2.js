@@ -1193,10 +1193,362 @@ function installHostCommandCentre() {
   loadHostCommandCentre();
 }
 
+let governancePositions = [];
+let governanceDepartments = [];
+let governanceAppointments = [];
+
+function renderGovernanceDepartments() {
+  const select = $("governancePositionDepartment");
+  if (!select) return;
+
+  select.innerHTML = `
+    <option value="">No department assigned</option>
+    ${governanceDepartments.map(department => `
+      <option value="${escapeHTML(department.id)}">
+        ${escapeHTML(department.name)}
+      </option>
+    `).join("")}
+  `;
+}
+
+function renderGovernancePositions() {
+  const body = $("governancePositionsBody");
+  if (!body) return;
+
+  const query = ($("governancePositionSearch")?.value || "")
+    .trim().toLowerCase();
+
+  const filtered = governancePositions.filter(position => {
+    const department = governanceDepartments.find(
+      item => item.id === position.department_id
+    );
+
+    const holder = governanceAppointments.find(
+      item => item.position_id === position.id &&
+        item.status === "active"
+    );
+
+    return [
+      position.title,
+      position.seniority_level,
+      department?.name,
+      holder?.appointee_name,
+      position.status
+    ].join(" ").toLowerCase().includes(query);
+  });
+
+  if (!filtered.length) {
+    body.innerHTML = `
+      <tr><td colspan="6">No leadership offices found.</td></tr>
+    `;
+    return;
+  }
+
+  body.innerHTML = filtered.map(position => {
+    const department = governanceDepartments.find(
+      item => item.id === position.department_id
+    );
+
+    const holder = governanceAppointments.find(
+      item => item.position_id === position.id &&
+        item.status === "active"
+    );
+
+    let action = "";
+
+    if (position.status === "occupied") {
+      action = `<span class="host-role-host">Managed by appointment</span>`;
+    } else if (position.status === "suspended") {
+      action = `
+        <button data-governance-action="restore"
+          data-id="${escapeHTML(position.id)}">
+          Restore office
+        </button>
+      `;
+    } else {
+      action = `
+        <button class="suspend"
+          data-governance-action="suspend"
+          data-id="${escapeHTML(position.id)}">
+          Suspend office
+        </button>
+      `;
+    }
+
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHTML(position.title)}</strong>
+          <small style="display:block;color:#8795a7">
+            ${escapeHTML(position.description || "No mandate description")}
+          </small>
+        </td>
+        <td>${escapeHTML(position.seniority_level || "—")}</td>
+        <td>${escapeHTML(department?.name || "Unassigned")}</td>
+        <td>${escapeHTML(holder?.appointee_name || "No active appointment")}</td>
+        <td>
+          <span class="host-status-${escapeHTML(position.status)}">
+            ${escapeHTML(position.status)}
+          </span>
+        </td>
+        <td>${action}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function loadGovernanceWorkspace() {
+  const workspace = $("governanceWorkspace");
+  const message = $("governanceMessage");
+  if (!workspace || !message) return;
+
+  message.textContent = "Verifying Host authority and loading governance...";
+
+  try {
+    const { data:{user}, error:userError } =
+      await supabase.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) throw new Error("Your session has expired.");
+
+    const { data: access, error:accessError } = await supabase
+      .from("committee_v2_access")
+      .select("access_role,status")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (accessError) throw accessError;
+
+    if (
+      !access ||
+      access.access_role !== "host" ||
+      access.status !== "active"
+    ) {
+      workspace.hidden = true;
+      message.textContent = "Host authorisation is required to manage governance.";
+      return;
+    }
+
+    hostCurrentUserId = user.id;
+    workspace.hidden = false;
+
+    const [positionsResult, departmentsResult, appointmentsResult] =
+      await Promise.all([
+        supabase
+          .from("committee_v2_positions")
+          .select("id,department_id,title,description,seniority_level,status,created_at")
+          .order("created_at", { ascending:false }),
+
+        supabase
+          .from("committee_v2_departments")
+          .select("id,name,status")
+          .order("name"),
+
+        supabase
+          .from("committee_v2_appointments")
+          .select("id,position_id,user_id,appointee_name,start_date,end_date,status,created_at")
+          .order("created_at", { ascending:false })
+      ]);
+
+    if (positionsResult.error) throw positionsResult.error;
+    if (departmentsResult.error) throw departmentsResult.error;
+    if (appointmentsResult.error) throw appointmentsResult.error;
+
+    governancePositions = positionsResult.data || [];
+    governanceDepartments = departmentsResult.data || [];
+    governanceAppointments = appointmentsResult.data || [];
+
+    const occupied = governancePositions.filter(
+      item => item.status === "occupied"
+    ).length;
+
+    const vacant = governancePositions.filter(
+      item => item.status === "vacant"
+    ).length;
+
+    $("governanceTotalPositions").textContent =
+      governancePositions.length;
+
+    $("governanceOccupiedPositions").textContent = occupied;
+    $("governanceVacantPositions").textContent = vacant;
+
+    renderGovernanceDepartments();
+    renderGovernancePositions();
+
+    message.textContent =
+      `Governance updated successfully · ${new Date().toLocaleTimeString()}`;
+
+  } catch (error) {
+    console.error("Governance workspace error:", error);
+    workspace.hidden = true;
+    message.textContent = "Governance could not load: " + error.message;
+  }
+}
+
+async function handleGovernancePositionCreate(event) {
+  event.preventDefault();
+
+  const form = $("governancePositionForm");
+  const button = form.querySelector('button[type="submit"]');
+
+  const title = $("governancePositionTitle").value.trim();
+  const seniority = $("governancePositionLevel").value;
+  const departmentId =
+    $("governancePositionDepartment").value || null;
+  const description =
+    $("governancePositionDescription").value.trim();
+
+  if (!title || !seniority) return;
+
+  button.disabled = true;
+  button.textContent = "Creating office...";
+
+  try {
+    const { data, error } = await supabase
+      .from("committee_v2_positions")
+      .insert({
+        title,
+        seniority_level:seniority,
+        department_id:departmentId,
+        description:description || null,
+        status:"vacant"
+      })
+      .select("id,title")
+      .single();
+
+    if (error) throw error;
+
+    await recordHostAudit(
+      "leadership_position_created",
+      data.id,
+      {
+        title:data.title,
+        seniority_level:seniority,
+        department_id:departmentId
+      }
+    );
+
+    form.reset();
+    await loadGovernanceWorkspace();
+
+    showStatus(
+      `Leadership office "${data.title}" created successfully.`,
+      "success"
+    );
+
+  } catch (error) {
+    console.error(error);
+    showStatus(
+      "Could not create leadership office: " + error.message,
+      "error"
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create official position";
+  }
+}
+
+async function handleGovernancePositionAction(event) {
+  const button = event.target.closest(
+    "button[data-governance-action]"
+  );
+
+  if (!button) return;
+
+  const position = governancePositions.find(
+    item => item.id === button.dataset.id
+  );
+
+  if (!position) return;
+
+  if (position.status === "occupied") {
+    showStatus(
+      "This office has an active appointment. Complete the appointment before changing its status.",
+      "error"
+    );
+    return;
+  }
+
+  const nextStatus =
+    button.dataset.governanceAction === "suspend"
+      ? "suspended"
+      : "vacant";
+
+  const confirmed = window.confirm(
+    `${nextStatus === "suspended" ? "Suspend" : "Restore"} the office "${position.title}"?`
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+
+  try {
+    const { error } = await supabase
+      .from("committee_v2_positions")
+      .update({ status:nextStatus })
+      .eq("id", position.id)
+      .neq("status", "occupied");
+
+    if (error) throw error;
+
+    await recordHostAudit(
+      nextStatus === "suspended"
+        ? "leadership_position_suspended"
+        : "leadership_position_restored",
+      position.id,
+      {
+        title:position.title,
+        previous_status:position.status,
+        new_status:nextStatus
+      }
+    );
+
+    await loadGovernanceWorkspace();
+
+    showStatus(
+      `Office "${position.title}" is now ${nextStatus}.`,
+      "success"
+    );
+
+  } catch (error) {
+    console.error(error);
+    showStatus(
+      "Could not update office: " + error.message,
+      "error"
+    );
+    button.disabled = false;
+  }
+}
+
+function installGovernanceWorkspace() {
+  $("governancePositionForm")?.addEventListener(
+    "submit",
+    handleGovernancePositionCreate
+  );
+
+  $("governancePositionsBody")?.addEventListener(
+    "click",
+    handleGovernancePositionAction
+  );
+
+  $("governancePositionSearch")?.addEventListener(
+    "input",
+    renderGovernancePositions
+  );
+
+  $("governanceRefreshButton")?.addEventListener(
+    "click",
+    loadGovernanceWorkspace
+  );
+
+  loadGovernanceWorkspace();
+}
+
 async function startCommitteeV2() {
   installChartStyles();
   await loadCommitteeAnalytics();
   installHostCommandCentre();
+    installGovernanceWorkspace();
   
   // Refresh after returning to the tab.
   document.addEventListener("visibilitychange", () => {
