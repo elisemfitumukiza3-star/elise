@@ -1049,25 +1049,54 @@ main {
 <div class="brand">LEARNLOOP <span>/ COMMITTEE</span></div>
 
     <div class="nav-label">COMMITTEE WORKSPACE</div>
-    <nav class="nav">
-  <button class="active" data-section="overview">◈ Overview</button>
+   
+<button class="active" data-section="overview">
+  ◈ Committee Overview
+</button>
+
+<button data-section="host-dashboard" data-host-only="true">
+  ◈ Host Command Centre
+</button>
+
+<div class="nav-label" data-host-only="true">
+  PLATFORM INTELLIGENCE
+</div>
+
 <button data-section="learners" data-host-only="true">
   ♙ Learner Intelligence
 </button>
 
-<div class="nav-label">PLATFORM ADMINISTRATION</div>
-  <button data-section="certificates" data-host-only="true">🎓 Certificates</button>
-  <button data-section="schools" data-host-only="true">🏫 Schools & Requests</button>
-  <button data-section="reports" data-host-only="true">▤ Reports & Safety</button>
+<button data-section="host-learners" data-host-only="true">
+  ♙ Learner Directory
+</button>
 
-  <div class="nav-label">COMMITTEE WORKSPACE</div>
-  <button data-section="teams">▦ Teams</button>
-  <button data-section="duties">☑ My Duties</button>
-  <button data-section="members">♙ Members</button>
-  <button data-section="parliament">▤ Parliament</button>
-  <button data-section="resolutions">✓ Resolutions</button>
-  <button data-section="profile">◎ My position</button>
-</nav>
+<div class="nav-label" data-host-only="true">
+  PLATFORM ADMINISTRATION
+</div>
+
+<button data-section="certificates" data-host-only="true">
+  🎓 Certificates
+</button>
+
+<button data-section="schools" data-host-only="true">
+  🏫 Schools & Requests
+</button>
+
+<button data-section="reports" data-host-only="true">
+  ▤ Reports & Safety
+</button>
+
+<div class="nav-label">
+  COMMITTEE OPERATIONS
+</div>
+
+<button data-section="teams">▦ Teams</button>
+<button data-section="duties">☑ My Duties</button>
+<button data-section="members">♙ Members</button>
+<button data-section="parliament">▤ Parliament</button>
+<button data-section="resolutions">✓ Resolutions</button>
+<button data-section="profile">◎ My Position</button>
+
   </aside>
 
   <main>
@@ -1228,9 +1257,118 @@ main {
 
 </section>
 
-<!-- HOST: LEARNERS -->
-      <section class="section" id="learner-intelligence">
+<!-- HOST COMMAND CENTRE -->
+<section class="section" id="host-dashboard">
+
+  <div class="welcome">
+    <span class="tag">PLATFORM ADMINISTRATION</span>
+    <h1>LearnLoop Administration Centre</h1>
+    <p>Manage platform operations, institutional services, learners and governance from one central workspace.</p>
+  </div>
+
+  <div class="overview-heading">
+    <div>
+      <h2>Platform at a glance</h2>
+      <p class="muted">Live totals from available platform records.</p>
+    </div>
+    <button id="refreshHostDashboard">↻ Refresh</button>
+  </div>
+
+  <div class="grid overview-stats">
+    <div class="panel">
+      <div class="muted">REGISTERED INSTITUTIONS</div>
+      <div class="stat" id="hostDashSchools">—</div>
+      <p class="muted">School records</p>
+    </div>
+
+    <div class="panel">
+      <div class="muted">REGISTERED PROFILES</div>
+      <div class="stat" id="hostDashProfiles">—</div>
+      <p class="muted">Platform accounts</p>
+    </div>
+
+    <div class="panel">
+      <div class="muted">ISSUED CERTIFICATES</div>
+      <div class="stat" id="hostDashCertificates">—</div>
+      <p class="muted">Certificate records</p>
+    </div>
+
+    <div class="panel">
+      <div class="muted">COMMUNITY REPORTS</div>
+      <div class="stat" id="hostDashReports">—</div>
+      <p class="muted">Submitted reports</p>
+    </div>
+  </div>
+
+  <div class="overview-heading">
+    <div>
+      <h2>Administration workspaces</h2>
+      <p class="muted">Open a management centre to perform platform operations.</p>
+    </div>
+  </div>
+
+  <div class="grid host-action-grid">
+
+    <div class="panel">
+      <h3>Institutional Management</h3>
+      <p class="muted">Schools, verification, institutional requests and administrators.</p>
+      <button data-section="schools">Open workspace →</button>
+    </div>
+
+    <div class="panel">
+      <h3>Learner Intelligence</h3>
+      <p class="muted">Learner population, enrolments, achievements and engagement.</p>
+      <button data-section="learners">Open workspace →</button>
+    </div>
+
+    <div class="panel">
+      <h3>Certificate Administration</h3>
+      <p class="muted">Issued certificates and certificate records.</p>
+      <button data-section="certificates">Open workspace →</button>
+    </div>
+
+    <div class="panel">
+      <h3>Reports & Safety</h3>
+      <p class="muted">Community reports and committee reporting.</p>
+      <button data-section="reports">Open workspace →</button>
+    </div>
+
+    <div class="panel">
+      <h3>Committee Governance</h3>
+      <p class="muted">Teams, members, duties and organisational oversight.</p>
+      <button data-section="teams">Open workspace →</button>
+    </div>
+
+    <div class="panel">
+      <h3>Personal Administration</h3>
+      <p class="muted">Your position and host responsibilities.</p>
+      <button data-section="profile">Open workspace →</button>
+    </div>
+
+  </div>
+
   <div class="panel">
+    <h3>Administrative operating principles</h3>
+    <div class="intelligence-row">
+      <span>Institutional accountability</span>
+      <strong>Enabled</strong>
+    </div>
+    <div class="intelligence-row">
+      <span>Committee governance</span>
+      <strong>Enabled</strong>
+    </div>
+    <div class="intelligence-row">
+      <span>Host-only administration</span>
+      <strong>Restricted</strong>
+    </div>
+    <p class="muted">Administrative actions should be recorded and access-controlled as their respective modules are implemented.</p>
+  </div>
+
+</section>
+
+<!-- HOST: LEARNERS -->
+<section class="section" id="host-learners">
+        <div class="panel">
     <h2>LearnLoop Learners</h2>
     <p class="muted">Registered learner accounts across the platform.</p>
     <div class="stat" id="hostLearnerCount">—</div>
@@ -2208,6 +2346,35 @@ function requireHostAccess() {
   alert("This section is restricted to the LearnLoop host.");
   return false;
 }
+
+async function loadHostDashboard() {
+  if (!requireHostAccess()) return;
+
+  const counters = [
+    ["schools", "hostDashSchools"],
+    ["profiles", "hostDashProfiles"],
+    ["certificates", "hostDashCertificates"],
+    ["reports", "hostDashReports"]
+  ];
+
+  for (const [table, elementId] of counters) {
+    const element = $(elementId);
+    element.textContent = "…";
+
+    const { count, error } = await supabase
+      .from(table)
+      .select("id", { count: "exact", head: true });
+
+    element.textContent = error
+      ? "Unavailable"
+      : (count ?? 0).toLocaleString();
+  }
+}
+
+$("refreshHostDashboard").addEventListener(
+  "click",
+  loadHostDashboard
+);
 
 // LEARNERS
 async function loadHostLearners() {
@@ -3649,14 +3816,17 @@ document.querySelectorAll("[data-section]").forEach(button => {
 
     // Load only the selected workspace
     try {
-      if (section === "learner-intelligence") {
-        await loadLearnerIntelligence();
-      }
+      if (section === "host-dashboard") {
+  await loadHostDashboard();
+}
 
-      if (section === "learners") {
-        await loadHostLearners();
-      }
+if (section === "learners") {
+  await loadLearnerIntelligence();
+}
 
+if (section === "host-learners") {
+  await loadHostLearners();
+}
       if (section === "certificates") {
         await loadHostCertificates();
       }
@@ -3675,7 +3845,7 @@ document.querySelectorAll("[data-section]").forEach(button => {
       if (section === "duties") {
         await loadMyDuties();
       }
-
+    
     } catch (error) {
       console.error("Workspace loading error:", error);
     }
