@@ -2038,6 +2038,29 @@ body {
       <div class="stat" id="hostDashReports">—</div>
       <p class="muted">Submitted reports</p>
     </div>
+    <div class="panel">
+  <div class="muted">ACTIVE COMMITTEE MEMBERS</div>
+  <div class="stat" id="hostDashMembers">—</div>
+  <p class="muted">Currently active members</p>
+</div>
+
+<div class="panel">
+  <div class="muted">ACTIVE COMMITTEE TEAMS</div>
+  <div class="stat" id="hostDashTeams">—</div>
+  <p class="muted">Operational teams</p>
+</div>
+
+<div class="panel">
+  <div class="muted">PENDING COMMUNITY REPORTS</div>
+  <div class="stat" id="hostDashPendingReports">—</div>
+  <p class="muted">Reports awaiting review</p>
+</div>
+
+<div class="panel">
+  <div class="muted">PENDING COMMITTEE REPORTS</div>
+  <div class="stat" id="hostDashPendingCommittee">—</div>
+  <p class="muted">Reports awaiting review or revision</p>
+</div>
   </div>
 
   <div class="overview-heading">
@@ -3086,31 +3109,82 @@ function requireHostAccess() {
   alert("This section is restricted to the LearnLoop host.");
   return false;
 }
-
 async function loadHostDashboard() {
   if (!requireHostAccess()) return;
 
-  const counters = [
-    ["schools", "hostDashSchools"],
-    ["profiles", "hostDashProfiles"],
-    ["certificates", "hostDashCertificates"],
-    ["reports", "hostDashReports"]
+  const metrics = [
+    {
+      id: "hostDashSchools",
+      query: () => supabase.from("schools")
+        .select("id", { count: "exact", head: true })
+    },
+    {
+      id: "hostDashProfiles",
+      query: () => supabase.from("profiles")
+        .select("id", { count: "exact", head: true })
+    },
+    {
+      id: "hostDashCertificates",
+      query: () => supabase.from("certificates")
+        .select("id", { count: "exact", head: true })
+    },
+    {
+      id: "hostDashReports",
+      query: () => supabase.from("reports")
+        .select("id", { count: "exact", head: true })
+    },
+    {
+      id: "hostDashMembers",
+      query: () => supabase.from("committee_portal_members")
+        .select("id", { count: "exact", head: true })
+        .eq("active", true)
+    },
+    {
+      id: "hostDashTeams",
+      query: () => supabase.from("committee_teams")
+        .select("id", { count: "exact", head: true })
+        .eq("is_active", true)
+    },
+    {
+      id: "hostDashPendingReports",
+      query: () => supabase.from("reports")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending")
+    },
+    {
+      id: "hostDashPendingCommittee",
+      query: () => supabase.from("committee_reports")
+        .select("id", { count: "exact", head: true })
+        .in("status", ["pending", "revision_requested"])
+    }
   ];
 
-  for (const [table, elementId] of counters) {
-    const element = $(elementId);
-    element.textContent = "…";
+  metrics.forEach(metric => {
+    $(metric.id).textContent = "Loading...";
+  });
 
-    const { count, error } = await supabase
-      .from(table)
-      .select("id", { count: "exact", head: true });
+  const results = await Promise.allSettled(
+    metrics.map(metric => metric.query())
+  );
 
-    element.textContent = error
-      ? "Unavailable"
-      : (count ?? 0).toLocaleString();
-  }
+  results.forEach((result, index) => {
+    const element = $(metrics[index].id);
+
+    if (result.status === "fulfilled" && !result.value.error) {
+      element.textContent =
+        (result.value.count ?? 0).toLocaleString();
+    } else {
+      element.textContent = "Unavailable";
+      console.error(
+        "Host metric failed:",
+        metrics[index].id,
+        result.status === "rejected"
+          ? result.reason
+          : result.value.error
+      );
+    }
+  });
 }
-
 $("refreshHostDashboard").addEventListener(
   "click",
   loadHostDashboard
