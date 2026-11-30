@@ -4272,11 +4272,23 @@ function renderMembers() {
         <span class="tag">Active</span>
         ${isHost ? `
           <select data-role-user="${member.user_id}">
-            ${["member","chairperson","secretary","treasurer"].map(role => `
-              <option value="${role}" ${member.role === role ? "selected" : ""}>
-                ${role}
-              </option>
-            `).join("")}
+           ${[
+  "Committee Member",
+  "Committee Coordinator",
+  "Committee Chairperson",
+  "Vice Chairperson",
+  "Secretary General",
+  "Treasurer / Finance Officer",
+  "Director of Education",
+  "Director of Partnerships",
+  "Director of Technology",
+  "Director of Communications",
+  "Director of Welfare & Safeguarding"
+].map(role => `
+  <option value="${role}" ${member.role === role ? "selected" : ""}>
+    ${role}
+  </option>
+`).join("")}
           </select>
           <button data-save-role="${member.id}">Save role</button>
         ` : ""}
