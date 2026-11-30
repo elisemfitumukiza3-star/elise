@@ -818,6 +818,72 @@ main {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+    
+/* INSTITUTIONAL MANAGEMENT CENTRE */
+#schools .panel {
+  min-width: 0;
+  overflow: hidden;
+}
+
+#hostSchoolsList {
+  display: grid;
+  gap: 11px;
+}
+
+.school-management-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 15px;
+  padding: 17px;
+  background: #17243a;
+  border: 1px solid #34425d;
+  border-radius: 11px;
+}
+
+.school-management-card h3 {
+  margin: 0 0 7px;
+  color: #d9d3ff;
+}
+
+.school-management-card p {
+  margin: 5px 0;
+}
+
+.school-management-card button {
+  white-space: nowrap;
+}
+
+.school-profile-information {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.school-profile-information > div {
+  background: #17243a;
+  border: 1px solid #34425d;
+  border-radius: 10px;
+  padding: 15px;
+  overflow-wrap: anywhere;
+}
+
+.school-profile-information strong {
+  display: block;
+  margin-bottom: 7px;
+  color: #b6aaff;
+}
+
+@media(max-width: 750px) {
+  .school-management-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .school-profile-information {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
   </style>
 </head>
 
@@ -1031,21 +1097,81 @@ main {
 </section>
 
 <!-- LEGACY HOST LEARNER LIST -->
-      <section class="section" id="schools">
-  <div class="panel">
-    <h2>School Update & Service Requests</h2>
-    <p class="muted">
-      Review requests submitted by registered schools.
-      Approved or rejected decisions are saved to the school's record.
-    </p>
-    <div id="hostSchoolRequestsList">Loading school requests...</div>
+     
+<section class="section" id="schools">
+
+  <div class="overview-heading">
+    <div>
+      <span class="tag">HOST ADMINISTRATION</span>
+      <h2>Institutional Management Centre</h2>
+      <p class="muted">Manage registered institutions, institutional records and school services.</p>
+    </div>
+    <button id="refreshHostSchools">↻ Refresh records</button>
+  </div>
+
+  <div class="grid overview-stats">
+    <div class="panel">
+      <div class="muted">REGISTERED INSTITUTIONS</div>
+      <div class="stat" id="hostSchoolCount">—</div>
+      <p class="muted">School records in LearnLoop</p>
+    </div>
+    <div class="panel">
+      <div class="muted">WITH LOCATION</div>
+      <div class="stat" id="hostSchoolLocatedCount">—</div>
+      <p class="muted">Records with a recorded location</p>
+    </div>
+    <div class="panel">
+      <div class="muted">PROFILE INFORMATION</div>
+      <div class="stat" id="hostSchoolProfileCount">—</div>
+      <p class="muted">Records with profile information</p>
+    </div>
   </div>
 
   <div class="panel">
-    <h2>Registered Schools</h2>
-    <div class="stat" id="hostSchoolCount">—</div>
-    <div id="hostSchoolsList">Loading schools...</div>
+    <div class="overview-heading">
+      <div>
+        <h3>Institutional Registry</h3>
+        <p class="muted">Search and inspect registered school records.</p>
+      </div>
+      <span class="tag">SCHOOL DIRECTORY</span>
+    </div>
+
+    <div class="learner-filter-grid">
+      <input id="hostSchoolSearch" placeholder="Search by school name or location...">
+      <select id="hostSchoolLocationFilter">
+        <option value="all">All locations</option>
+      </select>
+      <button id="clearHostSchoolFilters" class="danger">Clear filters</button>
+    </div>
+
+    <p class="muted" id="hostSchoolResultsCount">Loading institutions...</p>
+    <div id="hostSchoolsList">Loading school records...</div>
   </div>
+
+  <div class="panel" id="hostSchoolDetailsPanel" hidden>
+    <div class="overview-heading">
+      <div>
+        <h3>Institution profile</h3>
+        <p class="muted">Institutional record and available information.</p>
+      </div>
+      <button id="closeHostSchoolDetails" class="danger">Close</button>
+    </div>
+    <div id="hostSchoolDetails"></div>
+  </div>
+
+  <div class="panel">
+    <div class="overview-heading">
+      <div>
+        <h3>Institutional Service Desk</h3>
+        <p class="muted">School requests, service issues and administrative decisions.</p>
+      </div>
+      <span class="tag">REQUEST MANAGEMENT</span>
+    </div>
+    <div id="hostSchoolRequestsList">
+      The request-management connection will be added in the next stage.
+    </div>
+  </div>
+
 </section>
 
 <!-- HOST: REPORTS -->
@@ -1974,7 +2100,6 @@ function renderHostLearners() {
     : '<p class="muted">No matching learners found.</p>';
 }
 
-// CERTIFICATES
 
 // CERTIFICATES
 async function loadHostCertificates() {
@@ -2057,11 +2182,12 @@ function renderHostCertificates() {
 }
 
 // SCHOOLS AND THEIR REQUESTS
+
+// INSTITUTIONAL MANAGEMENT CENTRE
 async function loadHostSchools() {
   if (!requireHostAccess()) return;
 
-  $("hostSchoolRequestsList").textContent = "Loading school requests...";
-  $("hostSchoolsList").textContent = "Loading schools...";
+  $("hostSchoolsList").textContent = "Loading institutions...";
 
   const { data, error } = await supabase
     .from("schools")
@@ -2069,142 +2195,139 @@ async function loadHostSchools() {
     .order("school_name");
 
   if (error) {
-    $("hostSchoolRequestsList").textContent =
-      "Could not load school records: " + error.message;
-    $("hostSchoolsList").textContent = error.message;
+    $("hostSchoolsList").textContent =
+      "Could not load institutions: " + error.message;
     return;
   }
 
   hostSchools = data || [];
 
   $("hostSchoolCount").textContent = hostSchools.length;
+  $("hostSchoolLocatedCount").textContent =
+    hostSchools.filter(s => String(s.location || "").trim()).length;
+  $("hostSchoolProfileCount").textContent =
+    hostSchools.filter(s =>
+      s.profile_data &&
+      typeof s.profile_data === "object" &&
+      Object.keys(s.profile_data).length > 0
+    ).length;
+
+  const locations = [...new Set(
+    hostSchools.map(s => String(s.location || "").trim())
+      .filter(Boolean)
+  )].sort();
+
+  $("hostSchoolLocationFilter").innerHTML =
+    '<option value="all">All locations</option>' +
+    locations.map(location =>
+      `<option value="${escapeHTML(location)}">${escapeHTML(location)}</option>`
+    ).join("");
 
   renderHostSchools();
-  renderHostSchoolRequests();
 }
 
 function renderHostSchools() {
-  $("hostSchoolsList").innerHTML = hostSchools.length
-    ? hostSchools.map(school => `
-        <article class="team-card">
-          <strong>${escapeHTML(school.school_name || "Unnamed school")}</strong>
-          <p class="muted">${escapeHTML(school.location || "Location unavailable")}</p>
-        </article>
-      `).join("")
-    : '<p class="muted">No registered schools found.</p>';
-}
+  const term = $("hostSchoolSearch").value.trim().toLowerCase();
+  const location = $("hostSchoolLocationFilter").value;
 
-function renderHostSchoolRequests() {
-  const requests = [];
+  const matches = hostSchools.filter(school => {
+    const name = String(school.school_name || "").toLowerCase();
+    const place = String(school.location || "").toLowerCase();
 
-  hostSchools.forEach(school => {
-    const schoolRequests = Array.isArray(
-      school.profile_data?._upgradeRequests
-    ) ? school.profile_data._upgradeRequests : [];
-
-    schoolRequests.forEach((request, index) => {
-      requests.push({ school, request, index });
-    });
+    return (!term || name.includes(term) || place.includes(term)) &&
+      (location === "all" || school.location === location);
   });
 
-  $("hostSchoolRequestsList").innerHTML = requests.length
-    ? requests.reverse().map(item => {
-        const { school, request, index } = item;
-        const pending = String(request.status || "")
-          .toLowerCase().includes("pending");
+  $("hostSchoolResultsCount").textContent =
+    `${matches.length} of ${hostSchools.length} institutions`;
 
-        return `
-          <article class="team-card">
-            <h3>${escapeHTML(school.school_name || "School")}</h3>
-            <strong>${escapeHTML(request.service || "School request")}</strong>
-            <p>${escapeHTML(request.message || "No additional details provided.")}</p>
+  $("hostSchoolsList").innerHTML = matches.length
+    ? matches.map(school => `
+        <article class="school-management-card">
+          <div>
+            <h3>${escapeHTML(school.school_name || "Unnamed institution")}</h3>
             <p class="muted">
-              Submitted: ${escapeHTML(request.createdAt
-                ? new Date(request.createdAt).toLocaleString()
-                : "Date unavailable")}
+              ${escapeHTML(school.location || "Location not recorded")}
             </p>
-            <p>Status: <span class="tag">${escapeHTML(request.status || "Pending review")}</span></p>
-
-            ${pending ? `
-              <button data-school-request-action="approve"
-                data-school-id="${escapeHTML(school.id)}"
-                data-request-index="${index}">
-                Approve
-              </button>
-              <button class="danger"
-                data-school-request-action="reject"
-                data-school-id="${escapeHTML(school.id)}"
-                data-request-index="${index}">
-                Reject
-              </button>
-            ` : ""}
-          </article>
-        `;
-      }).join("")
-    : '<p class="muted">No school requests have been submitted.</p>';
+            <span class="tag">REGISTERED RECORD</span>
+          </div>
+          <button data-open-school="${escapeHTML(school.id)}">
+            View institution
+          </button>
+        </article>
+      `).join("")
+    : '<p class="muted">No matching institutions found.</p>';
 }
 
-// Save school request decisions
-$("hostSchoolRequestsList").addEventListener("click", async event => {
-  const button = event.target.closest("[data-school-request-action]");
-  if (!button || !requireHostAccess()) return;
-
+function openHostSchoolDetails(schoolId) {
   const school = hostSchools.find(
-    item => item.id === button.dataset.schoolId
+    item => String(item.id) === String(schoolId)
   );
 
-  const index = Number(button.dataset.requestIndex);
-  const action = button.dataset.schoolRequestAction;
+  if (!school) return;
 
-  if (!school || !Number.isInteger(index)) return;
+  $("hostSchoolDetailsPanel").hidden = false;
 
-  const requests = [
-    ...(school.profile_data?._upgradeRequests || [])
-  ];
+  const profile = school.profile_data &&
+    typeof school.profile_data === "object"
+      ? school.profile_data
+      : {};
 
-  const request = requests[index];
+  $("hostSchoolDetails").innerHTML = `
+    <div class="school-profile-information">
+      <div>
+        <strong>Institution name</strong>
+        ${escapeHTML(school.school_name || "Not recorded")}
+      </div>
+      <div>
+        <strong>Location</strong>
+        ${escapeHTML(school.location || "Not recorded")}
+      </div>
+      <div>
+        <strong>Database record ID</strong>
+        ${escapeHTML(school.id)}
+      </div>
+      <div>
+        <strong>Profile information fields</strong>
+        ${Object.keys(profile).length}
+      </div>
+    </div>
+    <p class="muted">
+      This is the existing institutional record. Verification and editing
+      controls will be connected after we confirm the school's actual
+      profile fields and permissions.
+    </p>
+  `;
 
-  if (!request || !String(request.status || "").toLowerCase().includes("pending")) {
-    alert("This request has already been reviewed.");
-    return;
-  }
+  $("hostSchoolDetailsPanel").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
 
-  const decision = action === "approve" ? "Approved" : "Rejected";
+// Registry interactions
+$("hostSchoolSearch").addEventListener("input", renderHostSchools);
+$("hostSchoolLocationFilter").addEventListener("change", renderHostSchools);
 
-  if (!confirm(`Are you sure you want to mark this request as ${decision.toLowerCase()}?`)) {
-    return;
-  }
-
-  button.disabled = true;
-
-  requests[index] = {
-    ...request,
-    status: decision,
-    reviewedAt: new Date().toISOString(),
-    reviewedBy: session.user.id
-  };
-
-  const nextProfileData = {
-    ...(school.profile_data || {}),
-    _upgradeRequests: requests
-  };
-
-  const { error } = await supabase
-    .from("schools")
-    .update({ profile_data: nextProfileData })
-    .eq("id", school.id);
-
-  if (error) {
-    alert("Could not save the decision: " + error.message);
-    button.disabled = false;
-    return;
-  }
-
-  school.profile_data = nextProfileData;
-
-  renderHostSchoolRequests();
-  alert("School request marked as " + decision + ".");
+$("clearHostSchoolFilters").addEventListener("click", () => {
+  $("hostSchoolSearch").value = "";
+  $("hostSchoolLocationFilter").value = "all";
+  renderHostSchools();
 });
+
+$("refreshHostSchools").addEventListener("click", loadHostSchools);
+
+$("hostSchoolsList").addEventListener("click", event => {
+  const button = event.target.closest("[data-open-school]");
+  if (!button) return;
+
+  openHostSchoolDetails(button.dataset.openSchool);
+});
+
+$("closeHostSchoolDetails").addEventListener("click", () => {
+  $("hostSchoolDetailsPanel").hidden = true;
+});
+
 
 // COMMUNITY REPORTS
 async function loadHostCommunityReports() {
