@@ -884,6 +884,161 @@ main {
   }
 }
 
+/* FINAL RESPONSIVE COMMITTEE WORKSPACE */
+.layout {
+  display: block !important;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+}
+
+.layout aside {
+  position: fixed !important;
+  inset: 0 auto 0 0;
+  width: 250px;
+  height: 100vh;
+  max-height: 100vh;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.layout main {
+  margin-left: 250px !important;
+  width: calc(100% - 250px) !important;
+  min-width: 0;
+  max-width: none;
+}
+
+.layout .content {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding: 25px;
+}
+
+.layout .section,
+.layout .panel,
+.layout .grid,
+.layout .overview-chart-grid {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.layout img,
+.layout svg,
+.layout canvas {
+  max-width: 100%;
+}
+
+@media (max-width: 900px) and (min-width: 751px) {
+  .layout aside {
+    width: 215px;
+  }
+
+  .layout main {
+    margin-left: 215px !important;
+    width: calc(100% - 215px) !important;
+  }
+
+  .layout .content {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 750px) {
+  .layout aside {
+    position: sticky !important;
+    inset: auto;
+    top: 0;
+    width: 100%;
+    height: auto;
+    max-height: 145px;
+    overflow: hidden;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid #34425d;
+  }
+
+  .layout .brand {
+    font-size: 17px;
+    padding: 4px 7px 9px;
+  }
+
+  .layout .nav {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 5px;
+    scrollbar-width: thin;
+  }
+
+  .layout .nav button {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: max-content;
+    margin: 0;
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  .layout .nav-label {
+    display: none;
+  }
+
+  .layout main {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+
+  .layout header {
+    padding: 13px;
+    flex-wrap: wrap;
+  }
+
+  .layout .content {
+    padding: 13px;
+  }
+
+  .layout .overview-stats,
+  .layout .overview-chart-grid,
+  .layout .overview-intelligence-grid,
+  .layout .learner-chart-grid,
+  .layout .learner-filter-grid,
+  .layout .learner-detail-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .layout .panel {
+    padding: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .layout .member-row {
+    flex-wrap: wrap;
+  }
+
+  .layout button {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .layout .welcome {
+    padding: 17px;
+  }
+
+  .layout .welcome h1 {
+    font-size: 21px;
+  }
+
+  .layout .stat {
+    font-size: 25px;
+  }
+}
+
   </style>
 </head>
 
