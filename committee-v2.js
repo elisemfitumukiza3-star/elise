@@ -2120,8 +2120,7 @@ async function handleGrantAppointment(event) {
     showStatus("Select an active member and one of the eight senior offices.", "error");
     return;
   }
-
-  if (position.status !== "vacant") {
+if (String(position.status || "").trim().toLowerCase() !== "vacant") {
     showStatus("This office is not vacant. Refresh the workspace.", "error");
     return;
   }
