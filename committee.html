@@ -2756,12 +2756,24 @@ async function loadOverviewAnalytics() {
     member => !assignedUsers.has(member.user_id)
   ).length;
 
-  const roleEntries = [
-    { label: "Chairperson", value: members.filter(m => m.role === "chairperson").length },
-    { label: "Secretary", value: members.filter(m => m.role === "secretary").length },
-    { label: "Treasurer", value: members.filter(m => m.role === "treasurer").length },
-    { label: "Members", value: members.filter(m => m.role === "member").length }
-  ];
+ const officialPositions = [
+  "Committee Chairperson",
+  "Vice Chairperson",
+  "Secretary General",
+  "Treasurer / Finance Officer",
+  "Director of Education",
+  "Director of Partnerships",
+  "Director of Technology",
+  "Director of Communications",
+  "Director of Welfare & Safeguarding",
+  "Committee Coordinator",
+  "Committee Member"
+];
+
+const roleEntries = officialPositions.map(role => ({
+  label: role,
+  value: members.filter(member => member.role === role).length
+}));
 
   renderDonut("roleChart", roleEntries);
 
