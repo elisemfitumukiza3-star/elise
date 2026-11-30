@@ -1301,206 +1301,206 @@ button{cursor:pointer}
 </section>
 
 
-      <!-- 04 APPOINTMENTS -->
     
-
+<!-- 04 APPOINTMENTS -->
 <section class="workspace-section" id="appointments">
   <div class="heading">
     <div>
-      <span class="eyebrow">Institutional appointment authority</span>
-      <h1>Appointments & Executive Decisions</h1>
-      <p>Nominate members, conduct executive reviews, approve official appointments and maintain an institutional record of leadership decisions.</p>
+      <span class="eyebrow">Institutional leadership</span>
+      <h1>Appointments & Office Management</h1>
+      <p>The Platform Host appoints the eight senior leaders. Each appointed leader manages assistants within their own office.</p>
     </div>
-    <button type="button" class="host-refresh-button" id="appointmentsRefreshButton">Refresh workspace</button>
+    <button type="button" class="host-refresh-button" id="appointmentsRefreshButton">
+      Refresh appointments
+    </button>
   </div>
 
-  <div id="appointmentsMessage" class="muted" aria-live="polite">Loading appointment system...</div>
+  <div id="appointmentsMessage" class="muted" aria-live="polite">
+    Loading appointment workspace...
+  </div>
 
   <div id="appointmentsWorkspace">
     <div class="host-stat-grid">
       <article class="host-stat-card">
-        <span>Active appointments</span>
+        <span>Active senior appointments</span>
         <strong id="appointmentsActiveCount">0</strong>
       </article>
       <article class="host-stat-card">
-        <span>Vacant offices</span>
+        <span>Vacant senior offices</span>
         <strong id="appointmentsVacantCount">0</strong>
       </article>
       <article class="host-stat-card">
-        <span>Pending executive decisions</span>
-        <strong id="appointmentsPendingCount">0</strong>
-      </article>
-      <article class="host-stat-card">
-        <span>Eligible members</span>
+        <span>Eligible Committee members</span>
         <strong id="appointmentsEligibleCount">0</strong>
       </article>
     </div>
 
-    <div class="host-grid" id="appointmentAuthorityPanel">
-      <article class="panel">
-        <div class="panel-head">
-          <h2>Executive Approval Authority</h2>
+    <!-- HOST-ONLY SENIOR APPOINTMENT COMMAND -->
+    <article class="panel" id="seniorAppointmentHostPanel">
+      <div class="panel-head">
+        <div>
+          <h2>Host Appointment Command</h2>
+          <p class="muted">Only the Platform Host can appoint, replace or end appointments in these eight offices.</p>
         </div>
-        <p class="muted">The Host designates the executives who can review and decide appointment nominations.</p>
-        <form id="appointmentAuthorityForm" class="host-form">
-          <label for="appointmentAuthorityMember">Committee executive</label>
-          <select id="appointmentAuthorityMember" required>
-            <option value="">Select an active member</option>
-          </select>
-          <label for="appointmentAuthorityTitle">Authority title</label>
-          <input id="appointmentAuthorityTitle" maxlength="120" required value="Executive Approver">
-          <button type="submit">Grant executive approval authority</button>
-        </form>
-      </article>
+      </div>
 
-      <article class="panel">
-        <div class="panel-head">
-          <h2>Designated Executives</h2>
+      <form id="grantAppointmentForm" class="host-form">
+        <label for="appointmentMember">Select an active Committee member</label>
+        <select id="appointmentMember" required>
+          <option value="">Loading members...</option>
+        </select>
+
+        <label for="appointmentPosition">Senior leadership office</label>
+        <select id="appointmentPosition" required>
+          <option value="">Loading vacant offices...</option>
+        </select>
+
+        <label for="appointmentStartDate">Appointment start date</label>
+        <input id="appointmentStartDate" type="date" required>
+
+        <label for="appointmentEndDate">Appointment end date</label>
+        <input id="appointmentEndDate" type="date">
+
+        <label for="appointmentMandate">Official mandate and instructions</label>
+        <textarea id="appointmentMandate" rows="3" maxlength="1500"
+          placeholder="Define the leader's responsibilities and expectations..."></textarea>
+
+        <button type="submit" id="grantAppointmentButton">
+          Confirm Host Appointment
+        </button>
+      </form>
+    </article>
+
+    <!-- AUTHORITY RULES -->
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Institutional Appointment Authority</h2>
+      </div>
+      <div class="host-safeguard">
+        <strong>Senior leadership authority</strong>
+        <p>The Platform Host exclusively appoints the eight designated senior leaders.</p>
+      </div>
+      <div class="host-safeguard">
+        <strong>Office-level assistant authority</strong>
+        <p>Each active senior leader may appoint and manage assistants belonging to their own office only.</p>
+      </div>
+      <div class="host-safeguard">
+        <strong>Membership eligibility</strong>
+        <p>Assistants must be active LearnLoop Committee members.</p>
+      </div>
+      <div class="host-safeguard">
+        <strong>Institutional accountability</strong>
+        <p>Assistant appointments and endings are recorded separately from senior leadership appointments.</p>
+      </div>
+    </article>
+
+    <!-- LEADER'S OWN OFFICE ASSISTANT MANAGER -->
+    <article class="panel" id="officeAssistantPanel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>My Office — Assistant Management</h2>
+          <p class="muted">Appoint and manage assistants exclusively within your own active office.</p>
         </div>
-        <div class="host-table-wrap">
-          <table class="host-table">
-            <thead>
-              <tr><th>Executive</th><th>Authority</th><th>Status</th><th>Control</th></tr>
-            </thead>
-            <tbody id="appointmentAuthoritiesBody">
-              <tr><td colspan="4">Loading executive authorities...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
-    </div>
+      </div>
 
-    <div class="host-grid">
-      <article class="panel">
-        <div class="panel-head">
-          <h2>Submit an Appointment Nomination</h2>
-        </div>
-        <p class="muted">All active Committee members are eligible for nomination. Submission does not appoint the nominee.</p>
+      <div class="host-safeguard">
+        <strong id="officeAssistantAuthorityTitle">Your appointment authority</strong>
+        <p id="officeAssistantAuthorityDescription">Your office authority will appear here.</p>
+      </div>
 
-        <form id="appointmentNominationForm" class="host-form">
-          <label for="appointmentMember">Nominee</label>
-          <select id="appointmentMember" required>
-            <option value="">Loading active members...</option>
-          </select>
+      <form id="officeAssistantForm" class="host-form">
+        <label for="officeAssistantLeaderAppointment">Your active office</label>
+        <select id="officeAssistantLeaderAppointment" required>
+          <option value="">Loading your office...</option>
+        </select>
 
-          <label for="appointmentPosition">Vacant leadership office</label>
-          <select id="appointmentPosition" required>
-            <option value="">Loading vacant offices...</option>
-          </select>
+        <label for="officeAssistantMember">Committee member to appoint</label>
+        <select id="officeAssistantMember" required>
+          <option value="">Loading members...</option>
+        </select>
 
-          <label for="appointmentRationale">Reason for nomination</label>
-          <textarea id="appointmentRationale" rows="4" required maxlength="3000" placeholder="Explain why this member is being nominated for the office..."></textarea>
+        <label for="officeAssistantResponsibilities">Assistant responsibilities</label>
+        <textarea id="officeAssistantResponsibilities" rows="3"
+          maxlength="1500"
+          placeholder="Describe the assistant's duties and responsibilities..."></textarea>
 
-          <label for="appointmentMandate">Proposed mandate and responsibilities</label>
-          <textarea id="appointmentMandate" rows="3" maxlength="2000" placeholder="Describe the proposed responsibilities and expectations..."></textarea>
+        <button type="submit" id="officeAssistantSubmit">
+          Appoint Office Assistant
+        </button>
+      </form>
 
-          <label for="appointmentStartDate">Proposed start date</label>
-          <input id="appointmentStartDate" type="date" required>
+      <div class="panel-head" style="margin-top:25px">
+        <h3>My Office Assistants</h3>
+      </div>
 
-          <label for="appointmentEndDate">Proposed end date</label>
-          <input id="appointmentEndDate" type="date">
+      <div class="host-table-wrap">
+        <table class="host-table">
+          <thead>
+            <tr>
+              <th>Assistant</th>
+              <th>Responsibilities</th>
+              <th>Appointment date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="officeAssistantsBody">
+            <tr><td colspan="5">Loading office assistants...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
 
-          <button type="submit" id="appointmentNominationButton">Submit for executive review</button>
-        </form>
-      </article>
-
-      <article class="panel">
-        <div class="panel-head">
-          <h2>Institutional Rules</h2>
-        </div>
-        <div class="host-safeguard">
-          <strong>Eligibility</strong>
-          <p>Every active Committee member may be nominated, regardless of their existing legacy role.</p>
-        </div>
-        <div class="host-safeguard">
-          <strong>Executive approval</strong>
-          <p>Only the Host or a designated active executive approver can approve or reject a nomination.</p>
-        </div>
-        <div class="host-safeguard">
-          <strong>Office protection</strong>
-          <p>A nomination cannot reserve or occupy an office. The office must still be vacant when approval is granted.</p>
-        </div>
-        <div class="host-safeguard">
-          <strong>Permanent decision trail</strong>
-          <p>Submissions and executive decisions are recorded in the appointment event history.</p>
-        </div>
-      </article>
-    </div>
-
+    <!-- CURRENT LEADERSHIP -->
     <article class="panel host-directory-panel">
       <div class="panel-head">
         <div>
-          <h2>Executive Review Queue</h2>
-          <p class="muted">Review pending nominations and record formal decisions.</p>
+          <h2>Current Senior Office Holders</h2>
+          <p class="muted">The official eight-office leadership register.</p>
         </div>
       </div>
       <div class="host-table-wrap">
         <table class="host-table">
           <thead>
             <tr>
-              <th>Nominee</th><th>Office</th><th>Rationale</th><th>Proposed term</th><th>Submitted</th><th>Decision</th>
+              <th>Appointee</th>
+              <th>Position</th>
+              <th>Start date</th>
+              <th>End date</th>
+              <th>Status</th>
             </tr>
           </thead>
-          <tbody id="appointmentReviewBody">
-            <tr><td colspan="6">Loading nominations...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </article>
-
-    <article class="panel host-directory-panel">
-      <div class="panel-head">
-        <div>
-          <h2>Current Office Holders</h2>
-          <p class="muted">Official appointments currently marked active.</p>
-        </div>
-      </div>
-      <div class="host-table-wrap">
-        <table class="host-table">
-          <thead>
-            <tr><th>Appointee</th><th>Office</th><th>Start date</th><th>End date</th><th>Status</th></tr>
-          </thead>
           <tbody id="appointmentsActiveBody">
-            <tr><td colspan="5">Loading appointments...</td></tr>
+            <tr><td colspan="5">Loading current appointments...</td></tr>
           </tbody>
         </table>
       </div>
     </article>
 
+    <!-- APPOINTMENT HISTORY -->
     <article class="panel host-directory-panel">
       <div class="panel-head">
         <div>
-          <h2>Appointment Register</h2>
-          <p class="muted">Preserved historical appointments and new official appointments.</p>
+          <h2>Senior Appointment History</h2>
+          <p class="muted">Historical and current senior appointment records.</p>
         </div>
-        <input id="appointmentsHistorySearch" type="search" placeholder="Search appointment register...">
+        <input id="appointmentsHistorySearch" type="search"
+          placeholder="Search appointment history...">
       </div>
       <div class="host-table-wrap">
         <table class="host-table">
           <thead>
-            <tr><th>Appointee</th><th>Office</th><th>Start date</th><th>End date</th><th>Status</th><th>Recorded</th></tr>
+            <tr>
+              <th>Appointee</th>
+              <th>Position</th>
+              <th>Start date</th>
+              <th>End date</th>
+              <th>Status</th>
+              <th>Recorded</th>
+            </tr>
           </thead>
           <tbody id="appointmentsHistoryBody">
-            <tr><td colspan="6">Loading register...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </article>
-
-    <article class="panel host-directory-panel">
-      <div class="panel-head">
-        <div>
-          <h2>Institutional Appointment Events</h2>
-          <p class="muted">Chronological record of nomination and executive decisions.</p>
-        </div>
-      </div>
-      <div class="host-table-wrap">
-        <table class="host-table">
-          <thead>
-            <tr><th>Event</th><th>Nomination</th><th>Details</th><th>Date</th></tr>
-          </thead>
-          <tbody id="appointmentEventsBody">
-            <tr><td colspan="4">Loading event history...</td></tr>
+            <tr><td colspan="6">Loading history...</td></tr>
           </tbody>
         </table>
       </div>
