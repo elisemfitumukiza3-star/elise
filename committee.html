@@ -1062,12 +1062,118 @@ button{cursor:pointer}
       </section>
 
       <!-- 02 HOST COMMAND CENTRE -->
-      <section class="workspace-section" id="host">
-        <div class="heading">
-          <div><h1>Host Command Centre</h1><p>Central oversight and platform-level governance controls.</p></div>
+     
+<section class="workspace-section" id="host">
+  <div class="heading">
+    <div>
+      <h1>Host Command Centre</h1>
+      <p>Central authority for Committee access, oversight and governance administration.</p>
+    </div>
+    <button class="host-refresh-button" id="hostRefreshButton" type="button">Refresh command centre</button>
+  </div>
+
+  <div id="hostAccessDenied" class="host-notice" hidden>
+    Host authorisation is required to use these controls.
+  </div>
+
+  <div id="hostCommandWorkspace">
+    <div class="host-stat-grid">
+      <article class="host-stat-card">
+        <span>Total registered access</span>
+        <strong id="hostTotalAccess">—</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Active members</span>
+        <strong id="hostActiveAccess">—</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Pending or suspended</span>
+        <strong id="hostRestrictedAccess">—</strong>
+      </article>
+    </div>
+
+    <div class="host-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Authorise a Committee Member</h2>
         </div>
-        <div class="placeholder">The Host Command Centre will contain platform oversight, committee authorisations, governance controls, approvals, audit activity and administrative tools. Host-only access will be enforced through server-side verification.</div>
-      </section>
+        <p class="muted">Enter the UUID of an existing LearnLoop account. This grants Committee Member access, not Host privileges.</p>
+
+        <form id="hostGrantAccessForm" class="host-form">
+          <label for="hostNewUserId">LearnLoop user UUID</label>
+          <input id="hostNewUserId" type="text" required placeholder="Paste the user's Supabase Auth UUID">
+
+          <label for="hostNewDisplayName">Display name</label>
+          <input id="hostNewDisplayName" type="text" placeholder="Committee member name">
+
+          <label for="hostNewEmail">Email address</label>
+          <input id="hostNewEmail" type="email" placeholder="member@example.com">
+
+          <button type="submit">Grant Committee Member access</button>
+          <p id="hostGrantMessage" class="muted" aria-live="polite"></p>
+        </form>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Host Authority & Safeguards</h2>
+        </div>
+        <div class="host-safeguard">
+          <strong>Host account protection</strong>
+          <p>The Host role cannot be granted, changed or suspended from this member-management form.</p>
+        </div>
+        <div class="host-safeguard">
+          <strong>Controlled access</strong>
+          <p>Member access can be activated or suspended. Suspended accounts cannot use active-member permissions.</p>
+        </div>
+        <div class="host-safeguard">
+          <strong>Accountability record</strong>
+          <p>Successful access changes are recorded in the Committee audit log.</p>
+        </div>
+      </article>
+    </div>
+
+    <article class="panel host-directory-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Committee Access Directory</h2>
+          <p class="muted">Review authorised, pending and suspended accounts.</p>
+        </div>
+        <input id="hostAccessSearch" type="search" placeholder="Search members...">
+      </div>
+      <div class="host-table-wrap">
+        <table class="host-table">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Email</th>
+              <th>Access role</th>
+              <th>Status</th>
+              <th>Joined</th>
+              <th>Control</th>
+            </tr>
+          </thead>
+          <tbody id="hostAccessTableBody">
+            <tr><td colspan="6">Loading access records...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel host-directory-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Host Audit Activity</h2>
+          <p class="muted">Recent administrative actions recorded by the system.</p>
+        </div>
+      </div>
+      <div id="hostAuditList" class="host-audit-list">
+        Loading audit activity...
+      </div>
+    </article>
+  </div>
+</section>
+
 
       <!-- 03 GOVERNANCE -->
       <section class="workspace-section" id="governance">
