@@ -423,6 +423,247 @@ button{cursor:pointer}
   .module-grid{grid-template-columns:1fr}
   .heading h1{font-size:21px}
 }
+  
+/* =========================================
+   EXECUTIVE INTELLIGENCE CENTRE
+   ========================================= */
+
+.executive-intelligence {
+  margin-top: 24px;
+}
+
+.executive-section-heading {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:30px 0 15px;
+}
+
+.executive-section-heading h2 {
+  color:var(--navy);
+  font-size:19px;
+  margin:0;
+}
+
+.executive-section-heading p {
+  color:var(--muted);
+  font-size:12px;
+  margin:6px 0 0;
+}
+
+.executive-kpi-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+}
+
+.executive-kpi {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:17px;
+  min-width:0;
+  box-shadow:0 4px 15px #18365b08;
+}
+
+.executive-kpi-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+
+.executive-kpi-label {
+  color:var(--muted);
+  font-size:11px;
+  font-weight:650;
+}
+
+.executive-kpi-symbol {
+  width:34px;
+  height:34px;
+  border-radius:9px;
+  background:#edf4ff;
+  color:var(--navy);
+  display:grid;
+  place-items:center;
+  font-size:10px;
+  font-weight:850;
+}
+
+.executive-kpi-value {
+  display:block;
+  margin-top:13px;
+  color:var(--navy);
+  font-size:27px;
+  font-weight:850;
+}
+
+.executive-kpi-note {
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  margin-top:5px;
+}
+
+.executive-chart-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+
+.executive-chart {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:21px;
+  min-width:0;
+  min-height:285px;
+  box-shadow:0 4px 15px #18365b08;
+}
+
+.executive-chart h3 {
+  color:var(--navy);
+  font-size:14px;
+  margin:0 0 6px;
+}
+
+.executive-chart-description {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+}
+
+.executive-chart-empty {
+  min-height:175px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:9px;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:20px;
+}
+
+.executive-chart-empty strong {
+  color:var(--navy);
+  font-size:12px;
+}
+
+.executive-chart-empty span {
+  max-width:270px;
+  line-height:1.6;
+}
+
+.executive-intelligence-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+}
+
+.executive-intelligence-card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  min-width:0;
+}
+
+.executive-intelligence-card h3 {
+  color:var(--navy);
+  font-size:14px;
+  margin:0 0 9px;
+}
+
+.executive-intelligence-card p {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7;
+  margin:0;
+}
+
+.executive-intelligence-icon {
+  width:39px;
+  height:39px;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  background:#edf4ff;
+  color:var(--navy);
+  font-weight:850;
+  font-size:11px;
+  margin-bottom:14px;
+}
+
+.executive-monitor-list {
+  display:grid;
+  gap:0;
+}
+
+.executive-monitor-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+
+.executive-monitor-row:last-child {
+  border-bottom:0;
+}
+
+.executive-monitor-status {
+  color:#75849a;
+  font-size:10px;
+  font-weight:750;
+}
+
+.executive-note {
+  background:#f5f8fd;
+  border:1px solid #e5edf7;
+  border-radius:10px;
+  padding:13px;
+  color:#61748e;
+  font-size:11px;
+  line-height:1.7;
+  margin-top:14px;
+}
+
+@media(max-width:1050px) {
+  .executive-kpi-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .executive-intelligence-grid {
+    grid-template-columns:1fr 1fr;
+  }
+}
+
+@media(max-width:700px) {
+  .executive-chart-grid,
+  .executive-intelligence-grid {
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:430px) {
+  .executive-kpi-grid {
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+  }
+  .executive-kpi {
+    padding:12px;
+  }
+  .executive-kpi-value {
+    font-size:22px;
+  }
+}
+
 </style>
 </head>
 
@@ -605,6 +846,219 @@ button{cursor:pointer}
             </div>
           </div>
         </div>
+        
+        <!-- EXECUTIVE INTELLIGENCE ADDITIONS -->
+        <div class="executive-intelligence">
+
+          <div class="executive-section-heading">
+            <div>
+              <div class="eyebrow">GOVERNANCE DATA CENTRE</div>
+              <h2>Executive Statistical Intelligence</h2>
+              <p>A wider view of committee structure, performance and institutional activity.</p>
+            </div>
+          </div>
+
+          <div class="executive-kpi-grid">
+
+            <div class="executive-kpi">
+              <div class="executive-kpi-top">
+                <span class="executive-kpi-label">Leadership Positions</span>
+                <span class="executive-kpi-symbol">LD</span>
+              </div>
+              <strong class="executive-kpi-value" id="execLeadershipCount">—</strong>
+              <span class="executive-kpi-note">Awaiting appointment data</span>
+            </div>
+
+            <div class="executive-kpi">
+              <div class="executive-kpi-top">
+                <span class="executive-kpi-label">Active Appointments</span>
+                <span class="executive-kpi-symbol">AP</span>
+              </div>
+              <strong class="executive-kpi-value" id="execAppointmentCount">—</strong>
+              <span class="executive-kpi-note">Awaiting appointment data</span>
+            </div>
+
+            <div class="executive-kpi">
+              <div class="executive-kpi-top">
+                <span class="executive-kpi-label">Active Responsibilities</span>
+                <span class="executive-kpi-symbol">RS</span>
+              </div>
+              <strong class="executive-kpi-value" id="execDutyCount">—</strong>
+              <span class="executive-kpi-note">Awaiting duties data</span>
+            </div>
+
+            <div class="executive-kpi">
+              <div class="executive-kpi-top">
+                <span class="executive-kpi-label">Reports Submitted</span>
+                <span class="executive-kpi-symbol">RP</span>
+              </div>
+              <strong class="executive-kpi-value" id="execReportCount">—</strong>
+              <span class="executive-kpi-note">Awaiting reporting data</span>
+            </div>
+
+          </div>
+
+          <div class="executive-section-heading">
+            <div>
+              <h2>Governance Analytics</h2>
+              <p>Six dedicated statistical views of the Committee.</p>
+            </div>
+          </div>
+
+          <div class="executive-chart-grid">
+
+            <article class="executive-chart">
+              <h3>1. Leadership Composition</h3>
+              <p class="executive-chart-description">
+                Distribution of occupied and vacant leadership offices.
+              </p>
+              <div class="executive-chart-empty" id="execLeadershipChart">
+                <strong>Leadership distribution</strong>
+                <span>Chart will appear when verified appointment and position records are connected.</span>
+              </div>
+            </article>
+
+            <article class="executive-chart">
+              <h3>2. Department Performance</h3>
+              <p class="executive-chart-description">
+                Compare departments using duties, reporting and activity.
+              </p>
+              <div class="executive-chart-empty" id="execDepartmentChart">
+                <strong>Department comparison</strong>
+                <span>Chart will appear when department and performance records are connected.</span>
+              </div>
+            </article>
+
+            <article class="executive-chart">
+              <h3>3. Recruitment Pipeline</h3>
+              <p class="executive-chart-description">
+                Follow vacancies and applications through the recruitment process.
+              </p>
+              <div class="executive-chart-empty" id="execRecruitmentChart">
+                <strong>Recruitment funnel</strong>
+                <span>Chart will appear when vacancy and application records are connected.</span>
+              </div>
+            </article>
+
+            <article class="executive-chart">
+              <h3>4. Governance Activity Trends</h3>
+              <p class="executive-chart-description">
+                Track monthly committee activity and reporting patterns.
+              </p>
+              <div class="executive-chart-empty" id="execActivityChart">
+                <strong>Monthly activity trend</strong>
+                <span>Chart will appear when dated governance activity records are connected.</span>
+              </div>
+            </article>
+
+            <article class="executive-chart">
+              <h3>5. Accountability & Duties</h3>
+              <p class="executive-chart-description">
+                Compare completed, ongoing, overdue and pending duties.
+              </p>
+              <div class="executive-chart-empty" id="execAccountabilityChart">
+                <strong>Duty completion analysis</strong>
+                <span>Chart will appear when verified duty statuses and deadlines are connected.</span>
+              </div>
+            </article>
+
+            <article class="executive-chart">
+              <h3>6. Decisions & Resolutions</h3>
+              <p class="executive-chart-description">
+                Monitor decisions, approval stages and implementation.
+              </p>
+              <div class="executive-chart-empty" id="execDecisionChart">
+                <strong>Resolution status analysis</strong>
+                <span>Chart will appear when decision and resolution records are connected.</span>
+              </div>
+            </article>
+
+          </div>
+
+          <div class="executive-section-heading">
+            <div>
+              <div class="eyebrow">ADVANCED GOVERNANCE</div>
+              <h2>Executive Intelligence Centre</h2>
+              <p>Specialised analysis reserved for the Executive Overview.</p>
+            </div>
+          </div>
+
+          <div class="executive-intelligence-grid">
+
+            <article class="executive-intelligence-card">
+              <div class="executive-intelligence-icon">GI</div>
+              <h3>Governance Intelligence</h3>
+              <p>
+                Identify leadership gaps, uneven workloads, recruitment
+                bottlenecks and outstanding responsibilities.
+              </p>
+              <div class="executive-note">
+                Analysis status: awaiting verified records.
+              </div>
+            </article>
+
+            <article class="executive-intelligence-card">
+              <div class="executive-intelligence-icon">IH</div>
+              <h3>Institutional Health Monitor</h3>
+              <p>
+                Monitor department engagement, reporting consistency,
+                appointment continuity and resolution progress.
+              </p>
+              <div class="executive-note">
+                Health indicators will be calculated from defined metrics,
+                not invented scores.
+              </div>
+            </article>
+
+            <article class="executive-intelligence-card">
+              <div class="executive-intelligence-icon">SR</div>
+              <h3>Strategic Governance Radar</h3>
+              <p>
+                Highlight strategic priorities, emerging operational risks,
+                governance gaps and areas requiring Host attention.
+              </p>
+              <div class="executive-note">
+                Strategic alerts will be based on verified conditions.
+              </div>
+            </article>
+
+          </div>
+
+          <div class="executive-section-heading">
+            <div>
+              <h2>Institutional Health Monitor</h2>
+              <p>Key areas to be monitored as the database connections are implemented.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="executive-monitor-list">
+              <div class="executive-monitor-row">
+                <strong>Leadership coverage</strong>
+                <span class="executive-monitor-status">Awaiting data</span>
+              </div>
+              <div class="executive-monitor-row">
+                <strong>Department engagement</strong>
+                <span class="executive-monitor-status">Awaiting data</span>
+              </div>
+              <div class="executive-monitor-row">
+                <strong>Reporting consistency</strong>
+                <span class="executive-monitor-status">Awaiting data</span>
+              </div>
+              <div class="executive-monitor-row">
+                <strong>Appointment continuity</strong>
+                <span class="executive-monitor-status">Awaiting data</span>
+              </div>
+              <div class="executive-monitor-row">
+                <strong>Resolution implementation</strong>
+                <span class="executive-monitor-status">Awaiting data</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <!-- END EXECUTIVE INTELLIGENCE ADDITIONS -->
+
       </section>
 
       <!-- 02 HOST COMMAND CENTRE -->
