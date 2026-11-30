@@ -1715,25 +1715,34 @@ function installCommitteeMembersWorkspace() {
   loadCommitteeMembers();
 }
 
+
 let appointmentMembers = [];
 let appointmentPositions = [];
 let appointmentRecords = [];
+let appointmentNominations = [];
+let appointmentAuthorities = [];
+let appointmentEvents = [];
+let appointmentCurrentUser = null;
+let appointmentIsHost = false;
+let appointmentIsExecutive = false;
 
 async function loadAppointmentsWorkspace() {
   const workspace = $("appointmentsWorkspace");
   const message = $("appointmentsMessage");
   if (!workspace || !message) return;
 
-  message.textContent = "Verifying Host access and loading appointments...";
+  message.textContent = "Verifying appointment authority...";
 
   try {
-    const { data:{user}, error:userError } =
+    const { data: { user }, error: userError } =
       await supabase.auth.getUser();
 
     if (userError) throw userError;
     if (!user) throw new Error("Your session has expired.");
 
-    const { data:access, error:accessError } = await supabase
+    appointmentCurrentUser = user;
+
+    const { data: access, error: accessError } = await supabase
       .from("committee_v2_access")
       .select("access_role,status")
       .eq("user_id", user.id)
@@ -1741,49 +1750,105 @@ async function loadAppointmentsWorkspace() {
 
     if (accessError) throw accessError;
 
-    if (
-      !access ||
-      access.access_role !== "host" ||
-      access.status !== "active"
-    ) {
+    appointmentIsHost =
+      access?.access_role === "host" &&
+      access?.status === "active";
+
+    const { data: ownAuthority, error: ownAuthorityError } =
+      await supabase
+        .from("committee_v2_appointment_authorities")
+        .select("user_id,status")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (ownAuthorityError) throw ownAuthorityError;
+
+    appointmentIsExecutive =
+      ownAuthority?.status === "active" &&
+      access?.status === "active";
+
+    if (!appointmentIsHost && !appointmentIsExecutive) {
       workspace.hidden = true;
-      message.textContent = "Host authorisation is required.";
+      message.textContent =
+        "Executive appointment authority is required to access this workspace.";
       return;
     }
 
-    hostCurrentUserId = user.id;
     workspace.hidden = false;
 
-    const [membersResult, positionsResult, appointmentsResult] =
-      await Promise.all([
-        supabase
-          .from("committee_v2_access")
-          .select("user_id,display_name,email,legacy_role,status,access_role")
-          .eq("status", "active")
-          .neq("access_role", "host")
-          .order("display_name"),
+    const [
+      membersResult,
+      positionsResult,
+      appointmentsResult,
+      nominationsResult,
+      authoritiesResult,
+      eventsResult
+    ] = await Promise.all([
+      supabase
+        .from("committee_v2_access")
+        .select("user_id,display_name,email,legacy_role,status,access_role")
+        .eq("status", "active")
+        .neq("access_role", "host")
+        .order("display_name"),
 
-        supabase
-          .from("committee_v2_positions")
-          .select("id,title,seniority_level,status,department_id")
-          .order("title"),
+      supabase
+        .from("committee_v2_positions")
+        .select("id,title,seniority_level,status,department_id")
+        .order("title"),
 
-        supabase
-          .from("committee_v2_appointments")
-          .select("id,position_id,user_id,appointee_name,start_date,end_date,status,created_at")
-          .order("created_at", { ascending:false })
-      ]);
+      supabase
+        .from("committee_v2_appointments")
+        .select("id,position_id,user_id,appointee_name,start_date,end_date,status,created_at")
+        .order("created_at", { ascending: false }),
 
-    if (membersResult.error) throw membersResult.error;
-    if (positionsResult.error) throw positionsResult.error;
-    if (appointmentsResult.error) throw appointmentsResult.error;
+      supabase
+        .from("committee_v2_appointment_nominations")
+        .select("*")
+        .order("created_at", { ascending: false }),
+
+      appointmentIsHost
+        ? supabase
+            .from("committee_v2_appointment_authorities")
+            .select("user_id,authority_title,status,created_at")
+            .order("created_at", { ascending: false })
+        : supabase
+            .from("committee_v2_appointment_authorities")
+            .select("user_id,authority_title,status,created_at")
+            .eq("user_id", user.id),
+
+      supabase
+        .from("committee_v2_appointment_events")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100)
+    ]);
+
+    for (const result of [
+      membersResult,
+      positionsResult,
+      appointmentsResult,
+      nominationsResult,
+      authoritiesResult,
+      eventsResult
+    ]) {
+      if (result.error) throw result.error;
+    }
 
     appointmentMembers = membersResult.data || [];
     appointmentPositions = positionsResult.data || [];
     appointmentRecords = appointmentsResult.data || [];
+    appointmentNominations = nominationsResult.data || [];
+    appointmentAuthorities = authoritiesResult.data || [];
+    appointmentEvents = eventsResult.data || [];
 
     renderAppointmentOptions();
+    renderAppointmentAuthorityOptions();
+    renderAppointmentAuthorities();
+    renderAppointmentReviewQueue();
     renderAppointmentTables();
+    renderAppointmentEvents();
+
+    $("appointmentAuthorityPanel").hidden = !appointmentIsHost;
 
     $("appointmentsActiveCount").textContent =
       appointmentRecords.filter(item => item.status === "active").length;
@@ -1791,16 +1856,25 @@ async function loadAppointmentsWorkspace() {
     $("appointmentsVacantCount").textContent =
       appointmentPositions.filter(item => item.status === "vacant").length;
 
+    $("appointmentsPendingCount").textContent =
+      appointmentNominations.filter(item => item.status === "pending").length;
+
     $("appointmentsEligibleCount").textContent =
       appointmentMembers.length;
 
+    const nominationForm = $("appointmentNominationForm");
+    if (nominationForm) {
+      nominationForm.hidden = false;
+    }
+
     message.textContent =
-      `Appointment records updated · ${new Date().toLocaleTimeString()}`;
+      `Appointment system updated · ${new Date().toLocaleTimeString()}`;
 
   } catch (error) {
-    console.error("Appointments workspace error:", error);
+    console.error("Appointment system error:", error);
     workspace.hidden = true;
-    message.textContent = "Appointments could not load: " + error.message;
+    message.textContent =
+      "Appointment system could not load: " + error.message;
   }
 }
 
@@ -1813,11 +1887,18 @@ function renderAppointmentOptions() {
       <option value="">Select an active Committee member</option>
       ${appointmentMembers.map(member => `
         <option value="${escapeHTML(member.user_id)}">
-          ${escapeHTML(member.display_name || member.email || member.user_id)}
-          ${member.legacy_role ? " — " + escapeHTML(member.legacy_role) : ""}
+          ${escapeHTML(
+            member.display_name ||
+            member.email ||
+            member.user_id
+          )}
+          ${member.legacy_role
+            ? " — " + escapeHTML(member.legacy_role)
+            : ""}
         </option>
       `).join("")}
     `;
+    memberSelect.disabled = appointmentMembers.length === 0;
   }
 
   if (positionSelect) {
@@ -1826,7 +1907,7 @@ function renderAppointmentOptions() {
     );
 
     positionSelect.innerHTML = `
-      <option value="">Select an available office</option>
+      <option value="">Select a vacant office</option>
       ${vacant.map(position => `
         <option value="${escapeHTML(position.id)}">
           ${escapeHTML(position.title)}
@@ -1837,15 +1918,140 @@ function renderAppointmentOptions() {
 
     positionSelect.disabled = vacant.length === 0;
   }
+}
 
-  if (memberSelect) {
-    memberSelect.disabled = appointmentMembers.length === 0;
+function renderAppointmentAuthorityOptions() {
+  const select = $("appointmentAuthorityMember");
+  if (!select) return;
+
+  const currentAuthorities = new Set(
+    appointmentAuthorities
+      .filter(item => item.status === "active")
+      .map(item => item.user_id)
+  );
+
+  select.innerHTML = `
+    <option value="">Select an active Committee member</option>
+    ${appointmentMembers
+      .filter(member => !currentAuthorities.has(member.user_id))
+      .map(member => `
+        <option value="${escapeHTML(member.user_id)}">
+          ${escapeHTML(
+            member.display_name ||
+            member.email ||
+            member.user_id
+          )}
+        </option>
+      `).join("")}
+  `;
+}
+
+function renderAppointmentAuthorities() {
+  const body = $("appointmentAuthoritiesBody");
+  if (!body) return;
+
+  if (!appointmentIsHost) {
+    body.innerHTML =
+      `<tr><td colspan="4">Executive authority management is reserved for the Host.</td></tr>`;
+    return;
   }
 
-  if (!appointmentMembers.length) {
-    $("appointmentsMessage").textContent =
-      "No active Committee members are available for appointment. Check the Committee Members directory and access statuses.";
-  }
+  body.innerHTML = appointmentAuthorities.length
+    ? appointmentAuthorities.map(authority => {
+        const member = appointmentMembers.find(
+          item => item.user_id === authority.user_id
+        );
+
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHTML(
+                member?.display_name ||
+                member?.email ||
+                authority.user_id
+              )}</strong>
+              <small style="display:block;color:#8795a7">
+                ${escapeHTML(member?.email || authority.user_id)}
+              </small>
+            </td>
+            <td>${escapeHTML(authority.authority_title)}</td>
+            <td>${escapeHTML(authority.status)}</td>
+            <td>
+              <button
+                type="button"
+                data-authority-action="${authority.status === "active" ? "suspend" : "activate"}"
+                data-authority-user="${escapeHTML(authority.user_id)}">
+                ${authority.status === "active" ? "Suspend" : "Activate"}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("")
+    : `<tr><td colspan="4">No executive approvers designated yet.</td></tr>`;
+}
+
+function renderAppointmentReviewQueue() {
+  const body = $("appointmentReviewBody");
+  if (!body) return;
+
+  const pending = appointmentNominations.filter(
+    item => item.status === "pending"
+  );
+
+  body.innerHTML = pending.length
+    ? pending.map(item => {
+        const member = appointmentMembers.find(
+          person => person.user_id === item.nominee_user_id
+        );
+        const position = appointmentPositions.find(
+          office => office.id === item.position_id
+        );
+
+        const canDecide = appointmentIsHost || appointmentIsExecutive;
+
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHTML(
+                member?.display_name ||
+                member?.email ||
+                "Committee member"
+              )}</strong>
+            </td>
+            <td>${escapeHTML(position?.title || "Office unavailable")}</td>
+            <td style="white-space:normal;min-width:190px">
+              ${escapeHTML(item.rationale)}
+              ${item.mandate
+                ? `<small style="display:block;margin-top:6px">Mandate: ${escapeHTML(item.mandate)}</small>`
+                : ""}
+            </td>
+            <td>
+              ${escapeHTML(item.proposed_start_date)}
+              <small style="display:block;color:#8795a7">
+                to ${escapeHTML(item.proposed_end_date || "Open term")}
+              </small>
+            </td>
+            <td>${item.created_at
+              ? new Date(item.created_at).toLocaleDateString()
+              : "—"}</td>
+            <td>
+              ${canDecide ? `
+                <button type="button"
+                  data-nomination-decision="approved"
+                  data-nomination-id="${escapeHTML(item.id)}">
+                  Approve
+                </button>
+                <button type="button"
+                  data-nomination-decision="rejected"
+                  data-nomination-id="${escapeHTML(item.id)}">
+                  Reject
+                </button>
+              ` : "Review only"}
+            </td>
+          </tr>
+        `;
+      }).join("")
+    : `<tr><td colspan="6">There are no pending nominations.</td></tr>`;
 }
 
 function renderAppointmentTables() {
@@ -1860,22 +2066,13 @@ function renderAppointmentTables() {
     activeBody.innerHTML = active.length
       ? active.map(item => {
           const position = appointmentPositions.find(
-            p => p.id === item.position_id
-          );
-
-          const member = appointmentMembers.find(
-            m => m.user_id === item.user_id
+            office => office.id === item.position_id
           );
 
           return `
             <tr>
-              <td>${escapeHTML(
-                item.appointee_name ||
-                member?.display_name ||
-                member?.email ||
-                "Former member"
-              )}</td>
-              <td>${escapeHTML(position?.title || "Position unavailable")}</td>
+              <td>${escapeHTML(item.appointee_name || "Member")}</td>
+              <td>${escapeHTML(position?.title || "Office unavailable")}</td>
               <td>${escapeHTML(item.start_date || "—")}</td>
               <td>${escapeHTML(item.end_date || "Open term")}</td>
               <td><span class="host-status-active">Active</span></td>
@@ -1891,7 +2088,7 @@ function renderAppointmentTables() {
 
   const filtered = appointmentRecords.filter(item => {
     const position = appointmentPositions.find(
-      p => p.id === item.position_id
+      office => office.id === item.position_id
     );
 
     return [
@@ -1907,13 +2104,13 @@ function renderAppointmentTables() {
     historyBody.innerHTML = filtered.length
       ? filtered.map(item => {
           const position = appointmentPositions.find(
-            p => p.id === item.position_id
+            office => office.id === item.position_id
           );
 
           return `
             <tr>
               <td>${escapeHTML(item.appointee_name || "Member")}</td>
-              <td>${escapeHTML(position?.title || "Position unavailable")}</td>
+              <td>${escapeHTML(position?.title || "Office unavailable")}</td>
               <td>${escapeHTML(item.start_date || "—")}</td>
               <td>${escapeHTML(item.end_date || "—")}</td>
               <td>${escapeHTML(item.status)}</td>
@@ -1927,108 +2124,142 @@ function renderAppointmentTables() {
   }
 }
 
-async function handleGrantAppointment(event) {
+function renderAppointmentEvents() {
+  const body = $("appointmentEventsBody");
+  if (!body) return;
+
+  body.innerHTML = appointmentEvents.length
+    ? appointmentEvents.map(event => {
+        const nomination = appointmentNominations.find(
+          item => item.id === event.nomination_id
+        );
+
+        const position = appointmentPositions.find(
+          item => item.id === nomination?.position_id
+        );
+
+        return `
+          <tr>
+            <td><strong>${escapeHTML(event.event_type)}</strong></td>
+            <td>${escapeHTML(position?.title || event.nomination_id)}</td>
+            <td style="white-space:normal">
+              ${escapeHTML(JSON.stringify(event.details || {}))}
+            </td>
+            <td>${event.created_at
+              ? new Date(event.created_at).toLocaleString()
+              : "—"}</td>
+          </tr>
+        `;
+      }).join("")
+    : `<tr><td colspan="4">No appointment events recorded yet.</td></tr>`;
+}
+
+async function handleAppointmentNomination(event) {
   event.preventDefault();
 
-  const form = $("grantAppointmentForm");
-  const button = $("grantAppointmentButton");
-
-  const userId = $("appointmentMember").value;
+  const button = $("appointmentNominationButton");
+  const nomineeId = $("appointmentMember").value;
   const positionId = $("appointmentPosition").value;
+  const rationale = $("appointmentRationale").value.trim();
+  const mandate = $("appointmentMandate").value.trim();
   const startDate = $("appointmentStartDate").value;
   const endDate = $("appointmentEndDate").value || null;
-  const mandate = $("appointmentMandate").value.trim();
 
-  const member = appointmentMembers.find(
-    item => item.user_id === userId
-  );
-
-  const position = appointmentPositions.find(
-    item => item.id === positionId
-  );
-
-  if (!member || !position) {
-    showStatus("Select a valid active member and an available position.", "error");
+  if (!nomineeId || !positionId || !rationale || !startDate) {
+    showStatus("Complete all required nomination details.", "error");
     return;
   }
 
-  if (position.status !== "vacant") {
-    showStatus("This office is no longer vacant. Refresh and select another office.", "error");
-    return;
-  }
-
-  if (!startDate || (endDate && endDate < startDate)) {
-    showStatus("Check the appointment dates. The end date cannot be before the start date.", "error");
-    return;
-  }
-
-  if (appointmentRecords.some(item =>
-    item.position_id === positionId && item.status === "active"
-  )) {
-    showStatus("This office already has an active appointment.", "error");
-    await loadAppointmentsWorkspace();
+  if (endDate && endDate < startDate) {
+    showStatus("The proposed end date cannot precede the start date.", "error");
     return;
   }
 
   button.disabled = true;
-  button.textContent = "Processing appointment...";
-
-  let createdAppointmentId = null;
+  button.textContent = "Submitting nomination...";
 
   try {
-    const appointeeName =
-      member.display_name || member.email || "Committee member";
-
-    const { data:appointment, error:appointmentError } =
-      await supabase
-        .from("committee_v2_appointments")
-        .insert({
-          position_id:positionId,
-          user_id:userId,
-          appointee_name:appointeeName,
-          start_date:startDate,
-          end_date:endDate,
-          status:"active"
-        })
-        .select("id")
-        .single();
-
-    if (appointmentError) throw appointmentError;
-
-    createdAppointmentId = appointment.id;
-
-    const { data:updatedPosition, error:positionError } =
-      await supabase
-        .from("committee_v2_positions")
-        .update({ status:"occupied" })
-        .eq("id", positionId)
-        .eq("status", "vacant")
-        .select("id")
-        .maybeSingle();
-
-    if (positionError) throw positionError;
-
-    if (!updatedPosition) {
-      throw new Error(
-        "The office was no longer vacant. The appointment was cancelled."
-      );
-    }
-
-    await recordHostAudit(
-      "leadership_member_appointed",
-      appointment.id,
+    const { data, error } = await supabase.rpc(
+      "committee_v2_submit_appointment_nomination_v1",
       {
-        user_id:userId,
-        appointee_name:appointeeName,
-        position_id:positionId,
-        position_title:position.title,
-        start_date:startDate,
-        end_date:endDate,
-        mandate
+        p_position_id: positionId,
+        p_nominee_user_id: nomineeId,
+        p_rationale: rationale,
+        p_mandate: mandate || null,
+        p_start_date: startDate,
+        p_end_date: endDate
       }
     );
 
-    form.reset();
+    if (error) throw error;
+
+    $("appointmentNominationForm").reset();
+
+    await loadAppointmentsWorkspace();
+
+    showStatus(
+      "Nomination submitted successfully. It is now awaiting executive approval.",
+      "success"
+    );
+  } catch (error) {
+    console.error("Nomination submission failed:", error);
+    showStatus(
+      "Nomination could not be submitted: " + error.message,
+      "error"
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit for executive review";
+  }
+}
+
+async function handleAppointmentDecision(event) {
+  const button = event.target.closest("[data-nomination-decision]");
+  if (!button) return;
+
+  const decision = button.dataset.nominationDecision;
+  const nominationId = button.dataset.nominationId;
+
+  const nomination = appointmentNominations.find(
+    item => item.id === nominationId
+  );
+
+  if (!nomination || nomination.status !== "pending") {
+    showStatus("This nomination is no longer pending.", "error");
+    await loadAppointmentsWorkspace();
+    return;
+  }
+
+  const note = window.prompt(
+    decision === "approved"
+      ? "Enter the executive approval note:"
+      : "Enter the reason for rejecting this nomination:"
+  );
+
+  if (note === null) return;
+
+  if (decision === "rejected" && !note.trim()) {
+    showStatus("A reason is required when rejecting a nomination.", "error");
+    return;
+  }
+
+  if (!window.confirm(
+    `Confirm ${decision} for this appointment nomination?`
+  )) return;
+
+  button.disabled = true;
+
+  try {
+    const { error } = await supabase.rpc(
+      "committee_v2_decide_appointment_v1",
+      {
+        p_nomination_id: nominationId,
+        p_decision: decision,
+        p_decision_note: note.trim() || null
+      }
+    );
+
+    if (error) throw error;
 
     await Promise.all([
       loadAppointmentsWorkspace(),
@@ -2036,41 +2267,123 @@ async function handleGrantAppointment(event) {
     ]);
 
     showStatus(
-      `${appointeeName} has been appointed to ${position.title}.`,
+      decision === "approved"
+        ? "Executive approval recorded. The official appointment has been created."
+        : "Nomination rejected. The decision has been recorded.",
       "success"
     );
-
   } catch (error) {
-    console.error("Appointment creation failed:", error);
+    console.error("Executive decision failed:", error);
+    showStatus(
+      "The executive decision could not be completed: " + error.message,
+      "error"
+    );
+    await loadAppointmentsWorkspace();
+  }
+}
 
-    if (createdAppointmentId) {
-      const { error:rollbackError } = await supabase
-        .from("committee_v2_appointments")
-        .delete()
-        .eq("id", createdAppointmentId);
+async function handleAppointmentAuthority(event) {
+  const button = event.target.closest("[data-authority-action]");
+  if (!button || !appointmentIsHost) return;
 
-      if (rollbackError) {
-        console.error("Appointment rollback failed:", rollbackError);
-      }
-    }
+  const userId = button.dataset.authorityUser;
+  const action = button.dataset.authorityAction;
+
+  const existing = appointmentAuthorities.find(
+    item => item.user_id === userId
+  );
+
+  if (!existing) return;
+
+  const nextStatus = action === "suspend" ? "suspended" : "active";
+
+  if (!window.confirm(
+    `${nextStatus === "suspended" ? "Suspend" : "Reactivate"} this executive approval authority?`
+  )) return;
+
+  button.disabled = true;
+
+  try {
+    const { error } = await supabase
+      .from("committee_v2_appointment_authorities")
+      .update({ status: nextStatus })
+      .eq("user_id", userId);
+
+    if (error) throw error;
 
     await loadAppointmentsWorkspace();
 
     showStatus(
-      "Appointment could not be completed: " + error.message,
+      `Executive authority ${nextStatus === "active" ? "activated" : "suspended"}.`,
+      "success"
+    );
+  } catch (error) {
+    showStatus("Authority update failed: " + error.message, "error");
+  }
+}
+
+async function handleAppointmentAuthorityGrant(event) {
+  event.preventDefault();
+
+  if (!appointmentIsHost) return;
+
+  const userId = $("appointmentAuthorityMember").value;
+  const title = $("appointmentAuthorityTitle").value.trim();
+
+  if (!userId || !title) {
+    showStatus("Select a member and enter an authority title.", "error");
+    return;
+  }
+
+  try {
+    const { error } = await supabase
+      .from("committee_v2_appointment_authorities")
+      .upsert({
+        user_id: userId,
+        authority_title: title,
+        status: "active",
+        appointed_by: appointmentCurrentUser.id
+      }, { onConflict: "user_id" });
+
+    if (error) throw error;
+
+    $("appointmentAuthorityForm").reset();
+    $("appointmentAuthorityTitle").value = "Executive Approver";
+
+    await loadAppointmentsWorkspace();
+
+    showStatus(
+      "Executive appointment authority granted successfully.",
+      "success"
+    );
+  } catch (error) {
+    console.error("Executive authority grant failed:", error);
+    showStatus(
+      "Could not grant executive authority: " + error.message,
       "error"
     );
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "Confirm leadership appointment";
   }
 }
 
 function installAppointmentsWorkspace() {
-  $("grantAppointmentForm")?.addEventListener(
+  $("appointmentNominationForm")?.addEventListener(
     "submit",
-    handleGrantAppointment
+    handleAppointmentNomination
+  );
+
+  $("appointmentAuthorityForm")?.addEventListener(
+    "submit",
+    handleAppointmentAuthorityGrant
+  );
+
+  $("appointmentReviewBody")?.addEventListener(
+    "click",
+    handleAppointmentDecision
+  );
+
+  $("appointmentAuthoritiesBody")?.addEventListener(
+    "click",
+    handleAppointmentAuthority
   );
 
   $("appointmentsRefreshButton")?.addEventListener(
