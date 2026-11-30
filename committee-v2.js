@@ -1715,12 +1715,384 @@ function installCommitteeMembersWorkspace() {
   loadCommitteeMembers();
 }
 
+let appointmentMembers = [];
+let appointmentPositions = [];
+let appointmentRecords = [];
+
+async function loadAppointmentsWorkspace() {
+  const workspace = $("appointmentsWorkspace");
+  const message = $("appointmentsMessage");
+  if (!workspace || !message) return;
+
+  message.textContent = "Verifying Host access and loading appointments...";
+
+  try {
+    const { data:{user}, error:userError } =
+      await supabase.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) throw new Error("Your session has expired.");
+
+    const { data:access, error:accessError } = await supabase
+      .from("committee_v2_access")
+      .select("access_role,status")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (accessError) throw accessError;
+
+    if (
+      !access ||
+      access.access_role !== "host" ||
+      access.status !== "active"
+    ) {
+      workspace.hidden = true;
+      message.textContent = "Host authorisation is required.";
+      return;
+    }
+
+    hostCurrentUserId = user.id;
+    workspace.hidden = false;
+
+    const [membersResult, positionsResult, appointmentsResult] =
+      await Promise.all([
+        supabase
+          .from("committee_v2_access")
+          .select("user_id,display_name,email,legacy_role,status,access_role")
+          .eq("status", "active")
+          .neq("access_role", "host")
+          .order("display_name"),
+
+        supabase
+          .from("committee_v2_positions")
+          .select("id,title,seniority_level,status,department_id")
+          .order("title"),
+
+        supabase
+          .from("committee_v2_appointments")
+          .select("id,position_id,user_id,appointee_name,start_date,end_date,status,created_at")
+          .order("created_at", { ascending:false })
+      ]);
+
+    if (membersResult.error) throw membersResult.error;
+    if (positionsResult.error) throw positionsResult.error;
+    if (appointmentsResult.error) throw appointmentsResult.error;
+
+    appointmentMembers = membersResult.data || [];
+    appointmentPositions = positionsResult.data || [];
+    appointmentRecords = appointmentsResult.data || [];
+
+    renderAppointmentOptions();
+    renderAppointmentTables();
+
+    $("appointmentsActiveCount").textContent =
+      appointmentRecords.filter(item => item.status === "active").length;
+
+    $("appointmentsVacantCount").textContent =
+      appointmentPositions.filter(item => item.status === "vacant").length;
+
+    $("appointmentsEligibleCount").textContent =
+      appointmentMembers.length;
+
+    message.textContent =
+      `Appointment records updated · ${new Date().toLocaleTimeString()}`;
+
+  } catch (error) {
+    console.error("Appointments workspace error:", error);
+    workspace.hidden = true;
+    message.textContent = "Appointments could not load: " + error.message;
+  }
+}
+
+function renderAppointmentOptions() {
+  const memberSelect = $("appointmentMember");
+  const positionSelect = $("appointmentPosition");
+
+  if (memberSelect) {
+    memberSelect.innerHTML = `
+      <option value="">Select an active Committee member</option>
+      ${appointmentMembers.map(member => `
+        <option value="${escapeHTML(member.user_id)}">
+          ${escapeHTML(member.display_name || member.email || member.user_id)}
+          ${member.legacy_role ? " — " + escapeHTML(member.legacy_role) : ""}
+        </option>
+      `).join("")}
+    `;
+  }
+
+  if (positionSelect) {
+    const vacant = appointmentPositions.filter(
+      position => position.status === "vacant"
+    );
+
+    positionSelect.innerHTML = `
+      <option value="">Select an available office</option>
+      ${vacant.map(position => `
+        <option value="${escapeHTML(position.id)}">
+          ${escapeHTML(position.title)}
+          — ${escapeHTML(position.seniority_level || "General")}
+        </option>
+      `).join("")}
+    `;
+
+    positionSelect.disabled = vacant.length === 0;
+  }
+
+  if (memberSelect) {
+    memberSelect.disabled = appointmentMembers.length === 0;
+  }
+
+  if (!appointmentMembers.length) {
+    $("appointmentsMessage").textContent =
+      "No active Committee members are available for appointment. Check the Committee Members directory and access statuses.";
+  }
+}
+
+function renderAppointmentTables() {
+  const activeBody = $("appointmentsActiveBody");
+  const historyBody = $("appointmentsHistoryBody");
+
+  const active = appointmentRecords.filter(
+    item => item.status === "active"
+  );
+
+  if (activeBody) {
+    activeBody.innerHTML = active.length
+      ? active.map(item => {
+          const position = appointmentPositions.find(
+            p => p.id === item.position_id
+          );
+
+          const member = appointmentMembers.find(
+            m => m.user_id === item.user_id
+          );
+
+          return `
+            <tr>
+              <td>${escapeHTML(
+                item.appointee_name ||
+                member?.display_name ||
+                member?.email ||
+                "Former member"
+              )}</td>
+              <td>${escapeHTML(position?.title || "Position unavailable")}</td>
+              <td>${escapeHTML(item.start_date || "—")}</td>
+              <td>${escapeHTML(item.end_date || "Open term")}</td>
+              <td><span class="host-status-active">Active</span></td>
+            </tr>
+          `;
+        }).join("")
+      : `<tr><td colspan="5">No active appointments yet.</td></tr>`;
+  }
+
+  const query = (
+    $("appointmentsHistorySearch")?.value || ""
+  ).trim().toLowerCase();
+
+  const filtered = appointmentRecords.filter(item => {
+    const position = appointmentPositions.find(
+      p => p.id === item.position_id
+    );
+
+    return [
+      item.appointee_name,
+      position?.title,
+      item.status,
+      item.start_date,
+      item.end_date
+    ].join(" ").toLowerCase().includes(query);
+  });
+
+  if (historyBody) {
+    historyBody.innerHTML = filtered.length
+      ? filtered.map(item => {
+          const position = appointmentPositions.find(
+            p => p.id === item.position_id
+          );
+
+          return `
+            <tr>
+              <td>${escapeHTML(item.appointee_name || "Member")}</td>
+              <td>${escapeHTML(position?.title || "Position unavailable")}</td>
+              <td>${escapeHTML(item.start_date || "—")}</td>
+              <td>${escapeHTML(item.end_date || "—")}</td>
+              <td>${escapeHTML(item.status)}</td>
+              <td>${item.created_at
+                ? new Date(item.created_at).toLocaleDateString()
+                : "—"}</td>
+            </tr>
+          `;
+        }).join("")
+      : `<tr><td colspan="6">No appointment history found.</td></tr>`;
+  }
+}
+
+async function handleGrantAppointment(event) {
+  event.preventDefault();
+
+  const form = $("grantAppointmentForm");
+  const button = $("grantAppointmentButton");
+
+  const userId = $("appointmentMember").value;
+  const positionId = $("appointmentPosition").value;
+  const startDate = $("appointmentStartDate").value;
+  const endDate = $("appointmentEndDate").value || null;
+  const mandate = $("appointmentMandate").value.trim();
+
+  const member = appointmentMembers.find(
+    item => item.user_id === userId
+  );
+
+  const position = appointmentPositions.find(
+    item => item.id === positionId
+  );
+
+  if (!member || !position) {
+    showStatus("Select a valid active member and an available position.", "error");
+    return;
+  }
+
+  if (position.status !== "vacant") {
+    showStatus("This office is no longer vacant. Refresh and select another office.", "error");
+    return;
+  }
+
+  if (!startDate || (endDate && endDate < startDate)) {
+    showStatus("Check the appointment dates. The end date cannot be before the start date.", "error");
+    return;
+  }
+
+  if (appointmentRecords.some(item =>
+    item.position_id === positionId && item.status === "active"
+  )) {
+    showStatus("This office already has an active appointment.", "error");
+    await loadAppointmentsWorkspace();
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Processing appointment...";
+
+  let createdAppointmentId = null;
+
+  try {
+    const appointeeName =
+      member.display_name || member.email || "Committee member";
+
+    const { data:appointment, error:appointmentError } =
+      await supabase
+        .from("committee_v2_appointments")
+        .insert({
+          position_id:positionId,
+          user_id:userId,
+          appointee_name:appointeeName,
+          start_date:startDate,
+          end_date:endDate,
+          status:"active"
+        })
+        .select("id")
+        .single();
+
+    if (appointmentError) throw appointmentError;
+
+    createdAppointmentId = appointment.id;
+
+    const { data:updatedPosition, error:positionError } =
+      await supabase
+        .from("committee_v2_positions")
+        .update({ status:"occupied" })
+        .eq("id", positionId)
+        .eq("status", "vacant")
+        .select("id")
+        .maybeSingle();
+
+    if (positionError) throw positionError;
+
+    if (!updatedPosition) {
+      throw new Error(
+        "The office was no longer vacant. The appointment was cancelled."
+      );
+    }
+
+    await recordHostAudit(
+      "leadership_member_appointed",
+      appointment.id,
+      {
+        user_id:userId,
+        appointee_name:appointeeName,
+        position_id:positionId,
+        position_title:position.title,
+        start_date:startDate,
+        end_date:endDate,
+        mandate
+      }
+    );
+
+    form.reset();
+
+    await Promise.all([
+      loadAppointmentsWorkspace(),
+      loadGovernanceWorkspace()
+    ]);
+
+    showStatus(
+      `${appointeeName} has been appointed to ${position.title}.`,
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Appointment creation failed:", error);
+
+    if (createdAppointmentId) {
+      const { error:rollbackError } = await supabase
+        .from("committee_v2_appointments")
+        .delete()
+        .eq("id", createdAppointmentId);
+
+      if (rollbackError) {
+        console.error("Appointment rollback failed:", rollbackError);
+      }
+    }
+
+    await loadAppointmentsWorkspace();
+
+    showStatus(
+      "Appointment could not be completed: " + error.message,
+      "error"
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Confirm leadership appointment";
+  }
+}
+
+function installAppointmentsWorkspace() {
+  $("grantAppointmentForm")?.addEventListener(
+    "submit",
+    handleGrantAppointment
+  );
+
+  $("appointmentsRefreshButton")?.addEventListener(
+    "click",
+    loadAppointmentsWorkspace
+  );
+
+  $("appointmentsHistorySearch")?.addEventListener(
+    "input",
+    renderAppointmentTables
+  );
+
+  loadAppointmentsWorkspace();
+}
+
 async function startCommitteeV2() {
   installChartStyles();
   await loadCommitteeAnalytics();
   installHostCommandCentre();
     installGovernanceWorkspace();
   installCommitteeMembersWorkspace();
+    installAppointmentsWorkspace();
   
   // Refresh after returning to the tab.
   document.addEventListener("visibilitychange", () => {
