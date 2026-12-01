@@ -1296,12 +1296,51 @@ button{cursor:pointer}
           </tbody>
         </table>
       </div>
-    </article>
+       </article>
+
+    <!-- OFFICE DETAILS EDITOR -->
+    <div id="governanceEditModal" hidden
+      style="position:fixed;inset:0;background:#06172bd9;z-index:1000;
+      padding:20px;overflow-y:auto;align-items:center;justify-content:center;">
+      <article class="panel" style="width:min(620px,100%);margin:auto;">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Governance editor</span>
+            <h2 id="governanceEditTitle">Edit office details</h2>
+            <p class="muted">Update the office mandate and department assignment.</p>
+          </div>
+          <button type="button" id="governanceEditClose"
+            class="host-refresh-button">Close</button>
+        </div>
+
+        <form id="governanceEditForm" class="host-form">
+          <input id="governanceEditPositionId" type="hidden">
+
+          <label for="governanceEditDepartment">Responsible department</label>
+          <select id="governanceEditDepartment">
+            <option value="">No department assigned</option>
+          </select>
+
+          <label for="governanceEditDescription">Office mandate and responsibilities</label>
+          <textarea id="governanceEditDescription" rows="6"
+            maxlength="2000"
+            placeholder="Describe the purpose, duties and responsibilities of this office..."></textarea>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" id="governanceEditSave">
+              Save office changes
+            </button>
+            <button type="button" id="governanceEditCancel"
+              class="host-refresh-button">Cancel</button>
+          </div>
+          <p id="governanceEditMessage" class="muted" aria-live="polite"></p>
+        </form>
+      </article>
+    </div>
   </div>
 </section>
 
 
-    
 <!-- 04 APPOINTMENTS -->
 <section class="workspace-section" id="appointments">
   <div class="heading">
