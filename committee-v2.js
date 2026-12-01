@@ -1123,30 +1123,8 @@ async function handleHostGrantAccess(event) {
       saved.id,
       { user_id:userId, display_name:displayName, email }
     );
-// Send the official appointment email.
-const { data: emailResult, error: emailError } =
-  await supabase.functions.invoke(
-    "send-committee-appointment",
-    {
-      body: {
-        appointment_id: appointment.id
-      }
-    }
-  );
 
-if (emailError || !emailResult?.success) {
-  console.error("Appointment email failed:", emailError || emailResult);
 
-  showStatus(
-    "Appointment recorded successfully, but the email could not be sent. The Host must retry the notification.",
-    "error"
-  );
-} else {
-  showStatus(
-    "Appointment confirmed and official email sent to " + member.email,
-    "success"
-  );
-}
     $("hostGrantAccessForm").reset();
     message.textContent = "Committee Member access successfully activated.";
     await loadHostCommandCentre();
