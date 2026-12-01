@@ -1996,7 +1996,19 @@ async function loadAppointmentsWorkspace() {
     appointmentPositions = positionsResult.data || [];
     appointmentRecords = appointmentsResult.data || [];
     officeAssistantRecords = assistantsResult.data || [];
+appointmentNotificationRecords = [];
 
+if (appointmentsIsHost) {
+  const { data: notifications, error:notificationError } =
+    await supabase
+      .from("committee_v2_appointment_notifications")
+      .select("id,appointment_id,recipient_email,status,attempts,last_error,sent_at,updated_at")
+      .order("created_at", { ascending:false });
+
+  if (notificationError) throw notificationError;
+
+  appointmentNotificationRecords = notifications || [];
+}
     appointmentsOwnOffices = appointmentRecords.filter(item => {
       const position = getAppointmentPosition(item);
 
@@ -2027,6 +2039,7 @@ async function loadAppointmentsWorkspace() {
     renderAppointmentOptions();
     renderAppointmentTables();
     renderOfficeAssistantWorkspace();
+    renderAppointmentNotifications();
 
     const seniorAppointments = appointmentRecords.filter(item =>
       isSeniorOffice(getAppointmentPosition(item))
@@ -2497,6 +2510,71 @@ async function handleGrantAppointment(event) {
   button.disabled = false;
   button.textContent = "Confirm Host Appointment";
 }
+async function handleAppointmentNotificationRetry(appointmentId, button) {
+  if (!appointmentsIsHost) {
+    showStatus("Only the Platform Host can send appointment notifications.", "error");
+    return;
+  }
+
+  const appointment = appointmentRecords.find(
+    item => item.id === appointmentId
+  );
+
+  if (!appointment || !isSeniorOffice(getAppointmentPosition(appointment))) {
+    showStatus("The selected senior appointment could not be found.", "error");
+    return;
+  }
+
+  const existing = appointmentNotificationRecords.find(
+    item => item.appointment_id === appointmentId
+  );
+
+  if (existing?.status === "sent" || existing?.status === "pending") {
+    showStatus(
+      "This notification is already sent or pending review. It will not be sent again automatically.",
+      "error"
+    );
+    return;
+  }
+
+  if (!confirm("Send or retry the official appointment email for this office holder?")) {
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Sending...";
+
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      "send-committee-appointment",
+      {
+        body: { appointment_id: appointmentId }
+      }
+    );
+
+    if (error) throw error;
+    if (!data?.success) {
+      throw new Error(data?.error || "The email provider did not confirm delivery.");
+    }
+
+    await loadAppointmentsWorkspace();
+
+    showStatus(
+      data.already_sent
+        ? "The notification was already sent."
+        : "The appointment notification was sent successfully.",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Appointment notification action failed:", error);
+    showStatus("Notification could not be sent: " + error.message, "error");
+    button.disabled = false;
+    button.textContent = existing?.status === "failed"
+      ? "Retry email"
+      : "Send email";
+  }
+}
 
 async function handleOfficeAssistantSubmit(event) {
   event.preventDefault();
@@ -2625,6 +2703,23 @@ function installAppointmentsWorkspace() {
     );
   });
 
+    $("appointmentNotificationsRefresh")?.addEventListener(
+    "click",
+    loadAppointmentsWorkspace
+  );
+
+  $("appointmentNotificationsBody")?.addEventListener("click", event => {
+    const button = event.target.closest(
+      "button[data-appointment-notification]"
+    );
+
+    if (!button) return;
+
+    handleAppointmentNotificationRetry(
+      button.dataset.appointmentNotification,
+      button
+    );
+  });
   loadAppointmentsWorkspace();
 }
 
