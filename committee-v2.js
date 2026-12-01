@@ -1895,6 +1895,7 @@ let appointmentMembers = [];
 let appointmentPositions = [];
 let appointmentRecords = [];
 let officeAssistantRecords = [];
+let appointmentNotificationRecords = [];
 let appointmentsCurrentUserId = null;
 let appointmentsIsHost = false;
 let appointmentsOwnOffices = [];
@@ -2175,7 +2176,89 @@ function renderAppointmentTables() {
       : `<tr><td colspan="6">No appointment history found.</td></tr>`;
   }
 }
+function renderAppointmentNotifications() {
+  const panel = $("appointmentNotificationsPanel");
+  const body = $("appointmentNotificationsBody");
 
+  if (!panel || !body) return;
+
+  panel.hidden = !appointmentsIsHost;
+
+  if (!appointmentsIsHost) return;
+
+  const records = appointmentRecords.filter(item =>
+    isSeniorOffice(getAppointmentPosition(item))
+  );
+
+  if (!records.length) {
+    body.innerHTML = `
+      <tr><td colspan="7">
+        No senior appointment records are available yet.
+      </td></tr>
+    `;
+    return;
+  }
+
+  body.innerHTML = records.map(appointment => {
+    const position = getAppointmentPosition(appointment);
+    const member = getAppointmentMember(appointment.user_id);
+
+    const notification = appointmentNotificationRecords.find(
+      item => item.appointment_id === appointment.id
+    );
+
+    const email = notification?.recipient_email || member?.email || "";
+    const status = notification?.status || "not_sent";
+
+    let statusLabel = "Not yet notified";
+    let action = "Send email";
+
+    if (status === "sent") {
+      statusLabel = "Sent successfully";
+      action = "";
+    } else if (status === "failed") {
+      statusLabel = "Delivery failed";
+      action = "Retry email";
+    } else if (status === "pending") {
+      statusLabel = "Pending — review required";
+      action = "";
+    }
+
+    return `
+      <tr>
+        <td>${escapeHTML(
+          appointment.appointee_name ||
+          member?.display_name ||
+          "Committee member"
+        )}</td>
+        <td>${escapeHTML(position?.title || "Office unavailable")}</td>
+        <td>${escapeHTML(email || "Email unavailable")}</td>
+        <td>
+          <span class="host-status-${status === "sent" ? "active" : "pending"}">
+            ${escapeHTML(statusLabel)}
+          </span>
+          ${notification?.last_error ? `
+            <small style="display:block;color:#a33;margin-top:5px">
+              ${escapeHTML(notification.last_error)}
+            </small>
+          ` : ""}
+        </td>
+        <td>${Number(notification?.attempts || 0)}</td>
+        <td>${notification?.sent_at
+          ? new Date(notification.sent_at).toLocaleString()
+          : "—"}</td>
+        <td>
+          ${action ? `
+            <button type="button"
+              data-appointment-notification="${escapeHTML(appointment.id)}">
+              ${action}
+            </button>
+          ` : "—"}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
 function renderOfficeAssistantWorkspace() {
   const body = $("officeAssistantsBody");
   const title = $("officeAssistantAuthorityTitle");
