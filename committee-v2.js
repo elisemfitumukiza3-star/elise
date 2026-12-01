@@ -1197,6 +1197,25 @@ function installHostCommandCentre() {
 let governancePositions = [];
 let governanceDepartments = [];
 let governanceAppointments = [];
+let governanceCanEditDetails = false;
+let governanceIsHost = false;
+
+const GOVERNANCE_PROTECTED_OFFICES = [
+  "vice chairperson",
+  "secretary general",
+  "treasurer / finance officer",
+  "director of education",
+  "director of partnerships",
+  "director of technology",
+  "director of communications",
+  "director of welfare & safeguarding"
+];
+
+function isGovernanceProtectedOffice(position) {
+  return GOVERNANCE_PROTECTED_OFFICES.includes(
+    String(position?.title || "").trim().toLowerCase()
+  );
+}
 
 function renderGovernanceDepartments() {
   const select = $("governancePositionDepartment");
@@ -1255,27 +1274,43 @@ function renderGovernancePositions() {
         item.status === "active"
     );
 
-    let action = "";
+       const editAction =
+      governanceCanEditDetails && !isGovernanceProtectedOffice(position)
+        ? `
+          <button data-governance-action="edit"
+            data-id="${escapeHTML(position.id)}">
+            Edit details
+          </button>
+        `
+        : "";
 
-    if (position.status === "occupied") {
-      action = `<span class="host-role-host">Managed by appointment</span>`;
-    } else if (position.status === "suspended") {
-      action = `
-        <button data-governance-action="restore"
-          data-id="${escapeHTML(position.id)}">
-          Restore office
-        </button>
-      `;
+    let statusAction = "";
+
+    if (governanceIsHost) {
+      if (position.status === "occupied") {
+        statusAction = `<span class="host-role-host">Managed by appointment</span>`;
+      } else if (position.status === "suspended") {
+        statusAction = `
+          <button data-governance-action="restore"
+            data-id="${escapeHTML(position.id)}">
+            Restore office
+          </button>
+        `;
+      } else {
+        statusAction = `
+          <button class="suspend"
+            data-governance-action="suspend"
+            data-id="${escapeHTML(position.id)}">
+            Suspend office
+          </button>
+        `;
+      }
     } else {
-      action = `
-        <button class="suspend"
-          data-governance-action="suspend"
-          data-id="${escapeHTML(position.id)}">
-          Suspend office
-        </button>
-      `;
+      statusAction = `<span class="muted">Host-controlled status</span>`;
     }
 
+    const action = `${editAction}${statusAction}`;
+    
     return `
       <tr>
         <td>
@@ -1312,7 +1347,7 @@ async function loadGovernanceWorkspace() {
     if (userError) throw userError;
     if (!user) throw new Error("Your session has expired.");
 
-    const { data: access, error:accessError } = await supabase
+       const { data: access, error:accessError } = await supabase
       .from("committee_v2_access")
       .select("access_role,status")
       .eq("user_id", user.id)
@@ -1320,18 +1355,37 @@ async function loadGovernanceWorkspace() {
 
     if (accessError) throw accessError;
 
-    if (
-      !access ||
-      access.access_role !== "host" ||
-      access.status !== "active"
-    ) {
+    governanceIsHost =
+      access?.access_role === "host" &&
+      access?.status === "active";
+
+    const { data: canEdit, error:permissionError } =
+      await supabase.rpc(
+        "committee_v2_has_permission_v1",
+        { p_permission_key:"governance.office_details.manage" }
+      );
+
+    if (permissionError) throw permissionError;
+
+    governanceCanEditDetails = Boolean(canEdit);
+
+    if (!governanceIsHost && !governanceCanEditDetails) {
       workspace.hidden = true;
-      message.textContent = "Host authorisation is required to manage governance.";
+      message.textContent =
+        "This workspace requires an authorised Host or senior office appointment.";
       return;
     }
 
-    hostCurrentUserId = user.id;
+    if (governanceIsHost) {
+      hostCurrentUserId = user.id;
+    }
+
     workspace.hidden = false;
+
+    const createForm = $("governancePositionForm");
+    if (createForm?.closest(".panel")) {
+      createForm.closest(".panel").hidden = !governanceIsHost;
+    }
 
     const [positionsResult, departmentsResult, appointmentsResult] =
       await Promise.all([
@@ -1448,7 +1502,102 @@ async function handleGovernancePositionCreate(event) {
     button.textContent = "Create official position";
   }
 }
+function closeGovernancePositionEditor() {
+  const modal = $("governanceEditModal");
+  if (modal) {
+    modal.hidden = true;
+    modal.style.display = "none";
+  }
+}
 
+function openGovernancePositionEditor(position) {
+  if (!position || !governanceCanEditDetails) return;
+
+  if (isGovernanceProtectedOffice(position)) {
+    showStatus(
+      "Only the Platform Host can edit a senior leadership office.",
+      "error"
+    );
+    return;
+  }
+
+  $("governanceEditPositionId").value = position.id;
+  $("governanceEditTitle").textContent = position.title;
+  $("governanceEditDescription").value = position.description || "";
+
+  const departmentSelect = $("governanceEditDepartment");
+
+  departmentSelect.innerHTML = `
+    <option value="">No department assigned</option>
+    ${governanceDepartments.map(department => `
+      <option value="${escapeHTML(department.id)}">
+        ${escapeHTML(department.name)}
+      </option>
+    `).join("")}
+  `;
+
+  departmentSelect.value = position.department_id || "";
+
+  $("governanceEditMessage").textContent = "";
+
+  const modal = $("governanceEditModal");
+  modal.hidden = false;
+  modal.style.display = "flex";
+}
+
+async function handleGovernancePositionEdit(event) {
+  event.preventDefault();
+
+  const positionId = $("governanceEditPositionId").value;
+  const departmentId =
+    $("governanceEditDepartment").value || null;
+  const description =
+    $("governanceEditDescription").value.trim();
+
+  const button = $("governanceEditSave");
+  const message = $("governanceEditMessage");
+
+  if (!positionId) {
+    message.textContent = "No office was selected.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving changes...";
+  message.textContent = "Updating official office details...";
+
+  try {
+    const { data, error } = await supabase.rpc(
+      "committee_v2_update_position_details_v1",
+      {
+        p_position_id:positionId,
+        p_department_id:departmentId,
+        p_description:description || null
+      }
+    );
+
+    if (error) throw error;
+    if (!data?.success) {
+      throw new Error("The office update was not confirmed.");
+    }
+
+    closeGovernancePositionEditor();
+
+    await loadGovernanceWorkspace();
+
+    showStatus(
+      "Office details updated successfully. The governance record and audit log have been updated.",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Office details update failed:", error);
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save office changes";
+  }
+}
 async function handleGovernancePositionAction(event) {
   const button = event.target.closest(
     "button[data-governance-action]"
@@ -1461,7 +1610,18 @@ async function handleGovernancePositionAction(event) {
   );
 
   if (!position) return;
+  if (button.dataset.governanceAction === "edit") {
+    openGovernancePositionEditor(position);
+    return;
+  }
 
+  if (!governanceIsHost) {
+    showStatus(
+      "Only the Platform Host can change office status.",
+      "error"
+    );
+    return;
+  }
   if (position.status === "occupied") {
     showStatus(
       "This office has an active appointment. Complete the appointment before changing its status.",
@@ -1541,7 +1701,20 @@ function installGovernanceWorkspace() {
     "click",
     loadGovernanceWorkspace
   );
+  $("governanceEditForm")?.addEventListener(
+    "submit",
+    handleGovernancePositionEdit
+  );
 
+  $("governanceEditClose")?.addEventListener(
+    "click",
+    closeGovernancePositionEditor
+  );
+
+  $("governanceEditCancel")?.addEventListener(
+    "click",
+    closeGovernancePositionEditor
+  );
   loadGovernanceWorkspace();
 }
 
