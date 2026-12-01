@@ -2171,8 +2171,42 @@ if (String(position.status || "").trim().toLowerCase() !== "vacant") {
         end_date: endDate,
         mandate,
         appointment_authority: "platform_host"
-      }
+         }
     );
+
+    // Send the official appointment email.
+    let emailNotice = {
+      message: "Appointment recorded, but the official email needs retrying.",
+      type: "error"
+    };
+
+    try {
+      const { data: emailResult, error: emailError } =
+        await supabase.functions.invoke(
+          "send-committee-appointment",
+          {
+            body: {
+              appointment_id: appointment.id
+            }
+          }
+        );
+
+      if (!emailError && emailResult?.success) {
+        emailNotice = {
+          message: emailResult.already_sent
+            ? "Appointment recorded. The notification was already sent."
+            : "Appointment recorded and official email sent to " + member.email,
+          type: "success"
+        };
+      } else {
+        console.error(
+          "Appointment notification failed:",
+          emailError || emailResult
+        );
+      }
+    } catch (emailError) {
+      console.error("Appointment email error:", emailError);
+    }
 
     form.reset();
 
@@ -2181,11 +2215,11 @@ if (String(position.status || "").trim().toLowerCase() !== "vacant") {
       loadGovernanceWorkspace()
     ]);
 
-    showStatus(
-      `${appointeeName} has been appointed by the Host as ${position.title}.`,
-      "success"
+      showStatus(
+      `${appointeeName} has been appointed as ${position.title}. ${emailNotice.message}`,
+      emailNotice.type
     );
-
+    
   } catch (error) {
     console.error("Host appointment failed:", error);
 
