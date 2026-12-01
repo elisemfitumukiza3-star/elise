@@ -2129,13 +2129,14 @@ if (String(position.status || "").trim().toLowerCase() !== "vacant") {
       await supabase
         .from("committee_v2_appointments")
         .insert({
-          position_id: positionId,
-          user_id: userId,
-          appointee_name: appointeeName,
-          start_date: startDate,
-          end_date: endDate,
-          status: "active"
-        })
+  position_id: positionId,
+  user_id: userId,
+  appointee_name: appointeeName,
+  start_date: startDate,
+  end_date: endDate,
+  mandate: mandate,
+  status: "active"
+})
         .select("id")
         .single();
 
