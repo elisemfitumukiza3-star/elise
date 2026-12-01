@@ -1543,12 +1543,40 @@ button{cursor:pointer}
           </tbody>
         </table>
       </div>
+       <article class="panel host-directory-panel" id="appointmentNotificationsPanel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Official Appointment Notifications</h2>
+          <p class="muted">Track delivery of appointment letters and retry failed notifications.</p>
+        </div>
+        <button type="button" class="host-refresh-button"
+          id="appointmentNotificationsRefresh">
+          Refresh notifications
+        </button>
+      </div>
+
+      <div class="host-table-wrap">
+        <table class="host-table">
+          <thead>
+            <tr>
+              <th>Office holder</th>
+              <th>Office</th>
+              <th>Recipient email</th>
+              <th>Delivery status</th>
+              <th>Attempts</th>
+              <th>Last sent</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="appointmentNotificationsBody">
+            <tr><td colspan="7">Loading notification records...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" id="appointmentNotificationsMessage"
+        aria-live="polite"></p>
     </article>
-  </div>
-</section>
-
-
-      <!-- 05 DEPARTMENTS -->
+      
       <section class="workspace-section" id="departments">
         <div class="heading">
           <div><h1>Departments & Teams</h1><p>Organise committee work into departments, teams and projects.</p></div>
