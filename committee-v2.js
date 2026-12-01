@@ -2069,6 +2069,7 @@ function renderOfficeAssistantWorkspace() {
     : `<tr><td colspan="5">No assistants recorded for this office yet.</td></tr>`;
 }
 
+
 async function handleGrantAppointment(event) {
   event.preventDefault();
 
@@ -2079,26 +2080,21 @@ async function handleGrantAppointment(event) {
 
   const form = $("grantAppointmentForm");
   const button = $("grantAppointmentButton");
-
   const userId = $("appointmentMember").value;
   const positionId = $("appointmentPosition").value;
   const startDate = $("appointmentStartDate").value;
   const endDate = $("appointmentEndDate").value || null;
   const mandate = $("appointmentMandate").value.trim();
 
-  const member = appointmentMembers.find(
-    item => item.user_id === userId
-  );
-
-  const position = appointmentPositions.find(
-    item => item.id === positionId
-  );
+  const member = appointmentMembers.find(item => item.user_id === userId);
+  const position = appointmentPositions.find(item => item.id === positionId);
 
   if (!member || !position || !isSeniorOffice(position)) {
     showStatus("Select an active member and one of the eight senior offices.", "error");
     return;
   }
-if (String(position.status || "").trim().toLowerCase() !== "vacant") {
+
+  if (String(position.status || "").trim().toLowerCase() !== "vacant") {
     showStatus("This office is not vacant. Refresh the workspace.", "error");
     return;
   }
@@ -2117,9 +2113,10 @@ if (String(position.status || "").trim().toLowerCase() !== "vacant") {
   }
 
   button.disabled = true;
-  button.textContent = "Processing Host appointment...";
+  button.textContent = "Processing appointment...";
 
-  let createdAppointmentId = null;
+  let appointmentId = null;
+  let positionUpdated = false;
 
   try {
     const appointeeName =
@@ -2129,20 +2126,20 @@ if (String(position.status || "").trim().toLowerCase() !== "vacant") {
       await supabase
         .from("committee_v2_appointments")
         .insert({
-  position_id: positionId,
-  user_id: userId,
-  appointee_name: appointeeName,
-  start_date: startDate,
-  end_date: endDate,
-  mandate: mandate,
-  status: "active"
-})
+          position_id: positionId,
+          user_id: userId,
+          appointee_name: appointeeName,
+          start_date: startDate,
+          end_date: endDate,
+          mandate: mandate || null,
+          status: "active"
+        })
         .select("id")
         .single();
 
     if (appointmentError) throw appointmentError;
 
-    createdAppointmentId = appointment.id;
+    appointmentId = appointment.id;
 
     const { data: updatedPosition, error: positionError } =
       await supabase
@@ -2154,14 +2151,15 @@ if (String(position.status || "").trim().toLowerCase() !== "vacant") {
         .maybeSingle();
 
     if (positionError) throw positionError;
-
     if (!updatedPosition) {
       throw new Error("The office was no longer vacant.");
     }
 
+    positionUpdated = true;
+
     await recordHostAudit(
       "leadership_member_appointed",
-      appointment.id,
+      appointmentId,
       {
         user_id: userId,
         appointee_name: appointeeName,
@@ -2171,80 +2169,77 @@ if (String(position.status || "").trim().toLowerCase() !== "vacant") {
         end_date: endDate,
         mandate,
         appointment_authority: "platform_host"
-         }
-    );
-
-    // Send the official appointment email.
-    let emailNotice = {
-      message: "Appointment recorded, but the official email needs retrying.",
-      type: "error"
-    };
-
-    try {
-      const { data: emailResult, error: emailError } =
-        await supabase.functions.invoke(
-          "send-committee-appointment",
-          {
-            body: {
-              appointment_id: appointment.id
-            }
-          }
-        );
-
-      if (!emailError && emailResult?.success) {
-        emailNotice = {
-          message: emailResult.already_sent
-            ? "Appointment recorded. The notification was already sent."
-            : "Appointment recorded and official email sent to " + member.email,
-          type: "success"
-        };
-      } else {
-        console.error(
-          "Appointment notification failed:",
-          emailError || emailResult
-        );
       }
-    } catch (emailError) {
-      console.error("Appointment email error:", emailError);
-    }
-
-    form.reset();
-
-    await Promise.all([
-      loadAppointmentsWorkspace(),
-      loadGovernanceWorkspace()
-    ]);
-
-      showStatus(
-      `${appointeeName} has been appointed as ${position.title}. ${emailNotice.message}`,
-      emailNotice.type
     );
-    
-  } catch (error) {
-    console.error("Host appointment failed:", error);
 
-    if (createdAppointmentId) {
-      const { error: rollbackError } = await supabase
+  } catch (error) {
+    console.error("Appointment recording failed:", error);
+
+    if (appointmentId) {
+      if (positionUpdated) {
+        await supabase
+          .from("committee_v2_positions")
+          .update({ status: "vacant" })
+          .eq("id", positionId)
+          .eq("status", "occupied");
+      }
+
+      await supabase
         .from("committee_v2_appointments")
         .delete()
-        .eq("id", createdAppointmentId);
-
-      if (rollbackError) {
-        console.error("Appointment rollback failed:", rollbackError);
-      }
+        .eq("id", appointmentId);
     }
 
     await loadAppointmentsWorkspace();
 
     showStatus(
-      "Senior appointment could not be completed: " + error.message,
+      "Appointment could not be completed: " + error.message,
       "error"
     );
-
-  } finally {
     button.disabled = false;
     button.textContent = "Confirm Host Appointment";
+    return;
   }
+
+  // The appointment is now recorded. Email failure must not undo it.
+  let emailMessage = "Official email delivery needs attention.";
+  let emailType = "error";
+
+  try {
+    const { data: emailResult, error: emailError } =
+      await supabase.functions.invoke(
+        "send-committee-appointment",
+        {
+          body: { appointment_id: appointmentId }
+        }
+      );
+
+    if (!emailError && emailResult?.success) {
+      emailMessage = emailResult.already_sent
+        ? "The official notification was already sent."
+        : "Official appointment email sent to " + member.email;
+      emailType = "success";
+    } else {
+      console.error("Appointment email failed:", emailError || emailResult);
+    }
+  } catch (emailError) {
+    console.error("Appointment email error:", emailError);
+  }
+
+  form.reset();
+
+  await Promise.all([
+    loadAppointmentsWorkspace(),
+    loadGovernanceWorkspace()
+  ]);
+
+  showStatus(
+    `${member.display_name || member.email} appointed as ${position.title}. ${emailMessage}`,
+    emailType
+  );
+
+  button.disabled = false;
+  button.textContent = "Confirm Host Appointment";
 }
 
 async function handleOfficeAssistantSubmit(event) {
