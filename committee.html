@@ -1585,12 +1585,134 @@ button{cursor:pointer}
       </section>
 
       <!-- 06 RECRUITMENT -->
-      <section class="workspace-section" id="recruitment">
-        <div class="heading">
-          <div><h1>Recruitment & Vacancies</h1><p>Publish opportunities and manage the committee recruitment process.</p></div>
-        </div>
-        <div class="placeholder">This workspace will support vacancy drafts, approvals, public publication, applications, candidate reviews, selection and appointments.</div>
-      </section>
+     <section class="workspace-section" id="recruitment">
+  <div class="heading">
+    <div>
+      <span class="eyebrow">Institutional recruitment</span>
+      <h1>Recruitment & Vacancies</h1>
+      <p>Publish opportunities, receive applications and manage candidate selection.</p>
+    </div>
+    <button type="button" class="host-refresh-button" id="recruitmentRefresh">
+      Refresh recruitment
+    </button>
+  </div>
+
+  <p id="recruitmentMessage" class="muted" aria-live="polite">
+    Loading recruitment workspace...
+  </p>
+
+  <div class="host-stat-grid">
+    <article class="host-stat-card">
+      <span>Published vacancies</span>
+      <strong id="recruitmentVacancyCount">0</strong>
+    </article>
+    <article class="host-stat-card">
+      <span>Applications received</span>
+      <strong id="recruitmentApplicationCount">0</strong>
+    </article>
+    <article class="host-stat-card">
+      <span>Awaiting review</span>
+      <strong id="recruitmentPendingCount">0</strong>
+    </article>
+  </div>
+
+  <article class="panel" id="recruitmentManagementPanel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>Publish a vacancy</h2>
+        <p class="muted">Only authorised officers can publish and close vacancies.</p>
+      </div>
+    </div>
+
+    <form id="recruitmentVacancyForm" class="host-form">
+      <label for="recruitmentPosition">Vacant office</label>
+      <select id="recruitmentPosition" required>
+        <option value="">Loading vacant offices...</option>
+      </select>
+
+      <label for="recruitmentDeadline">Application deadline</label>
+      <input id="recruitmentDeadline" type="date">
+
+      <label for="recruitmentDescription">Vacancy description and requirements</label>
+      <textarea id="recruitmentDescription" rows="5"
+        maxlength="4000" required
+        placeholder="Describe the responsibilities, qualifications and requirements..."></textarea>
+
+      <button type="submit" id="recruitmentPublishButton">
+        Publish vacancy
+      </button>
+    </form>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Published Opportunities</h2>
+        <p class="muted">Current opportunities and application deadlines.</p>
+      </div>
+    </div>
+    <div id="recruitmentVacancyList"></div>
+  </article>
+
+  <article class="panel" id="recruitmentApplicationPanel">
+    <div class="panel-head">
+      <div>
+        <h2>Apply for a Vacancy</h2>
+        <p class="muted">Submit your application through your signed-in LearnLoop account.</p>
+      </div>
+    </div>
+
+    <form id="recruitmentApplicationForm" class="host-form">
+      <label for="recruitmentApplyPosition">Select vacancy</label>
+      <select id="recruitmentApplyPosition" required>
+        <option value="">Select an available vacancy</option>
+      </select>
+
+      <label for="recruitmentApplicantName">Full name</label>
+      <input id="recruitmentApplicantName" required maxlength="150">
+
+      <label for="recruitmentQualifications">Qualifications and experience</label>
+      <textarea id="recruitmentQualifications" rows="4"
+        maxlength="3000" placeholder="Describe your relevant qualifications..."></textarea>
+
+      <label for="recruitmentMotivation">Application statement</label>
+      <textarea id="recruitmentMotivation" rows="5"
+        maxlength="4000" required
+        placeholder="Explain your interest and suitability for this position..."></textarea>
+
+      <button type="submit" id="recruitmentApplyButton">
+        Submit Application
+      </button>
+    </form>
+    <p id="recruitmentApplicationMessage" class="muted" aria-live="polite"></p>
+  </article>
+
+  <article class="panel" id="recruitmentReviewPanel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>Candidate Applications</h2>
+        <p class="muted">Review applications and record recruitment decisions.</p>
+      </div>
+    </div>
+    <div class="host-table-wrap">
+      <table class="host-table">
+        <thead>
+          <tr>
+            <th>Applicant</th>
+            <th>Vacancy</th>
+            <th>Reference</th>
+            <th>Qualifications</th>
+            <th>Status</th>
+            <th>Review actions</th>
+          </tr>
+        </thead>
+        <tbody id="recruitmentApplicationsBody">
+          <tr><td colspan="6">Loading applications...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
 
       <!-- 07 MEMBERS -->
      
