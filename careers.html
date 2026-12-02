@@ -53,7 +53,45 @@ footer{text-align:center;padding:35px 15px;color:#879bb6;font-size:12px}
   <h1>Find your next opportunity.</h1>
   <p>Discover teaching, administration and support opportunities published by schools in the LearnLoop network. Apply directly to the institution.</p>
 </section>
+<section style="margin-bottom:35px">
+  <div class="toolbar">
+    <h2>LearnLoop Committee Vacancies</h2>
+  </div>
+  <p id="committeeJobsMessage">Loading Committee vacancies...</p>
+  <div class="job-grid" id="committeeJobList"></div>
+</section>
 
+<section id="committeeApplicationPanel"
+  style="display:none;margin:25px 0;padding:25px;background:var(--panel);border:1px solid var(--line);border-radius:13px">
+
+  <h2>Apply for <span id="committeeSelectedTitle"></span></h2>
+  <p style="color:var(--muted)">Submit your application using your LearnLoop account.</p>
+
+  <form id="committeeApplicationForm">
+    <input type="hidden" id="committeeApplicationPosition">
+
+    <label>Full name
+      <input id="committeeApplicantName" required maxlength="150">
+    </label>
+
+    <br>
+    <label>Qualifications and experience
+      <textarea id="committeeApplicantQualifications" rows="4"></textarea>
+    </label>
+
+    <br>
+    <label>Application statement
+      <textarea id="committeeApplicantMotivation" rows="5" required></textarea>
+    </label>
+
+    <br>
+    <button class="submit-btn" id="committeeSubmitApplication" type="submit">
+      Submit Committee Application
+    </button>
+    <p id="committeeApplicationMessage" role="status"></p>
+  </form>
+</section>
+  
 <main>
   <div class="toolbar">
     <h2>Available Opportunities</h2>
@@ -250,6 +288,169 @@ async function loadJobs(reset = false) {
     moreButton.textContent = "Load more opportunities";
   }
 }
+  // ========================================
+// PUBLIC COMMITTEE VACANCIES
+// ========================================
+
+let committeeVacancies = [];
+
+async function loadCommitteeVacancies() {
+  const list = document.getElementById("committeeJobList");
+  const message = document.getElementById("committeeJobsMessage");
+
+  try {
+    const { data, error } = await supabase.rpc(
+      "committee_v2_public_vacancies_v1"
+    );
+
+    if (error) throw error;
+
+    committeeVacancies = data || [];
+
+    if (!committeeVacancies.length) {
+      list.innerHTML = `
+        <div class="empty">
+          <h3>No Committee vacancies currently available</h3>
+          <p>New opportunities will appear here when published.</p>
+        </div>`;
+      message.textContent = "Committee vacancy listings updated.";
+      return;
+    }
+
+    list.innerHTML = committeeVacancies.map(job => `
+      <article class="job-card">
+        <h3>${escapeHTML(job.position_title)}</h3>
+        <div class="job-meta">
+          <span>LearnLoop Committee</span>
+          <span>Institutional position</span>
+        </div>
+        <p>${escapeHTML(job.vacancy_description || "Position description available upon application.")}</p>
+        <p><strong>Deadline:</strong>
+          ${escapeHTML(job.application_deadline || "Not specified")}
+        </p>
+        <button type="button"
+          data-committee-apply="${escapeHTML(job.position_id)}">
+          Apply for this position →
+        </button>
+      </article>
+    `).join("");
+
+    message.textContent =
+      `${committeeVacancies.length} Committee opportunities available.`;
+
+  } catch (error) {
+    console.error("Committee vacancies:", error);
+    message.textContent =
+      "Unable to load Committee vacancies: " + error.message;
+  }
+}
+
+// Open the correct application form
+document.getElementById("committeeJobList")
+  .addEventListener("click", event => {
+
+    const button = event.target.closest("[data-committee-apply]");
+    if (!button) return;
+
+    const vacancy = committeeVacancies.find(
+      item => item.position_id === button.dataset.committeeApply
+    );
+
+    if (!vacancy) return;
+
+    document.getElementById("committeeApplicationPosition").value =
+      vacancy.position_id;
+
+    document.getElementById("committeeSelectedTitle").textContent =
+      vacancy.position_title;
+
+    document.getElementById("committeeApplicationPanel").style.display =
+      "block";
+
+    document.getElementById("committeeApplicationPanel")
+      .scrollIntoView({ behavior:"smooth", block:"start" });
+
+    document.getElementById("committeeApplicantName").focus();
+  });
+
+// Submit the Committee application
+document.getElementById("committeeApplicationForm")
+  .addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const button =
+      document.getElementById("committeeSubmitApplication");
+
+    const message =
+      document.getElementById("committeeApplicationMessage");
+
+    const positionId =
+      document.getElementById("committeeApplicationPosition").value;
+
+    const name =
+      document.getElementById("committeeApplicantName").value.trim();
+
+    const qualifications =
+      document.getElementById("committeeApplicantQualifications").value.trim();
+
+    const motivation =
+      document.getElementById("committeeApplicantMotivation").value.trim();
+
+    if (!positionId || !name || !motivation) {
+      message.textContent = "Please complete the required fields.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+      const { data: { user }, error: authError } =
+        await supabase.auth.getUser();
+
+      if (authError) throw authError;
+
+      if (!user) {
+        message.textContent =
+          "Please sign in to your LearnLoop account before applying. " +
+          "Visit LearnLoop, sign in, then return to this page.";
+        return;
+      }
+
+      const { data, error } = await supabase.rpc(
+        "committee_v2_submit_application_v1",
+        {
+          p_position_id: positionId,
+          p_applicant_name: name,
+          p_qualifications: qualifications || null,
+          p_application_data: {
+            motivation: motivation
+          }
+        }
+      );
+
+      if (error) throw error;
+
+      if (!data?.application_reference) {
+        throw new Error("The application reference was not returned.");
+      }
+
+      message.textContent =
+        "Your application was submitted successfully. Reference: " +
+        data.application_reference;
+
+      document.getElementById("committeeApplicationForm").reset();
+
+    } catch (error) {
+      message.textContent = "Application failed: " + error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Submit Committee Application";
+    }
+  });
+
+loadCommitteeVacancies();
 loadJobs(true);
   
 </script>
