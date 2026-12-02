@@ -451,8 +451,86 @@ document.getElementById("committeeApplicationForm")
   });
 
 loadCommitteeVacancies();
-loadJobs(true);
-  
+// Search published vacancies
+document.getElementById("jobSearch").addEventListener("input", event => {
+  renderJobs(event.target.value);
+});
+
+// Load more vacancies
+document.getElementById("loadMoreJobs").addEventListener("click", () => {
+  loadJobs(false);
+});
+
+// Open the application form for the selected vacancy
+jobList.addEventListener("click", event => {
+  const button = event.target.closest("[data-apply-job]");
+  if (!button) return;
+
+  const job = availableJobs.find(item => item.id === button.dataset.applyJob);
+  if (!job) return;
+
+  document.getElementById("applicationPostingId").value = job.id;
+  document.getElementById("selectedJobTitle").textContent = job.title;
+  document.getElementById("applicationMessage").textContent = "";
+
+  applicationPanel.style.display = "block";
+  applicationPanel.scrollIntoView({ behavior: "smooth" });
+});
+
+// Submit school staff application
+document.getElementById("applicationForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = document.getElementById("submitApplication");
+  const message = document.getElementById("applicationMessage");
+
+  const postingId = document.getElementById("applicationPostingId").value;
+  const job = availableJobs.find(item => item.id === postingId);
+
+  if (!job) {
+    message.textContent = "This vacancy is no longer available. Refresh the page.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+
+  try {
+    const { data, error } = await supabase
+      .from("school_job_applications")
+      .insert({
+        posting_id: job.id,
+        school_id: job.school_id,
+        full_name: document.getElementById("applicantName").value.trim(),
+        email: document.getElementById("applicantEmail").value.trim(),
+        phone: document.getElementById("applicantPhone").value.trim() || null,
+        qualifications: document.getElementById("applicantQualifications").value.trim() || null,
+        experience: document.getElementById("applicantExperience").value.trim() || null,
+        cover_letter: document.getElementById("applicantCoverLetter").value.trim() || null,
+        application_status: "submitted"
+      })
+      .select("reference_number")
+      .single();
+
+    if (error) throw error;
+
+    message.textContent = data?.reference_number
+      ? `Application submitted successfully. Reference: ${data.reference_number}`
+      : "Your application was submitted successfully.";
+
+    event.target.reset();
+    applicationPanel.style.display = "none";
+
+  } catch (error) {
+    console.error("Application submission error:", error);
+    message.textContent = "Application failed: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Application";
+  }
+});
+
+loadJobs(true);  
 </script>
 </body>
 </html>
