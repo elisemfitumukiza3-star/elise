@@ -2924,10 +2924,12 @@ async function loadRecruitmentWorkspace() {
       user.email?.split("@")[0] ||
       "";
 
-    if (!$("recruitmentApplicantName").value) {
-      $("recruitmentApplicantName").value = name;
-    }
-
+   if (
+  $("recruitmentApplicantName") &&
+  !$("recruitmentApplicantName").value
+) {
+  $("recruitmentApplicantName").value = name;
+}
     renderRecruitmentWorkspace();
 
     message.textContent =
