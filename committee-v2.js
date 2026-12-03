@@ -1266,6 +1266,18 @@ $("hostNewEmail")?.addEventListener("input", () => {
   );
   if (next) next.disabled = true;
 });
+  $("hostGrantAccessForm")?.addEventListener("reset", () => {
+  const next = $("hostGrantAccessForm")?.querySelector(
+    "[data-wizard-next]"
+  );
+
+  if (next) next.disabled = true;
+
+  $("hostNewUserId").value = "";
+  $("hostAccountLookupMessage").textContent = "";
+  $("hostConfirmMemberName").textContent = "Account not verified";
+  $("hostConfirmMemberEmail").textContent = "";
+});
   loadHostCommandCentre();
 }
 
