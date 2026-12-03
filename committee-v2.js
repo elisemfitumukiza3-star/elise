@@ -3250,11 +3250,11 @@ function installLearnLoopFormWizard(form, options = {}) {
   let currentStep = 0;
 
   const backButton = form.querySelector(
-    options.backSelector || "#vacancyWizardBack"
+    options.backSelector || "[data-wizard-back]"
   );
 
   const nextButton = form.querySelector(
-    options.nextSelector || "#vacancyWizardNext"
+    options.nextSelector || "[data-wizard-next]"
   );
 
   const submitButton = form.querySelector(
@@ -3262,15 +3262,15 @@ function installLearnLoopFormWizard(form, options = {}) {
   );
 
   const progressBar = form.querySelector(
-    options.progressSelector || "#vacancyWizardProgressBar"
+    options.progressSelector || "[data-wizard-progress]"
   );
 
   const stepLabel = form.querySelector(
-    options.labelSelector || "#vacancyWizardStepLabel"
+    options.labelSelector || "[data-wizard-label]"
   );
 
   const percentLabel = form.querySelector(
-    options.percentSelector || "#vacancyWizardPercent"
+    options.percentSelector || "[data-wizard-percent]"
   );
 
   function renderStep() {
