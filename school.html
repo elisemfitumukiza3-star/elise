@@ -2965,19 +2965,43 @@ body.school-light-mode .school-profile-identity p {
   
  <div class="content">
    <section id="dashboardWorkspace" class="workspace-section active">
-  <section class="hero">
-   <div class="hero-content">
+ 
+<section class="hero">
+  <div class="hero-content">
     <div class="eyebrow">LEARNLOOP INSTITUTIONAL NETWORK</div>
-    <h1>Welcome to your school workspace</h1>
-    <p>Manage your institution, empower your teachers and support every learner through one connected academic workspace.</p>
+
+    <h1 id="schoolDashboardWelcome">
+      Welcome to your school workspace
+    </h1>
+
+    <p id="schoolDashboardDescription">
+      Your institution's management and academic information.
+    </p>
+
     <div class="school-meta">
-     <div>▦ Academic Year<strong>Not configured</strong></div>
-     <div>♙ Institution<strong>School account</strong></div>
-     <div>⌖ Location<strong>Not configured</strong></div>
-     <div>● Status<strong>Account verification</strong></div>
+      <div>
+        ▦ Academic Year
+        <strong id="schoolDashboardAcademicYear">Not configured</strong>
+      </div>
+
+      <div>
+        ♙ Institution
+        <strong id="schoolDashboardInstitution">Loading...</strong>
+      </div>
+
+      <div>
+        ⌖ Location
+        <strong id="schoolDashboardLocation">Loading...</strong>
+      </div>
+
+      <div>
+        ● Status
+        <strong id="schoolDashboardStatus">Loading...</strong>
+      </div>
     </div>
-   </div>
-  </section>
+  </div>
+</section>
+
 
  
 <section class="metrics" id="schoolLiveMetrics">
@@ -7209,12 +7233,41 @@ document.addEventListener("click", event => {
   if (page === "Upgrade & Services") run(() => renderUpgradeRequests());
 });
 
+function updateSchoolDashboardIdentity() {
+  const school = schoolPortalRecord;
+
+  if (!school?.id) return;
+
+  const schoolName = school.school_name || "Your institution";
+
+  const setText = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value || "Not provided";
+  };
+
+  setText("schoolDashboardWelcome", `Welcome, ${schoolName}`);
+  setText("schoolDashboardInstitution", schoolName);
+  setText("schoolDashboardLocation", school.location);
+  setText(
+    "schoolDashboardStatus",
+    school.status
+      ? school.status.charAt(0).toUpperCase() + school.status.slice(1)
+      : "Active"
+  );
+  setText(
+    "schoolDashboardDescription",
+    `Manage ${schoolName}, its educators and learners through LearnLoop.`
+  );
+}
+
 window.addEventListener("portal:authorized", ({ detail }) => {
   if (detail.portal !== "school") return;
   schoolPortalSupabase = window.learnLoopPortalSupabase;
   schoolPortalUser = detail.user;
-  schoolPortalRecord = detail.access;
-  updateSchoolAccountProfile();
+ schoolPortalRecord = detail.access;
+
+updateSchoolAccountProfile();
+updateSchoolDashboardIdentity();
   loadSchoolProfile();
   loadStaffWorkspace();
 loadRecruitmentWorkspace();
