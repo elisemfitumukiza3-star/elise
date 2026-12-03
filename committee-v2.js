@@ -3310,7 +3310,9 @@ function installCommitteeAccountMenu() {
   $("committeeProfileClose")?.addEventListener("click", () => {
     profileDialog?.close();
   });
-
+$("committeeProfileDone")?.addEventListener("click", () => {
+  profileDialog?.close();
+});
   profileDialog?.addEventListener("click", event => {
     if (event.target === profileDialog) profileDialog.close();
   });
@@ -3333,46 +3335,99 @@ function installCommitteeAccountMenu() {
     }
   });
 
-  async function loadAccountDetails() {
-    try {
-      const { data: { user }, error } = await supabase.auth.getUser();
-      if (error) throw error;
-      if (!user) return;
+ 
+async function loadAccountDetails() {
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error) throw error;
+    if (!user) return;
 
-      const { data: access } = await supabase
-        .from("committee_v2_access")
-        .select("display_name,email")
-        .eq("user_id", user.id)
-        .maybeSingle();
+    const { data: access, error: accessError } = await supabase
+      .from("committee_v2_access")
+      .select(`
+        display_name,
+        email,
+        access_role,
+        status,
+        legacy_role,
+        legacy_responsibilities,
+        created_at
+      `)
+      .eq("user_id", user.id)
+      .maybeSingle();
 
-      const name =
-        access?.display_name ||
-        user.user_metadata?.full_name ||
-        user.user_metadata?.name ||
-        user.email?.split("@")[0] ||
-        "LearnLoop Member";
+    if (accessError) throw accessError;
 
-      const email = access?.email || user.email || "";
+    const metadata = user.user_metadata || {};
+    const name =
+      access?.display_name ||
+      metadata.full_name ||
+      metadata.name ||
+      user.email?.split("@")[0] ||
+      "LearnLoop Member";
 
-      $("committeeAccountName").textContent = name;
-      $("committeeAccountEmail").textContent = email;
-      $("committeeAccountGreeting").textContent = "Hi, " + name;
+    const email = access?.email || user.email || "";
+    const initials = name.split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(part => part[0].toUpperCase())
+      .join("");
 
-      const initials = name.split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map(part => part[0].toUpperCase())
-        .join("");
+    const setText = (id, value) => {
+      const element = $(id);
+      if (element) element.textContent = value || "—";
+    };
 
-      $("committeeAccountAvatar").textContent = initials || "LL";
-      $("committeeProfileName").textContent = "Name: " + name;
-      $("committeeProfileEmail").textContent = "Email: " + email;
-    } catch (error) {
-      console.error("Account details could not load:", error);
+    setText("committeeAccountName", name);
+    setText("committeeAccountEmail", email);
+    setText("committeeAccountGreeting", "Hi, " + name);
+    setText("committeeAccountAvatar", initials || "LL");
+
+    setText("committeeProfileDisplayName", name);
+    setText("committeeProfileDisplayEmail", email);
+    setText("committeeProfileAvatar", initials || "LL");
+
+    setText("profileFullName", name);
+    setText("profileEmail", email);
+    setText("profilePhone", metadata.phone || metadata.phone_number || "Not provided");
+    setText("profileUserId", user.id);
+    setText("profileAccessRole", access?.access_role || "Not assigned");
+    setText("profileLegacyRole", access?.legacy_role || "Not assigned");
+    setText("profileResponsibilities", access?.legacy_responsibilities || "Not specified");
+    setText("profileMembershipStatus", access?.status || "Not available");
+    setText(
+      "profileEmailVerification",
+      user.email_confirmed_at ? "Verified" : "Not verified"
+    );
+    setText(
+      "profileLastSignIn",
+      user.last_sign_in_at
+        ? new Date(user.last_sign_in_at).toLocaleString()
+        : "Not available"
+    );
+    setText(
+      "profileCreatedAt",
+      access?.created_at
+        ? new Date(access.created_at).toLocaleDateString()
+        : new Date(user.created_at).toLocaleDateString()
+    );
+
+    setText(
+      "committeeProfileName",
+      name
+    );
+    setText(
+      "committeeProfileEmail",
+      email
+    );
+
+    const status = $("committeeProfileStatus");
+    if (status) {
+      status.textContent = access?.status || "Unknown";
     }
+  } catch (error) {
+    console.error("Account details could not load:", error);
   }
-
-  loadAccountDetails();
 }
 
 async function startCommitteeV2() {
