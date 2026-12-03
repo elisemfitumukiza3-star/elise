@@ -2171,9 +2171,9 @@ body:not(.committee-light-mode) .executive-monitor-row {
         <div class="panel-head">
           <h2>Authorise a Committee Member</h2>
         </div>
-        <p class="muted">Enter the UUID of an existing LearnLoop account. This grants Committee Member access, not Host privileges.</p>
-
-     
+<p class="muted">Enter the email address of an existing LearnLoop account. LearnLoop will find the account automatically. This grants Committee Member access, not Host privileges.</p>
+        
+  <form id="hostGrantAccessForm" class="host-form">   
 <div class="ll-wizard-progress">
   <div class="ll-wizard-progress-top">
     <span data-wizard-label>Step 1 of 3</span>
@@ -2234,7 +2234,7 @@ body:not(.committee-light-mode) .executive-monitor-row {
 </button>
 
 <p id="hostGrantMessage" class="muted" aria-live="polite"></p>
-
+</form>
       </article>
 
       <article class="panel">
