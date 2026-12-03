@@ -748,7 +748,173 @@ table td {
 button:not(.nav button) {
   transition: .2s ease;
 }
+/* TOP-RIGHT ACCOUNT MENU */
+.account-menu {
+  position: relative;
+}
 
+.account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 7px 10px;
+  border-radius: 28px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-trigger:hover {
+  background: #8b9aaa18;
+}
+
+.account-avatar {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e9b957;
+  color: #06284b;
+  font-weight: 800;
+}
+
+.account-trigger-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.account-trigger-copy strong {
+  font-size: 11px;
+}
+
+.account-trigger-copy small {
+  font-size: 10px;
+  color: var(--muted);
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-chevron {
+  font-size: 16px;
+  margin-left: 4px;
+}
+
+.account-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 100;
+  width: 235px;
+  padding: 7px;
+  background: #202a31;
+  color: #edf5f2;
+  border: 1px solid #35444d;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px #0005;
+}
+
+.account-dropdown[hidden] {
+  display: none;
+}
+
+.account-greeting {
+  padding: 10px 11px 14px;
+  font-size: 13px;
+  border-bottom: 1px solid #ffffff20;
+}
+
+.account-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.account-menu-row:hover {
+  background: #ffffff12;
+}
+
+.dark-mode-row {
+  margin: 7px 0;
+  background: #263e50;
+  color: #dceaff;
+}
+
+.account-switch {
+  width: 34px;
+  height: 19px;
+  margin-left: auto;
+  border-radius: 20px;
+  background: #87939b;
+  padding: 2px;
+}
+
+.account-switch span {
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: white;
+  transition: transform .2s;
+}
+
+body:not(.committee-light-mode) .account-switch {
+  background: #2878df;
+}
+
+body:not(.committee-light-mode) .account-switch span {
+  transform: translateX(15px);
+}
+
+.account-profile-dialog {
+  width: min(390px, calc(100% - 30px));
+  border: 1px solid #35444d;
+  border-radius: 14px;
+  padding: 0;
+  background: #202a31;
+  color: #edf5f2;
+}
+
+.account-profile-dialog::backdrop {
+  background: #0009;
+}
+
+.profile-dialog-content {
+  padding: 24px;
+}
+
+.profile-dialog-content h2 {
+  margin-top: 0;
+}
+
+.profile-dialog-content button {
+  margin-top: 12px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 7px;
+  background: #e9b957;
+  color: #06284b;
+}
+
+@media(max-width:600px) {
+  .account-trigger-copy {
+    display: none;
+  }
+}
 </style>
 </head>
 
@@ -824,14 +990,63 @@ button:not(.nav button) {
           placeholder="Search workspace sections...">
       </div>
 
-      <div class="top-actions">
-        <div class="workspace-label">
-          <div class="avatar">LL</div>
-          <span>Committee Workspace</span>
+           <div class="top-actions">
+        <div class="account-menu" id="committeeAccountMenu">
+          <button type="button"
+            class="account-trigger"
+            id="committeeAccountTrigger"
+            aria-expanded="false"
+            aria-controls="committeeAccountDropdown">
+            <span class="account-avatar" id="committeeAccountAvatar">LL</span>
+            <span class="account-trigger-copy">
+              <strong id="committeeAccountName">LearnLoop Member</strong>
+              <small id="committeeAccountEmail">Loading account...</small>
+            </span>
+            <span class="account-chevron">⌃</span>
+          </button>
+
+          <div class="account-dropdown"
+            id="committeeAccountDropdown" hidden>
+            <div class="account-greeting">
+              <span id="committeeAccountGreeting">Hello</span>
+            </div>
+
+            <button type="button"
+              class="account-menu-row dark-mode-row"
+              id="committeeDarkModeButton"
+              aria-pressed="true">
+              <span>☼</span>
+              <span>Dark Mode</span>
+              <span class="account-switch" id="committeeDarkModeSwitch">
+                <span></span>
+              </span>
+            </button>
+
+            <button type="button"
+              class="account-menu-row"
+              id="committeeProfileButton">
+              <span>♙</span>
+              <span>Profile</span>
+            </button>
+
+            <button type="button"
+              class="account-menu-row"
+              id="committeeLogoutButton">
+              <span>⇥</span>
+              <span>Logout</span>
+            </button>
+          </div>
         </div>
       </div>
     </header>
-
+    <dialog id="committeeProfileDialog" class="account-profile-dialog">
+      <div class="profile-dialog-content">
+        <h2>My Profile</h2>
+        <p id="committeeProfileName"></p>
+        <p id="committeeProfileEmail"></p>
+        <button type="button" id="committeeProfileClose">Close</button>
+      </div>
+    </dialog>
     <div class="content">
 
       <!-- 01 EXECUTIVE OVERVIEW -->
