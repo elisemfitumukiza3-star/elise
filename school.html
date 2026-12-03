@@ -4990,8 +4990,8 @@ document.getElementById("schoolVacancyList")
   });
 
 
-document.getElementById("candidateInbox")
-  ?.addEventListener("click", async event => {
+document.addEventListener("click", async event => {
+    const button = event.target.closest("[data-application-action]");
     const button = event.target.closest("[data-application-action]");
     if (!button) return;
 
