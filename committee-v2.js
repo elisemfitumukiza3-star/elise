@@ -3229,6 +3229,188 @@ async function handleRecruitmentVacancyToggle(event) {
 
 let unifiedRecruitmentRecords = [];
 
+
+let unifiedRecruitmentRecords = [];
+
+function ensureHostApplicationDrawer() {
+  let root = document.getElementById("llHostApplicationDrawer");
+  if (root) return root;
+
+  root = document.createElement("div");
+  root.id = "llHostApplicationDrawer";
+  root.innerHTML = `
+    <div class="ll-app-drawer-backdrop" data-drawer-close></div>
+    <aside class="ll-app-drawer" role="dialog"
+      aria-modal="true" aria-label="Application details">
+      <header class="ll-app-drawer-head">
+        <div>
+          <span>LEARNLOOP RWANDA · RECRUITMENT</span>
+          <h2 id="llHostDrawerTitle">Application details</h2>
+          <p id="llHostDrawerSubtitle"></p>
+        </div>
+        <button type="button" data-drawer-close aria-label="Close">×</button>
+      </header>
+      <main class="ll-app-drawer-content">
+        <div id="llHostDrawerDetails"></div>
+        <section class="ll-drawer-documents">
+          <h3>Application documents</h3>
+          <div id="llHostDrawerDocuments">Loading documents...</div>
+        </section>
+      </main>
+      <footer class="ll-app-drawer-footer">
+        <h3>Application Pipeline</h3>
+        <div id="llHostDrawerPipeline"></div>
+      </footer>
+    </aside>
+  `;
+
+  document.body.appendChild(root);
+
+  root.addEventListener("click", event => {
+    if (event.target.closest("[data-drawer-close]")) {
+      root.classList.remove("open");
+    }
+  });
+
+  return root;
+}
+
+function renderHostApplicationPipeline(status) {
+  const stages = ["Received", "Under review", "Decision"];
+  const value = String(status || "submitted").toLowerCase();
+
+  let active = 0;
+  if (["reviewing", "under_review", "shortlisted", "interview"].includes(value)) {
+    active = 1;
+  } else if (["approved", "selected", "rejected"].includes(value)) {
+    active = 2;
+  }
+
+  return `
+    <div class="ll-app-pipeline">
+      ${stages.map((stage, index) => `
+        <div class="ll-app-pipeline-step ${index <= active ? "active" : ""}">
+          <span>${index < active ? "✓" : index + 1}</span>
+          <small>${stage}</small>
+        </div>
+      `).join("")}
+    </div>
+    <p class="ll-app-pipeline-status">
+      Current status: <strong>${escapeHTML(value.replaceAll("_", " "))}</strong>
+    </p>
+  `;
+}
+
+function renderHostApplicationFields(details) {
+  const ignored = new Set([
+    "cv_storage_path",
+    "qualification_storage_paths",
+    "id",
+    "user_id",
+    "applicant_user_id"
+  ]);
+
+  const entries = Object.entries(details || {})
+    .filter(([key, value]) =>
+      !ignored.has(key) &&
+      value !== null &&
+      value !== undefined &&
+      value !== ""
+    );
+
+  if (!entries.length) {
+    return `<p class="ll-drawer-empty">No additional answers were submitted.</p>`;
+  }
+
+  return `
+    <div class="ll-drawer-field-grid">
+      ${entries.map(([key, value]) => {
+        const display = typeof value === "object"
+          ? JSON.stringify(value, null, 2)
+          : String(value);
+
+        return `
+          <article class="ll-drawer-field">
+            <span>${escapeHTML(key.replaceAll("_", " "))}</span>
+            <p>${escapeHTML(display)}</p>
+          </article>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+async function openHostApplicationDetails(applicationId) {
+  const item = unifiedRecruitmentRecords.find(
+    record => record.application_id === applicationId
+  );
+  if (!item) return;
+
+  const root = ensureHostApplicationDrawer();
+  const title = document.getElementById("llHostDrawerTitle");
+  const subtitle = document.getElementById("llHostDrawerSubtitle");
+  const details = document.getElementById("llHostDrawerDetails");
+  const documents = document.getElementById("llHostDrawerDocuments");
+  const pipeline = document.getElementById("llHostDrawerPipeline");
+
+  title.textContent = item.applicant_name || "Applicant";
+  subtitle.textContent =
+    `${item.position_title || "Position not specified"} · ${item.applicant_email || ""}`;
+
+  details.innerHTML = `
+    <div class="ll-drawer-profile">
+      <span>APPLICANT INFORMATION</span>
+      <h3>${escapeHTML(item.applicant_name || "Unknown applicant")}</h3>
+      <p>${escapeHTML(item.applicant_email || "No email supplied")}</p>
+      <div>
+        <small>REFERENCE</small>
+        <strong>${escapeHTML(item.reference_number || "Not assigned")}</strong>
+      </div>
+    </div>
+    <h3 class="ll-drawer-section-title">Submitted application details</h3>
+    ${renderHostApplicationFields(item.application_details)}
+  `;
+
+  documents.textContent = "Loading secure documents...";
+  pipeline.innerHTML = renderHostApplicationPipeline(item.application_status);
+  root.classList.add("open");
+
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      "career-application-documents",
+      {
+        body: {
+          kind: item.application_type,
+          application_id: item.application_id
+        }
+      }
+    );
+
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+
+    const files = data?.documents || [];
+
+    documents.innerHTML = files.length
+      ? files.map(file => `
+          <a class="ll-drawer-document" href="${escapeHTML(file.url)}"
+            target="_blank" rel="noopener noreferrer">
+            <span>↗</span>
+            <div>
+              <strong>${escapeHTML(file.label)}</strong>
+              <small>Open secure document</small>
+            </div>
+          </a>
+        `).join("")
+      : `<p class="ll-drawer-empty">No CV or qualification files were uploaded.</p>`;
+
+  } catch (error) {
+    console.error("Application documents:", error);
+    documents.textContent =
+      "Documents could not be loaded: " + error.message;
+  }
+}
+
 function renderUnifiedRecruitmentRegister() {
   const body = $("unifiedRecruitmentBody");
   if (!body) return;
@@ -3254,42 +3436,32 @@ function renderUnifiedRecruitmentRegister() {
   });
 
   body.innerHTML = filtered.length
-    ? filtered.map((item, index) => {
-        const details = escapeHTML(
-          JSON.stringify(item.application_details || {}, null, 2)
-        );
-
-        return `
-          <tr>
-            <td>
-              <strong>${escapeHTML(item.applicant_name || "Unknown")}</strong>
-              <small style="display:block">
-                ${escapeHTML(item.applicant_email || "No email")}
-              </small>
-            </td>
-            <td>${escapeHTML(item.application_type)}</td>
-            <td>${escapeHTML(item.position_title || "Not specified")}</td>
-            <td>${escapeHTML(item.reference_number || "—")}</td>
-            <td>${escapeHTML(item.application_status || "Unknown")}</td>
-            <td>
-              ${item.submitted_at
-                ? escapeHTML(new Date(item.submitted_at).toLocaleDateString())
-                : "—"}
-            </td>
-            <td>
-              <details>
-                <summary>View details</summary>
-                <pre style="
-                  white-space:pre-wrap;
-                  overflow-wrap:anywhere;
-                  max-width:350px;
-                  font-size:11px;
-                ">${details}</pre>
-              </details>
-            </td>
-          </tr>
-        `;
-      }).join("")
+    ? filtered.map(item => `
+        <tr>
+          <td>
+            <strong>${escapeHTML(item.applicant_name || "Unknown")}</strong>
+            <small style="display:block">
+              ${escapeHTML(item.applicant_email || "No email")}
+            </small>
+          </td>
+          <td>${escapeHTML(item.application_type)}</td>
+          <td>${escapeHTML(item.position_title || "Not specified")}</td>
+          <td>${escapeHTML(item.reference_number || "—")}</td>
+          <td>${escapeHTML(item.application_status || "Unknown")}</td>
+          <td>
+            ${item.submitted_at
+              ? escapeHTML(new Date(item.submitted_at).toLocaleDateString())
+              : "—"}
+          </td>
+          <td>
+            <button type="button"
+              class="ll-view-application"
+              data-view-application="${escapeHTML(item.application_id)}">
+              See Details
+            </button>
+          </td>
+        </tr>
+      `).join("")
     : `<tr><td colspan="7">No matching applications found.</td></tr>`;
 
   const message = $("unifiedRecruitmentMessage");
@@ -3348,6 +3520,14 @@ function installUnifiedRecruitmentRegister() {
     "change",
     renderUnifiedRecruitmentRegister
   );
+  
+$("unifiedRecruitmentBody")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-view-application]");
+  if (!button) return;
+
+  openHostApplicationDetails(button.dataset.viewApplication);
+});
+
 }
 
 function installLearnLoopFormWizard(form, options = {}) {
