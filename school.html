@@ -4776,8 +4776,7 @@ document.getElementById("candidateInbox")
     }
   });
 
-document.getElementById("candidateInbox")
-  ?.addEventListener("click", async event => {
+document.addEventListener("click", async event => {
     const button = event.target.closest("[data-onboard-application]");
     if (!button) return;
 
@@ -4785,7 +4784,26 @@ document.getElementById("candidateInbox")
 
     const { data: app, error: fetchError } = await schoolPortalSupabase
       .from("school_job_applications")
-      .select("id,school_id,full_name,email,phone,qualifications,application_status,onboarded_staff_id,posting_id")
+      
+.select(`
+  id,
+  school_id,
+  posting_id,
+  reference_number,
+  full_name,
+  email,
+  phone,
+  qualifications,
+  experience,
+  cover_letter,
+  application_status,
+  created_at,
+  onboarded_staff_id,
+  onboarded_at,
+  cv_storage_path,
+  qualification_storage_paths
+`)
+
       .eq("id", applicationId)
       .eq("school_id", schoolPortalRecord.id)
       .single();
@@ -4856,7 +4874,15 @@ document.getElementById("candidateInbox")
 document.getElementById("refreshRecruitment")
   ?.addEventListener("click", loadRecruitmentWorkspace);
   let schoolStudentsCache = [];
+document.getElementById("candidateInbox")
+  ?.addEventListener("click", event => {
+    const button = event.target.closest("[data-open-school-application]");
+    if (!button) return;
 
+    openSchoolApplicationDetails(
+      button.dataset.openSchoolApplication
+    );
+  });
 
 async function loadSchoolAnalytics() {
   const status = document.getElementById("dashboardDataStatus");
