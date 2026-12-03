@@ -1239,47 +1239,68 @@ async function handleHostAccessAction(event) {
   }
 }
 
+
 function installHostCommandCentre() {
   installHostStyles();
-installLearnLoopFormWizard($("hostGrantAccessForm"));
-  $("hostGrantAccessForm")?.addEventListener("submit", handleHostGrantAccess);
-  $("hostAccessTableBody")?.addEventListener("click", handleHostAccessAction);
-  $("hostAccessSearch")?.addEventListener("input", renderHostAccessDirectory);
-  $("hostRefreshButton")?.addEventListener("click", loadHostCommandCentre);
-installLearnLoopFormWizard($("hostGrantAccessForm"));
 
-$("hostFindAccountButton")?.addEventListener(
-  "click",
-  lookupCommitteeAccount
-);
+  const form = $("hostGrantAccessForm");
 
-$("hostNewEmail")?.addEventListener("input", () => {
-  $("hostNewUserId").value = "";
-  $("hostNewDisplayName").value = "";
-  $("hostConfirmMemberName").textContent = "Account not verified";
-  $("hostConfirmMemberEmail").textContent = "";
-  $("hostAccountLookupMessage").textContent =
-    "Verify the new email address before continuing.";
+  installLearnLoopFormWizard(form);
 
-  const next = $("hostGrantAccessForm")?.querySelector(
-    "[data-wizard-next]"
-  );
-  if (next) next.disabled = true;
-});
-  $("hostGrantAccessForm")?.addEventListener("reset", () => {
-  const next = $("hostGrantAccessForm")?.querySelector(
-    "[data-wizard-next]"
+  form?.addEventListener("submit", handleHostGrantAccess);
+
+  $("hostAccessTableBody")?.addEventListener(
+    "click",
+    handleHostAccessAction
   );
 
-  if (next) next.disabled = true;
+  $("hostAccessSearch")?.addEventListener(
+    "input",
+    renderHostAccessDirectory
+  );
 
-  $("hostNewUserId").value = "";
-  $("hostAccountLookupMessage").textContent = "";
-  $("hostConfirmMemberName").textContent = "Account not verified";
-  $("hostConfirmMemberEmail").textContent = "";
-});
+  $("hostRefreshButton")?.addEventListener(
+    "click",
+    loadHostCommandCentre
+  );
+
+  $("hostFindAccountButton")?.addEventListener(
+    "click",
+    lookupCommitteeAccount
+  );
+
+  $("hostNewEmail")?.addEventListener("input", () => {
+    $("hostNewUserId").value = "";
+    $("hostNewDisplayName").value = "";
+
+    $("hostConfirmMemberName").textContent =
+      "Account not verified";
+
+    $("hostConfirmMemberEmail").textContent = "";
+
+    $("hostAccountLookupMessage").textContent =
+      "Verify the new email address before continuing.";
+
+    const next = form?.querySelector("[data-wizard-next]");
+    if (next) next.disabled = true;
+  });
+
+  form?.addEventListener("reset", () => {
+    const next = form.querySelector("[data-wizard-next]");
+    if (next) next.disabled = true;
+
+    $("hostNewUserId").value = "";
+    $("hostAccountLookupMessage").textContent = "";
+
+    $("hostConfirmMemberName").textContent =
+      "Account not verified";
+
+    $("hostConfirmMemberEmail").textContent = "";
+  });
+
   loadHostCommandCentre();
 }
+
 
 let governancePositions = [];
 let governanceDepartments = [];
