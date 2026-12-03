@@ -1393,7 +1393,136 @@ body:not(.committee-light-mode) .executive-monitor-row {
     font-size: 21px;
   }
 }
+/* LEARNLOOP GUIDED FORM WIZARD */
+.ll-guided-form {
+  display: block;
+}
 
+.ll-wizard-progress {
+  margin: 10px 0 30px;
+}
+
+.ll-wizard-progress-top {
+  display: flex;
+  justify-content: space-between;
+  color: #687b91;
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+
+.ll-wizard-progress-track {
+  height: 6px;
+  background: #e7edf5;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+#vacancyWizardProgressBar {
+  height: 100%;
+  width: 33.33%;
+  background: linear-gradient(90deg, #082b50, #e8bd65);
+  border-radius: 20px;
+  transition: width .25s ease;
+}
+
+.ll-wizard-step {
+  min-height: 230px;
+  padding: 12px 0 25px;
+}
+
+.ll-wizard-question-number {
+  display: inline-block;
+  color: #a47c2c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 13px;
+}
+
+.ll-wizard-step h3 {
+  color: #082b50;
+  font-size: 21px;
+  margin: 0 0 9px;
+}
+
+.ll-wizard-step p {
+  color: #687b91;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.ll-wizard-step label {
+  display: block;
+  margin: 12px 0 8px;
+  font-weight: 700;
+  font-size: 12px;
+  color: #142c48;
+}
+
+.ll-wizard-step input,
+.ll-wizard-step select,
+.ll-wizard-step textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #dce5ef;
+  border-radius: 9px;
+  background: #fff;
+  color: #142c48;
+  outline: none;
+}
+
+.ll-wizard-step input:focus,
+.ll-wizard-step select:focus,
+.ll-wizard-step textarea:focus {
+  border-color: #2878df;
+  box-shadow: 0 0 0 3px #2878df18;
+}
+
+.ll-wizard-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.ll-wizard-navigation button,
+#recruitmentPublishButton {
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 20px;
+  font-weight: 750;
+  font-size: 12px;
+}
+
+#vacancyWizardBack {
+  background: #edf2f8;
+  color: #082b50;
+}
+
+#vacancyWizardNext,
+#recruitmentPublishButton {
+  background: #082b50;
+  color: white;
+}
+
+#recruitmentPublishButton {
+  width: 100%;
+  margin-top: 15px;
+  background: #b88b36;
+}
+
+.ll-wizard-navigation button:disabled,
+#recruitmentPublishButton:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+@media(max-width:600px) {
+  .ll-wizard-step h3 {
+    font-size: 19px;
+  }
+}
 </style>
 </head>
 
@@ -2477,22 +2606,58 @@ body:not(.committee-light-mode) .executive-monitor-row {
       </div>
       <p class="muted">This form is for authorised recruitment officers.</p>
 
-      <form id="recruitmentVacancyForm">
-        <label for="recruitmentPosition">Vacant position</label>
-        <select id="recruitmentPosition" required>
-          <option value="">Select a vacant position</option>
-        </select>
+    <form id="recruitmentVacancyForm" class="ll-guided-form">
 
-        <label for="recruitmentDeadline">Application deadline</label>
-        <input id="recruitmentDeadline" type="date" required>
+  <div class="ll-wizard-progress">
+    <div class="ll-wizard-progress-top">
+      <span id="vacancyWizardStepLabel">Step 1 of 3</span>
+      <span id="vacancyWizardPercent">33%</span>
+    </div>
+    <div class="ll-wizard-progress-track">
+      <div id="vacancyWizardProgressBar"></div>
+    </div>
+  </div>
 
-        <label for="recruitmentDescription">Description and requirements</label>
-        <textarea id="recruitmentDescription" rows="5" required></textarea>
+  <div class="ll-wizard-step" data-wizard-step>
+    <span class="ll-wizard-question-number">QUESTION 01</span>
+    <h3>Which position are you publishing?</h3>
+    <p>Select the vacant Committee position applicants will apply for.</p>
 
-        <button type="submit" id="recruitmentPublishButton">
-          Publish Vacancy
-        </button>
-      </form>
+    <label for="recruitmentPosition">Vacant position</label>
+    <select id="recruitmentPosition" required>
+      <option value="">Select a vacant position</option>
+    </select>
+  </div>
+
+  <div class="ll-wizard-step" data-wizard-step hidden>
+    <span class="ll-wizard-question-number">QUESTION 02</span>
+    <h3>When should applications close?</h3>
+    <p>Choose the final date for receiving applications.</p>
+
+    <label for="recruitmentDeadline">Application deadline</label>
+    <input id="recruitmentDeadline" type="date" required>
+  </div>
+
+  <div class="ll-wizard-step" data-wizard-step hidden>
+    <span class="ll-wizard-question-number">QUESTION 03</span>
+    <h3>What should applicants know?</h3>
+    <p>Explain the role, responsibilities and application requirements.</p>
+
+    <label for="recruitmentDescription">Description and requirements</label>
+    <textarea id="recruitmentDescription" rows="6" required
+      placeholder="Describe the position, responsibilities and requirements..."></textarea>
+  </div>
+
+  <div class="ll-wizard-navigation">
+    <button type="button" id="vacancyWizardBack" hidden>Back</button>
+    <button type="button" id="vacancyWizardNext">Continue</button>
+  </div>
+
+  <button type="submit" id="recruitmentPublishButton" hidden>
+    Publish Vacancy
+  </button>
+
+</form>
     </article>
 
     <!-- APPLICANT WORKSPACE: ONE FORM ONLY -->
