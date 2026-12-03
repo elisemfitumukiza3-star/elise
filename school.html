@@ -7322,6 +7322,115 @@ renderUpgradeRequests();
 });
   
 </script>
+  
+<script>
+/* INDEPENDENT SCHOOL SIDEBAR NAVIGATION */
+(function () {
+  const targets = {
+    "Dashboard": "dashboardWorkspace",
+    "School Profile": "schoolProfileWorkspace",
+    "Staff & Teachers": "staffWorkspace",
+    "Students": "studentsWorkspace",
+    "Classes & Streams": "classesWorkspace",
+    "Reports & Analytics": "analyticsWorkspace",
+    "Upgrade & Services": "upgradeWorkspace"
+  };
+
+  document.addEventListener("click", function (event) {
+    const button = event.target.closest(
+      ".nav button[data-page]"
+    );
+
+    if (!button) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const page = button.dataset.page;
+    const content = document.querySelector(".content");
+
+    if (!content) return;
+
+    document.querySelectorAll(".nav button[data-page]")
+      .forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+
+    content.querySelectorAll(":scope > .workspace-section")
+      .forEach(section => {
+        section.classList.remove("active");
+      });
+
+    let target = document.getElementById(targets[page] || "");
+
+    if (!target) {
+      target = document.getElementById("schoolPagePlaceholder");
+
+      if (!target) {
+        target = document.createElement("section");
+        target.id = "schoolPagePlaceholder";
+        target.className = "workspace-section panel";
+        content.appendChild(target);
+      }
+
+      target.innerHTML = "";
+
+      const heading = document.createElement("h1");
+      heading.textContent = page;
+
+      const message = document.createElement("p");
+      message.textContent =
+        "This workspace is being prepared for your institution.";
+
+      target.append(heading, message);
+    }
+
+    target.classList.add("active");
+
+    document.getElementById("sidebar")
+      ?.classList.remove("open");
+
+    // Safely load data when the corresponding functions exist.
+    try {
+      if (page === "School Profile" &&
+          typeof loadSchoolProfile === "function") {
+        loadSchoolProfile();
+      }
+
+      if (page === "Staff & Teachers") {
+        if (typeof loadStaffWorkspace === "function")
+          loadStaffWorkspace();
+
+        if (typeof loadRecruitmentWorkspace === "function")
+          loadRecruitmentWorkspace();
+      }
+
+      if (page === "Students" &&
+          typeof loadStudentsWorkspace === "function") {
+        loadStudentsWorkspace();
+      }
+
+      if (page === "Classes & Streams" &&
+          typeof loadSchoolClasses === "function") {
+        loadSchoolClasses();
+      }
+
+      if (page === "Reports & Analytics" &&
+          typeof loadSchoolAnalytics === "function") {
+        loadSchoolAnalytics();
+      }
+
+      if (page === "Upgrade & Services" &&
+          typeof renderUpgradeRequests === "function") {
+        renderUpgradeRequests();
+      }
+    } catch (error) {
+      console.error("Workspace loading error:", error);
+    }
+  }, true);
+})();
+</script>
+
   <script type="module" src="./portal-auth.js"></script>
 </body>
 </html>
