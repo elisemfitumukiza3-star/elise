@@ -1056,6 +1056,63 @@ async function loadHostCommandCentre() {
   }
 }
 
+async function lookupCommitteeAccount() {
+  const emailInput = $("hostNewEmail");
+  const userIdInput = $("hostNewUserId");
+  const nameInput = $("hostNewDisplayName");
+  const message = $("hostAccountLookupMessage");
+  const findButton = $("hostFindAccountButton");
+  const nextButton = $("hostGrantAccessForm")?.querySelector(
+    "[data-wizard-next]"
+  );
+
+  const email = emailInput?.value.trim().toLowerCase();
+
+  if (!emailInput?.checkValidity()) {
+    emailInput?.reportValidity();
+    return;
+  }
+
+  findButton.disabled = true;
+  if (nextButton) nextButton.disabled = true;
+
+  userIdInput.value = "";
+  nameInput.value = "";
+  message.textContent = "Searching LearnLoop accounts...";
+
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      "committee-user-lookup",
+      { body: { email } }
+    );
+
+    if (error) throw error;
+    if (!data?.user_id) {
+      throw new Error(data?.error || "Account could not be verified.");
+    }
+
+    userIdInput.value = data.user_id;
+    emailInput.value = data.email || email;
+    nameInput.value = data.display_name || "";
+
+    $("hostConfirmMemberName").textContent =
+      data.display_name || "LearnLoop account found";
+    $("hostConfirmMemberEmail").textContent = data.email || email;
+
+    message.textContent =
+      "LearnLoop account verified. You can continue.";
+
+    if (nextButton) nextButton.disabled = false;
+
+  } catch (error) {
+    console.error("Committee account lookup:", error);
+    message.textContent =
+      error.message || "Could not verify this account.";
+  } finally {
+    findButton.disabled = false;
+  }
+}
+
 async function handleHostGrantAccess(event) {
   event.preventDefault();
 
@@ -1189,7 +1246,26 @@ installLearnLoopFormWizard($("hostGrantAccessForm"));
   $("hostAccessTableBody")?.addEventListener("click", handleHostAccessAction);
   $("hostAccessSearch")?.addEventListener("input", renderHostAccessDirectory);
   $("hostRefreshButton")?.addEventListener("click", loadHostCommandCentre);
+installLearnLoopFormWizard($("hostGrantAccessForm"));
 
+$("hostFindAccountButton")?.addEventListener(
+  "click",
+  lookupCommitteeAccount
+);
+
+$("hostNewEmail")?.addEventListener("input", () => {
+  $("hostNewUserId").value = "";
+  $("hostNewDisplayName").value = "";
+  $("hostConfirmMemberName").textContent = "Account not verified";
+  $("hostConfirmMemberEmail").textContent = "";
+  $("hostAccountLookupMessage").textContent =
+    "Verify the new email address before continuing.";
+
+  const next = $("hostGrantAccessForm")?.querySelector(
+    "[data-wizard-next]"
+  );
+  if (next) next.disabled = true;
+});
   loadHostCommandCentre();
 }
 
