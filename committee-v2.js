@@ -3115,6 +3115,129 @@ async function handleRecruitmentVacancyToggle(event) {
   }
 }
 
+let unifiedRecruitmentRecords = [];
+
+function renderUnifiedRecruitmentRegister() {
+  const body = $("unifiedRecruitmentBody");
+  if (!body) return;
+
+  const search = (
+    $("unifiedRecruitmentSearch")?.value || ""
+  ).trim().toLowerCase();
+
+  const type = $("unifiedRecruitmentType")?.value || "all";
+
+  const filtered = unifiedRecruitmentRecords.filter(item => {
+    const searchable = [
+      item.applicant_name,
+      item.applicant_email,
+      item.reference_number,
+      item.position_title,
+      item.application_type,
+      item.application_status
+    ].join(" ").toLowerCase();
+
+    return (type === "all" || item.application_type === type)
+      && searchable.includes(search);
+  });
+
+  body.innerHTML = filtered.length
+    ? filtered.map((item, index) => {
+        const details = escapeHTML(
+          JSON.stringify(item.application_details || {}, null, 2)
+        );
+
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHTML(item.applicant_name || "Unknown")}</strong>
+              <small style="display:block">
+                ${escapeHTML(item.applicant_email || "No email")}
+              </small>
+            </td>
+            <td>${escapeHTML(item.application_type)}</td>
+            <td>${escapeHTML(item.position_title || "Not specified")}</td>
+            <td>${escapeHTML(item.reference_number || "—")}</td>
+            <td>${escapeHTML(item.application_status || "Unknown")}</td>
+            <td>
+              ${item.submitted_at
+                ? escapeHTML(new Date(item.submitted_at).toLocaleDateString())
+                : "—"}
+            </td>
+            <td>
+              <details>
+                <summary>View details</summary>
+                <pre style="
+                  white-space:pre-wrap;
+                  overflow-wrap:anywhere;
+                  max-width:350px;
+                  font-size:11px;
+                ">${details}</pre>
+              </details>
+            </td>
+          </tr>
+        `;
+      }).join("")
+    : `<tr><td colspan="7">No matching applications found.</td></tr>`;
+
+  const message = $("unifiedRecruitmentMessage");
+  if (message) {
+    message.textContent =
+      `${filtered.length} of ${unifiedRecruitmentRecords.length} applications shown.`;
+  }
+}
+
+async function loadUnifiedRecruitmentRegister() {
+  const panel = $("unifiedRecruitmentPanel");
+  if (!panel) return;
+
+  if (!appointmentsIsHost) {
+    panel.hidden = true;
+    return;
+  }
+
+  panel.hidden = false;
+
+  const message = $("unifiedRecruitmentMessage");
+  if (message) message.textContent = "Loading applications...";
+
+  try {
+    const { data, error } = await supabase.rpc(
+      "learnloop_recruitment_register_v1"
+    );
+
+    if (error) throw error;
+
+    unifiedRecruitmentRecords = data || [];
+    renderUnifiedRecruitmentRegister();
+
+  } catch (error) {
+    console.error("Unified recruitment register error:", error);
+
+    if (message) {
+      message.textContent =
+        "Could not load applications: " + error.message;
+    }
+  }
+}
+
+function installUnifiedRecruitmentRegister() {
+  $("unifiedRecruitmentRefresh")?.addEventListener(
+    "click",
+    loadUnifiedRecruitmentRegister
+  );
+
+  $("unifiedRecruitmentSearch")?.addEventListener(
+    "input",
+    renderUnifiedRecruitmentRegister
+  );
+
+  $("unifiedRecruitmentType")?.addEventListener(
+    "change",
+    renderUnifiedRecruitmentRegister
+  );
+}
+
 function installRecruitmentWorkspace() {
   $("recruitmentVacancyForm")?.addEventListener(
     "submit", handleRecruitmentVacancyPublish
