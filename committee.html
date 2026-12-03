@@ -1523,6 +1523,44 @@ body:not(.committee-light-mode) .executive-monitor-row {
     font-size: 19px;
   }
 }
+  
+.ll-wizard-navigation {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.ll-wizard-navigation button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 115px;
+  min-height: 44px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 9px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.ll-wizard-navigation button[data-wizard-back] {
+  background: #edf2f8;
+  color: #082b50;
+}
+
+.ll-wizard-navigation button[data-wizard-next] {
+  margin-left: auto;
+  background: #082b50;
+  color: white;
+}
+
+.ll-wizard-navigation button[hidden] {
+  display: none !important;
+}
+
 </style>
 </head>
 
