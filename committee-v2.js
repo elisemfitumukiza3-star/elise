@@ -3239,8 +3239,120 @@ function installUnifiedRecruitmentRegister() {
     renderUnifiedRecruitmentRegister
   );
 }
+function installLearnLoopFormWizard(form, options = {}) {
+  if (!form || form.dataset.wizardInstalled === "true") return;
 
+  const steps = [...form.querySelectorAll("[data-wizard-step]")];
+  if (!steps.length) return;
+
+  form.dataset.wizardInstalled = "true";
+
+  let currentStep = 0;
+
+  const backButton = form.querySelector(
+    options.backSelector || "#vacancyWizardBack"
+  );
+
+  const nextButton = form.querySelector(
+    options.nextSelector || "#vacancyWizardNext"
+  );
+
+  const submitButton = form.querySelector(
+    '[type="submit"]'
+  );
+
+  const progressBar = form.querySelector(
+    options.progressSelector || "#vacancyWizardProgressBar"
+  );
+
+  const stepLabel = form.querySelector(
+    options.labelSelector || "#vacancyWizardStepLabel"
+  );
+
+  const percentLabel = form.querySelector(
+    options.percentSelector || "#vacancyWizardPercent"
+  );
+
+  function renderStep() {
+    steps.forEach((step, index) => {
+      step.hidden = index !== currentStep;
+    });
+
+    const progress = Math.round(
+      ((currentStep + 1) / steps.length) * 100
+    );
+
+    if (progressBar) progressBar.style.width = progress + "%";
+
+    if (stepLabel) {
+      stepLabel.textContent =
+        `Step ${currentStep + 1} of ${steps.length}`;
+    }
+
+    if (percentLabel) {
+      percentLabel.textContent = progress + "%";
+    }
+
+    if (backButton) {
+      backButton.hidden = currentStep === 0;
+    }
+
+    if (nextButton) {
+      nextButton.hidden = currentStep === steps.length - 1;
+    }
+
+    if (submitButton) {
+      submitButton.hidden = currentStep !== steps.length - 1;
+    }
+  }
+
+  function validateCurrentStep() {
+    const fields = [
+      ...steps[currentStep].querySelectorAll(
+        "input, select, textarea"
+      )
+    ];
+
+    for (const field of fields) {
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        field.focus();
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  nextButton?.addEventListener("click", () => {
+    if (!validateCurrentStep()) return;
+
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      renderStep();
+    }
+  });
+
+  backButton?.addEventListener("click", () => {
+    if (currentStep > 0) {
+      currentStep--;
+      renderStep();
+    }
+  });
+
+  form.addEventListener("reset", () => {
+    setTimeout(() => {
+      currentStep = 0;
+      renderStep();
+    }, 0);
+  });
+
+  renderStep();
+}
 function installRecruitmentWorkspace() {
+    installLearnLoopFormWizard(
+    $("recruitmentVacancyForm")
+  );
   $("recruitmentVacancyForm")?.addEventListener(
     "submit", handleRecruitmentVacancyPublish
   );
