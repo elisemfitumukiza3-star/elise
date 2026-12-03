@@ -1673,6 +1673,57 @@ button{cursor:pointer}
       </table>
     </div>
   </article>
+  
+  <!-- HOST-ONLY UNIFIED RECRUITMENT REGISTER -->
+  <article class="panel" id="unifiedRecruitmentPanel" hidden
+    style="margin-top:20px">
+    <div class="panel-head">
+      <div>
+        <h2>Unified Application Register</h2>
+        <p class="muted">
+          Central Host register for teacher, school staff and Committee applications.
+        </p>
+      </div>
+      <button type="button" id="unifiedRecruitmentRefresh">
+        Refresh Register
+      </button>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+      <input id="unifiedRecruitmentSearch" type="search"
+        placeholder="Search applicant, email, reference or position..."
+        style="flex:1;min-width:220px">
+      <select id="unifiedRecruitmentType">
+        <option value="all">All application types</option>
+        <option value="teacher">Teachers</option>
+        <option value="school_staff">School staff</option>
+        <option value="committee">Committee</option>
+      </select>
+    </div>
+
+    <p id="unifiedRecruitmentMessage" class="muted"
+      aria-live="polite">Register not loaded yet.</p>
+
+    <div class="host-table-wrap">
+      <table class="host-table">
+        <thead>
+          <tr>
+            <th>Applicant</th>
+            <th>Application type</th>
+            <th>Position</th>
+            <th>Reference</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th>Application details</th>
+          </tr>
+        </thead>
+        <tbody id="unifiedRecruitmentBody">
+          <tr><td colspan="7">Waiting for register data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
 </section>
 
       <!-- 07 MEMBERS -->
