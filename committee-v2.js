@@ -3240,6 +3240,7 @@ function installUnifiedRecruitmentRegister() {
     renderUnifiedRecruitmentRegister
   );
 }
+
 function installLearnLoopFormWizard(form, options = {}) {
   if (!form || form.dataset.wizardInstalled === "true") return;
 
@@ -3250,29 +3251,60 @@ function installLearnLoopFormWizard(form, options = {}) {
 
   let currentStep = 0;
 
-  const backButton = form.querySelector(
-    options.backSelector || "[data-wizard-back]"
-  );
+  let navigation = form.querySelector(".ll-wizard-navigation");
 
-  const nextButton = form.querySelector(
-    options.nextSelector || "[data-wizard-next]"
-  );
+  if (!navigation) {
+    navigation = document.createElement("div");
+    navigation.className = "ll-wizard-navigation";
+    form.appendChild(navigation);
+  }
 
-  const submitButton = form.querySelector(
-    '[type="submit"]'
-  );
+  let backButton =
+    form.querySelector("[data-wizard-back], #vacancyWizardBack");
 
-  const progressBar = form.querySelector(
-    options.progressSelector || "[data-wizard-progress]"
-  );
+  let nextButton =
+    form.querySelector("[data-wizard-next], #vacancyWizardNext");
 
-  const stepLabel = form.querySelector(
-    options.labelSelector || "[data-wizard-label]"
-  );
+  if (!backButton) {
+    backButton = document.createElement("button");
+    backButton.type = "button";
+    backButton.textContent = "Back";
+    backButton.dataset.wizardBack = "";
+    navigation.appendChild(backButton);
+  }
 
-  const percentLabel = form.querySelector(
-    options.percentSelector || "[data-wizard-percent]"
-  );
+  if (!nextButton) {
+    nextButton = document.createElement("button");
+    nextButton.type = "button";
+    nextButton.textContent = "Continue";
+    nextButton.dataset.wizardNext = "";
+    navigation.appendChild(nextButton);
+  }
+
+  if (backButton.parentElement !== navigation) {
+    navigation.appendChild(backButton);
+  }
+
+  if (nextButton.parentElement !== navigation) {
+    navigation.appendChild(nextButton);
+  }
+
+  const submitButton = form.querySelector('[type="submit"]');
+
+  const progressBar =
+    form.querySelector("[data-wizard-progress], #vacancyWizardProgressBar");
+
+  const stepLabel =
+    form.querySelector("[data-wizard-label], #vacancyWizardStepLabel");
+
+  const percentLabel =
+    form.querySelector("[data-wizard-percent], #vacancyWizardPercent");
+
+  function setVisible(element, visible) {
+    if (!element) return;
+    element.hidden = !visible;
+    element.style.display = visible ? "inline-flex" : "none";
+  }
 
   function renderStep() {
     steps.forEach((step, index) => {
@@ -3294,23 +3326,15 @@ function installLearnLoopFormWizard(form, options = {}) {
       percentLabel.textContent = progress + "%";
     }
 
-    if (backButton) {
-      backButton.hidden = currentStep === 0;
-    }
-
-    if (nextButton) {
-      nextButton.hidden = currentStep === steps.length - 1;
-    }
-
-    if (submitButton) {
-      submitButton.hidden = currentStep !== steps.length - 1;
-    }
+    setVisible(backButton, currentStep > 0);
+    setVisible(nextButton, currentStep < steps.length - 1);
+    setVisible(submitButton, currentStep === steps.length - 1);
   }
 
   function validateCurrentStep() {
     const fields = [
       ...steps[currentStep].querySelectorAll(
-        "input, select, textarea"
+        "input:not([type=hidden]), select, textarea"
       )
     ];
 
@@ -3325,7 +3349,7 @@ function installLearnLoopFormWizard(form, options = {}) {
     return true;
   }
 
-  nextButton?.addEventListener("click", () => {
+  nextButton.addEventListener("click", () => {
     if (!validateCurrentStep()) return;
 
     if (currentStep < steps.length - 1) {
@@ -3334,7 +3358,7 @@ function installLearnLoopFormWizard(form, options = {}) {
     }
   });
 
-  backButton?.addEventListener("click", () => {
+  backButton.addEventListener("click", () => {
     if (currentStep > 0) {
       currentStep--;
       renderStep();
@@ -3350,6 +3374,7 @@ function installLearnLoopFormWizard(form, options = {}) {
 
   renderStep();
 }
+
 function installRecruitmentWorkspace() {
     installLearnLoopFormWizard(
     $("recruitmentVacancyForm")
