@@ -3230,8 +3230,6 @@ async function handleRecruitmentVacancyToggle(event) {
 let unifiedRecruitmentRecords = [];
 
 
-let unifiedRecruitmentRecords = [];
-
 function ensureHostApplicationDrawer() {
   let root = document.getElementById("llHostApplicationDrawer");
   if (root) return root;
