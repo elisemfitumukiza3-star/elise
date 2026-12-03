@@ -2087,19 +2087,47 @@ body:not(.committee-light-mode) .executive-monitor-row {
         </div>
         <p class="muted">Enter the UUID of an existing LearnLoop account. This grants Committee Member access, not Host privileges.</p>
 
-        <form id="hostGrantAccessForm" class="host-form">
-          <label for="hostNewUserId">LearnLoop user UUID</label>
-          <input id="hostNewUserId" type="text" required placeholder="Paste the user's Supabase Auth UUID">
+       <div class="ll-wizard-progress">
+  <div class="ll-wizard-progress-top">
+    <span data-wizard-label>Step 1 of 3</span>
+    <span data-wizard-percent>33%</span>
+  </div>
+  <div class="ll-wizard-progress-track">
+    <div data-wizard-progress></div>
+  </div>
+</div>
 
-          <label for="hostNewDisplayName">Display name</label>
-          <input id="hostNewDisplayName" type="text" placeholder="Committee member name">
+<div class="ll-wizard-step" data-wizard-step>
+  <span class="ll-wizard-question-number">QUESTION 01</span>
+  <h3>Which LearnLoop account should receive access?</h3>
+  <label for="hostNewUserId">LearnLoop user UUID</label>
+  <input id="hostNewUserId" type="text" required
+    placeholder="Paste the user's Supabase Auth UUID">
+</div>
 
-          <label for="hostNewEmail">Email address</label>
-          <input id="hostNewEmail" type="email" placeholder="member@example.com">
+<div class="ll-wizard-step" data-wizard-step hidden>
+  <span class="ll-wizard-question-number">QUESTION 02</span>
+  <h3>What is the member's display name?</h3>
+  <label for="hostNewDisplayName">Display name</label>
+  <input id="hostNewDisplayName" type="text"
+    placeholder="Committee member name">
+</div>
 
-          <button type="submit">Grant Committee Member access</button>
-          <p id="hostGrantMessage" class="muted" aria-live="polite"></p>
-        </form>
+<div class="ll-wizard-step" data-wizard-step hidden>
+  <span class="ll-wizard-question-number">QUESTION 03</span>
+  <h3>What email address belongs to this member?</h3>
+  <label for="hostNewEmail">Email address</label>
+  <input id="hostNewEmail" type="email"
+    placeholder="member@example.com">
+</div>
+
+<div class="ll-wizard-navigation">
+  <button type="button" data-wizard-back hidden>Back</button>
+  <button type="button" data-wizard-next>Continue</button>
+</div>
+
+<button type="submit" hidden>Grant Committee Member access</button>
+<p id="hostGrantMessage" class="muted" aria-live="polite"></p>
       </article>
 
       <article class="panel">
@@ -2204,34 +2232,65 @@ body:not(.committee-light-mode) .executive-monitor-row {
         </div>
         <p class="muted">Create an official position in the Committee governance structure.</p>
 
-        <form id="governancePositionForm" class="host-form">
-          <label for="governancePositionTitle">Official position title</label>
-          <input id="governancePositionTitle" required maxlength="120"
-            placeholder="e.g. Secretary General">
+      <div class="ll-wizard-progress">
+  <div class="ll-wizard-progress-top">
+    <span data-wizard-label>Step 1 of 4</span>
+    <span data-wizard-percent>25%</span>
+  </div>
+  <div class="ll-wizard-progress-track">
+    <div data-wizard-progress></div>
+  </div>
+</div>
 
-          <label for="governancePositionLevel">Leadership level</label>
-          <select id="governancePositionLevel" required>
-            <option value="">Choose level</option>
-            <option value="executive">Executive leadership</option>
-            <option value="senior">Senior leadership</option>
-            <option value="director">Directorate</option>
-            <option value="coordinator">Coordination</option>
-            <option value="officer">Officer</option>
-            <option value="member">Committee membership</option>
-          </select>
+<div class="ll-wizard-step" data-wizard-step>
+  <span class="ll-wizard-question-number">QUESTION 01</span>
+  <h3>What is the official office title?</h3>
+  <label for="governancePositionTitle">Position title</label>
+  <input id="governancePositionTitle" required maxlength="120"
+    placeholder="e.g. Secretary General">
+</div>
 
-          <label for="governancePositionDepartment">Responsible department</label>
-          <select id="governancePositionDepartment">
-            <option value="">No department assigned</option>
-          </select>
+<div class="ll-wizard-step" data-wizard-step hidden>
+  <span class="ll-wizard-question-number">QUESTION 02</span>
+  <h3>What is its leadership level?</h3>
+  <label for="governancePositionLevel">Leadership level</label>
+  <select id="governancePositionLevel" required>
+    <option value="">Choose level</option>
+    <option value="executive">Executive leadership</option>
+    <option value="senior">Senior leadership</option>
+    <option value="director">Directorate</option>
+    <option value="coordinator">Coordination</option>
+    <option value="officer">Officer</option>
+    <option value="member">Committee membership</option>
+  </select>
+</div>
 
-          <label for="governancePositionDescription">Office mandate and responsibilities</label>
-          <textarea id="governancePositionDescription" rows="4"
-            maxlength="2000"
-            placeholder="Describe the purpose and responsibilities of this office..."></textarea>
+<div class="ll-wizard-step" data-wizard-step hidden>
+  <span class="ll-wizard-question-number">QUESTION 03</span>
+  <h3>Which department is responsible?</h3>
+  <label for="governancePositionDepartment">Department</label>
+  <select id="governancePositionDepartment">
+    <option value="">No department assigned</option>
+  </select>
+</div>
 
-          <button type="submit">Create official position</button>
-        </form>
+<div class="ll-wizard-step" data-wizard-step hidden>
+  <span class="ll-wizard-question-number">QUESTION 04</span>
+  <h3>What is the office's mandate?</h3>
+  <label for="governancePositionDescription">
+    Mandate and responsibilities
+  </label>
+  <textarea id="governancePositionDescription" rows="4"
+    maxlength="2000"
+    placeholder="Describe the purpose and responsibilities of this office..."></textarea>
+</div>
+
+<div class="ll-wizard-navigation">
+  <button type="button" data-wizard-back hidden>Back</button>
+  <button type="button" data-wizard-next>Continue</button>
+</div>
+
+<button type="submit" hidden>Create official position</button>
       </article>
 
       <article class="panel">
