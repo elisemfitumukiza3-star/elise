@@ -666,329 +666,333 @@ button{cursor:pointer}
 
 
 
-/* =========================================
-   LEARNLOOP COMMITTEE — UNIFIED NAVY & GOLD
-   ========================================= */
+/* ==========================================
+   LEARNLOOP COMMITTEE — INSTITUTIONAL THEME
+   ========================================== */
 
-:root {
-  --ll-navy: #082b50;
-  --ll-navy-dark: #041d38;
-  --ll-navy-light: #123e68;
-  --ll-gold: #e8bd65;
-  --ll-gold-light: #f5d995;
-  --ll-background: #edf2f8;
-  --ll-surface: #ffffff;
-  --ll-text: #142c48;
-  --ll-muted: #687b91;
-  --ll-border: #dce5ef;
+/* DARK MODE */
+body:not(.committee-light-mode) {
+  --bg: #111c27;
+  --white: #1d2b39;
+  --text: #f2f6fb;
+  --muted: #bdc9d5;
+  --border: #344656;
+  --navy: #f2f6fb;
+  --navy2: #263d50;
+
+  background: #111c27 !important;
+  color: #f2f6fb !important;
 }
 
-/* MAIN WORKSPACE */
-body {
-  background: var(--ll-background) !important;
-  color: var(--ll-text) !important;
+/* Sidebar */
+body:not(.committee-light-mode) .sidebar {
+  background: linear-gradient(180deg, #071b2d 0%, #102c43 100%);
+  color: #f4f7fb;
+  border-right: 1px solid #30475b;
 }
 
-.content,
-.main-content {
-  background: var(--ll-background) !important;
+body:not(.committee-light-mode) .brand {
+  color: #ffffff;
 }
 
-/* SIDEBAR */
-.sidebar {
-  background: linear-gradient(
-    180deg,
-    var(--ll-navy) 0%,
-    var(--ll-navy-dark) 100%
-  ) !important;
-  color: #ffffff !important;
-  border-right: 1px solid #173d60 !important;
-  box-shadow: 5px 0 22px #082b5012;
+body:not(.committee-light-mode) .brand span {
+  color: #f1c66e;
 }
 
-.sidebar .brand,
-.sidebar .brand strong {
-  color: #ffffff !important;
+body:not(.committee-light-mode) .brand small,
+body:not(.committee-light-mode) .nav-label {
+  color: #b4c5d5;
 }
 
-.sidebar .brand span,
-.sidebar .brand small {
-  color: var(--ll-gold) !important;
+body:not(.committee-light-mode) .nav button {
+  color: #e1eaf2;
 }
 
-.sidebar .nav-label {
-  color: #aebfd1 !important;
+body:not(.committee-light-mode) .nav button:hover {
+  background: #ffffff13;
+  color: #ffffff;
 }
 
-.sidebar .nav button {
-  color: #e4edf7 !important;
-  border-radius: 9px;
-  transition: .2s ease;
+body:not(.committee-light-mode) .nav button.active {
+  background: linear-gradient(90deg, #f4d58e, #e9b957);
+  color: #102a40;
+  box-shadow: inset 3px 0 #ffffff;
 }
 
-.sidebar .nav button:hover {
-  background: #ffffff14 !important;
-  color: #ffffff !important;
+body:not(.committee-light-mode) .sidebar-bottom {
+  color: #c4d2df;
+  border-color: #ffffff28;
 }
 
-.sidebar .nav button.active {
-  background: linear-gradient(
-    100deg,
-    var(--ll-gold),
-    var(--ll-gold-light)
-  ) !important;
-  color: var(--ll-navy-dark) !important;
-  font-weight: 800 !important;
-  box-shadow: 0 4px 12px #0002;
+/* Header and workspace */
+body:not(.committee-light-mode) .topbar {
+  background: #172635;
+  border-color: #344656;
 }
 
-.sidebar .sidebar-bottom {
-  color: #c4d2df !important;
-  border-color: #ffffff24 !important;
+body:not(.committee-light-mode) .page-title {
+  color: #f5f7fb;
 }
 
-/* TOP HEADER */
-.topbar {
-  background: #ffffff !important;
-  color: var(--ll-navy) !important;
-  border-bottom: 1px solid var(--ll-border) !important;
-  box-shadow: 0 3px 12px #082b5008;
+body:not(.committee-light-mode) .content {
+  background: #111c27;
 }
 
-.topbar h1,
-.page-title {
-  color: var(--ll-navy) !important;
+body:not(.committee-light-mode) .heading h1,
+body:not(.committee-light-mode) .panel h2,
+body:not(.committee-light-mode) .panel h3,
+body:not(.committee-light-mode) .module-card h3,
+body:not(.committee-light-mode) .executive-section-heading h2 {
+  color: #f2f6fb;
 }
 
-/* PAGE HEADINGS */
-.heading h1,
-.heading h2,
-.panel h2,
-.panel h3,
-.module-card h3,
-.executive-section-heading h2 {
-  color: var(--ll-navy) !important;
+body:not(.committee-light-mode) .heading p,
+body:not(.committee-light-mode) .muted,
+body:not(.committee-light-mode) .module-card p,
+body:not(.committee-light-mode) .metric small,
+body:not(.committee-light-mode) .executive-section-heading p,
+body:not(.committee-light-mode) .executive-kpi-label,
+body:not(.committee-light-mode) .executive-kpi-note {
+  color: #bdc9d5;
 }
 
-.heading p,
-.panel p,
-.module-card p,
-.muted,
-.executive-section-heading p {
-  color: var(--ll-muted) !important;
+/* Panels and cards */
+body:not(.committee-light-mode) .metric,
+body:not(.committee-light-mode) .panel,
+body:not(.committee-light-mode) .module-card,
+body:not(.committee-light-mode) .executive-kpi,
+body:not(.committee-light-mode) .executive-chart,
+body:not(.committee-light-mode) .executive-intelligence-card,
+body:not(.committee-light-mode) .host-stat-card,
+body:not(.committee-light-mode) .host-directory-panel {
+  background: #1d2b39;
+  color: #f2f6fb;
+  border: 1px solid #344656;
+  box-shadow: 0 7px 22px #0003;
 }
 
-/* DASHBOARD CARDS */
-.metric,
-.panel,
-.module-card,
-.executive-kpi,
-.executive-chart,
-.executive-intelligence-card,
-.host-stat-card,
-.host-directory-panel {
-  background: var(--ll-surface) !important;
-  color: var(--ll-text) !important;
-  border: 1px solid var(--ll-border) !important;
-  border-radius: 13px !important;
-  box-shadow: 0 5px 20px #082b500a !important;
+body:not(.committee-light-mode) .metric strong,
+body:not(.committee-light-mode) .executive-kpi-value {
+  color: #ffffff;
 }
 
-.metric strong,
-.executive-kpi-value {
-  color: var(--ll-navy) !important;
+body:not(.committee-light-mode) .metric-icon,
+body:not(.committee-light-mode) .executive-kpi-symbol {
+  background: #293f52;
+  color: #f1c66e;
 }
 
-.metric small,
-.executive-kpi-label,
-.executive-kpi-note {
-  color: var(--ll-muted) !important;
+body:not(.committee-light-mode) .activity {
+  color: #f2f6fb;
+  border-color: #344656;
 }
 
-.metric-icon,
-.executive-kpi-symbol {
-  background: #f7efdF !important;
-  color: #a87924 !important;
+body:not(.committee-light-mode) .activity small {
+  color: #bdc9d5;
 }
 
-/* GOLD ACCENTS */
-.eyebrow,
-.executive-section-heading .eyebrow {
-  color: #a87924 !important;
-  font-weight: 800;
+body:not(.committee-light-mode) .activity-icon {
+  background: #293f52;
+  color: #f1c66e;
 }
 
-/* FORMS */
-input,
-select,
-textarea {
-  background: #ffffff !important;
-  color: var(--ll-text) !important;
-  border: 1px solid #cbd7e4 !important;
-  border-radius: 8px !important;
+body:not(.committee-light-mode) .placeholder,
+body:not(.committee-light-mode) .executive-note,
+body:not(.committee-light-mode) .host-safeguard {
+  background: #243647;
+  color: #dce6ef;
+  border-color: #40566a;
 }
 
-input::placeholder,
-textarea::placeholder {
-  color: #8493a5 !important;
+body:not(.committee-light-mode) .host-safeguard strong {
+  color: #ffffff;
+}
+
+body:not(.committee-light-mode) .host-safeguard p {
+  color: #c4d0dc;
+}
+
+/* Forms and controls */
+body:not(.committee-light-mode) input,
+body:not(.committee-light-mode) select,
+body:not(.committee-light-mode) textarea {
+  background: #101d29;
+  color: #f4f7fb;
+  border: 1px solid #465c70;
+  border-radius: 8px;
+}
+
+body:not(.committee-light-mode) input::placeholder,
+body:not(.committee-light-mode) textarea::placeholder {
+  color: #aab9c8;
   opacity: 1;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
-  outline: 2px solid #e8bd6580 !important;
-  border-color: #bd913c !important;
-  box-shadow: 0 0 0 3px #e8bd6520 !important;
+body:not(.committee-light-mode) input:focus,
+body:not(.committee-light-mode) select:focus,
+body:not(.committee-light-mode) textarea:focus {
+  outline: 2px solid #e9b957;
+  outline-offset: 1px;
+  border-color: #e9b957;
 }
 
-label {
-  color: var(--ll-navy) !important;
-  font-weight: 650;
+body:not(.committee-light-mode) label {
+  color: #e6edf5;
 }
 
-/* BUTTONS */
-button {
-  transition: background .2s ease, transform .2s ease;
+body:not(.committee-light-mode) button:not(.nav button) {
+  color: #f4f7fb;
 }
 
-button[type="submit"],
-.host-refresh-button {
-  background: var(--ll-navy) !important;
-  color: #ffffff !important;
-  border: 1px solid var(--ll-navy) !important;
-  border-radius: 8px !important;
-  font-weight: 750 !important;
+body:not(.committee-light-mode) button[type="submit"],
+body:not(.committee-light-mode) .host-refresh-button {
+  background: #e9b957;
+  color: #102a40;
+  border-color: #e9b957;
+  font-weight: 750;
 }
 
-button[type="submit"]:hover,
-.host-refresh-button:hover {
-  background: var(--ll-navy-light) !important;
+body:not(.committee-light-mode) button[type="submit"]:hover,
+body:not(.committee-light-mode) .host-refresh-button:hover {
+  background: #f5d58f;
+  color: #102a40;
 }
 
-button.primary,
-.btn-primary {
-  background: var(--ll-navy) !important;
-  color: #ffffff !important;
+/* Tables */
+body:not(.committee-light-mode) table {
+  color: #edf3f8;
+  border-color: #344656;
 }
 
-button.secondary,
-.btn-secondary {
-  background: #f7efdF !important;
-  color: var(--ll-navy) !important;
-  border: 1px solid #e8bd65 !important;
+body:not(.committee-light-mode) table th {
+  background: #293e50;
+  color: #ffffff;
+  border-color: #40566a;
 }
 
-/* TABLES */
-table {
-  background: #ffffff !important;
-  color: var(--ll-text) !important;
-  border-color: var(--ll-border) !important;
+body:not(.committee-light-mode) table td {
+  color: #e1eaf2;
+  border-color: #344656;
 }
 
-table th {
-  background: #eaf0f7 !important;
-  color: var(--ll-navy) !important;
-  border-color: var(--ll-border) !important;
-  font-weight: 800;
+body:not(.committee-light-mode) table tbody tr:hover {
+  background: #ffffff09;
 }
 
-table td {
-  background: #ffffff !important;
-  color: #30465e !important;
-  border-color: var(--ll-border) !important;
+body:not(.committee-light-mode) .host-table-wrap {
+  border-color: #344656;
 }
 
-table tbody tr:hover td {
-  background: #f7f9fc !important;
+/* Status messages and footer */
+body:not(.committee-light-mode) .footer {
+  color: #aebdca;
 }
 
-/* ACTIVITY AND EMPTY STATES */
-.activity {
-  color: var(--ll-text) !important;
-  border-color: var(--ll-border) !important;
+body:not(.committee-light-mode) .eyebrow {
+  color: #f1c66e;
 }
 
-.activity small {
-  color: var(--ll-muted) !important;
+/* Chart labels and empty states */
+body:not(.committee-light-mode) .v2-empty,
+body:not(.committee-light-mode) .v2-chart-note {
+  color: #bdc9d5;
 }
 
-.placeholder,
-.v2-empty,
-.executive-note {
-  background: #f5f8fc !important;
-  color: var(--ll-muted) !important;
-  border: 1px solid var(--ll-border) !important;
-  border-radius: 10px;
+body:not(.committee-light-mode) .exec-chart-caption,
+body:not(.committee-light-mode) .exec-chart-label {
+  color: #bdc9d5;
+  fill: #bdc9d5;
 }
 
-/* ACCOUNT DROPDOWN */
-.account-dropdown {
-  background: #ffffff !important;
-  color: var(--ll-navy) !important;
-  border: 1px solid var(--ll-border) !important;
-  box-shadow: 0 12px 35px #082b5020 !important;
+/* LIGHT MODE */
+body.committee-light-mode {
+  --bg: #f2f6fc;
+  --white: #ffffff;
+  --text: #142c4c;
+  --muted: #65768b;
+  --border: #dce5ef;
+  --navy: #06284b;
+  --navy2: #0b3965;
+
+  background: #f2f6fc !important;
+  color: #142c4c !important;
 }
 
-.account-greeting {
-  color: var(--ll-navy) !important;
-  border-color: var(--ll-border) !important;
+body.committee-light-mode .sidebar {
+  background: linear-gradient(180deg, #062b50, #031c38);
 }
 
-.account-menu-row {
-  color: var(--ll-navy) !important;
+body.committee-light-mode .topbar {
+  background: #ffffff;
+  border-color: #e1e8f0;
 }
 
-.account-menu-row:hover {
-  background: #edf2f8 !important;
+body.committee-light-mode .metric,
+body.committee-light-mode .panel,
+body.committee-light-mode .module-card,
+body.committee-light-mode .executive-kpi,
+body.committee-light-mode .host-stat-card {
+  background: #ffffff;
+  color: #142c4c;
+  border-color: #e1e8f0;
 }
 
-.account-avatar {
-  background: var(--ll-gold) !important;
-  color: var(--ll-navy-dark) !important;
+body.committee-light-mode .heading h1,
+body.committee-light-mode .panel h2,
+body.committee-light-mode .panel h3,
+body.committee-light-mode .metric strong {
+  color: #06284b;
 }
 
-/* PROFILE WINDOW */
-.account-profile-dialog {
-  background: #ffffff !important;
-  color: var(--ll-navy) !important;
-  border: 1px solid var(--ll-border) !important;
+body.committee-light-mode .heading p,
+body.committee-light-mode .muted,
+body.committee-light-mode .module-card p {
+  color: #65768b;
 }
 
-.profile-window-header h2,
-.profile-identity h3,
-.profile-info-card h3 {
-  color: var(--ll-navy) !important;
+body.committee-light-mode input,
+body.committee-light-mode select,
+body.committee-light-mode textarea {
+  background: #ffffff;
+  color: #142c4c;
+  border-color: #dce5ef;
 }
 
-.profile-info-card {
-  background: #f7f9fc !important;
-  border: 1px solid var(--ll-border) !important;
+body.committee-light-mode table th {
+  background: #edf3fa;
+  color: #06284b;
 }
 
-.profile-field strong {
-  color: var(--ll-navy) !important;
+body.committee-light-mode table td {
+  color: #243c56;
 }
 
-.profile-field span {
-  color: var(--ll-muted) !important;
+/* Keep account menu readable in either mode */
+body.committee-light-mode .account-dropdown {
+  background: #ffffff;
+  color: #142c4c;
+  border-color: #dce5ef;
 }
 
-.profile-large-avatar {
-  background: var(--ll-gold) !important;
-  color: var(--ll-navy-dark) !important;
+body.committee-light-mode .account-menu-row {
+  color: #142c4c;
 }
 
-/* RESPONSIVE */
+body.committee-light-mode .account-menu-row:hover {
+  background: #edf3fa;
+}
+
+body.committee-light-mode .account-greeting {
+  border-color: #dce5ef;
+}
+
+body.committee-light-mode .account-trigger {
+  color: #142c4c;
+}
+
 @media(max-width:760px) {
-  .sidebar {
-    box-shadow: 10px 0 30px #0002;
-  }
-
-  .panel,
-  .metric,
-  .module-card {
-    border-radius: 10px !important;
+  body:not(.committee-light-mode) .sidebar {
+    box-shadow: 12px 0 35px #0007;
   }
 }
 
