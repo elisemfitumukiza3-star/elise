@@ -3265,9 +3265,120 @@ installUnifiedRecruitmentRegister();
   loadRecruitmentWorkspace();
 }
 
+function installCommitteeAccountMenu() {
+  const trigger = $("committeeAccountTrigger");
+  const dropdown = $("committeeAccountDropdown");
+  const menu = $("committeeAccountMenu");
+  const darkButton = $("committeeDarkModeButton");
+  const profileDialog = $("committeeProfileDialog");
+
+  if (!trigger || !dropdown || !menu) return;
+
+  const applyTheme = dark => {
+    document.body.classList.toggle("committee-light-mode", !dark);
+    darkButton?.setAttribute("aria-pressed", String(dark));
+    localStorage.setItem("committee-dark-mode", dark ? "on" : "off");
+  };
+
+  applyTheme(localStorage.getItem("committee-dark-mode") !== "off");
+
+  trigger.addEventListener("click", () => {
+    const opening = dropdown.hidden;
+    dropdown.hidden = !opening;
+    trigger.setAttribute("aria-expanded", String(opening));
+  });
+
+  document.addEventListener("click", event => {
+    if (!menu.contains(event.target)) {
+      dropdown.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  darkButton?.addEventListener("click", () => {
+    applyTheme(document.body.classList.contains("committee-light-mode"));
+  });
+
+  $("committeeProfileButton")?.addEventListener("click", () => {
+    dropdown.hidden = true;
+
+    if (profileDialog?.showModal) {
+      profileDialog.showModal();
+    }
+  });
+
+  $("committeeProfileClose")?.addEventListener("click", () => {
+    profileDialog?.close();
+  });
+
+  profileDialog?.addEventListener("click", event => {
+    if (event.target === profileDialog) profileDialog.close();
+  });
+
+  $("committeeLogoutButton")?.addEventListener("click", async () => {
+    const button = $("committeeLogoutButton");
+    button.disabled = true;
+    button.querySelector("span:last-child").textContent = "Signing out...";
+
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+
+      window.location.replace("./index.html");
+    } catch (error) {
+      console.error("Committee logout failed:", error);
+      button.disabled = false;
+      button.querySelector("span:last-child").textContent = "Logout";
+      showStatus("Logout failed: " + error.message, "error");
+    }
+  });
+
+  async function loadAccountDetails() {
+    try {
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      if (!user) return;
+
+      const { data: access } = await supabase
+        .from("committee_v2_access")
+        .select("display_name,email")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      const name =
+        access?.display_name ||
+        user.user_metadata?.full_name ||
+        user.user_metadata?.name ||
+        user.email?.split("@")[0] ||
+        "LearnLoop Member";
+
+      const email = access?.email || user.email || "";
+
+      $("committeeAccountName").textContent = name;
+      $("committeeAccountEmail").textContent = email;
+      $("committeeAccountGreeting").textContent = "Hi, " + name;
+
+      const initials = name.split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0].toUpperCase())
+        .join("");
+
+      $("committeeAccountAvatar").textContent = initials || "LL";
+      $("committeeProfileName").textContent = "Name: " + name;
+      $("committeeProfileEmail").textContent = "Email: " + email;
+    } catch (error) {
+      console.error("Account details could not load:", error);
+    }
+  }
+
+  loadAccountDetails();
+}
+
 async function startCommitteeV2() {
   installChartStyles();
   await loadCommitteeAnalytics();
+  installCommitteeAccountMenu();
   installHostCommandCentre();
     installGovernanceWorkspace();
   installCommitteeMembersWorkspace();
