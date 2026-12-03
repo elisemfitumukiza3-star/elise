@@ -3428,7 +3428,8 @@ async function loadAccountDetails() {
     console.error("Account details could not load:", error);
   }
 }
-
+  loadAccountDetails();
+}
 async function startCommitteeV2() {
   installChartStyles();
   await loadCommitteeAnalytics();
