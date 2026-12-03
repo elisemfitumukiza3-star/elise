@@ -1184,7 +1184,7 @@ async function handleHostAccessAction(event) {
 
 function installHostCommandCentre() {
   installHostStyles();
-
+installLearnLoopFormWizard($("hostGrantAccessForm"));
   $("hostGrantAccessForm")?.addEventListener("submit", handleHostGrantAccess);
   $("hostAccessTableBody")?.addEventListener("click", handleHostAccessAction);
   $("hostAccessSearch")?.addEventListener("input", renderHostAccessDirectory);
