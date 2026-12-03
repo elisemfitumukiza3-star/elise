@@ -10,7 +10,6 @@
 :root {
   --bg:#0e192b;
   --panel:#172740;
-  --panel2:#1c304b;
   --line:#30435e;
   --blue:#35b8e8;
   --gold:#f2bd48;
@@ -24,137 +23,105 @@ body{
 button,input,textarea{font:inherit}
 header{
   padding:20px 6%;border-bottom:1px solid #ffffff16;
-  display:flex;justify-content:space-between;align-items:center;
-  gap:15px
+  display:flex;justify-content:space-between;align-items:center
 }
 .brand{font-size:25px;font-weight:900}
 .brand span{color:var(--blue)}
-header a{color:#d9e6f5;text-decoration:none;font-size:13px}
+header a{color:#d9e6f5;text-decoration:none}
 .hero{
   padding:60px 7%;text-align:center;
   background:linear-gradient(110deg,#132b49,#1c4668)
 }
 .hero small{color:var(--gold);letter-spacing:3px;font-weight:800}
 .hero h1{font-size:clamp(30px,5vw,49px);margin:17px 0}
-.hero p{max-width:680px;margin:auto;color:#d0deed;line-height:1.8}
+.hero p{max-width:650px;margin:auto;color:#d0deed;line-height:1.8}
 main{max-width:1450px;margin:35px auto;padding:0 22px}
 .toolbar{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:15px;flex-wrap:wrap;margin-bottom:20px
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px
 }
 .toolbar h2{margin:0;font-size:22px}
 .toolbar input{
   padding:12px 15px;border:1px solid var(--line);
-  border-radius:9px;background:#14243b;color:white;
-  min-width:min(300px,100%)
+  border-radius:9px;background:#14243b;color:white;min-width:250px
 }
 .job-grid{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:13px
+  gap:15px
 }
 .job-card{
-  min-width:0;padding:17px;background:var(--panel);
-  border:1px solid var(--line);border-radius:12px;
-  display:flex;flex-direction:column;gap:9px
+  padding:19px;background:var(--panel);
+  border:1px solid var(--line);border-radius:13px;
+  display:flex;flex-direction:column;min-width:0
 }
-.job-card h3{margin:0;font-size:16px;line-height:1.4}
-.job-card p{
-  color:#b7c7db;line-height:1.6;font-size:12px;
-  margin:2px 0;overflow-wrap:anywhere
-}
-.job-meta{display:flex;flex-wrap:wrap;gap:6px}
+.job-card h3{margin:0 0 9px;font-size:17px}
+.job-card p{color:#b7c7db;line-height:1.6;font-size:13px}
+.job-meta{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
 .job-meta span{
-  padding:5px 8px;border-radius:6px;
+  padding:6px 8px;border-radius:6px;
   background:#223b59;color:#c9d9ec;font-size:10px
 }
-.job-card button,.submit-btn{
-  padding:10px 14px;border:0;border-radius:8px;
-  background:var(--gold);color:#17263c;
-  font-weight:800;cursor:pointer
+.job-card button,.action{
+  padding:11px 15px;border:0;border-radius:8px;
+  background:var(--gold);color:#17263c;font-weight:800;
+  cursor:pointer
 }
 .job-card button{margin-top:auto}
-.job-card button:hover,.submit-btn:hover{filter:brightness(1.08)}
-.job-card button:disabled,.submit-btn:disabled{opacity:.55;cursor:not-allowed}
+.job-card button:hover,.action:hover{filter:brightness(1.08)}
 .empty{
-  padding:30px;text-align:center;background:var(--panel);
+  padding:35px;text-align:center;background:var(--panel);
   border:1px solid var(--line);border-radius:12px;
   color:var(--muted);grid-column:1/-1
 }
 #applicationPanel{
-  display:none;margin:30px 0;padding:24px;
+  display:none;margin:35px 0;padding:25px;
   background:var(--panel);border:1px solid var(--line);
   border-radius:14px
 }
 #applicationPanel h2{margin-top:0}
-.application-subtitle{color:var(--muted);font-size:13px;line-height:1.7}
-.form-progress{
-  height:6px;background:#293c56;border-radius:20px;
-  overflow:hidden;margin:20px 0 8px
+#applicationPanel label{
+  display:block;color:#dce7f5;font-size:13px;font-weight:700
 }
-.form-progress span{
-  display:block;height:100%;width:0;
-  background:var(--blue);transition:width .2s
-}
-.step-counter{color:var(--muted);font-size:12px;margin-bottom:18px}
-.form-step{
-  display:none;max-width:720px;
-  padding:22px;background:#101e32;
-  border:1px solid var(--line);border-radius:12px
-}
-.form-step.active{display:block}
-.form-step h3{margin:0 0 8px;font-size:19px}
-.form-step .hint{font-size:12px;color:var(--muted);line-height:1.6}
-.form-step label{
-  display:block;color:#dce7f5;font-size:13px;
-  font-weight:700;margin-top:18px
-}
-.form-step input,.form-step textarea{
+#applicationPanel input,
+#applicationPanel textarea{
   display:block;width:100%;margin-top:8px;
-  padding:13px;border:1px solid var(--line);
-  border-radius:8px;background:#172740;color:white
+  padding:12px;border:1px solid var(--line);
+  border-radius:8px;background:#101e32;color:white
 }
-.form-step input[type=file]{padding:12px}
-.form-step textarea{min-height:120px;resize:vertical}
-.form-step input:focus,.form-step textarea:focus{
-  outline:2px solid var(--blue);border-color:var(--blue)
+#applicationPanel textarea{min-height:110px;resize:vertical}
+#applicationPanel input[type=file]{padding:10px}
+.wizard-progress{
+  height:6px;background:#263a55;border-radius:20px;
+  overflow:hidden;margin:18px 0 25px
 }
-.file-note{font-size:11px;color:var(--muted);line-height:1.6}
-.wizard-controls{
+.wizard-progress div{
+  height:100%;width:0;background:var(--blue);transition:width .2s
+}
+.wizard-step{display:none;min-height:170px}
+.wizard-step.active{display:block}
+.wizard-step h3{margin:0 0 18px;color:var(--blue)}
+.wizard-actions{
   display:flex;justify-content:space-between;
-  gap:12px;margin-top:18px;max-width:720px
+  gap:12px;margin-top:25px;flex-wrap:wrap
 }
-.back-btn{
-  padding:10px 16px;border:1px solid var(--line);
-  border-radius:8px;background:#223b59;color:white;
-  cursor:pointer
+.secondary{
+  padding:11px 17px;border:1px solid var(--line);
+  background:#223b59;color:white;border-radius:8px;cursor:pointer
 }
-#applicationMessage,#committeeApplicationMessage{
-  color:#c4d5e9;font-size:13px;line-height:1.7
-}
-.privacy-note{
-  color:var(--muted);font-size:11px;line-height:1.7;
-  max-width:720px;margin-top:17px
-}
+#applicationMessage{color:#c4d5e9;line-height:1.7}
+.hint{color:var(--muted);font-size:12px;line-height:1.6}
 footer{text-align:center;padding:35px 15px;color:#879bb6;font-size:12px}
 
-@media(max-width:1050px){
+@media(max-width:1100px){
   .job-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:560px){
-  main{padding:0 13px}
-  .job-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .job-card{padding:12px}
-  .job-card h3{font-size:14px}
-  .job-card p{font-size:11px}
-  .job-card button{font-size:11px;padding:9px 7px}
-  .job-meta span{font-size:9px;padding:4px 6px}
-  .hero{padding:42px 18px}
-  #applicationPanel{padding:14px}
-  .form-step{padding:16px}
-}
-@media(max-width:360px){
+@media(max-width:600px){
+  main{padding:0 14px}
   .job-grid{grid-template-columns:1fr}
+  .hero{padding:45px 20px}
+  .toolbar input{width:100%;min-width:0}
+  #applicationPanel{padding:18px}
 }
 </style>
 </head>
@@ -170,8 +137,8 @@ footer{text-align:center;padding:35px 15px;color:#879bb6;font-size:12px}
   <h1>Find your next opportunity.</h1>
   <p>
     Discover teaching, administration, leadership and support
-    opportunities published by schools and LearnLoop Committee.
-    Find your opportunity and apply directly.
+    opportunities across the LearnLoop community.
+    Apply directly through our recruitment platform.
   </p>
 </section>
 
@@ -182,218 +149,140 @@ footer{text-align:center;padding:35px 15px;color:#879bb6;font-size:12px}
       placeholder="Search positions, departments or locations...">
   </div>
 
-  <p id="jobsMessage">Loading opportunities...</p>
+  <p id="jobsMessage" class="hint">Loading available opportunities...</p>
   <div class="job-grid" id="jobList"></div>
 
   <div style="text-align:center;margin:25px 0">
-    <button id="loadMoreJobs" class="submit-btn"
-      type="button" hidden>
-      Load more opportunities
+    <button id="loadMoreJobs" class="action" type="button" hidden>
+      Load more school opportunities
     </button>
   </div>
 
-  <!-- SCHOOL APPLICATION -->
   <section id="applicationPanel">
-    <h2>Apply for <span id="selectedJobTitle"></span></h2>
-    <p class="application-subtitle">
-      Complete your application one question at a time.
-      Your application will be sent to the school advertising this position.
+    <h2>Application: <span id="selectedJobTitle"></span></h2>
+    <p class="hint">
+      Complete the application one question at a time.
+      You do not need a LearnLoop account for ordinary vacancies.
     </p>
 
-    <form id="applicationForm">
-      <input type="hidden" id="applicationPostingId">
+    <div class="wizard-progress"><div id="progressBar"></div></div>
+    <p id="stepCounter" class="hint"></p>
 
-      <div class="form-progress"><span id="schoolProgress"></span></div>
-      <div class="step-counter" id="schoolStepCounter"></div>
+    <form id="careerForm" enctype="multipart/form-data">
+      <input type="hidden" name="kind" id="applicationKind">
+      <input type="hidden" name="vacancyId" id="applicationVacancyId">
 
-      <div class="form-step active">
-        <h3>Personal information</h3>
-        <p class="hint">Let the recruiting school know who you are.</p>
+      <div style="position:absolute;left:-9999px" aria-hidden="true">
+        <label>Website
+          <input name="website" tabindex="-1" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="wizard-step active">
+        <h3>01 · Personal information</h3>
         <label>What is your full name?
-          <input id="applicantName" required maxlength="150"
+          <input name="name" required maxlength="150"
             autocomplete="name" placeholder="Enter your full name">
         </label>
       </div>
 
-      <div class="form-step">
-        <h3>Contact information</h3>
-        <p class="hint">Provide contact details for communication.</p>
-        <label>What is your email address?
-          <input id="applicantEmail" type="email" required
-            maxlength="254" autocomplete="email"
-            placeholder="name@example.com">
+      <div class="wizard-step">
+        <h3>02 · Contact information</h3>
+        <label>Email address
+          <input name="email" type="email" required maxlength="254"
+            autocomplete="email" placeholder="you@example.com">
         </label>
-        <label>What is your phone number?
-          <input id="applicantPhone" type="tel" maxlength="40"
-            autocomplete="tel" placeholder="Phone number">
-        </label>
-      </div>
-
-      <div class="form-step">
-        <h3>Education and qualifications</h3>
-        <p class="hint">Tell the school about your education and qualifications.</p>
-        <label>What qualifications do you hold?
-          <textarea id="applicantQualifications" maxlength="500"
-            placeholder="Describe your education and qualifications..."></textarea>
+        <br>
+        <label>Phone number
+          <input name="phone" type="tel" maxlength="40"
+            autocomplete="tel" placeholder="Your phone number">
         </label>
       </div>
 
-      <div class="form-step">
-        <h3>Professional experience</h3>
-        <p class="hint">Describe experience relevant to this opportunity.</p>
-        <label>What relevant experience do you have?
-          <textarea id="applicantExperience" maxlength="3000"
+      <div class="wizard-step">
+        <h3>03 · Qualifications</h3>
+        <label>Describe your education and qualifications
+          <textarea name="qualifications" maxlength="1000"
+            placeholder="Describe your qualifications..."></textarea>
+        </label>
+      </div>
+
+      <div class="wizard-step">
+        <h3>04 · Experience</h3>
+        <label>Describe your relevant experience
+          <textarea name="experience" maxlength="3000"
             placeholder="Describe your relevant experience..."></textarea>
         </label>
       </div>
 
-      <div class="form-step">
-        <h3>Upload your CV</h3>
-        <p class="hint">Upload your current CV or résumé. PDF or DOCX, maximum 10 MB.</p>
-        <label>Choose your CV
-          <input id="applicantCV" type="file"
-            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            required>
-        </label>
-        <p class="file-note">Your CV is stored privately and linked to your application.</p>
-      </div>
-
-      <div class="form-step">
-        <h3>Upload your qualifications</h3>
-        <p class="hint">You may select several qualification certificates or supporting documents.</p>
-        <label>Qualification documents
-          <input id="applicantQualificationFiles" type="file"
-            accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-            multiple>
-        </label>
-        <p class="file-note">PDF, JPG or PNG. Maximum 10 MB per file. Do not upload documents that do not belong to you.</p>
-      </div>
-
-      <div class="form-step">
-        <h3>Cover letter</h3>
-        <p class="hint">Explain why you are interested in this opportunity.</p>
-        <label>Why should the school consider your application?
-          <textarea id="applicantCoverLetter" maxlength="5000"
-            placeholder="Write your application statement..."></textarea>
+      <div class="wizard-step" id="motivationStep">
+        <h3>05 · Application statement</h3>
+        <label>Why are you interested in this Committee position?
+          <textarea name="motivation" maxlength="5000"
+            placeholder="Explain your interest and suitability..."></textarea>
         </label>
       </div>
 
-      <div class="form-step">
-        <h3>Review and submit</h3>
+      <div class="wizard-step" id="coverLetterStep">
+        <h3>06 · Cover letter</h3>
+        <label>Write your cover letter
+          <textarea name="coverLetter" maxlength="5000"
+            placeholder="Explain why you are suitable for this position..."></textarea>
+        </label>
+      </div>
+
+      <div class="wizard-step">
+        <h3>07 · Curriculum Vitae</h3>
+        <label>Upload your CV (required)
+          <input type="file" name="cv" required
+            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        </label>
+        <p class="hint">PDF or DOCX. Maximum file size: 10 MB.</p>
+      </div>
+
+      <div class="wizard-step">
+        <h3>08 · Supporting documents</h3>
+        <label>Upload certificates and qualification documents
+          <input type="file" name="qualificationFiles" multiple
+            accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+        </label>
         <p class="hint">
-          Please review your information before submitting.
-          By submitting, you agree that the recruiting school may use
-          these details to assess your application.
-        </p>
-        <p class="file-note">
-          Your CV and qualification documents will be stored privately.
-          You must be signed in to LearnLoop to upload them.
+          Optional. Up to 8 files, maximum 10 MB each.
+          Accepted formats: PDF, JPG and PNG.
         </p>
       </div>
 
-      <div class="wizard-controls">
-        <button class="back-btn" type="button" id="schoolBack" hidden>
+      <div class="wizard-step">
+        <h3>09 · Review and submit</h3>
+        <p>
+          Please confirm that your information is accurate and that
+          the documents you provided belong to you.
+        </p>
+        <p class="hint">
+          Your application documents will be stored privately and
+          accessed by authorised recruitment reviewers.
+        </p>
+        <label style="display:flex;gap:10px;align-items:flex-start">
+          <input type="checkbox" name="consent" required
+            style="width:auto;margin:2px 0">
+          <span>I confirm that the information I provided is accurate
+          and agree to its use for recruitment assessment.</span>
+        </label>
+      </div>
+
+      <div class="wizard-actions">
+        <button type="button" class="secondary" id="previousStep">
           ← Back
         </button>
-        <button class="submit-btn" type="button" id="schoolNext">
-          Continue →
+        <button type="button" class="action" id="nextStep">
+          Next →
         </button>
-        <button class="submit-btn" type="submit"
-          id="submitApplication" hidden>
-          Submit Application
-        </button>
-      </div>
-      <p id="applicationMessage" role="status"></p>
-    </form>
-  </section>
-
-  <!-- COMMITTEE APPLICATION -->
-  <section id="committeeApplicationPanel"
-    style="display:none;margin:30px 0;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:14px">
-
-    <h2>Apply for <span id="committeeSelectedTitle"></span></h2>
-    <p class="application-subtitle">
-      Complete your Committee application one question at a time.
-      You must be signed in to your LearnLoop account.
-    </p>
-
-    <form id="committeeApplicationForm">
-      <input type="hidden" id="committeeApplicationPosition">
-
-      <div class="form-progress"><span id="committeeProgress"></span></div>
-      <div class="step-counter" id="committeeStepCounter"></div>
-
-      <div class="form-step active">
-        <h3>Applicant information</h3>
-        <p class="hint">Enter your full name as it appears on your account.</p>
-        <label>What is your full name?
-          <input id="committeeApplicantName" required maxlength="150"
-            placeholder="Enter your full name">
-        </label>
-      </div>
-
-      <div class="form-step">
-        <h3>Qualifications and experience</h3>
-        <p class="hint">Describe your education, skills and relevant experience.</p>
-        <label>What qualifications and experience do you have?
-          <textarea id="committeeApplicantQualifications"
-            maxlength="3000" placeholder="Describe your qualifications..."></textarea>
-        </label>
-      </div>
-
-      <div class="form-step">
-        <h3>Upload your CV</h3>
-        <p class="hint">Upload your CV or résumé in PDF or DOCX format.</p>
-        <label>Choose your CV
-          <input id="committeeApplicantCV" type="file"
-            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            required>
-        </label>
-        <p class="file-note">Maximum 10 MB.</p>
-      </div>
-
-      <div class="form-step">
-        <h3>Qualification documents</h3>
-        <p class="hint">Attach certificates or other relevant qualification documents.</p>
-        <label>Choose qualification documents
-          <input id="committeeQualificationFiles" type="file"
-            accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-            multiple>
-        </label>
-        <p class="file-note">PDF, JPG or PNG. Maximum 10 MB per file.</p>
-      </div>
-
-      <div class="form-step">
-        <h3>Application statement</h3>
-        <p class="hint">Explain why you want to serve in this Committee position.</p>
-        <label>Why are you interested in this position?
-          <textarea id="committeeApplicantMotivation" rows="5"
-            required maxlength="5000"
-            placeholder="Explain your motivation and what you hope to contribute..."></textarea>
-        </label>
-      </div>
-
-      <div class="form-step">
-        <h3>Review and submit</h3>
-        <p class="hint">
-          Review your responses and submit your application.
-          Your documents will be stored privately.
-        </p>
-      </div>
-
-      <div class="wizard-controls">
-        <button class="back-btn" type="button" id="committeeBack" hidden>
-          ← Back
-        </button>
-        <button class="submit-btn" type="button" id="committeeNext">
-          Continue →
-        </button>
-        <button class="submit-btn" id="committeeSubmitApplication"
-          type="submit" hidden>
-          Submit Committee Application
+        <button type="submit" class="action" id="submitApplication" hidden>
+          Submit application
         </button>
       </div>
-      <p id="committeeApplicationMessage" role="status"></p>
+
+      <p id="applicationMessage" role="status" aria-live="polite"></p>
     </form>
   </section>
 </main>
@@ -405,213 +294,96 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./src/config.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const STORAGE_BUCKET = "career-applications";
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const MAX_QUALIFICATION_FILES = 8;
 
 const jobList = document.getElementById("jobList");
 const jobsMessage = document.getElementById("jobsMessage");
 const applicationPanel = document.getElementById("applicationPanel");
-const committeePanel = document.getElementById("committeeApplicationPanel");
+const form = document.getElementById("careerForm");
 
-let availableJobs = [];
-let committeeVacancies = [];
-let allOpportunities = [];
+let allJobs = [];
+let schoolJobs = [];
+let committeeJobs = [];
+let schoolOffset = 0;
+let schoolHasMore = true;
+let loading = false;
+let currentStep = 0;
 
-const JOBS_PAGE_SIZE = 100;
-let jobsOffset = 0;
-let jobsHasMore = true;
-let jobsLoading = false;
+const pageSize = 100;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#39;"
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
   })[char]);
 }
 
-function validateFile(file, allowedTypes) {
-  if (!file) return;
-  if (file.size > MAX_FILE_SIZE) {
-    throw new Error(`${file.name} exceeds the 10 MB file limit.`);
-  }
-  if (!allowedTypes.includes(file.type)) {
-    throw new Error(`${file.name} has an unsupported file format.`);
-  }
+function getSteps() {
+  const committee = document.getElementById("applicationKind").value === "committee";
+
+  document.getElementById("motivationStep").style.display =
+    committee ? "" : "none";
+
+  document.getElementById("coverLetterStep").style.display =
+    committee ? "none" : "";
+
+  document.querySelector('[name="motivation"]').required = committee;
+  document.querySelector('[name="coverLetter"]').required = false;
+
+  return [...form.querySelectorAll(".wizard-step")]
+    .filter(step => step.style.display !== "none");
 }
 
-const CV_TYPES = [
-  "application/pdf",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-];
-const QUALIFICATION_TYPES = [
-  "application/pdf", "image/jpeg", "image/png"
-];
+function showStep(index) {
+  const steps = getSteps();
+  currentStep = Math.max(0, Math.min(index, steps.length - 1));
 
-async function uploadApplicantFiles(cvInput, qualificationsInput) {
-  const { data: { user }, error: authError } =
-    await supabase.auth.getUser();
+  steps.forEach((step, i) => {
+    step.classList.toggle("active", i === currentStep);
+  });
 
-  if (authError) throw authError;
-  if (!user) {
-    throw new Error(
-      "Please sign in to LearnLoop before uploading your CV and qualifications."
-    );
-  }
+  document.getElementById("stepCounter").textContent =
+    `Question ${currentStep + 1} of ${steps.length}`;
 
-  const cv = cvInput.files[0];
-  const qualificationFiles = Array.from(qualificationsInput.files || []);
+  document.getElementById("progressBar").style.width =
+    `${((currentStep + 1) / steps.length) * 100}%`;
 
-  if (!cv) throw new Error("Please select your CV.");
-  validateFile(cv, CV_TYPES);
+  document.getElementById("previousStep").hidden = currentStep === 0;
+  document.getElementById("nextStep").hidden =
+    currentStep === steps.length - 1;
 
-  if (qualificationFiles.length > MAX_QUALIFICATION_FILES) {
-    throw new Error(`You can upload up to ${MAX_QUALIFICATION_FILES} qualification documents.`);
-  }
-
-  qualificationFiles.forEach(file =>
-    validateFile(file, QUALIFICATION_TYPES)
-  );
-
-  const applicationFolder = crypto.randomUUID();
-
-  async function uploadOne(file, category) {
-    const extension = file.name.split(".").pop().toLowerCase();
-    const path = `${user.id}/${applicationFolder}/${category}-${crypto.randomUUID()}.${extension}`;
-
-    const { error } = await supabase.storage
-      .from(STORAGE_BUCKET)
-      .upload(path, file, {
-        upsert: false,
-        contentType: file.type
-      });
-
-    if (error) throw error;
-    return path;
-  }
-
-  const cvPath = await uploadOne(cv, "cv");
-  const qualificationPaths = [];
-
-  for (const file of qualificationFiles) {
-    qualificationPaths.push(
-      await uploadOne(file, "qualification")
-    );
-  }
-
-  return {
-    cvPath,
-    qualificationPaths
-  };
+  document.getElementById("submitApplication").hidden =
+    currentStep !== steps.length - 1;
 }
 
-// One-question-at-a-time form controller
-function installWizard(formId, options) {
-  const form = document.getElementById(formId);
-  const steps = Array.from(form.querySelectorAll(".form-step"));
-  const back = document.getElementById(options.back);
-  const next = document.getElementById(options.next);
-  const submit = document.getElementById(options.submit);
-  const progress = document.getElementById(options.progress);
-  const counter = document.getElementById(options.counter);
+function openApplication(job) {
+  form.reset();
 
-  let current = 0;
+  document.getElementById("applicationKind").value = job.kind;
+  document.getElementById("applicationVacancyId").value = job.id;
+  document.getElementById("selectedJobTitle").textContent = job.title;
 
-  function showStep(index) {
-    current = Math.max(0, Math.min(index, steps.length - 1));
+  document.getElementById("applicationMessage").textContent = "";
 
-    steps.forEach((step, i) => {
-      step.classList.toggle("active", i === current);
-    });
-
-    back.hidden = current === 0;
-    next.hidden = current === steps.length - 1;
-    submit.hidden = current !== steps.length - 1;
-
-    progress.style.width =
-      `${((current + 1) / steps.length) * 100}%`;
-
-    counter.textContent =
-      `Question ${current + 1} of ${steps.length}`;
-
-    const firstInput = steps[current].querySelector(
-      "input:not([type=hidden]), textarea, select"
-    );
-    if (firstInput) firstInput.focus({ preventScroll: true });
-  }
-
-  function validateCurrent() {
-    const controls = Array.from(
-      steps[current].querySelectorAll("input,textarea,select")
-    );
-
-    for (const control of controls) {
-      if (!control.checkValidity()) {
-        control.reportValidity();
-        return false;
-      }
-    }
-    return true;
-  }
-
-  next.addEventListener("click", () => {
-    if (!validateCurrent()) return;
-    showStep(current + 1);
-  });
-
-  back.addEventListener("click", () => {
-    showStep(current - 1);
-  });
-
+  applicationPanel.style.display = "block";
   showStep(0);
 
-  return {
-    showFirst() { showStep(0); },
-    validateAll() {
-      for (let i = 0; i < steps.length; i++) {
-        const controls = Array.from(
-          steps[i].querySelectorAll("input,textarea,select")
-        );
-        for (const control of controls) {
-          if (!control.checkValidity()) {
-            showStep(i);
-            control.reportValidity();
-            return false;
-          }
-        }
-      }
-      return true;
-    }
-  };
+  applicationPanel.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
 }
 
-const schoolWizard = installWizard("applicationForm", {
-  back:"schoolBack",
-  next:"schoolNext",
-  submit:"submitApplication",
-  progress:"schoolProgress",
-  counter:"schoolStepCounter"
-});
-
-const committeeWizard = installWizard("committeeApplicationForm", {
-  back:"committeeBack",
-  next:"committeeNext",
-  submit:"committeeSubmitApplication",
-  progress:"committeeProgress",
-  counter:"committeeStepCounter"
-});
-
-// Render both kinds of vacancy together.
 function renderJobs(search = "") {
   const term = search.trim().toLowerCase();
 
-  const filtered = allOpportunities.filter(job =>
+  const filtered = allJobs.filter(job =>
     [
-      job.title, job.department, job.location,
-      job.description, job.type
-    ].some(value =>
-      String(value || "").toLowerCase().includes(term)
-    )
+      job.title,
+      job.department,
+      job.location,
+      job.description,
+      job.kind
+    ].some(value => String(value || "").toLowerCase().includes(term))
   );
 
   if (!filtered.length) {
@@ -627,73 +399,53 @@ function renderJobs(search = "") {
     <article class="job-card">
       <h3>${escapeHTML(job.title)}</h3>
       <div class="job-meta">
-        <span>${escapeHTML(job.type)}</span>
-        <span>${escapeHTML(job.department || "General")}</span>
-        ${job.location ? `<span>${escapeHTML(job.location)}</span>` : ""}
+        <span>${job.kind === "committee" ? "LearnLoop Committee" : "School vacancy"}</span>
+        <span>${escapeHTML(job.department || job.employment_type || "General")}</span>
+        <span>${escapeHTML(job.location || "Location not specified")}</span>
       </div>
-      <p>${escapeHTML(job.description || "Opportunity details available upon application.")}</p>
-      ${job.deadline ? `
-        <p><strong>Deadline:</strong> ${escapeHTML(job.deadline)}</p>
-      ` : ""}
-      <button type="button"
-        data-opportunity-id="${escapeHTML(job.id)}"
-        data-opportunity-type="${escapeHTML(job.kind)}">
+      <p>${escapeHTML(job.description || "Further information available during application.")}</p>
+      ${job.requirements ? `<p><strong>Requirements:</strong> ${escapeHTML(job.requirements)}</p>` : ""}
+      <p><strong>Deadline:</strong> ${escapeHTML(job.deadline || "Not specified")}</p>
+      <button type="button" data-job-id="${escapeHTML(job.id)}"
+        data-job-kind="${job.kind}">
         Apply for this position →
       </button>
     </article>
   `).join("");
 }
 
-function refreshOpportunityList() {
-  allOpportunities = [
-    ...availableJobs.map(job => ({
-      id:job.id,
-      kind:"school",
-      type:"School opportunity",
-      title:job.title,
-      department:job.department,
-      location:job.location,
-      description:job.description,
-      deadline:job.application_deadline,
-      source:job
-    })),
-    ...committeeVacancies.map(job => ({
-      id:job.position_id,
-      kind:"committee",
-      type:"LearnLoop Committee",
-      title:job.position_title,
-      department:"Institutional leadership",
-      location:"LearnLoop Rwanda",
-      description:job.vacancy_description,
-      deadline:job.application_deadline,
-      source:job
-    }))
-  ];
-
-  allOpportunities.sort((a,b) =>
-    String(a.title).localeCompare(String(b.title))
+async function loadCommitteeVacancies() {
+  const { data, error } = await supabase.rpc(
+    "committee_v2_public_vacancies_v1"
   );
 
-  renderJobs(document.getElementById("jobSearch").value);
+  if (error) throw error;
+
+  committeeJobs = (data || []).map(item => ({
+    id:item.position_id,
+    title:item.position_title,
+    department:"Institutional position",
+    location:"LearnLoop Rwanda",
+    description:item.vacancy_description,
+    deadline:item.application_deadline,
+    kind:"committee"
+  }));
 }
 
-async function loadJobs(reset = false) {
-  if (jobsLoading) return;
+async function loadSchoolVacancies(reset = false) {
+  if (loading || (!schoolHasMore && !reset)) return;
 
   if (reset) {
-    jobsOffset = 0;
-    jobsHasMore = true;
-    availableJobs = [];
+    schoolOffset = 0;
+    schoolHasMore = true;
+    schoolJobs = [];
   }
 
-  if (!jobsHasMore) return;
+  loading = true;
 
-  jobsLoading = true;
-  jobsMessage.textContent = "Loading opportunities...";
-
-  const moreButton = document.getElementById("loadMoreJobs");
-  moreButton.disabled = true;
-  moreButton.textContent = "Loading...";
+  const button = document.getElementById("loadMoreJobs");
+  button.disabled = true;
+  button.textContent = "Loading...";
 
   try {
     const { data, error } = await supabase
@@ -701,272 +453,228 @@ async function loadJobs(reset = false) {
       .select("id,school_id,title,department,employment_type,location,description,requirements,application_deadline,status,created_at")
       .eq("status", "published")
       .order("created_at", { ascending:false })
-      .range(jobsOffset, jobsOffset + JOBS_PAGE_SIZE - 1);
+      .range(schoolOffset, schoolOffset + pageSize - 1);
 
     if (error) throw error;
 
     const rows = data || [];
-    jobsOffset += rows.length;
-    jobsHasMore = rows.length === JOBS_PAGE_SIZE;
+    schoolOffset += rows.length;
+    schoolHasMore = rows.length === pageSize;
 
     const today = new Date().toISOString().slice(0,10);
-    const knownIds = new Set(availableJobs.map(job => job.id));
 
     rows.forEach(job => {
-      const stillOpen =
-        !job.application_deadline ||
-        job.application_deadline >= today;
-
-      if (stillOpen && !knownIds.has(job.id)) {
-        availableJobs.push(job);
-        knownIds.add(job.id);
+      if (!job.application_deadline || job.application_deadline >= today) {
+        schoolJobs.push({
+          id:job.id,
+          school_id:job.school_id,
+          title:job.title,
+          department:job.department,
+          employment_type:job.employment_type,
+          location:job.location,
+          description:job.description,
+          requirements:job.requirements,
+          deadline:job.application_deadline,
+          kind:"school"
+        });
       }
     });
 
-    jobsMessage.textContent =
-      `${availableJobs.length} school opportunities loaded`;
-
-    moreButton.hidden = !jobsHasMore;
-    refreshOpportunityList();
-
-  } catch (error) {
-    console.error("Careers loading error:", error);
-    jobsMessage.textContent =
-      "Unable to load school vacancies: " + error.message;
   } finally {
-    jobsLoading = false;
-    moreButton.disabled = false;
-    moreButton.textContent = "Load more opportunities";
+    loading = false;
+    button.disabled = false;
+    button.textContent = "Load more school opportunities";
   }
 }
 
-async function loadCommitteeVacancies() {
-  try {
-    const { data, error } = await supabase.rpc(
-      "committee_v2_public_vacancies_v1"
-    );
+function refreshList() {
+  allJobs = [...committeeJobs, ...schoolJobs];
 
-    if (error) throw error;
+  allJobs.sort((a,b) =>
+    String(a.deadline || "9999").localeCompare(String(b.deadline || "9999"))
+  );
 
-    committeeVacancies = data || [];
-    refreshOpportunityList();
+  jobsMessage.textContent =
+    `${allJobs.length} opportunities currently available.`;
 
-  } catch (error) {
-    console.error("Committee vacancies:", error);
-    jobsMessage.textContent =
-      "Committee vacancies could not be loaded: " + error.message;
-  }
+  renderJobs(document.getElementById("jobSearch").value);
+
+  document.getElementById("loadMoreJobs").hidden = !schoolHasMore;
 }
 
-// Open the selected application form.
 jobList.addEventListener("click", event => {
-  const button = event.target.closest("[data-opportunity-id]");
+  const button = event.target.closest("[data-job-id]");
   if (!button) return;
 
-  const id = button.dataset.opportunityId;
-  const kind = button.dataset.opportunityType;
+  const job = allJobs.find(item =>
+    item.id === button.dataset.jobId &&
+    item.kind === button.dataset.jobKind
+  );
 
-  if (kind === "committee") {
-    const vacancy = committeeVacancies.find(
-      item => item.position_id === id
-    );
-    if (!vacancy) return;
-
-    applicationPanel.style.display = "none";
-    committeePanel.style.display = "block";
-
-    document.getElementById("committeeApplicationPosition").value =
-      vacancy.position_id;
-    document.getElementById("committeeSelectedTitle").textContent =
-      vacancy.position_title;
-
-    document.getElementById("committeeApplicationMessage").textContent = "";
-    document.getElementById("committeeApplicationForm").reset();
-    committeeWizard.showFirst();
-
-    committeePanel.scrollIntoView({
-      behavior:"smooth", block:"start"
-    });
-  } else {
-    const job = availableJobs.find(item => item.id === id);
-    if (!job) return;
-
-    committeePanel.style.display = "none";
-    applicationPanel.style.display = "block";
-
-    document.getElementById("applicationPostingId").value = job.id;
-    document.getElementById("selectedJobTitle").textContent = job.title;
-
-    document.getElementById("applicationMessage").textContent = "";
-    document.getElementById("applicationForm").reset();
-    schoolWizard.showFirst();
-
-    applicationPanel.scrollIntoView({
-      behavior:"smooth", block:"start"
-    });
-  }
+  if (job) openApplication(job);
 });
 
-// Submit Committee application.
-document.getElementById("committeeApplicationForm")
-.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  if (!committeeWizard.validateAll()) return;
-
-  const button = document.getElementById("committeeSubmitApplication");
-  const message = document.getElementById("committeeApplicationMessage");
-
-  const positionId =
-    document.getElementById("committeeApplicationPosition").value;
-  const name =
-    document.getElementById("committeeApplicantName").value.trim();
-  const qualifications =
-    document.getElementById("committeeApplicantQualifications").value.trim();
-  const motivation =
-    document.getElementById("committeeApplicantMotivation").value.trim();
-
-  if (!positionId || !name || !motivation) {
-    message.textContent = "Please complete the required fields.";
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Uploading documents...";
-
-  try {
-    const { data: { user }, error: authError } =
-      await supabase.auth.getUser();
-
-    if (authError) throw authError;
-    if (!user) {
-      throw new Error(
-        "Please sign in to your LearnLoop account before applying."
-      );
-    }
-
-    const documents = await uploadApplicantFiles(
-      document.getElementById("committeeApplicantCV"),
-      document.getElementById("committeeQualificationFiles")
-    );
-
-    button.textContent = "Submitting application...";
-
-    const { data, error } = await supabase.rpc(
-      "committee_v2_submit_application_v1",
-      {
-        p_position_id:positionId,
-        p_applicant_name:name,
-        p_qualifications:qualifications || null,
-        p_application_data:{
-          motivation,
-          cv_storage_path:documents.cvPath,
-          qualification_storage_paths:documents.qualificationPaths
-        }
-      }
-    );
-
-    if (error) throw error;
-
-    if (!data?.application_reference) {
-      throw new Error("The application reference was not returned.");
-    }
-
-    message.textContent =
-      "Your application was submitted successfully. Reference: " +
-      data.application_reference;
-
-    event.target.reset();
-    committeeWizard.showFirst();
-
-  } catch (error) {
-    console.error("Committee application error:", error);
-    message.textContent = "Application failed: " + error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = "Submit Committee Application";
-  }
-});
-
-// Submit School application.
-document.getElementById("applicationForm")
-.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  if (!schoolWizard.validateAll()) return;
-
-  const button = document.getElementById("submitApplication");
-  const message = document.getElementById("applicationMessage");
-
-  const postingId =
-    document.getElementById("applicationPostingId").value;
-  const job = availableJobs.find(item => item.id === postingId);
-
-  if (!job) {
-    message.textContent =
-      "This vacancy is no longer available. Refresh the page.";
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Uploading documents...";
-
-  try {
-    const documents = await uploadApplicantFiles(
-      document.getElementById("applicantCV"),
-      document.getElementById("applicantQualificationFiles")
-    );
-
-    button.textContent = "Submitting application...";
-
-    const { data, error } = await supabase
-      .from("school_job_applications")
-      .insert({
-        posting_id:job.id,
-        school_id:job.school_id,
-        full_name:document.getElementById("applicantName").value.trim(),
-        email:document.getElementById("applicantEmail").value.trim(),
-        phone:document.getElementById("applicantPhone").value.trim() || null,
-        qualifications:document.getElementById("applicantQualifications").value.trim() || null,
-        experience:document.getElementById("applicantExperience").value.trim() || null,
-        cover_letter:document.getElementById("applicantCoverLetter").value.trim() || null,
-        cv_storage_path:documents.cvPath,
-        qualification_storage_paths:documents.qualificationPaths,
-        application_status:"submitted"
-      })
-      .select("reference_number")
-      .single();
-
-    if (error) throw error;
-
-    message.textContent = data?.reference_number
-      ? `Application submitted successfully. Reference: ${data.reference_number}`
-      : "Your application was submitted successfully.";
-
-    event.target.reset();
-    schoolWizard.showFirst();
-
-  } catch (error) {
-    console.error("School application submission error:", error);
-    message.textContent = "Application failed: " + error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = "Submit Application";
-  }
-});
-
-// Search and pagination.
 document.getElementById("jobSearch").addEventListener("input", event => {
   renderJobs(event.target.value);
 });
 
-document.getElementById("loadMoreJobs").addEventListener("click", () => {
-  loadJobs(false);
+document.getElementById("loadMoreJobs").addEventListener("click", async () => {
+  try {
+    await loadSchoolVacancies();
+    refreshList();
+  } catch (error) {
+    jobsMessage.textContent = "Unable to load more vacancies: " + error.message;
+  }
 });
 
-// Load both vacancy sources.
-loadJobs(true);
-loadCommitteeVacancies();
+document.getElementById("previousStep").addEventListener("click", () => {
+  showStep(currentStep - 1);
+});
+
+document.getElementById("nextStep").addEventListener("click", () => {
+  const steps = getSteps();
+  const active = steps[currentStep];
+
+  const fields = [...active.querySelectorAll("input,textarea,select")];
+
+  for (const field of fields) {
+    if (!field.checkValidity()) {
+      field.reportValidity();
+      return;
+    }
+  }
+
+  showStep(currentStep + 1);
+});
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const message = document.getElementById("applicationMessage");
+  const button = document.getElementById("submitApplication");
+
+  if (!form.reportValidity()) return;
+
+  const cv = form.elements.cv.files[0];
+
+  if (!cv) {
+    message.textContent = "Please attach your CV.";
+    return;
+  }
+
+  if (cv.size > 10 * 1024 * 1024) {
+    message.textContent = "Your CV must not exceed 10 MB.";
+    return;
+  }
+
+  const qualificationFiles = form.elements.qualificationFiles.files;
+
+  if (qualificationFiles.length > 8) {
+    message.textContent = "You can attach up to 8 qualification documents.";
+    return;
+  }
+
+  for (const file of qualificationFiles) {
+    if (file.size > 10 * 1024 * 1024) {
+      message.textContent = "Each supporting document must be under 10 MB.";
+      return;
+    }
+  }
+
+  const consent = form.elements.consent.checked;
+  if (!consent) {
+    message.textContent = "Please confirm your application information.";
+    return;
+  }
+
+  const payload = new FormData();
+
+  [
+    "kind",
+    "vacancyId",
+    "name",
+    "email",
+    "phone",
+    "qualifications",
+    "experience",
+    "motivation",
+    "coverLetter",
+    "website"
+  ].forEach(name => {
+    const field = form.elements.namedItem(name);
+    if (field) payload.append(name, field.value);
+  });
+
+  payload.append("cv", cv);
+
+  for (const file of qualificationFiles) {
+    payload.append("qualificationFiles", file);
+  }
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  message.textContent = "Submitting your application securely...";
+
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      "submit-career-application",
+      { body:payload }
+    );
+
+    if (error) {
+      let details = error.message;
+      try {
+        const response = await error.context?.json();
+        if (response?.error) details = response.error;
+      } catch {}
+      throw new Error(details);
+    }
+
+    if (!data?.success) {
+      throw new Error(data?.error || "Application could not be submitted.");
+    }
+
+    message.textContent =
+      `Application submitted successfully. Your reference is ${data.reference}. Please keep this reference.`;
+
+    form.reset();
+    form.querySelectorAll(".wizard-step").forEach(step =>
+      step.classList.remove("active")
+    );
+
+    document.getElementById("applicationPanel").scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+
+  } catch (error) {
+    console.error("Career application:", error);
+    message.textContent = "Application failed: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit application";
+  }
+});
+
+async function initialiseCareers() {
+  try {
+    jobsMessage.textContent = "Loading vacancies...";
+
+    await Promise.all([
+      loadCommitteeVacancies(),
+      loadSchoolVacancies(true)
+    ]);
+
+    refreshList();
+
+  } catch (error) {
+    console.error("Careers loading:", error);
+    jobsMessage.textContent = "Some vacancies could not load: " + error.message;
+    refreshList();
+  }
+}
+
+initialiseCareers();
 </script>
 </body>
 </html>
