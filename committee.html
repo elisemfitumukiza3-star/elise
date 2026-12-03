@@ -967,6 +967,185 @@ body:not(.committee-light-mode) .executive-monitor-row {
   border-color: #35444d;
 }
 
+.account-profile-dialog {
+  width: min(850px, calc(100% - 28px));
+  max-width: 850px;
+  max-height: 88vh;
+  padding: 0;
+  border: 1px solid #35444d;
+  border-radius: 17px;
+  background: #192229;
+  color: #edf5f2;
+  overflow: auto;
+  box-shadow: 0 25px 80px #0008;
+}
+
+.account-profile-dialog::backdrop {
+  background: #050a0ecc;
+  backdrop-filter: blur(5px);
+}
+
+.profile-window {
+  padding: 28px;
+}
+
+.profile-window-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: flex-start;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #35444d;
+}
+
+.profile-eyebrow {
+  color: #e9b957;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.profile-window-header h2 {
+  margin: 8px 0;
+  font-size: 25px;
+  color: #edf5f2;
+}
+
+.profile-window-header p,
+.profile-window-footer p {
+  color: #a2b2b8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.profile-close {
+  border: 0;
+  background: #26333b;
+  color: white;
+  border-radius: 9px;
+  width: 37px;
+  height: 37px;
+  font-size: 23px;
+}
+
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 23px 0;
+}
+
+.profile-large-avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e9b957;
+  color: #06284b;
+  font-size: 23px;
+  font-weight: 850;
+  flex-shrink: 0;
+}
+
+.profile-identity h3 {
+  margin: 0 0 5px;
+  font-size: 18px;
+}
+
+.profile-identity p {
+  margin: 0 0 8px;
+  color: #a2b2b8;
+  font-size: 12px;
+}
+
+.profile-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #174b39;
+  color: #a5e8c8;
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.profile-information-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.profile-info-card {
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid #35444d;
+  border-radius: 12px;
+  background: #202a31;
+}
+
+.profile-info-card h3 {
+  margin: 0 0 15px;
+  font-size: 13px;
+  color: #e9b957;
+}
+
+.profile-field {
+  display: grid;
+  gap: 5px;
+  padding: 11px 0;
+  border-bottom: 1px solid #35444d;
+}
+
+.profile-field:last-child {
+  border-bottom: 0;
+}
+
+.profile-field span {
+  color: #91a3aa;
+  font-size: 10px;
+}
+
+.profile-field strong {
+  color: #edf5f2;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.profile-window-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid #35444d;
+}
+
+.profile-window-footer button {
+  border: 0;
+  border-radius: 8px;
+  background: #e9b957;
+  color: #06284b;
+  padding: 11px 20px;
+  font-weight: 750;
+}
+
+@media(max-width:600px) {
+  .profile-window {
+    padding: 18px;
+  }
+
+  .profile-information-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-window-header h2 {
+    font-size: 21px;
+  }
+}
+
 </style>
 </head>
 
@@ -1091,14 +1270,94 @@ body:not(.committee-light-mode) .executive-monitor-row {
         </div>
       </div>
     </header>
-    <dialog id="committeeProfileDialog" class="account-profile-dialog">
-      <div class="profile-dialog-content">
+   
+<dialog id="committeeProfileDialog" class="account-profile-dialog">
+  <div class="profile-window">
+    <div class="profile-window-header">
+      <div>
+        <span class="profile-eyebrow">LEARNLOOP ACCOUNT</span>
         <h2>My Profile</h2>
-        <p id="committeeProfileName"></p>
-        <p id="committeeProfileEmail"></p>
-        <button type="button" id="committeeProfileClose">Close</button>
+        <p>Manage and review your Committee account information.</p>
       </div>
-    </dialog>
+      <button type="button" id="committeeProfileClose"
+        class="profile-close" aria-label="Close profile">×</button>
+    </div>
+
+    <div class="profile-identity">
+      <div class="profile-large-avatar" id="committeeProfileAvatar">LL</div>
+      <div>
+        <h3 id="committeeProfileDisplayName">Loading profile...</h3>
+        <p id="committeeProfileDisplayEmail"></p>
+        <span id="committeeProfileStatus" class="profile-status">Loading</span>
+      </div>
+    </div>
+
+    <div class="profile-information-grid">
+      <section class="profile-info-card">
+        <h3>Personal information</h3>
+        <div class="profile-field">
+          <span>Full name</span>
+          <strong id="profileFullName">—</strong>
+        </div>
+        <div class="profile-field">
+          <span>Email address</span>
+          <strong id="profileEmail">—</strong>
+        </div>
+        <div class="profile-field">
+          <span>Phone number</span>
+          <strong id="profilePhone">Not provided</strong>
+        </div>
+        <div class="profile-field">
+          <span>Account ID</span>
+          <strong id="profileUserId">—</strong>
+        </div>
+      </section>
+
+      <section class="profile-info-card">
+        <h3>Committee membership</h3>
+        <div class="profile-field">
+          <span>Membership role</span>
+          <strong id="profileAccessRole">—</strong>
+        </div>
+        <div class="profile-field">
+          <span>Office / position</span>
+          <strong id="profileLegacyRole">Not assigned</strong>
+        </div>
+        <div class="profile-field">
+          <span>Responsibilities</span>
+          <strong id="profileResponsibilities">Not specified</strong>
+        </div>
+        <div class="profile-field">
+          <span>Membership status</span>
+          <strong id="profileMembershipStatus">—</strong>
+        </div>
+      </section>
+
+      <section class="profile-info-card">
+        <h3>Account security</h3>
+        <div class="profile-field">
+          <span>Email verification</span>
+          <strong id="profileEmailVerification">—</strong>
+        </div>
+        <div class="profile-field">
+          <span>Last sign-in</span>
+          <strong id="profileLastSignIn">—</strong>
+        </div>
+        <div class="profile-field">
+          <span>Account created</span>
+          <strong id="profileCreatedAt">—</strong>
+        </div>
+      </section>
+    </div>
+
+    <div class="profile-window-footer">
+      <p>Your account information is displayed according to your
+        current LearnLoop records.</p>
+      <button type="button" id="committeeProfileDone">Close profile</button>
+    </div>
+  </div>
+</dialog>
+
     <div class="content">
 
       <!-- 01 EXECUTIVE OVERVIEW -->
