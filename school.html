@@ -3744,6 +3744,73 @@ body.school-light-mode .school-profile-identity p {
 </div>
 <script>
 const sidebar = document.getElementById("sidebar");
+  
+/* EARLY SCHOOL WORKSPACE NAVIGATION */
+document.addEventListener("click", event => {
+  const button = event.target.closest(".nav button[data-page]");
+  if (!button) return;
+
+  const page = button.dataset.page;
+
+  const targets = {
+    "Dashboard": "dashboardWorkspace",
+    "School Profile": "schoolProfileWorkspace",
+    "Staff & Teachers": "staffWorkspace",
+    "Students": "studentsWorkspace",
+    "Classes & Streams": "classesWorkspace",
+    "Reports & Analytics": "analyticsWorkspace",
+    "Upgrade & Services": "upgradeWorkspace"
+  };
+
+  document.querySelectorAll(".nav button").forEach(item => {
+    const active = item === button;
+    item.classList.toggle("active", active);
+    item.setAttribute("aria-current", active ? "page" : "false");
+  });
+
+  document.querySelectorAll(".content > .workspace-section")
+    .forEach(section => {
+      section.classList.remove("active");
+      section.style.display = "none";
+    });
+
+  let target = document.getElementById(targets[page] || "");
+
+  if (!target) {
+    target = document.getElementById("schoolPagePlaceholder");
+
+    if (!target) {
+      target = document.createElement("section");
+      target.id = "schoolPagePlaceholder";
+      target.className = "workspace-section panel";
+      document.querySelector(".content").appendChild(target);
+    }
+
+    target.innerHTML = `
+      <div class="workspace-heading">
+        <h1>${escapeClassText(page)}</h1>
+      </div>
+      <div class="workspace-message">
+        This institutional workspace is being prepared.
+      </div>
+    `;
+  }
+
+  target.style.display = "block";
+  target.classList.add("active");
+  sidebar.classList.remove("open");
+
+  if (page === "School Profile") loadSchoolProfile();
+  if (page === "Staff & Teachers") {
+    loadStaffWorkspace();
+    loadRecruitmentWorkspace();
+  }
+  if (page === "Students") loadStudentsWorkspace();
+  if (page === "Classes & Streams") loadSchoolClasses();
+  if (page === "Reports & Analytics") loadSchoolAnalytics();
+  if (page === "Upgrade & Services") renderUpgradeRequests();
+});
+
 const classesWorkspace = document.getElementById("classesWorkspace");
 const classForm = document.getElementById("classForm");
 const classesList = document.getElementById("classesList");
@@ -7258,12 +7325,7 @@ function openSchoolWorkspace(page) {
 }
 }
 
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    openSchoolWorkspace(button.dataset.page);
-  });
-});
-  
+
 /* =====================================
    SCHOOL ADMINISTRATOR ACCOUNT MENU
 ===================================== */
