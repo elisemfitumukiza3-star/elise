@@ -2481,6 +2481,346 @@ body {
   }
 }
 
+/* SCHOOL ACCOUNT MENU */
+.account-menu {
+  position:relative;
+}
+
+.account-trigger {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border:0;
+  background:transparent;
+  color:var(--text);
+  padding:7px 10px;
+  border-radius:28px;
+  text-align:left;
+}
+
+.account-trigger:hover {
+  background:#8b9aaa18;
+}
+
+.account-avatar {
+  width:39px;
+  height:39px;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  border-radius:50%;
+  background:#e9b957;
+  color:#06284b;
+  font-weight:800;
+}
+
+.account-trigger-copy {
+  display:grid;
+  gap:3px;
+  min-width:0;
+}
+
+.account-trigger-copy strong {font-size:11px}
+
+.account-trigger-copy small {
+  font-size:10px;
+  color:var(--muted);
+  max-width:190px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.account-dropdown {
+  position:absolute;
+  top:calc(100% + 10px);
+  right:0;
+  z-index:1000;
+  width:235px;
+  padding:7px;
+  background:#172635;
+  color:#edf3fc;
+  border:1px solid #354b67;
+  border-radius:12px;
+  box-shadow:0 12px 32px #0005;
+}
+
+.account-dropdown[hidden] {display:none}
+
+.account-greeting {
+  padding:11px;
+  border-bottom:1px solid #ffffff20;
+  font-size:13px;
+}
+
+.account-menu-row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  padding:12px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:inherit;
+  text-align:left;
+  font-size:12px;
+}
+
+.account-menu-row:hover {background:#ffffff15}
+
+.dark-mode-row {
+  margin:7px 0;
+  background:#263e50;
+  color:#fff;
+}
+
+.account-switch {
+  width:34px;
+  height:19px;
+  margin-left:auto;
+  border-radius:20px;
+  background:#87939b;
+  padding:2px;
+}
+
+.account-switch span {
+  display:block;
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  background:white;
+  transition:transform .2s;
+}
+
+body:not(.school-light-mode) .account-switch {
+  background:#2878df;
+}
+
+body:not(.school-light-mode) .account-switch span {
+  transform:translateX(15px);
+}
+
+/* SCHOOL PROFILE DIALOG */
+.school-profile-dialog {
+  width:min(650px,calc(100% - 28px));
+  max-height:85vh;
+  overflow:auto;
+  padding:0;
+  border:1px solid #354b67;
+  border-radius:16px;
+  background:#172635;
+  color:#edf3fc;
+}
+
+.school-profile-dialog::backdrop {
+  background:#0009;
+}
+
+.school-profile-content {padding:25px}
+
+.school-profile-heading {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  align-items:flex-start;
+}
+
+.school-profile-heading span {
+  color:#e9b957;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.4px;
+}
+
+.school-profile-heading h2 {
+  margin:9px 0;
+  font-size:20px;
+}
+
+.school-profile-heading p {
+  color:#aebfd3;
+  font-size:12px;
+}
+
+.school-profile-heading button {
+  width:36px;
+  height:36px;
+  border:1px solid #405773;
+  border-radius:8px;
+  background:#263e50;
+  color:white;
+  font-size:22px;
+}
+
+.school-profile-identity {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:18px 0;
+  margin:12px 0;
+  border-bottom:1px solid #354b67;
+}
+
+.school-profile-identity h3 {margin:0 0 5px}
+.school-profile-identity p {margin:0 0 5px;color:#b8c9dc;font-size:12px}
+.school-profile-identity span {font-size:11px;color:#e9b957}
+
+.school-profile-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+}
+
+.school-profile-grid > div {
+  padding:13px;
+  border:1px solid #354b67;
+  border-radius:9px;
+  background:#20364d;
+  min-width:0;
+}
+
+.school-profile-grid small,
+.school-profile-grid strong {
+  display:block;
+}
+
+.school-profile-grid small {
+  color:#aebfd3;
+  font-size:10px;
+  margin-bottom:7px;
+}
+
+.school-profile-grid strong {
+  color:#fff;
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+
+#schoolProfileDone {
+  margin-top:20px;
+  padding:11px 20px;
+  border:0;
+  border-radius:8px;
+  background:#e9b957;
+  color:#06284b;
+  font-weight:750;
+}
+
+@media(max-width:600px) {
+  .account-trigger-copy {display:none}
+  .school-profile-grid {grid-template-columns:1fr}
+}
+
+/* SCHOOL DARK MODE */
+body:not(.school-light-mode) {
+  --bg:#111c27;
+  --white:#1d2b39;
+  --text:#edf3fc;
+  --muted:#bdc9d5;
+  background:#111c27;
+  color:#edf3fc;
+}
+
+body:not(.school-light-mode) .topbar {
+  background:#172635;
+  border-color:#344656;
+}
+
+body:not(.school-light-mode) .content {
+  background:#111c27;
+}
+
+body:not(.school-light-mode) .panel,
+body:not(.school-light-mode) .metric,
+body:not(.school-light-mode) .candidate-card,
+body:not(.school-light-mode) .recruitment-job,
+body:not(.school-light-mode) .staff-record,
+body:not(.school-light-mode) .class-card,
+body:not(.school-light-mode) .profile-module,
+body:not(.school-light-mode) .workspace-message {
+  background:#1d2b39;
+  color:#edf3fc;
+  border-color:#344656;
+}
+
+body:not(.school-light-mode) h1,
+body:not(.school-light-mode) h2,
+body:not(.school-light-mode) h3,
+body:not(.school-light-mode) .panel h2,
+body:not(.school-light-mode) .metric strong {
+  color:#f2f6fb;
+}
+
+body:not(.school-light-mode) p,
+body:not(.school-light-mode) small,
+body:not(.school-light-mode) label {
+  color:#bdc9d5;
+}
+
+body:not(.school-light-mode) input,
+body:not(.school-light-mode) select,
+body:not(.school-light-mode) textarea {
+  background:#101d29;
+  color:#f4f7fb;
+  border-color:#465c70;
+}
+
+body:not(.school-light-mode) table {
+  color:#edf3f8;
+}
+
+body:not(.school-light-mode) table th {
+  background:#293e50;
+  color:#fff;
+}
+
+body:not(.school-light-mode) table td {
+  color:#e1eaf2;
+  border-color:#344656;
+}
+
+body:not(.school-light-mode) .school-profile-dialog {
+  background:#172635;
+  color:#edf3fc;
+}
+
+/* SCHOOL LIGHT MODE */
+body.school-light-mode {
+  --bg:#f2f6fc;
+  --white:#fff;
+  --text:#142c4c;
+  --muted:#75849a;
+  background:#f2f6fc;
+  color:#142c4c;
+}
+
+body.school-light-mode .account-dropdown {
+  background:#fff;
+  color:#142c4c;
+  border-color:#dce5ef;
+}
+
+body.school-light-mode .account-menu-row {color:#142c4c}
+body.school-light-mode .account-menu-row:hover {background:#edf3fa}
+body.school-light-mode .account-greeting {border-color:#dce5ef}
+body.school-light-mode .account-trigger {color:#142c4c}
+body.school-light-mode .school-profile-dialog {
+  background:#fff;
+  color:#142c4c;
+}
+body.school-light-mode .school-profile-grid > div {
+  background:#f2f6fc;
+  border-color:#dce5ef;
+}
+body.school-light-mode .school-profile-grid strong {color:#142c4c}
+body.school-light-mode .school-profile-grid small {color:#65768b}
+body.school-light-mode .school-profile-identity {
+  border-color:#dce5ef;
+}
+body.school-light-mode .school-profile-identity p {
+  color:#65768b;
+}
+
 </style>
 </head>
 <body>
@@ -2512,10 +2852,117 @@ body {
   <div class="top-actions">
    <button aria-label="Notifications">♧</button>
    <button aria-label="Help">ⓘ</button>
-   <div class="admin"><div class="avatar">👤</div><div class="admin-name">School Administrator<small style="display:block;color:#8794a6;font-weight:400">Institutional account</small></div></div>
+    <div class="account-menu" id="schoolAccountMenu">
+  <button type="button"
+    class="account-trigger"
+    id="schoolAccountTrigger"
+    aria-expanded="false"
+    aria-controls="schoolAccountDropdown">
+
+    <span class="account-avatar" id="schoolAccountAvatar">SA</span>
+
+    <span class="account-trigger-copy">
+      <strong id="schoolAccountName">School Administrator</strong>
+      <small id="schoolAccountEmail">Loading account...</small>
+    </span>
+
+    <span class="account-chevron">⌄</span>
+  </button>
+
+  <div class="account-dropdown" id="schoolAccountDropdown" hidden>
+    <div class="account-greeting">
+      <span id="schoolAccountGreeting">Welcome</span>
+    </div>
+
+    <button type="button"
+      class="account-menu-row dark-mode-row"
+      id="schoolDarkModeButton"
+      aria-pressed="true">
+      <span>☾</span>
+      <span>Dark Mode</span>
+      <span class="account-switch">
+        <span></span>
+      </span>
+    </button>
+
+    <button type="button"
+      class="account-menu-row"
+      id="schoolProfileButton">
+      <span>♙</span>
+      <span>My Profile</span>
+    </button>
+
+    <button type="button"
+      class="account-menu-row"
+      id="schoolLogoutButton">
+      <span>⇥</span>
+      <span>Logout</span>
+    </button>
+  </div>
+</div>
   </div>
  </header>
+<dialog id="schoolProfileDialog" class="school-profile-dialog">
+  <div class="school-profile-content">
 
+    <div class="school-profile-heading">
+      <div>
+        <span>LEARNLOOP INSTITUTIONAL ACCOUNT</span>
+        <h2>School Administrator Profile</h2>
+        <p>Your account and institutional access information.</p>
+      </div>
+
+      <button type="button" id="schoolProfileClose">×</button>
+    </div>
+
+    <div class="school-profile-identity">
+      <div class="account-avatar" id="schoolProfileAvatar">SA</div>
+      <div>
+        <h3 id="schoolProfileName">School Administrator</h3>
+        <p id="schoolProfileEmail">—</p>
+        <span id="schoolProfileStatus">Account information</span>
+      </div>
+    </div>
+
+    <div class="school-profile-grid">
+      <div>
+        <small>Institution</small>
+        <strong id="schoolProfileInstitution">—</strong>
+      </div>
+
+      <div>
+        <small>Account email</small>
+        <strong id="schoolProfileEmailDetail">—</strong>
+      </div>
+
+      <div>
+        <small>Account ID</small>
+        <strong id="schoolProfileUserId">—</strong>
+      </div>
+
+      <div>
+        <small>Email verification</small>
+        <strong id="schoolProfileVerification">—</strong>
+      </div>
+
+      <div>
+        <small>Last sign-in</small>
+        <strong id="schoolProfileLastSignIn">—</strong>
+      </div>
+
+      <div>
+        <small>Account created</small>
+        <strong id="schoolProfileCreated">—</strong>
+      </div>
+    </div>
+
+    <button type="button" id="schoolProfileDone">
+      Close Profile
+    </button>
+
+  </div>
+</dialog>
+  
  <div class="content">
    <section id="dashboardWorkspace" class="workspace-section active">
   <section class="hero">
@@ -6816,11 +7263,187 @@ document.querySelectorAll("[data-page]").forEach(button => {
     openSchoolWorkspace(button.dataset.page);
   });
 });
+  
+/* =====================================
+   SCHOOL ADMINISTRATOR ACCOUNT MENU
+===================================== */
+
+function installSchoolAccountMenu() {
+  const menu = document.getElementById("schoolAccountMenu");
+  const trigger = document.getElementById("schoolAccountTrigger");
+  const dropdown = document.getElementById("schoolAccountDropdown");
+  const darkButton = document.getElementById("schoolDarkModeButton");
+  const profileDialog = document.getElementById("schoolProfileDialog");
+
+  if (!menu || !trigger || !dropdown) return;
+
+  function applySchoolTheme(dark) {
+    document.body.classList.toggle("school-light-mode", !dark);
+
+    darkButton?.setAttribute("aria-pressed", String(dark));
+
+    localStorage.setItem(
+      "school-dark-mode",
+      dark ? "on" : "off"
+    );
+  }
+
+  applySchoolTheme(
+    localStorage.getItem("school-dark-mode") !== "off"
+  );
+
+  trigger.addEventListener("click", () => {
+    const opening = dropdown.hidden;
+
+    dropdown.hidden = !opening;
+    trigger.setAttribute("aria-expanded", String(opening));
+  });
+
+  document.addEventListener("click", event => {
+    if (!menu.contains(event.target)) {
+      dropdown.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  darkButton?.addEventListener("click", () => {
+    applySchoolTheme(
+      document.body.classList.contains("school-light-mode")
+    );
+  });
+
+  document.getElementById("schoolProfileButton")
+    ?.addEventListener("click", () => {
+      dropdown.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      updateSchoolAccountProfile();
+
+      profileDialog?.showModal();
+    });
+
+  document.getElementById("schoolProfileClose")
+    ?.addEventListener("click", () => profileDialog?.close());
+
+  document.getElementById("schoolProfileDone")
+    ?.addEventListener("click", () => profileDialog?.close());
+
+  profileDialog?.addEventListener("click", event => {
+    if (event.target === profileDialog) {
+      profileDialog.close();
+    }
+  });
+
+  document.getElementById("schoolLogoutButton")
+    ?.addEventListener("click", async () => {
+      const button = document.getElementById("schoolLogoutButton");
+
+      button.disabled = true;
+      button.querySelector("span:last-child").textContent =
+        "Signing out...";
+
+      try {
+        if (!schoolPortalSupabase) {
+          throw new Error("School account session is not ready.");
+        }
+
+        const { error } = await schoolPortalSupabase.auth.signOut();
+
+        if (error) throw error;
+
+        window.location.replace("./index.html");
+
+      } catch (error) {
+        console.error("School logout failed:", error);
+
+        button.disabled = false;
+        button.querySelector("span:last-child").textContent = "Logout";
+
+        alert("Logout failed: " + error.message);
+      }
+    });
+}
+
+function updateSchoolAccountProfile() {
+  if (!schoolPortalUser) return;
+
+  const metadata = schoolPortalUser.user_metadata || {};
+  const record = schoolPortalRecord || {};
+
+  const name =
+    metadata.full_name ||
+    metadata.name ||
+    record.school_name ||
+    record.name ||
+    "School Administrator";
+
+  const email = schoolPortalUser.email || "";
+
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(part => part[0].toUpperCase())
+    .join("");
+
+  const setText = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value || "—";
+  };
+
+  setText("schoolAccountName", name);
+  setText("schoolAccountEmail", email);
+  setText("schoolAccountGreeting", "Welcome, " + name);
+  setText("schoolAccountAvatar", initials || "SA");
+
+  setText("schoolProfileAvatar", initials || "SA");
+  setText("schoolProfileName", name);
+  setText("schoolProfileEmail", email);
+  setText("schoolProfileEmailDetail", email);
+
+  setText(
+    "schoolProfileInstitution",
+    record.school_name || record.name || "School account"
+  );
+
+  setText("schoolProfileUserId", schoolPortalUser.id);
+
+  setText(
+    "schoolProfileVerification",
+    schoolPortalUser.email_confirmed_at
+      ? "Verified"
+      : "Not verified"
+  );
+
+  setText(
+    "schoolProfileLastSignIn",
+    schoolPortalUser.last_sign_in_at
+      ? new Date(schoolPortalUser.last_sign_in_at).toLocaleString()
+      : "Not available"
+  );
+
+  setText(
+    "schoolProfileCreated",
+    schoolPortalUser.created_at
+      ? new Date(schoolPortalUser.created_at).toLocaleDateString()
+      : "Not available"
+  );
+
+  setText(
+    "schoolProfileStatus",
+    record.owner_access
+      ? "Owner testing access"
+      : "Institutional account"
+  );
+}
+
+installSchoolAccountMenu();
+
 window.addEventListener("portal:authorized", ({ detail }) => {
   if (detail.portal !== "school") return;
   schoolPortalSupabase = window.learnLoopPortalSupabase;
   schoolPortalUser = detail.user;
   schoolPortalRecord = detail.access;
+  updateSchoolAccountProfile();
   loadSchoolProfile();
   loadSchoolClasses();
   loadSchoolAnalytics();
