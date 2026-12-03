@@ -3745,6 +3745,121 @@ body.school-light-mode .school-profile-identity p {
 <script>
 const sidebar = document.getElementById("sidebar");
   
+/* =========================================
+   CENTRAL SCHOOL PORTAL NAVIGATION
+========================================= */
+
+const schoolNavigationTargets = {
+  "Dashboard": "dashboardWorkspace",
+  "School Profile": "schoolProfileWorkspace",
+  "Staff & Teachers": "staffWorkspace",
+  "Students": "studentsWorkspace",
+  "Classes & Streams": "classesWorkspace",
+  "Reports & Analytics": "analyticsWorkspace",
+  "Upgrade & Services": "upgradeWorkspace"
+};
+
+function runSchoolNavigationTask(task) {
+  try {
+    const result = task();
+
+    if (result && typeof result.catch === "function") {
+      result.catch(error =>
+        console.error("School workspace loading failed:", error)
+      );
+    }
+  } catch (error) {
+    console.error("School workspace loading failed:", error);
+  }
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest(".nav button[data-page]");
+  if (!button) return;
+
+  event.preventDefault();
+
+  const page = button.dataset.page;
+
+  document.querySelectorAll(".nav button[data-page]").forEach(item => {
+    const active = item === button;
+    item.classList.toggle("active", active);
+    item.setAttribute("aria-current", active ? "page" : "false");
+  });
+
+  const content = document.querySelector(".content");
+  if (!content) return;
+
+  // Reset every workspace before opening the selected one.
+  content.querySelectorAll(":scope > .workspace-section").forEach(section => {
+    section.classList.remove("active");
+    section.style.removeProperty("display");
+  });
+
+  let target = document.getElementById(
+    schoolNavigationTargets[page] || ""
+  );
+
+  // Create a placeholder only when the page has no workspace yet.
+  if (!target) {
+    target = document.getElementById("schoolPagePlaceholder");
+
+    if (!target) {
+      target = document.createElement("section");
+      target.id = "schoolPagePlaceholder";
+      target.className = "workspace-section panel";
+      content.appendChild(target);
+    }
+
+    target.replaceChildren();
+
+    const heading = document.createElement("div");
+    heading.className = "workspace-heading";
+
+    const title = document.createElement("h1");
+    title.textContent = page;
+
+    const message = document.createElement("div");
+    message.className = "workspace-message";
+    message.textContent =
+      "This institutional workspace is being prepared.";
+
+    heading.appendChild(title);
+    target.append(heading, message);
+  }
+
+  target.style.removeProperty("display");
+  target.classList.add("active");
+
+  sidebar?.classList.remove("open");
+
+  // Load the selected workspace's data.
+  if (page === "School Profile") {
+    runSchoolNavigationTask(() => loadSchoolProfile());
+  }
+
+  if (page === "Staff & Teachers") {
+    runSchoolNavigationTask(() => loadStaffWorkspace());
+    runSchoolNavigationTask(() => loadRecruitmentWorkspace());
+  }
+
+  if (page === "Students") {
+    runSchoolNavigationTask(() => loadStudentsWorkspace());
+  }
+
+  if (page === "Classes & Streams") {
+    runSchoolNavigationTask(() => loadSchoolClasses());
+  }
+
+  if (page === "Reports & Analytics") {
+    runSchoolNavigationTask(() => loadSchoolAnalytics());
+  }
+
+  if (page === "Upgrade & Services") {
+    runSchoolNavigationTask(() => renderUpgradeRequests());
+  }
+});
+
 /* EARLY SCHOOL WORKSPACE NAVIGATION */
 document.addEventListener("click", event => {
   const button = event.target.closest(".nav button[data-page]");
@@ -7191,314 +7306,6 @@ document.getElementById("importStudentsCSV").onchange = async event => {
 document.getElementById("studentAdmissionDate").value =
   new Date().toISOString().slice(0, 10);
   
-const schoolPageTargets = {
-  "Dashboard": "dashboardWorkspace",
-  "School Profile": "schoolProfileWorkspace",
-  "Classes & Streams": "classesWorkspace",
-  "Reports & Analytics": "analyticsWorkspace",
-  "Upgrade & Services": "upgradeWorkspace"
-};
-
-function openSchoolPage(page) {
-  const buttons = document.querySelectorAll(".nav button");
-
-  buttons.forEach(button => {
-    const active = button.dataset.page === page;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-current", active ? "page" : "false");
-  });
-
-  sidebar.classList.remove("open");
-
-  document.querySelectorAll(
-    ".content > .workspace-section"
-  ).forEach(section => {
-    section.classList.remove("active");
-    section.style.display = "none";
-  });
-
-  let targetId = schoolPageTargets[page];
-  let target = targetId
-    ? document.getElementById(targetId)
-    : null;
-
-  if (!target) {
-    target = document.getElementById("schoolPagePlaceholder");
-
-    if (!target) {
-      target = document.createElement("section");
-      target.id = "schoolPagePlaceholder";
-      target.className = "workspace-section panel";
-      document.querySelector(".content").appendChild(target);
-    }
-
-    target.innerHTML = `
-      <div class="workspace-heading">
-        <div>
-          <h1>${page}</h1>
-          <p>This workspace is being prepared for your institution.</p>
-        </div>
-      </div>
-      <div class="workspace-message">
-        Your ${page} workspace will appear here.
-      </div>
-    `;
-  }
-
-  target.style.display = "block";
-  target.classList.add("active");
-
-  if (page === "Classes & Streams") {
-    loadSchoolClasses();
-  }
-
-  if (page === "School Profile") {
-    loadSchoolProfile();
-  }
-
-  if (page === "Reports & Analytics") {
-    loadSchoolAnalytics();
-  }
-
-  if (page === "Upgrade & Services") {
-    renderUpgradeRequests();
-  }
-}
-
-const schoolWorkspaceTargets = {
-  "Dashboard": "dashboardWorkspace",
-  "School Profile": "schoolProfileWorkspace",
-  "Staff & Teachers": "staffWorkspace",
-  "Students": "studentsWorkspace",
-  "Classes & Streams": "classesWorkspace",
-  "Reports & Analytics": "analyticsWorkspace",
-  "Upgrade & Services": "upgradeWorkspace"
-};
-
-function openSchoolWorkspace(page) {
-  document.querySelectorAll(".nav button").forEach(button => {
-    const active = button.dataset.page === page;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-current", active ? "page" : "false");
-  });
-
-  sidebar.classList.remove("open");
-
-  document.querySelectorAll(".content > .workspace-section")
-    .forEach(section => {
-      section.classList.remove("active");
-    });
-  let target = document.getElementById(
-    schoolWorkspaceTargets[page] || ""
-  );
-
-  if (!target) {
-    target = document.getElementById("schoolPagePlaceholder");
-
-    if (!target) {
-      target = document.createElement("section");
-      target.id = "schoolPagePlaceholder";
-      target.className = "workspace-section panel";
-      document.querySelector(".content").appendChild(target);
-    }
-
-    target.innerHTML = `
-      <div class="workspace-heading">
-        <h1>${escapeClassText(page)}</h1>
-      </div>
-      <div class="workspace-message">
-        This institutional workspace is being prepared.
-      </div>
-    `;
-  }
-
-  target.classList.add("active");
-
-  if (page === "Classes & Streams") loadSchoolClasses();
-  if (page === "Students") loadStudentsWorkspace();
-  if (page === "School Profile") loadSchoolProfile();
-  if (page === "Reports & Analytics") loadSchoolAnalytics();
-  if (page === "Upgrade & Services") renderUpgradeRequests();
-  if (page === "Staff & Teachers") {
-  loadStaffWorkspace();
-  loadRecruitmentWorkspace();
-}
-}
-
-
-/* =====================================
-   SCHOOL ADMINISTRATOR ACCOUNT MENU
-===================================== */
-
-function installSchoolAccountMenu() {
-  const menu = document.getElementById("schoolAccountMenu");
-  const trigger = document.getElementById("schoolAccountTrigger");
-  const dropdown = document.getElementById("schoolAccountDropdown");
-  const darkButton = document.getElementById("schoolDarkModeButton");
-  const profileDialog = document.getElementById("schoolProfileDialog");
-
-  if (!menu || !trigger || !dropdown) return;
-
-  function applySchoolTheme(dark) {
-    document.body.classList.toggle("school-light-mode", !dark);
-
-    darkButton?.setAttribute("aria-pressed", String(dark));
-
-    localStorage.setItem(
-      "school-dark-mode",
-      dark ? "on" : "off"
-    );
-  }
-
-  applySchoolTheme(
-    localStorage.getItem("school-dark-mode") !== "off"
-  );
-
-  trigger.addEventListener("click", () => {
-    const opening = dropdown.hidden;
-
-    dropdown.hidden = !opening;
-    trigger.setAttribute("aria-expanded", String(opening));
-  });
-
-  document.addEventListener("click", event => {
-    if (!menu.contains(event.target)) {
-      dropdown.hidden = true;
-      trigger.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  darkButton?.addEventListener("click", () => {
-    applySchoolTheme(
-      document.body.classList.contains("school-light-mode")
-    );
-  });
-
-  document.getElementById("schoolProfileButton")
-    ?.addEventListener("click", () => {
-      dropdown.hidden = true;
-      trigger.setAttribute("aria-expanded", "false");
-      updateSchoolAccountProfile();
-
-      profileDialog?.showModal();
-    });
-
-  document.getElementById("schoolProfileClose")
-    ?.addEventListener("click", () => profileDialog?.close());
-
-  document.getElementById("schoolProfileDone")
-    ?.addEventListener("click", () => profileDialog?.close());
-
-  profileDialog?.addEventListener("click", event => {
-    if (event.target === profileDialog) {
-      profileDialog.close();
-    }
-  });
-
-  document.getElementById("schoolLogoutButton")
-    ?.addEventListener("click", async () => {
-      const button = document.getElementById("schoolLogoutButton");
-
-      button.disabled = true;
-      button.querySelector("span:last-child").textContent =
-        "Signing out...";
-
-      try {
-        if (!schoolPortalSupabase) {
-          throw new Error("School account session is not ready.");
-        }
-
-        const { error } = await schoolPortalSupabase.auth.signOut();
-
-        if (error) throw error;
-
-        window.location.replace("./index.html");
-
-      } catch (error) {
-        console.error("School logout failed:", error);
-
-        button.disabled = false;
-        button.querySelector("span:last-child").textContent = "Logout";
-
-        alert("Logout failed: " + error.message);
-      }
-    });
-}
-
-function updateSchoolAccountProfile() {
-  if (!schoolPortalUser) return;
-
-  const metadata = schoolPortalUser.user_metadata || {};
-  const record = schoolPortalRecord || {};
-
-  const name =
-    metadata.full_name ||
-    metadata.name ||
-    record.school_name ||
-    record.name ||
-    "School Administrator";
-
-  const email = schoolPortalUser.email || "";
-
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(part => part[0].toUpperCase())
-    .join("");
-
-  const setText = (id, value) => {
-    const element = document.getElementById(id);
-    if (element) element.textContent = value || "—";
-  };
-
-  setText("schoolAccountName", name);
-  setText("schoolAccountEmail", email);
-  setText("schoolAccountGreeting", "Welcome, " + name);
-  setText("schoolAccountAvatar", initials || "SA");
-
-  setText("schoolProfileAvatar", initials || "SA");
-  setText("schoolProfileName", name);
-  setText("schoolProfileEmail", email);
-  setText("schoolProfileEmailDetail", email);
-
-  setText(
-    "schoolProfileInstitution",
-    record.school_name || record.name || "School account"
-  );
-
-  setText("schoolProfileUserId", schoolPortalUser.id);
-
-  setText(
-    "schoolProfileVerification",
-    schoolPortalUser.email_confirmed_at
-      ? "Verified"
-      : "Not verified"
-  );
-
-  setText(
-    "schoolProfileLastSignIn",
-    schoolPortalUser.last_sign_in_at
-      ? new Date(schoolPortalUser.last_sign_in_at).toLocaleString()
-      : "Not available"
-  );
-
-  setText(
-    "schoolProfileCreated",
-    schoolPortalUser.created_at
-      ? new Date(schoolPortalUser.created_at).toLocaleDateString()
-      : "Not available"
-  );
-
-  setText(
-    "schoolProfileStatus",
-    record.owner_access
-      ? "Owner testing access"
-      : "Institutional account"
-  );
-}
-
-installSchoolAccountMenu();
 
 window.addEventListener("portal:authorized", ({ detail }) => {
   if (detail.portal !== "school") return;
