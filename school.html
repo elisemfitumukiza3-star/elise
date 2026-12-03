@@ -4316,9 +4316,210 @@ function renderVacancyBoard(jobs) {
   `).join("");
 }
 
+
+let schoolRecruitmentApplications = [];
+
+function ensureSchoolApplicationDrawer() {
+  let root = document.getElementById("llSchoolApplicationDrawer");
+  if (root) return root;
+
+  root = document.createElement("div");
+  root.id = "llSchoolApplicationDrawer";
+  root.innerHTML = `
+    <div class="ll-app-drawer-backdrop" data-school-drawer-close></div>
+    <aside class="ll-app-drawer" role="dialog"
+      aria-modal="true" aria-label="Candidate application details">
+      <header class="ll-app-drawer-head">
+        <div>
+          <span>SCHOOL RECRUITMENT · CANDIDATE REVIEW</span>
+          <h2 id="llSchoolDrawerTitle">Candidate details</h2>
+          <p id="llSchoolDrawerSubtitle"></p>
+        </div>
+        <button type="button" data-school-drawer-close aria-label="Close">×</button>
+      </header>
+      <main class="ll-app-drawer-content">
+        <div id="llSchoolDrawerDetails"></div>
+        <section class="ll-drawer-documents">
+          <h3>CV & qualification documents</h3>
+          <div id="llSchoolDrawerDocuments">Loading documents...</div>
+        </section>
+      </main>
+      <footer class="ll-app-drawer-footer">
+        <h3>Application Pipeline</h3>
+        <div id="llSchoolDrawerPipeline"></div>
+        <div id="llSchoolDrawerActions" class="recruitment-actions"></div>
+      </footer>
+    </aside>
+  `;
+
+  document.body.appendChild(root);
+
+  root.addEventListener("click", event => {
+    if (event.target.closest("[data-school-drawer-close]")) {
+      root.classList.remove("open");
+    }
+  });
+
+  return root;
+}
+
+function renderSchoolApplicationPipeline(status) {
+  const stages = [
+    ["submitted", "Received"],
+    ["reviewing", "Under review"],
+    ["shortlisted", "Shortlisted"],
+    ["interview", "Interview"],
+    ["selected", "Decision"]
+  ];
+
+  const current = String(status || "submitted").toLowerCase();
+  const activeIndex = stages.findIndex(item => item[0] === current);
+
+  return `
+    <div class="ll-app-pipeline">
+      ${stages.map(([key, label], index) => `
+        <div class="ll-app-pipeline-step ${
+          current === "rejected"
+            ? (index === 0 ? "active" : "")
+            : (index <= Math.max(0, activeIndex) ? "active" : "")
+        }">
+          <span>${index < activeIndex ? "✓" : index + 1}</span>
+          <small>${label}</small>
+        </div>
+      `).join("")}
+    </div>
+    <p class="ll-app-pipeline-status">
+      Current status:
+      <strong>${escapeClassText(current.replaceAll("_", " "))}</strong>
+    </p>
+    ${current === "rejected" ? `
+      <p class="ll-app-pipeline-status">This application has been rejected.</p>
+    ` : ""}
+  `;
+}
+
+async function openSchoolApplicationDetails(applicationId) {
+  const app = schoolRecruitmentApplications.find(
+    item => item.id === applicationId
+  );
+  if (!app || !schoolPortalRecord?.id) return;
+
+  const root = ensureSchoolApplicationDrawer();
+
+  document.getElementById("llSchoolDrawerTitle").textContent =
+    app.full_name || "Candidate";
+
+  document.getElementById("llSchoolDrawerSubtitle").textContent =
+    `${app.job_title || "School vacancy"} · ${app.email || ""}`;
+
+  document.getElementById("llSchoolDrawerDetails").innerHTML = `
+    <div class="ll-drawer-profile">
+      <span>APPLICANT INFORMATION</span>
+      <h3>${escapeClassText(app.full_name || "Unknown applicant")}</h3>
+      <p>${escapeClassText(app.email || "No email supplied")}</p>
+      <div>
+        <small>APPLICATION REFERENCE</small>
+        <strong>${escapeClassText(app.reference_number || "Legacy application")}</strong>
+      </div>
+    </div>
+
+    <h3 class="ll-drawer-section-title">Submitted application details</h3>
+    <div class="ll-drawer-field-grid">
+      ${[
+        ["Position", app.job_title],
+        ["Email", app.email],
+        ["Phone", app.phone],
+        ["Qualifications", app.qualifications],
+        ["Experience", app.experience],
+        ["Cover letter", app.cover_letter],
+        ["Employment type", app.job_employment_type],
+        ["Submitted", app.created_at
+          ? new Date(app.created_at).toLocaleString()
+          : null]
+      ].filter(([, value]) => value !== null && value !== undefined && value !== "")
+        .map(([label, value]) => `
+          <article class="ll-drawer-field">
+            <span>${escapeClassText(label)}</span>
+            <p>${escapeClassText(String(value))}</p>
+          </article>
+        `).join("")}
+    </div>
+  `;
+
+  document.getElementById("llSchoolDrawerDocuments").textContent =
+    "Loading secure documents...";
+
+  document.getElementById("llSchoolDrawerPipeline").innerHTML =
+    renderSchoolApplicationPipeline(app.application_status);
+
+  document.getElementById("llSchoolDrawerActions").innerHTML = `
+    <button data-application-action="reviewing"
+      data-application-id="${app.id}">Under review</button>
+    <button data-application-action="shortlisted"
+      data-application-id="${app.id}">Shortlist</button>
+    <button data-application-action="interview"
+      data-application-id="${app.id}">Interview</button>
+    <button data-application-action="selected"
+      data-application-id="${app.id}">Select</button>
+    <button data-application-action="rejected"
+      data-application-id="${app.id}">Reject</button>
+    ${app.application_status === "selected" && !app.onboarded_staff_id ? `
+      <button data-onboard-application="${app.id}">Onboard to Staff</button>
+    ` : ""}
+    ${app.onboarded_staff_id ? `
+      <span class="recruitment-status selected">Added to Staff Directory</span>
+    ` : ""}
+  `;
+
+  root.classList.add("open");
+
+  try {
+    const { data, error } =
+      await schoolPortalSupabase.functions.invoke(
+        "career-application-documents",
+        {
+          body: {
+            kind: "school_staff",
+            application_id: app.id,
+            school_id: schoolPortalRecord.id
+          }
+        }
+      );
+
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+
+    const files = data?.documents || [];
+
+    document.getElementById("llSchoolDrawerDocuments").innerHTML =
+      files.length
+        ? files.map(file => `
+            <a class="ll-drawer-document"
+              href="${escapeClassText(file.url)}"
+              target="_blank" rel="noopener noreferrer">
+              <span>↗</span>
+              <div>
+                <strong>${escapeClassText(file.label)}</strong>
+                <small>Open secure document</small>
+              </div>
+            </a>
+          `).join("")
+        : `<p class="ll-drawer-empty">
+            No CV or qualification files were uploaded.
+          </p>`;
+
+  } catch (error) {
+    console.error("School application documents:", error);
+    document.getElementById("llSchoolDrawerDocuments").textContent =
+      "Documents could not be loaded: " + error.message;
+  }
+}
+
 function renderCandidateInbox(applications) {
   const list = document.getElementById("candidateInbox");
   const message = document.getElementById("candidateInboxMessage");
+
+  schoolRecruitmentApplications = applications || [];
 
   document.getElementById("candidateInboxCount").textContent =
     `${applications.length} candidates`;
@@ -4334,7 +4535,7 @@ function renderCandidateInbox(applications) {
   if (!applications.length) {
     list.innerHTML = "";
     message.textContent =
-      "No applications have been received yet. Published vacancies will appear to potential recruits.";
+      "No applications have been received yet.";
     return;
   }
 
@@ -4345,55 +4546,24 @@ function renderCandidateInbox(applications) {
       <div class="candidate-top">
         <div>
           <h3>${escapeClassText(app.full_name)}</h3>
-          <p>Applied for: ${escapeClassText(
-            app.job_title || "School vacancy"
-          )}</p>
+          <p>Applied for: ${escapeClassText(app.job_title || "School vacancy")}</p>
+          <p>${escapeClassText(app.email || "No email supplied")}</p>
         </div>
         <span class="recruitment-status ${escapeClassText(app.application_status)}">
           ${escapeClassText(app.application_status.toUpperCase())}
         </span>
       </div>
-<div>
-  <strong>APPLICATION REFERENCE</strong>
-  ${escapeClassText(app.reference_number || "Legacy application")}
-</div>
-      <div class="candidate-details">
-        <div><strong>EMAIL</strong>${escapeClassText(app.email)}</div>
-        <div><strong>PHONE</strong>${escapeClassText(app.phone || "Not supplied")}</div>
-        <div><strong>QUALIFICATIONS</strong>${escapeClassText(app.qualifications || "Not supplied")}</div>
-        <div><strong>EXPERIENCE</strong>${escapeClassText(app.experience || "Not supplied")}</div>
-      </div>
-
-      ${app.cover_letter ? `
-        <p><strong>Cover letter:</strong><br>
-        ${escapeClassText(app.cover_letter)}</p>` : ""}
 
       <div class="recruitment-actions">
-        <button data-application-action="reviewing"
-          data-application-id="${app.id}">Under review</button>
-        <button data-application-action="shortlisted"
-          data-application-id="${app.id}">Shortlist</button>
-        <button data-application-action="interview"
-          data-application-id="${app.id}">Interview</button>
-        <button data-application-action="selected"
-          data-application-id="${app.id}">Select</button>
-          ${app.application_status === "selected" && !app.onboarded_staff_id ? `
-  <button data-onboard-application="${app.id}">
-    Onboard to Staff
-  </button>
-` : ""}
-
-${app.onboarded_staff_id ? `
-  <span class="recruitment-status selected">
-    Added to Staff Directory
-  </span>
-` : ""}
-        <button data-application-action="rejected"
-          data-application-id="${app.id}">Reject</button>
+        <button type="button"
+          data-open-school-application="${app.id}">
+          See Details
+        </button>
       </div>
     </article>
   `).join("");
 }
+
 
 async function loadRecruitmentWorkspace() {
   const message = document.getElementById("vacancyBoardStatus");
