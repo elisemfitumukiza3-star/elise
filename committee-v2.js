@@ -1681,6 +1681,7 @@ async function handleGovernancePositionAction(event) {
 }
 
 function installGovernanceWorkspace() {
+  installLearnLoopFormWizard($("governancePositionForm"));
   $("governancePositionForm")?.addEventListener(
     "submit",
     handleGovernancePositionCreate
