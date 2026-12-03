@@ -5465,9 +5465,8 @@ document.getElementById("schoolVacancyList")
 
 document.addEventListener("click", async event => {
     const button = event.target.closest("[data-application-action]");
-    const button = event.target.closest("[data-application-action]");
     if (!button) return;
-
+  
     const nextStatus = button.dataset.applicationAction;
     const applicationId = button.dataset.applicationId;
     const message = document.getElementById("candidateInboxMessage");
@@ -7264,11 +7263,13 @@ window.addEventListener("portal:authorized", ({ detail }) => {
   if (detail.portal !== "school") return;
   schoolPortalSupabase = window.learnLoopPortalSupabase;
   schoolPortalUser = detail.user;
- schoolPortalRecord = detail.access;
+schoolPortalRecord = detail.access;
 
-updateSchoolAccountProfile();
-updateSchoolDashboardIdentity();
-  loadSchoolProfile();
+if (typeof updateSchoolAccountProfile === "function") {
+  updateSchoolAccountProfile();
+}
+
+loadSchoolProfile();
   loadStaffWorkspace();
 loadRecruitmentWorkspace();
   loadSchoolClasses();
