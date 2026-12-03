@@ -2932,9 +2932,12 @@ async function loadRecruitmentWorkspace() {
 }
     renderRecruitmentWorkspace();
 
-    message.textContent =
-      "Recruitment workspace loaded successfully.";
+if (appointmentsIsHost) {
+  await loadUnifiedRecruitmentRegister();
+}
 
+message.textContent =
+  "Recruitment workspace loaded successfully.";
   } catch (error) {
     console.error("Recruitment loading error:", error);
     message.textContent = "Recruitment could not load: " + error.message;
@@ -3258,7 +3261,7 @@ function installRecruitmentWorkspace() {
   $("recruitmentRefresh")?.addEventListener(
     "click", loadRecruitmentWorkspace
   );
-
+installUnifiedRecruitmentRegister();
   loadRecruitmentWorkspace();
 }
 
