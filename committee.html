@@ -2352,6 +2352,61 @@ body:not(.committee-light-mode) .executive-monitor-row {
   </div>
 
   <div id="hostCommandWorkspace">
+    
+    <article class="panel" id="officeTestingPanel" style="margin-bottom:20px">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">Platform Host · Testing tools</span>
+          <h2>Office Testing Access</h2>
+          <p class="muted">
+            Select one of the eight senior offices to preview its assigned
+            responsibilities and permission structure.
+          </p>
+        </div>
+      </div>
+
+      <div id="officeTestingCards"
+        style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+
+        <button type="button" data-office-test="vice-chairperson">
+          Vice Chairperson
+        </button>
+        <button type="button" data-office-test="secretary-general">
+          Secretary General
+        </button>
+        <button type="button" data-office-test="treasurer">
+          Treasurer / Finance Officer
+        </button>
+        <button type="button" data-office-test="education">
+          Director of Education
+        </button>
+        <button type="button" data-office-test="partnerships">
+          Director of Partnerships
+        </button>
+        <button type="button" data-office-test="technology">
+          Director of Technology
+        </button>
+        <button type="button" data-office-test="communications">
+          Director of Communications
+        </button>
+        <button type="button" data-office-test="welfare">
+          Director of Welfare & Safeguarding
+        </button>
+      </div>
+
+      <div id="officeTestingPreview" hidden
+        style="margin-top:20px;padding:20px;border:1px solid #dce5ef;border-radius:12px;background:#f7faff">
+
+        <span class="eyebrow">Testing preview</span>
+        <h2 id="officeTestingPreviewTitle"></h2>
+        <div id="officeTestingPreviewBody"></div>
+
+        <button type="button" id="officeTestingExit">
+          Exit testing preview
+        </button>
+      </div>
+    </article>
+
     <div class="host-stat-grid">
       <article class="host-stat-card">
         <span>Total registered access</span>
