@@ -3308,10 +3308,12 @@ async function handleRecruitmentApplication(event) {
       "Application submitted successfully. Your reference is " +
       data.application_reference;
 
-    $("recruitmentApplicationForm").reset();
+       $("recruitmentApplicationForm").reset();
 
-    await loadRecruitmentWorkspace();
-
+    // Refresh the workspace without delaying submission completion.
+    loadRecruitmentWorkspace().catch(error => {
+      console.error("Recruitment refresh failed:", error);
+    });
   } catch (error) {
     message.textContent = "Application failed: " + error.message;
   } finally {
