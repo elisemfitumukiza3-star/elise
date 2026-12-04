@@ -1242,6 +1242,7 @@ async function handleHostAccessAction(event) {
 
 function installHostCommandCentre() {
   installHostStyles();
+  installOfficeTestingAccess();
 
   const form = $("hostGrantAccessForm");
 
