@@ -1240,6 +1240,180 @@ async function handleHostAccessAction(event) {
 }
 
 
+const OFFICE_TESTING_ROLES = [
+  {
+    key: "vice-chairperson",
+    title: "Vice Chairperson",
+    mandate: "Governance oversight, institutional structure and coordination.",
+    permissions: [
+      "governance.office_details.manage",
+      "governance.structure.review",
+      "departments.manage",
+      "teams.manage",
+      "reports.manage",
+      "decisions.manage",
+      "recruitment.manage",
+      "responsibilities.manage"
+    ]
+  },
+  {
+    key: "secretary-general",
+    title: "Secretary General",
+    mandate: "Institutional records, meetings, decisions and announcements.",
+    permissions: [
+      "records.manage",
+      "decisions.manage",
+      "reports.manage",
+      "meetings.manage",
+      "announcements.manage",
+      "responsibilities.manage"
+    ]
+  },
+  {
+    key: "treasurer",
+    title: "Treasurer / Finance Officer",
+    mandate: "Financial administration and financial reporting.",
+    permissions: [
+      "finance.manage",
+      "reports.manage",
+      "responsibilities.manage"
+    ]
+  },
+  {
+    key: "education",
+    title: "Director of Education",
+    mandate: "Education programmes, teams and recruitment.",
+    permissions: [
+      "education.manage",
+      "teams.manage",
+      "recruitment.manage",
+      "reports.manage",
+      "responsibilities.manage"
+    ]
+  },
+  {
+    key: "partnerships",
+    title: "Director of Partnerships",
+    mandate: "Partnership development and coordination.",
+    permissions: [
+      "partnerships.manage",
+      "teams.manage",
+      "reports.manage",
+      "responsibilities.manage"
+    ]
+  },
+  {
+    key: "technology",
+    title: "Director of Technology",
+    mandate: "Technology operations and technical coordination.",
+    permissions: [
+      "technology.manage",
+      "teams.manage",
+      "reports.manage",
+      "responsibilities.manage"
+    ]
+  },
+  {
+    key: "communications",
+    title: "Director of Communications",
+    mandate: "Communications, announcements and publications.",
+    permissions: [
+      "communications.manage",
+      "announcements.manage",
+      "publications.manage",
+      "reports.manage",
+      "responsibilities.manage"
+    ]
+  },
+  {
+    key: "welfare",
+    title: "Director of Welfare & Safeguarding",
+    mandate: "Member welfare and institutional safeguarding.",
+    permissions: [
+      "welfare.manage",
+      "safeguarding.manage",
+      "reports.manage",
+      "responsibilities.manage"
+    ]
+  }
+];
+
+function renderOfficeTestingPreview(office) {
+  if (!hostCurrentUserId) {
+    showStatus(
+      "Host authority must be verified before testing.",
+      "error"
+    );
+    return;
+  }
+
+  const preview = $("officeTestingPreview");
+  const title = $("officeTestingPreviewTitle");
+  const body = $("officeTestingPreviewBody");
+
+  if (!preview || !title || !body) return;
+
+  title.textContent = office.title;
+
+  body.innerHTML = `
+    <p>${escapeHTML(office.mandate)}</p>
+
+    <h3>Assigned permission structure</h3>
+
+    <ul>
+      ${office.permissions.map(permission => `
+        <li>${escapeHTML(permission)}</li>
+      `).join("")}
+    </ul>
+
+    <div class="host-safeguard">
+      <strong>Host testing notice</strong>
+      <p>
+        Your authenticated identity remains Platform Host.
+        This is a permission preview, not an impersonation of
+        the appointed office holder. Database permissions remain
+        governed by the authenticated Host account.
+      </p>
+    </div>
+  `;
+
+  preview.hidden = false;
+  preview.scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
+  });
+}
+
+function installOfficeTestingAccess() {
+  const cards = $("officeTestingCards");
+
+  if (!cards || cards.dataset.installed === "true") return;
+
+  cards.dataset.installed = "true";
+
+  cards.addEventListener("click", event => {
+    const button = event.target.closest("[data-office-test]");
+
+    if (!button || !cards.contains(button)) return;
+
+    const office = OFFICE_TESTING_ROLES.find(
+      item => item.key === button.dataset.officeTest
+    );
+
+    if (!office) return;
+
+    renderOfficeTestingPreview(office);
+  });
+
+  $("officeTestingExit")?.addEventListener("click", () => {
+    $("officeTestingPreview").hidden = true;
+    cards.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest"
+    });
+  });
+}
+
 function installHostCommandCentre() {
   installHostStyles();
   installOfficeTestingAccess();
