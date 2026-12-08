@@ -10482,28 +10482,42 @@ function renderFeaturedLesson() {
   image.alt = lesson.title;
   link.href = lesson.link;
 }
+let visibleLessonCount = 12;
+
 function renderLessonCards() {
-   renderAcademyCourses();
-  renderFeaturedLesson(); 
+  renderAcademyCourses();
+  renderFeaturedLesson();
+
   const grid = document.querySelector("#lessonGrid");
   const count = document.querySelector("#lessonCount");
   const moreButton = document.querySelector("#loadMoreLessons");
 
   if (!grid) return;
 
-  const subject = document.querySelector("#lessonSubject")?.value || "All";
-  const search = document.querySelector("#lessonSearch")?.value.trim().toLowerCase() || "";
+  const subject =
+    document.querySelector("#lessonSubject")?.value || "All";
 
+  const search =
+    document.querySelector("#lessonSearch")?.value.trim().toLowerCase() || "";
+
+  // Filter lessons by selected subject and search query.
   const filtered = learnLoopLessons.filter(lesson => {
-    const matchesSubject = subject === "All" || lesson.subject === subject;
-    const matchesSearch = `${lesson.title} ${lesson.description} ${lesson.subject}`
-      .toLowerCase()
-      .includes(search);
+    const matchesSubject =
+      subject === "All" || lesson.subject === subject;
+
+    const matchesSearch =
+      `${lesson.title} ${lesson.description} ${lesson.subject}`
+        .toLowerCase()
+        .includes(search);
 
     return matchesSubject && matchesSearch;
   });
-const visible = getDailyLessonOrder(filtered);
-  
+
+  // Preserve the existing daily lesson ordering.
+  const orderedLessons = getDailyLessonOrder(filtered);
+
+  // Display only the number of lessons currently requested.
+  const visible = orderedLessons.slice(0, visibleLessonCount);
 
   grid.replaceChildren();
 
@@ -10538,16 +10552,23 @@ const visible = getDailyLessonOrder(filtered);
 
     content.append(tag, heading, description, link);
     card.append(image, content);
+
     grid.append(card);
   });
 
+  // Update the lesson count.
   if (count) {
-    count.textContent = `Showing ${visible.length} of ${filtered.length} lessons`;
+    count.textContent =
+      `Showing ${visible.length} of ${filtered.length} lessons`;
   }
-if (moreButton) {
-  moreButton.hidden = true;
-}
 
+  // Show Load More only when additional lessons exist.
+  if (moreButton) {
+    const hasMoreLessons = visible.length < filtered.length;
+
+    moreButton.hidden = !hasMoreLessons;
+    moreButton.classList.toggle("hidden", !hasMoreLessons);
+  }
 }
 
 /* ---------- LearnLoop Study Groups ---------- */
