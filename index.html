@@ -571,50 +571,138 @@
   </aside>
 </section>
 <div class="app-shell hidden">
-    <aside class="sidebar" id="sidebar">
-    
-<a class="brand" href="#" data-view="feed">
-  <span class="brand-mark">
-  <img src="/learnloop-icon.png.png" alt="LearnLoop logo" /> 
-  </span>
-  LearnLoop
-</a>
+  
+<aside class="sidebar" id="sidebar">
 
+  <a class="brand" href="#" data-view="feed">
+    <span class="brand-mark">
+      <img src="/learnloop-icon.png.png" alt="LearnLoop logo">
+    </span>
+    <span class="brand-copy">
+      <strong>LearnLoop</strong>
+      <small>LEARN · SHARE · GROW</small>
+    </span>
+  </a>
 
-      <p class="side-label">LEARN</p>
-      <nav class="nav-list">
-        <button class="nav-item active" data-view="feed">⌂ Home feed</button>
-        <button class="nav-item" data-view="posts">▤ Posts</button>
-        <button class="nav-item" data-view="library">▤ Learning library</button>
-        
-<button class="nav-item" data-view="youtube">▶ YouTube Learning</button>
+  <div class="sidebar-section">
+    <p class="side-label">DISCOVER</p>
+    <nav class="nav-list" aria-label="Main navigation">
 
-<button class="nav-item" data-view="messages">✉ Private messages</button>
-        <button class="nav-item" data-view="people">♙ People</button>
-        <button class="nav-item" data-view="myuploads">⇧ My uploads</button>
-        <button class="nav-item" data-view="notifications">♧ Notifications</button>
-        <button class="nav-item" data-view="dashboard">▦ My dashboard</button>
-        <button class="nav-item" data-view="mySchool">🏫 My School</button>
-        <button class="nav-item hidden" id="committeeDutyNavButton" data-view="committeeDuty">
-  ♙ My Duty Dashboard
-</button>
-        <a class="nav-item" href="/about.html">ⓘ About LearnLoop</a>
-      </nav>
+      <button class="nav-item active" data-view="feed">
+        <span class="nav-icon">⌂</span>
+        <span>Home feed</span>
+      </button>
 
-      <p class="side-label">YOUR ACCOUNT</p>
-      <nav class="nav-list">
-        <button class="nav-item" id="profileButton">◉ Profile</button>
-        <button class="nav-item" id="hostDashboardButton">⚙ Host dashboard</button>
-      </nav>
-<div class="sidebar-bottom">
-  <div class="account-mini">
-    <button class="icon-button" id="accountButton" aria-label="My account">
-      <span aria-hidden="true">👤</span>
-    </button>
-    <strong>My account</strong>
+      <button class="nav-item" data-view="posts">
+        <span class="nav-icon">▤</span>
+        <span>Posts & discussions</span>
+      </button>
+
+      <button class="nav-item" data-view="people">
+        <span class="nav-icon">♙</span>
+        <span>People</span>
+      </button>
+
+      <button class="nav-item" data-view="messages">
+        <span class="nav-icon">✉</span>
+        <span>Private messages</span>
+      </button>
+
+      <button class="nav-item" data-view="notifications">
+        <span class="nav-icon">♧</span>
+        <span>Notifications</span>
+      </button>
+
+    </nav>
   </div>
-</div>
-    </aside>
+
+  <div class="sidebar-section">
+    <p class="side-label">LEARNING</p>
+    <nav class="nav-list" aria-label="Learning navigation">
+
+      <button class="nav-item" data-view="academy">
+        <span class="nav-icon">✦</span>
+        <span>LearnLoop Academy</span>
+      </button>
+
+      <button class="nav-item" data-view="library">
+        <span class="nav-icon">▣</span>
+        <span>Learning library</span>
+      </button>
+
+      <button class="nav-item" data-view="youtube">
+        <span class="nav-icon">▶</span>
+        <span>YouTube Learning</span>
+      </button>
+
+      <button class="nav-item" data-view="myuploads">
+        <span class="nav-icon">⇧</span>
+        <span>My uploads</span>
+      </button>
+
+      <button class="nav-item" data-view="dashboard">
+        <span class="nav-icon">▦</span>
+        <span>My dashboard</span>
+      </button>
+
+      <button class="nav-item" data-view="mySchool">
+        <span class="nav-icon">⌂</span>
+        <span>My School</span>
+      </button>
+
+      <button
+        class="nav-item hidden"
+        id="committeeDutyNavButton"
+        data-view="committeeDuty"
+      >
+        <span class="nav-icon">♙</span>
+        <span>Committee workspace</span>
+      </button>
+
+    </nav>
+  </div>
+
+  <div class="sidebar-section">
+    <p class="side-label">YOUR ACCOUNT</p>
+    <nav class="nav-list" aria-label="Account navigation">
+
+      <button class="nav-item" id="profileButton">
+        <span class="nav-icon">◉</span>
+        <span>My profile</span>
+      </button>
+
+      <button class="nav-item" id="hostDashboardButton">
+        <span class="nav-icon">⚙</span>
+        <span>Host dashboard</span>
+      </button>
+
+      <a class="nav-item" href="/about.html">
+        <span class="nav-icon">ⓘ</span>
+        <span>About LearnLoop</span>
+      </a>
+
+    </nav>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="account-mini">
+      <button
+        class="icon-button"
+        id="accountButton"
+        aria-label="My account"
+        title="My account"
+      >
+        <span aria-hidden="true">👤</span>
+      </button>
+      <div>
+        <strong>My account</strong>
+        <small>LearnLoop Rwanda</small>
+      </div>
+    </div>
+  </div>
+
+</aside>
+
 
     <main class="main-area">
       <header class="topbar">
