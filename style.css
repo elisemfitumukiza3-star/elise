@@ -21495,3 +21495,383 @@ body.dark-mode #youtubeCatalog .youtube-search input {
     transition-duration: .01ms !important;
   }
 }
+
+/* ======================================================
+   LEARNLOOP PUBLIC HOMEPAGE — DARK INSTITUTIONAL THEME
+====================================================== */
+
+#welcomeScreen {
+  --ll-ink: #edf1ff;
+  --ll-navy: #080d1b;
+  --ll-violet: #8274ff;
+  --ll-gold: #e5c783;
+  --ll-muted: #a6b0c6;
+  --ll-border: rgba(164, 177, 211, .16);
+  background: #080d1b !important;
+  color: #edf1ff !important;
+}
+
+#welcomeScreen .welcome-login-panel,
+#welcomeScreen .welcome-brand-panel {
+  display: none !important;
+}
+
+#welcomeScreen .ll-site-header {
+  background: rgba(8, 13, 27, .97) !important;
+  border-color: rgba(255,255,255,.09) !important;
+}
+
+#welcomeScreen .ll-brand,
+#welcomeScreen .ll-nav-link,
+#welcomeScreen .ll-nav-dropdown > summary {
+  color: #f3f4ff !important;
+}
+
+#welcomeScreen .ll-brand small {
+  color: #a9b4d1 !important;
+}
+
+#welcomeScreen .ll-mobile-menu-toggle {
+  background: #171f38 !important;
+  border-color: #303b5e !important;
+}
+
+#welcomeScreen .ll-mobile-menu-toggle > span:not(.ll-sr-only) {
+  background: #fff !important;
+}
+
+/* Desktop: closed details must still display their menu on hover.
+   This overrides the browser's default hidden details content. */
+@media (min-width: 781px) {
+  #welcomeScreen .ll-nav-dropdown:not([open]) > .ll-mega-menu {
+    display: grid !important;
+  }
+
+  #welcomeScreen .ll-nav-dropdown:hover > .ll-mega-menu,
+  #welcomeScreen .ll-nav-dropdown:focus-within > .ll-mega-menu,
+  #welcomeScreen .ll-nav-dropdown[open] > .ll-mega-menu {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translate(-50%, 0) !important;
+  }
+}
+
+#welcomeScreen .ll-mega-menu {
+  color: #edf1ff !important;
+  background: #111a30 !important;
+  border: 1px solid #34405e !important;
+  border-top: 3px solid #8274ff !important;
+}
+
+#welcomeScreen .ll-mega-intro {
+  background: #1a2340 !important;
+}
+
+#welcomeScreen .ll-mega-intro h3,
+#welcomeScreen .ll-mega-links strong {
+  color: #fff !important;
+}
+
+#welcomeScreen .ll-mega-intro p,
+#welcomeScreen .ll-mega-links small {
+  color: #aab5d0 !important;
+}
+
+#welcomeScreen .ll-mega-links a:hover {
+  background: #202b49 !important;
+}
+
+/* Main public sections */
+#welcomeScreen .ll-introduction,
+#welcomeScreen .ll-platform-section,
+#welcomeScreen .ll-audience-section,
+#welcomeScreen .ll-certificate-section {
+  background: #080d1b !important;
+  color: #edf1ff !important;
+}
+
+#welcomeScreen .ll-introduction h2,
+#welcomeScreen .ll-section-heading h2,
+#welcomeScreen .ll-audience-section h2,
+#welcomeScreen .ll-certificate-section h2,
+#welcomeScreen .ll-editorial-feature-copy h2,
+#welcomeScreen .ll-professional-copy h2 {
+  color: #f4f5ff !important;
+}
+
+#welcomeScreen .ll-introduction p,
+#welcomeScreen .ll-section-heading p,
+#welcomeScreen .ll-audience-section p,
+#welcomeScreen .ll-certificate-section p,
+#welcomeScreen .ll-editorial-feature-copy p,
+#welcomeScreen .ll-professional-copy p {
+  color: #aab5cb !important;
+}
+
+#welcomeScreen .ll-platform-card,
+#welcomeScreen .ll-audience-card,
+#welcomeScreen .ll-professional-card {
+  background: #121b30 !important;
+  border: 1px solid rgba(164,177,211,.16) !important;
+  box-shadow: 0 15px 40px rgba(0,0,0,.23) !important;
+}
+
+#welcomeScreen .ll-platform-card h3,
+#welcomeScreen .ll-audience-card h3,
+#welcomeScreen .ll-professional-card h3 {
+  color: #fff !important;
+}
+
+#welcomeScreen .ll-platform-card p,
+#welcomeScreen .ll-audience-card p,
+#welcomeScreen .ll-professional-card p {
+  color: #b1bdd3 !important;
+}
+
+#welcomeScreen .ll-professional-section {
+  background: #0e1629 !important;
+}
+
+#welcomeScreen .ll-professional-icon {
+  background: #252448 !important;
+  color: #b9afff !important;
+}
+
+#welcomeScreen .ll-professional-card button.ll-professional-secondary {
+  color: #edf1ff !important;
+  background: #1c2944 !important;
+  border-color: #394665 !important;
+}
+
+#welcomeScreen .ll-certificate-section {
+  border-color: rgba(164,177,211,.16) !important;
+}
+
+#welcomeScreen .ll-certificate-section form label {
+  color: #edf1ff !important;
+}
+
+#welcomeScreen .ll-certificate-input-row input {
+  color: #fff !important;
+  background: #131e34 !important;
+  border-color: #394665 !important;
+}
+
+#welcomeScreen .ll-closing-section {
+  background:
+    radial-gradient(circle at 80% 10%, rgba(130,116,255,.23), transparent 35%),
+    linear-gradient(130deg, #111a35, #171a3e) !important;
+}
+
+#welcomeScreen .ll-site-footer {
+  color: #e7ebfa !important;
+  background: #060a14 !important;
+  border-top: 1px solid rgba(164,177,211,.15) !important;
+}
+
+#welcomeScreen .ll-footer-bottom {
+  border-color: rgba(164,177,211,.15) !important;
+}
+
+#welcomeScreen .ll-footer-bottom a,
+#welcomeScreen .ll-footer-bottom span,
+#welcomeScreen .ll-site-footer p {
+  color: #aeb9d1 !important;
+}
+
+/* Hero video and fallback image */
+#welcomeScreen .ll-hero-background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+#welcomeScreen .ll-hero-background img,
+#welcomeScreen .ll-hero-background video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#welcomeScreen .ll-hero-poster {
+  z-index: 0;
+}
+
+#welcomeScreen .ll-hero-video {
+  z-index: 1;
+  transition: opacity .35s ease;
+}
+
+#welcomeScreen .ll-hero-video.is-unavailable {
+  display: none;
+}
+
+#welcomeScreen .ll-hero-overlay {
+  z-index: 2;
+  background:
+    linear-gradient(90deg, rgba(5,10,23,.94), rgba(5,10,23,.48) 70%),
+    linear-gradient(0deg, rgba(5,10,23,.65), transparent 60%) !important;
+}
+
+#welcomeScreen .ll-hero-content,
+#welcomeScreen .ll-hero-bottom,
+#welcomeScreen .ll-hero-video-label {
+  z-index: 3;
+}
+
+#welcomeScreen .ll-hero-video-label {
+  position: absolute;
+  right: clamp(24px, 5vw, 75px);
+  bottom: 95px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f2edff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+#welcomeScreen .ll-video-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9d8fff;
+  box-shadow: 0 0 15px #9d8fff;
+}
+
+/* Statistics */
+#welcomeScreen .ll-stats-section {
+  padding: 85px clamp(22px, 6vw, 90px);
+  background:
+    radial-gradient(circle at 10% 10%, rgba(130,116,255,.12), transparent 30%),
+    #0c1427;
+  border-top: 1px solid rgba(164,177,211,.12);
+  border-bottom: 1px solid rgba(164,177,211,.12);
+}
+
+#welcomeScreen .ll-stats-heading {
+  max-width: 760px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+
+#welcomeScreen .ll-stats-heading h2 {
+  margin: 14px 0;
+  color: #fff;
+  font-size: clamp(28px, 4vw, 43px);
+}
+
+#welcomeScreen .ll-stats-heading p,
+#welcomeScreen .ll-stats-note {
+  color: #aab5cb;
+}
+
+#welcomeScreen .ll-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  width: min(1320px, 100%);
+  margin: 0 auto;
+}
+
+#welcomeScreen .ll-stat-card {
+  min-height: 155px;
+  padding: 24px;
+  background: linear-gradient(145deg, #17223b, #10192d);
+  border: 1px solid rgba(164,177,211,.17);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.16);
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+#welcomeScreen .ll-stat-card:hover {
+  transform: translateY(-4px);
+  border-color: #8274ff;
+}
+
+#welcomeScreen .ll-stat-card > span {
+  display: block;
+  color: #a99fff;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.7px;
+}
+
+#welcomeScreen .ll-stat-card strong {
+  display: block;
+  margin: 13px 0 5px;
+  color: #fff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(30px, 3.5vw, 43px);
+  font-weight: 800;
+}
+
+#welcomeScreen .ll-stat-card p {
+  margin: 0;
+  color: #b0bad0;
+  font-size: 12px;
+}
+
+#welcomeScreen .ll-stats-note {
+  margin: 25px 0 0;
+  text-align: center;
+  font-size: 11px;
+}
+
+/* Mobile dropdowns remain tap-to-expand */
+@media (max-width: 780px) {
+  #welcomeScreen .ll-main-navigation {
+    background: #0d162a !important;
+    border-color: #293653 !important;
+  }
+
+  #welcomeScreen .ll-nav-dropdown:not([open]) > .ll-mega-menu {
+    display: none !important;
+  }
+
+  #welcomeScreen .ll-nav-dropdown[open] > .ll-mega-menu {
+    display: grid !important;
+  }
+
+  #welcomeScreen .ll-mega-menu {
+    background: #121e36 !important;
+    border-color: #34405e !important;
+  }
+
+  #welcomeScreen .ll-hero-video-label {
+    right: 22px;
+    bottom: 95px;
+    left: 22px;
+    font-size: 9px;
+  }
+
+  #welcomeScreen .ll-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  #welcomeScreen .ll-stats-section {
+    padding: 60px 18px;
+  }
+
+  #welcomeScreen .ll-stats-grid {
+    gap: 10px;
+  }
+
+  #welcomeScreen .ll-stat-card {
+    min-height: 135px;
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #welcomeScreen .ll-stat-card,
+  #welcomeScreen .ll-hero-video {
+    transition: none !important;
+  }
+}
