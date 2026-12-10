@@ -47,395 +47,421 @@
 </head>
 <body>
   
-<!-- LearnLoop signed-out welcome screen -->
+
+<!-- LEARNLOOP RWANDA — INTERNATIONAL PUBLIC HOMEPAGE -->
 <section id="welcomeScreen" class="welcome-screen hidden">
-  
-  <!-- LearnLoop International Welcome Page -->
-  <header class="public-welcome-header">
-    <a href="/" class="public-welcome-brand">
-      <img src="/learnloop-icon.png.png" alt="LearnLoop logo">
-      <span>LearnLoop</span>
+
+  <header class="ll-site-header">
+    <a class="ll-brand" href="/" aria-label="LearnLoop Rwanda home">
+      <img src="/learnloop-icon.png.png" alt="">
+      <span>LearnLoop<small>RWANDA</small></span>
     </a>
 
-    <nav class="public-welcome-nav">
-      <a href="/about.html" class="public-about-link">About</a>
-        <a href="/careers.html" class="public-about-link">Careers</a>
-      <a href="/privacy.html" class="public-about-link">Privacy</a>
-      <button type="button" id="publicLoginButton" class="public-login-button">Login</button>
-      <button type="button" id="publicRegisterButton" class="public-register-button">Join LearnLoop</button>
+    <button class="ll-mobile-menu-toggle" id="llMobileMenuToggle"
+      type="button" aria-expanded="false" aria-controls="llMainNavigation">
+      <span></span><span></span><span></span>
+      <span class="ll-sr-only">Open navigation</span>
+    </button>
+
+    <nav class="ll-main-navigation" id="llMainNavigation"
+      aria-label="Main navigation">
+
+      <details class="ll-nav-dropdown">
+        <summary>Discover <span>⌄</span></summary>
+        <div class="ll-mega-menu">
+          <div class="ll-mega-intro">
+            <span>WELCOME TO LEARNLOOP</span>
+            <h3>Knowledge is better when it is shared.</h3>
+            <p>A learning community connecting people, ideas and opportunities.</p>
+            <a href="/about.html">Discover our story →</a>
+          </div>
+          <div class="ll-mega-links">
+            <a href="/about.html"><strong>About LearnLoop</strong><small>Our purpose, vision and community</small></a>
+            <a href="#ll-our-approach"><strong>Our approach</strong><small>How learning comes together</small></a>
+            <a href="#ll-community"><strong>Our community</strong><small>Learn, connect and share knowledge</small></a>
+          </div>
+        </div>
+      </details>
+
+      <details class="ll-nav-dropdown">
+        <summary>Learning <span>⌄</span></summary>
+        <div class="ll-mega-menu">
+          <div class="ll-mega-intro">
+            <span>EXPLORE KNOWLEDGE</span>
+            <h3>Find your next learning opportunity.</h3>
+            <p>Discover learning experiences and educational resources.</p>
+          </div>
+          <div class="ll-mega-links">
+            <a href="#ll-academy"><strong>LearnLoop Academy</strong><small>Guided lessons and learning activities</small></a>
+            <a href="#ll-library"><strong>Digital Library</strong><small>Books, notes and study resources</small></a>
+            <a href="#ll-video-learning"><strong>Video Learning</strong><small>Discover educational videos</small></a>
+            <a href="#ll-community"><strong>Learning Community</strong><small>Share ideas and join discussions</small></a>
+          </div>
+        </div>
+      </details>
+
+      <details class="ll-nav-dropdown">
+        <summary>Institutions <span>⌄</span></summary>
+        <div class="ll-mega-menu">
+          <div class="ll-mega-intro">
+            <span>EDUCATION PARTNERSHIPS</span>
+            <h3>Learning grows through collaboration.</h3>
+            <p>Dedicated opportunities for educators and institutions.</p>
+          </div>
+          <div class="ll-mega-links">
+            <a href="#ll-schools"><strong>For schools</strong><small>Institutional learning spaces</small></a>
+            <a href="#ll-teachers"><strong>For teachers</strong><small>Educator opportunities</small></a>
+            <a href="/careers.html"><strong>Careers</strong><small>Explore opportunities with LearnLoop</small></a>
+          </div>
+        </div>
+      </details>
+
+      <a class="ll-nav-link" href="/careers.html">Careers</a>
+      <a class="ll-nav-link" href="/privacy.html">Privacy</a>
+
+      <div class="ll-nav-actions">
+        <button type="button" id="publicLoginButton" class="ll-login-button">Log in</button>
+        <button type="button" id="publicRegisterButton" class="ll-join-button">Join LearnLoop</button>
+      </div>
     </nav>
   </header>
 
-<main class="public-welcome-main">
+  <main class="ll-public-main">
 
-  <!-- HERO -->
-  <section class="public-hero">
-    <div class="public-hero-content">
-      <span class="public-hero-label">LEARN · SHARE · GROW</span>
-
-      <h1>
-        A world of knowledge.
-        <span>A place to grow.</span>
-      </h1>
-
-      <p>
-        Discover new ideas, develop practical skills and connect with
-        people who believe knowledge is meant to be shared.
-        Your learning journey starts here.
-      </p>
-
-      <div class="public-hero-actions">
-        <button type="button" id="publicHeroRegisterButton">
-          Start learning →
-        </button>
-        <a href="/about.html">Discover our story ↗</a>
-      </div>
-
-      <div class="public-hero-note">
-        <span>🌍</span>
-        <span>From Rwanda to the world — learning without boundaries.</span>
-      </div>
-    </div>
-
-    <!-- THREE-PHOTO EDITORIAL COLLAGE -->
-    <div class="welcome-hero-gallery" aria-label="LearnLoop learning community">
-      <div class="hero-gallery-image hero-gallery-main">
+    <!-- CINEMATIC HERO -->
+    <section class="ll-cinematic-hero">
+      <div class="ll-hero-background">
         <img
-          src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85"
-          alt="Students learning and collaborating"
-        >
+          src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=2200&q=90"
+          alt="Learners collaborating in an educational environment">
+      </div>
+      <div class="ll-hero-overlay"></div>
+
+      <div class="ll-hero-content">
+        <span class="ll-eyebrow">LEARN · SHARE · GROW</span>
+        <h1>Where knowledge connects <em>the world.</em></h1>
+        <p>
+          Discover ideas, develop practical skills and connect with a
+          community that believes knowledge is better when it is shared.
+        </p>
+        <div class="ll-hero-actions">
+          <button type="button" id="publicHeroRegisterButton">
+            Begin your learning journey <span>→</span>
+          </button>
+          <a href="#ll-our-approach">Discover LearnLoop ↓</a>
+        </div>
+        <div class="ll-hero-location">
+          <span>RWANDA</span>
+          <span class="ll-location-line"></span>
+          <span>CONNECTED TO THE WORLD</span>
+        </div>
       </div>
 
-      <div class="hero-gallery-image hero-gallery-library">
-        <img
-          src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=85"
-          alt="A welcoming library filled with books"
-        >
+      <button type="button" class="ll-hero-video-trigger" id="llOpenIntroVideo">
+        <span class="ll-play-symbol">▶</span>
+        <span><strong>Discover LearnLoop</strong><small>Watch our introduction</small></span>
+      </button>
+
+      <div class="ll-hero-bottom">
+        <span>01 / A GLOBAL LEARNING COMMUNITY</span>
+        <a href="#ll-our-approach">SCROLL TO EXPLORE ↓</a>
       </div>
+    </section>
 
-      <div class="hero-gallery-image hero-gallery-team">
-        <img
-          src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=85"
-          alt="Learners sharing ideas together"
-        >
+    <!-- INTRO VIDEO DIALOG: ADD YOUR VIDEO URL LATER -->
+    <dialog class="ll-video-dialog" id="llIntroVideoDialog">
+      <div class="ll-video-dialog-header">
+        <div>
+          <span>LEARNLOOP RWANDA</span>
+          <h2>Discover our learning community</h2>
+        </div>
+        <button type="button" id="llCloseIntroVideo" aria-label="Close video">×</button>
       </div>
-
-      <div class="hero-gallery-caption">
-        <span>ONE COMMUNITY</span>
-        <strong>Many possibilities.</strong>
-      </div>
-
-      <div class="hero-gallery-mark">LL / 01</div>
-    </div>
-  </section>
-
-  <!-- LEARNING FEATURES -->
-  <section class="public-features-section">
-    <div class="public-section-heading">
-      <span>EXPLORE LEARNLOOP</span>
-      <h2>Different ways to discover your potential.</h2>
-      <p>
-        Find resources, build skills, watch, discuss and celebrate
-        every step of your learning journey.
+      <video id="llIntroVideo" controls playsinline preload="none"
+        poster="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=85"
+        data-video-src="">
+        Your browser does not support HTML video.
+      </video>
+      <p id="llIntroVideoMessage">
+        The LearnLoop introduction video will appear here when its video file is added.
       </p>
-    </div>
-<div class="learnloop-intro-card">
-  <span class="learnloop-intro-label">ABOUT LEARNLOOP</span>
-  <h3>One global community. Endless opportunities to learn.</h3>
-  <p>
-    LearnLoop is a global educational learning community connecting
-    people through learning resources, online courses, educational
-    videos, discussions and knowledge sharing. We believe that
-    everyone has something to learn and something valuable to contribute.
-  </p>
-</div>
-    <div class="public-features">
+    </dialog>
 
-      <article class="feature-card feature-card-library">
-        <div class="feature-card-top">
-          <span class="feature-icon">📚</span>
-          <span class="feature-index">01 / DISCOVER</span>
-        </div>
-        <h3>Learning Library</h3>
-        <p>
-          Explore educational books, study notes, useful documents
-          and resources for curious minds.
-        </p>
-        <span class="feature-card-word">READ</span>
-      </article>
-
-      <article class="feature-card feature-card-academy">
-        <div class="feature-card-top">
-          <span class="feature-icon">🎓</span>
-          <span class="feature-index">02 / DEVELOP</span>
-        </div>
-        <h3>LearnLoop Academy</h3>
-        <p>
-          Build knowledge and practical skills through guided
-          lessons, topics and learning activities.
-        </p>
-        <span class="feature-card-word">GROW</span>
-      </article>
-
-      <article class="feature-card feature-card-video">
-        <div class="feature-card-top">
-          <span class="feature-icon">▶</span>
-          <span class="feature-index">03 / WATCH</span>
-        </div>
-        <h3>Video Learning</h3>
-        <p>
-          Discover educational videos and explore ideas
-          through visual learning.
-        </p>
-        <span class="feature-card-word">EXPLORE</span>
-      </article>
-
-      <article class="feature-card feature-card-community">
-        <div class="feature-card-top">
-          <span class="feature-icon">🤝</span>
-          <span class="feature-index">04 / CONNECT</span>
-        </div>
-        <h3>Learning Community</h3>
-        <p>
-          Ask questions, share perspectives, join discussions
-          and learn alongside others.
-        </p>
-        <span class="feature-card-word">SHARE</span>
-      </article>
-
-      <article class="feature-card feature-card-certificates">
-        <div class="feature-card-top">
-          <span class="feature-icon">🏅</span>
-          <span class="feature-index">05 / ACHIEVE</span>
-        </div>
-        <h3>Certificates</h3>
-        <p>
-          Celebrate eligible learning achievements with
-          official LearnLoop certificates.
-        </p>
-        <span class="feature-card-word">ACHIEVE</span>
-      </article>
-
-    </div>
-  </section>
-
-  <!-- LEARNLOOP FEATURED EXPERIENCE -->
-  <section class="ll-editorial-section">
-    <div class="ll-editorial-heading">
-      <span>LEARNING WITHOUT BOUNDARIES</span>
-      <h2>More than a place to learn. A place to discover what is possible.</h2>
-      <p>Explore knowledge, develop practical skills and connect with a community that believes everyone has something valuable to share.</p>
-    </div>
-
-    <article class="ll-editorial-row">
-      <div class="ll-editorial-image">
-        <img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=1400&q=85"
-             alt="Students learning together in a classroom">
-        <span class="ll-image-label">01 — LEARN</span>
-      </div>
-      <div class="ll-editorial-copy">
-        <span class="ll-kicker">LEARNLOOP ACADEMY</span>
-        <h3>Turn curiosity into knowledge and practical skills.</h3>
-        <p>Explore guided lessons, educational topics and learning activities designed to help you build knowledge step by step.</p>
-        <ul>
-          <li>Explore different learning subjects</li>
-          <li>Study lessons and complete learning activities</li>
-          <li>Celebrate eligible achievements with certificates</li>
-        </ul>
-        <a href="#certificateVerificationSection" class="ll-text-link">Explore learning opportunities →</a>
-      </div>
-    </article>
-
-    <article class="ll-editorial-row ll-editorial-reverse">
-      <div class="ll-editorial-image">
-        <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1400&q=85"
-             alt="Bookshelves in a learning library">
-        <span class="ll-image-label">02 — DISCOVER</span>
-      </div>
-      <div class="ll-editorial-copy">
-        <span class="ll-kicker">THE LEARNING LIBRARY</span>
-        <h3>Open a world of ideas, books and resources.</h3>
-        <p>Discover educational books, study materials, useful documents and resources that support independent learning.</p>
-        <ul>
-          <li>Discover books and educational materials</li>
-          <li>Explore resources across different subjects</li>
-          <li>Share useful learning materials with others</li>
-        </ul>
-        <a href="/about.html" class="ll-text-link">Discover LearnLoop →</a>
-      </div>
-    </article>
-
-    <article class="ll-editorial-row">
-      <div class="ll-editorial-image">
-        <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1400&q=85"
-             alt="People collaborating during a learning session">
-        <span class="ll-image-label">03 — CONNECT</span>
-      </div>
-      <div class="ll-editorial-copy">
-        <span class="ll-kicker">A GLOBAL LEARNING COMMUNITY</span>
-        <h3>Knowledge grows when people share it.</h3>
-        <p>Connect with other learners, exchange ideas, ask questions and take part in meaningful educational conversations.</p>
-        <ul>
-          <li>Share knowledge and learning experiences</li>
-          <li>Participate in discussions</li>
-          <li>Connect with people who enjoy learning</li>
-        </ul>
-        <a href="/about.html" class="ll-text-link">Discover our community →</a>
-      </div>
-    </article>
-  </section>
-
-  <!-- LEARNING DISCOVERY BANNER -->
-  <section class="ll-discovery-banner">
-    <div class="ll-discovery-copy">
-      <span class="ll-kicker">YOUR NEXT CHAPTER STARTS HERE</span>
-      <h2>There is always something new to learn.</h2>
-      <p>From books and guided lessons to educational videos and community discussions, make LearnLoop part of your learning journey.</p>
-      <a href="#certificateVerificationSection" class="ll-discovery-link">Explore LearnLoop →</a>
-    </div>
-    <div class="ll-discovery-image">
-      <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1100&q=85"
-           alt="Teacher guiding learners in a classroom">
-    </div>
-  </section>
-
-  <!-- WHO LEARNLOOP BRINGS TOGETHER -->
-  <section class="ll-audience-section">
-    <div class="ll-audience-heading">
-      <span>ONE COMMUNITY, MANY POSSIBILITIES</span>
-      <h2>Learning is for everyone.</h2>
-      <p>LearnLoop brings different people together around a shared interest in education and knowledge.</p>
-    </div>
-
-    <div class="ll-audience-grid">
-      <article class="ll-audience-card">
-        <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=85"
-             alt="Students learning in a classroom">
+    <!-- INTRODUCTION -->
+    <section class="ll-introduction" id="ll-our-approach">
+      <div class="ll-section-kicker">A COMMUNITY BUILT AROUND KNOWLEDGE</div>
+      <div class="ll-introduction-grid">
+        <h2>Education opens doors. <em>Shared knowledge moves us forward.</em></h2>
         <div>
-          <span>FOR LEARNERS</span>
-          <h3>Discover. Practice. Grow.</h3>
-          <p>Find learning materials, develop skills and exchange ideas with others.</p>
+          <p>
+            LearnLoop Rwanda is a global learning community bringing together
+            learners, educators and institutions through educational
+            resources, guided learning, discussions and knowledge sharing.
+          </p>
+          <a href="/about.html" class="ll-underlined-link">Learn about our mission ↗</a>
         </div>
-      </article>
+      </div>
+    </section>
 
-      <article class="ll-audience-card">
-        <img src="https://images.unsplash.com/photo-1580894732444-8ecded7900cd?auto=format&fit=crop&w=900&q=85"
-             alt="Teacher working with educational materials">
+    <!-- PLATFORM DESTINATIONS -->
+    <section class="ll-platform-section">
+      <div class="ll-section-heading">
         <div>
-          <span>FOR TEACHERS</span>
-          <h3>Teach. Inspire. Empower.</h3>
-          <p>Bring your teaching experience into a community built around learning.</p>
+          <span class="ll-section-kicker">EXPLORE LEARNLOOP</span>
+          <h2>Many ways to learn. One connected community.</h2>
         </div>
-      </article>
+        <p>Explore the spaces that help turn curiosity into knowledge and action.</p>
+      </div>
 
-      <article class="ll-audience-card">
-        <img src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&q=85"
-             alt="Educational institution building">
+      <div class="ll-platform-grid">
+        <article class="ll-platform-card ll-platform-large" id="ll-academy">
+          <img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=1400&q=85" alt="Students learning together">
+          <div class="ll-platform-card-copy">
+            <span>01 / DEVELOP YOUR SKILLS</span>
+            <h3>LearnLoop Academy</h3>
+            <p>Explore guided lessons, topics and learning activities.</p>
+            <button type="button" class="ll-explore-button" id="llAcademyJoinButton">Explore learning <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="ll-platform-card" id="ll-library">
+          <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1100&q=85" alt="Books in a library">
+          <div class="ll-platform-card-copy">
+            <span>02 / DISCOVER RESOURCES</span>
+            <h3>Digital Library</h3>
+            <p>Books, study materials and useful learning resources.</p>
+            <a href="#ll-community" class="ll-card-link">Explore LearnLoop →</a>
+          </div>
+        </article>
+
+        <article class="ll-platform-card" id="ll-video-learning">
+          <img src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1100&q=85" alt="Books and educational materials">
+          <div class="ll-platform-card-copy">
+            <span>03 / WATCH AND LEARN</span>
+            <h3>Video Learning</h3>
+            <p>Discover educational videos and visual explanations.</p>
+            <button type="button" class="ll-explore-button" id="llVideoJoinButton">Explore learning <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="ll-platform-card" id="ll-community">
+          <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1100&q=85" alt="Learners sharing ideas">
+          <div class="ll-platform-card-copy">
+            <span>04 / CONNECT AND SHARE</span>
+            <h3>Learning Community</h3>
+            <p>Ask questions, exchange ideas and learn together.</p>
+            <button type="button" class="ll-explore-button" id="llCommunityJoinButton">Join the community <span>→</span></button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- EDITORIAL FEATURE -->
+    <section class="ll-editorial-feature">
+      <div class="ll-editorial-feature-image">
+        <img src="https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=1500&q=90" alt="Students participating in a university learning environment">
+      </div>
+      <div class="ll-editorial-feature-copy">
+        <span class="ll-section-kicker">OUR BELIEF</span>
+        <h2>Knowledge is better when it is <em>served and shared.</em></h2>
+        <p>
+          Every learner has something to discover. Every educator has
+          something valuable to contribute. LearnLoop creates room for
+          those ideas to meet.
+        </p>
+        <a href="/about.html" class="ll-underlined-link">Discover what drives us ↗</a>
+      </div>
+    </section>
+
+    <!-- AUDIENCES -->
+    <section class="ll-audience-section">
+      <div class="ll-section-heading">
         <div>
-          <span>FOR SCHOOLS</span>
-          <h3>Connect. Support. Advance.</h3>
-          <p>Explore opportunities to participate in a wider educational community.</p>
+          <span class="ll-section-kicker">ONE COMMUNITY, MANY ROLES</span>
+          <h2>Education brings us together.</h2>
         </div>
-      </article>
+        <p>LearnLoop welcomes people and institutions with a shared commitment to learning.</p>
+      </div>
+
+      <div class="ll-audience-grid">
+        <article class="ll-audience-card" id="ll-learners">
+          <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1000&q=85" alt="Learners in a classroom">
+          <div><span>FOR LEARNERS</span><h3>Discover. Practice. Grow.</h3><p>Explore resources and develop your knowledge.</p></div>
+        </article>
+        <article class="ll-audience-card" id="ll-teachers">
+          <img src="https://images.unsplash.com/photo-1580894732444-8ecded7900cd?auto=format&fit=crop&w=1000&q=85" alt="Educator preparing learning materials">
+          <div><span>FOR EDUCATORS</span><h3>Teach. Inspire. Empower.</h3><p>Bring your teaching experience into a learning community.</p></div>
+        </article>
+        <article class="ll-audience-card" id="ll-schools">
+          <img src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85" alt="Educational institution">
+          <div><span>FOR INSTITUTIONS</span><h3>Connect. Support. Advance.</h3><p>Explore dedicated spaces for school communities.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PROFESSIONAL PORTALS -->
+    <section class="ll-professional-section">
+      <div class="ll-professional-copy">
+        <span class="ll-section-kicker">EDUCATION PROFESSIONALS</span>
+        <h2>Bring your institution into the learning community.</h2>
+        <p>Dedicated spaces for schools and educators participating in LearnLoop.</p>
+      </div>
+      <div class="ll-professional-grid">
+        <article class="ll-professional-card">
+          <span class="ll-professional-icon">⌂</span>
+          <span>INSTITUTIONAL ACCESS</span>
+          <h3>School Portal</h3>
+          <p>Manage school information, teachers, classes and student learning.</p>
+          <button type="button" id="schoolPortalLoginButton">School login →</button>
+          <button type="button" id="schoolApplicationButton" class="ll-professional-secondary">Apply as a school</button>
+        </article>
+        <article class="ll-professional-card">
+          <span class="ll-professional-icon">✦</span>
+          <span>EDUCATOR ACCESS</span>
+          <h3>Teacher Portal</h3>
+          <p>Support learners, create lessons and participate in educational activities.</p>
+          <button type="button" id="teacherPortalLoginButton">Teacher login →</button>
+          <button type="button" id="teacherApplicationButton" class="ll-professional-secondary">Apply as a teacher</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- CERTIFICATE VERIFICATION -->
+    <section class="ll-certificate-section" id="certificateVerificationSection">
+      <div>
+        <span class="ll-section-kicker">LEARNLOOP CREDENTIALS</span>
+        <h2>Verify a LearnLoop certificate.</h2>
+        <p>Check whether a certificate was officially issued by LearnLoop.</p>
+      </div>
+      <form id="certificateVerificationForm">
+        <label for="certificateVerificationNumber">Certificate number</label>
+        <div class="ll-certificate-input-row">
+          <input id="certificateVerificationNumber" type="text"
+            placeholder="Enter certificate number" maxlength="100" required>
+          <button type="submit">Verify certificate →</button>
+        </div>
+        <div id="certificateVerificationResult" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <!-- CLOSING CALL TO ACTION -->
+    <section class="ll-closing-section">
+      <span class="ll-section-kicker">YOUR NEXT CHAPTER STARTS HERE</span>
+      <h2>Learn something new. <em>Share something meaningful.</em></h2>
+      <p>Join a community where knowledge connects people and possibilities.</p>
+      <button type="button" id="llClosingJoinButton">Join LearnLoop <span>→</span></button>
+    </section>
+
+  </main>
+
+  <footer class="ll-site-footer">
+    <div class="ll-footer-main">
+      <a class="ll-brand ll-footer-brand" href="/">
+        <img src="/learnloop-icon.png.png" alt="">
+        <span>LearnLoop<small>RWANDA</small></span>
+      </a>
+      <p>Knowledge is better when it is served.</p>
+      <span class="ll-footer-tagline">LEARN · SHARE · GROW</span>
     </div>
-  </section>
-
-  <!-- LEARNLOOP VALUES -->
-  <section class="ll-values-section">
-    <div class="ll-values-image">
-      <img src="https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=1300&q=85"
-           alt="University students learning together">
+    <div class="ll-footer-bottom">
+      <span>© <span id="llCurrentYear"></span> LearnLoop Rwanda</span>
+      <div>
+        <a href="/about.html">About</a>
+        <a href="/careers.html">Careers</a>
+        <a href="/privacy.html">Privacy</a>
+      </div>
+      <span>Connecting knowledge. Inspiring growth.</span>
     </div>
-    <div class="ll-values-copy">
-      <span class="ll-kicker">OUR BELIEF</span>
-      <h2>Knowledge is better when it is shared.</h2>
-      <p>We believe education should encourage curiosity, collaboration and the exchange of ideas across communities and borders.</p>
-      <p>LearnLoop Rwanda is building a learning community with a global outlook, bringing together resources, people and opportunities to learn.</p>
-      <a href="/about.html" class="ll-text-link">Read about LearnLoop →</a>
-    </div>
-  </section>
-
-  <!-- PROFESSIONAL PORTALS -->
-  <section class="professional-access-section">
-    <div class="professional-access-heading">
-      <span>FOR EDUCATION PROFESSIONALS</span>
-      <h2>Bring your institution into the learning community.</h2>
-      <p>
-        Dedicated spaces for registered schools and approved teachers.
-      </p>
-    </div>
-
-    <div class="professional-access-grid">
-
-      <article class="professional-access-card school-access-card">
-        <div class="professional-access-icon">🏫</div>
-        <span class="portal-card-label">INSTITUTIONAL ACCESS</span>
-        <h3>School Portal</h3>
-        <p>
-          Manage your school, teachers, classes and student learning
-          in one dedicated space.
-        </p>
-        <button type="button" id="schoolPortalLoginButton">School Login</button>
-        <button type="button" id="schoolApplicationButton">Apply as a School</button>
-      </article>
-
-      <article class="professional-access-card teacher-access-card">
-        <div class="professional-access-icon">👩‍🏫</div>
-        <span class="portal-card-label">EDUCATOR ACCESS</span>
-        <h3>Teacher Portal</h3>
-        <p>
-          Create lessons, manage classes and support learners
-          throughout their educational journey.
-        </p>
-        <button type="button" id="teacherPortalLoginButton">Teacher Login</button>
-        <button type="button" id="teacherApplicationButton">Apply as a Teacher</button>
-      </article>
-
-    </div>
-  </section>
-
-
-
-  <!-- CERTIFICATE VERIFICATION -->
-  <section id="certificateVerificationSection" class="card">
-    <div class="certificate-intro">
-      <span>OFFICIAL CERTIFICATE CHECK</span>
-      <h2>Verify a LearnLoop Certificate</h2>
-      <p>Confirm whether a certificate was officially issued by LearnLoop.</p>
-    </div>
-
-    <form id="certificateVerificationForm">
-      <label for="certificateVerificationNumber">Certificate number</label>
-      <input
-        id="certificateVerificationNumber"
-        type="text"
-        placeholder="Enter certificate number"
-        maxlength="100"
-        required
-      >
-      <button type="submit">Verify Certificate →</button>
-    </form>
-
-    <div id="certificateVerificationResult" role="status" aria-live="polite"></div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="public-welcome-footer">
-    <div class="welcome-footer-brand">
-      <strong>LearnLoop</strong>
-      <p>LEARN · SHARE · GROW</p>
-    </div>
-
-    <div class="welcome-footer-links">
-      <a href="/about.html">About</a>
-        <a href="/careers.html">Careers & Opportunities</a>
-      <a href="/privacy.html">Privacy Policy</a>
-    </div>
-
-    <span>Connecting knowledge. Inspiring growth.</span>
   </footer>
 
-</main>
+</section>
+<!-- END LEARNLOOP PUBLIC HOMEPAGE -->
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  // Keep existing LearnLoop registration behavior.
+  const openRegistration = () => $("publicRegisterButton")?.click();
+
+  [
+    "llAcademyJoinButton",
+    "llVideoJoinButton",
+    "llCommunityJoinButton",
+    "llClosingJoinButton"
+  ].forEach((id) => $(id)?.addEventListener("click", openRegistration));
+
+  // Responsive navigation.
+  const menuButton = $("llMobileMenuToggle");
+  const navigation = $("llMainNavigation");
+
+  menuButton?.addEventListener("click", () => {
+    const isOpen = navigation?.classList.toggle("is-open") || false;
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  navigation?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      navigation.classList.remove("is-open");
+      menuButton?.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  // Introduction video dialog.
+  const videoDialog = $("llIntroVideoDialog");
+  const video = $("llIntroVideo");
+  const videoMessage = $("llIntroVideoMessage");
+
+  $("llOpenIntroVideo")?.addEventListener("click", async () => {
+    if (!videoDialog || !video) return;
+
+    if (!videoDialog.open) videoDialog.showModal();
+
+    const videoUrl = (video.dataset.videoSrc || "").trim();
+
+    if (!videoUrl) {
+      videoMessage.textContent =
+        "The LearnLoop introduction video is ready to be connected. Add your video URL to the data-video-src attribute.";
+      return;
+    }
+
+    if (video.src !== videoUrl) {
+      video.src = videoUrl;
+      video.load();
+    }
+
+    videoMessage.textContent = "Now playing the LearnLoop introduction.";
+
+    try {
+      await video.play();
+    } catch {
+      videoMessage.textContent =
+        "Press play to watch the LearnLoop introduction.";
+    }
+  });
+
+  const closeVideo = () => {
+    if (!videoDialog) return;
+    video?.pause();
+    if (videoDialog.open) videoDialog.close();
+  };
+
+  $("llCloseIntroVideo")?.addEventListener("click", closeVideo);
+
+  videoDialog?.addEventListener("click", (event) => {
+    if (event.target === videoDialog) closeVideo();
+  });
+
+  videoDialog?.addEventListener("close", () => {
+    video?.pause();
+  });
+
+  // Current footer year.
+  const year = $("llCurrentYear");
+  if (year) year.textContent = new Date().getFullYear();
+})();
+</script>
+
 
  
   <div class="welcome-login-panel">
