@@ -22464,3 +22464,211 @@ body.dark-mode #youtubeCatalog .youtube-search input {
   background: #55d6a2;
   box-shadow: 0 0 12px rgba(85,214,162,.6);
 }
+
+/* =====================================================
+   LEARNLOOP RWANDA — PROFESSIONAL COMMUNITY IMPACT
+   ===================================================== */
+
+#welcomeScreen #ll-public-stats {
+  position: relative;
+  padding: clamp(80px, 8vw, 120px) clamp(22px, 5vw, 80px);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 12% 12%,
+      rgba(112, 96, 255, .16),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 90% 85%,
+      rgba(76, 110, 220, .10),
+      transparent 30%
+    ),
+    #080d1b !important;
+}
+
+#welcomeScreen #ll-public-stats .ll-stats-heading {
+  max-width: 900px;
+  margin: 0 auto 58px;
+  text-align: center;
+}
+
+#welcomeScreen #ll-public-stats .ll-stats-heading .ll-section-kicker {
+  color: #aaa0ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+
+#welcomeScreen #ll-public-stats .ll-stats-heading h2 {
+  margin: 18px auto;
+  color: #fff !important;
+  font-size: clamp(34px, 4.5vw, 58px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+
+#welcomeScreen #ll-public-stats .ll-stats-heading h2 em {
+  display: inline;
+  color: #aaa0ff !important;
+  font-style: normal;
+}
+
+#welcomeScreen #ll-public-stats .ll-stats-heading > p {
+  max-width: 720px;
+  margin: 0 auto;
+  color: #b5bfd3 !important;
+  font-size: clamp(14px, 1.3vw, 17px);
+  line-height: 1.85;
+}
+
+#welcomeScreen #ll-public-stats .ll-stats-live-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 25px;
+  padding: 10px 16px;
+  border: 1px solid rgba(170, 160, 255, .25);
+  border-radius: 50px;
+  background: rgba(255, 255, 255, .035);
+  color: #d8d5ff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+#welcomeScreen #ll-public-stats .ll-stats-live-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #55d6a2;
+  box-shadow: 0 0 12px rgba(85, 214, 162, .6);
+}
+
+#welcomeScreen #ll-public-stats .ll-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  width: min(1320px, 100%);
+  margin: 0 auto;
+}
+
+#welcomeScreen #ll-public-stats .ll-stat-card {
+  position: relative;
+  min-height: 205px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 13px;
+  overflow: hidden;
+  border: 1px solid rgba(170, 160, 255, .19);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(29, 39, 67, .96), rgba(14, 21, 39, .98)) !important;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, .2);
+  transition: transform .25s ease, border-color .25s ease,
+    box-shadow .25s ease;
+}
+
+#welcomeScreen #ll-public-stats .ll-stat-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 3px;
+  background: #9d91ff;
+}
+
+#welcomeScreen #ll-public-stats .ll-stat-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(170, 160, 255, .55);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, .28);
+}
+
+#welcomeScreen #ll-public-stats .ll-stat-card > span:first-child {
+  color: #aaa0ff !important;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .19em;
+}
+
+#welcomeScreen #ll-public-stats .ll-stat-card strong {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 5px 0 0;
+  color: #fff !important;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(38px, 4vw, 55px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+#welcomeScreen #ll-public-stats .ll-stat-card strong.has-public-stat-value::after {
+  content: "+";
+  color: #aaa0ff;
+  font-size: .55em;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+#welcomeScreen #ll-public-stats .ll-stat-card p {
+  margin: 0;
+  color: #b5bfd3 !important;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+#welcomeScreen #ll-public-stats .ll-stats-note {
+  margin: 32px auto 0;
+  color: #8793ac !important;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  #welcomeScreen #ll-public-stats .ll-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  #welcomeScreen #ll-public-stats {
+    padding: 65px 18px;
+  }
+
+  #welcomeScreen #ll-public-stats .ll-stats-heading {
+    margin-bottom: 38px;
+  }
+
+  #welcomeScreen #ll-public-stats .ll-stats-grid {
+    gap: 12px;
+  }
+
+  #welcomeScreen #ll-public-stats .ll-stat-card {
+    min-height: 155px;
+    padding: 19px 16px;
+    gap: 11px;
+  }
+
+  #welcomeScreen #ll-public-stats .ll-stat-card strong {
+    font-size: clamp(29px, 8vw, 39px);
+  }
+
+  #welcomeScreen #ll-public-stats .ll-stat-card p {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #welcomeScreen #ll-public-stats .ll-stat-card {
+    transition: none;
+  }
+}
