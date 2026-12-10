@@ -1665,86 +1665,195 @@ ${renderSchoolPublicProfile(school)}
   container.innerHTML = schoolCards.join("");
 }
 
-async function redirectCommitteeWorkspace() {
-  if (!state.session?.user) return false;
+/* ---------- Committee access choice ---------- */
 
-  // The host gets full committee administration access.
-  const { data: host, error: hostError } =
+const COMMITTEE_MODE_KEY = "learnloop_access_mode";
+
+async function getCommitteeAccess() {
+  if (!state.session?.user) return null;
+
+  // Verify whether this account is the platform host.
+  const { data: isHost, error: hostError } =
     await supabase.rpc("is_learnloop_committee_host");
 
   if (hostError) {
     console.error("Committee host verification:", hostError);
   }
 
-  if (host === true) {
-    window.location.replace("/committee.html");
-    return true;
+  if (isHost === true) {
+    return {
+      isHost: true,
+      role: "Platform Host",
+      label: "Continue as Platform Host"
+    };
   }
 
-  // Registered active committee members use the same portal.
+  // Retrieve the actual assigned committee position.
   const { data: member, error: memberError } = await supabase
+    .from("committee_members")
+    .select("role")
+    .eq("user_id", state.session.user.id)
+    .eq("active", true)
+    .limit(1)
+    .maybeSingle();
+
+  if (memberError) {
+    console.error("Committee membership lookup:", memberError);
+  }
+
+  if (member) {
+    const role = member.role || "Committee Member";
+
+    return {
+      isHost: false,
+      role,
+      label: `Continue as ${role}`
+    };
+  }
+
+  // Compatibility check for members registered in the portal table.
+  const { data: portalMember, error: portalError } = await supabase
     .from("committee_portal_members")
     .select("id")
     .eq("user_id", state.session.user.id)
     .eq("active", true)
     .maybeSingle();
 
-  if (memberError) {
-    console.error("Committee membership verification:", memberError);
+  if (portalError) {
+    console.error("Committee portal membership lookup:", portalError);
   }
 
-  if (member) {
+  if (portalMember) {
+    return {
+      isHost: false,
+      role: "Committee Member",
+      label: "Continue as Committee Member"
+    };
+  }
+
+  return null;
+}
+
+async function showCommitteeModeChoice() {
+  if (!state.session?.user) return false;
+
+  const previousChoice = sessionStorage.getItem(COMMITTEE_MODE_KEY);
+
+  // Keep the selected workspace when refreshing the page.
+  if (previousChoice === "student") return false;
+
+  if (previousChoice === "committee") {
     window.location.replace("/committee.html");
     return true;
   }
 
-  return false;
+  const access = await getCommitteeAccess();
+
+  // Ordinary learners do not receive the committee prompt.
+  if (!access) return false;
+
+  const dialog = document.getElementById("committeeModeDialog");
+  const positionLabel = document.getElementById(
+    "committeePositionChoice"
+  );
+
+  if (!dialog || !positionLabel) {
+    console.error("Committee choice dialog is missing from index.html.");
+    return false;
+  }
+
+  positionLabel.textContent = access.label;
+
+  if (!dialog.open) {
+    dialog.showModal();
+  }
+
+  return true;
 }
 
-async function afterLogin() {
-  if (await redirectCommitteeWorkspace()) return;
+/* ---------- Committee choice buttons ---------- */
 
+const studentChoiceButton = document.getElementById(
+  "continueAsStudentButton"
+);
+
+const committeeChoiceButton = document.getElementById(
+  "continueAsCommitteeButton"
+);
+
+studentChoiceButton?.addEventListener("click", async () => {
+  sessionStorage.setItem(COMMITTEE_MODE_KEY, "student");
+
+  const dialog = document.getElementById("committeeModeDialog");
+
+  if (dialog?.open) dialog.close();
+
+  await navigate("feed");
+});
+
+committeeChoiceButton?.addEventListener("click", () => {
+  sessionStorage.setItem(COMMITTEE_MODE_KEY, "committee");
+
+  window.location.replace("/committee.html");
+});
+
+/* ---------- Login completion ---------- */
+
+async function afterLogin() {
   await fetchProfile();
+
   updateAccountUI();
+
+  // Show the committee choice before continuing into the normal app.
+  if (await showCommitteeModeChoice()) return;
+
   await updateCommitteeDutyNav();
   await loadPosts();
   await updateDashboard();
 }
 
+/* ---------- Authentication state ---------- */
 
 supabase.auth.onAuthStateChange((event, session) => {
   state.session = session;
 
   // Defer Supabase requests until the auth callback finishes.
   setTimeout(async () => {
-   if (session) {
-  if (event === "INITIAL_SESSION") {
-    if (await redirectCommitteeWorkspace()) return;
-  }
-
-  await fetchProfile();
-} else {
+    if (session) {
+      await fetchProfile();
+    } else {
       state.profile = null;
+
+      // A fresh login after logout must ask again.
+      sessionStorage.removeItem(COMMITTEE_MODE_KEY);
     }
 
     updateAccountUI();
 
-const welcomeScreen = document.getElementById("welcomeScreen");
-const appShell = document.querySelector(".app-shell");
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const appShell = document.querySelector(".app-shell");
 
-if (welcomeScreen) {
-  welcomeScreen.classList.toggle("hidden", !!session);
-}
+    if (welcomeScreen) {
+      welcomeScreen.classList.toggle("hidden", !!session);
+    }
 
-if (appShell) {
-  appShell.classList.toggle("hidden", !session);
-}
+    if (appShell) {
+      appShell.classList.toggle("hidden", !session);
+    }
 
-updateWelcomeAuthMode();
+    updateWelcomeAuthMode();
+
+    // Ask once when an existing session is restored.
+    if (session && event === "INITIAL_SESSION") {
+      if (await showCommitteeModeChoice()) return;
+    }
+
     await loadPosts();
     await updateDashboard();
   }, 0);
 });
+
+
 async function loadFollowingIds() {
   const userId = currentUserId();
 
