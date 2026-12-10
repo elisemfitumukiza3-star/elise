@@ -496,7 +496,42 @@
       menuButton?.setAttribute("aria-expanded", "false");
     });
   });
+  /* LEARNLOOP INTRO VIDEO */
+  const introDialog = $("llIntroVideoDialog");
+  const introVideo = $("llIntroVideo");
+  const introMessage = $("llIntroVideoMessage");
 
+  $("llOpenIntroVideo")?.addEventListener("click", () => {
+    if (!introDialog || !introVideo) return;
+
+    introDialog.showModal();
+
+    const videoSource = introVideo.dataset.videoSrc;
+
+    if (videoSource) {
+      introVideo.src = videoSource;
+      introVideo.load();
+
+      introVideo.play().catch(() => {
+        if (introMessage) {
+          introMessage.textContent =
+            "Press the play control to watch the LearnLoop introduction.";
+        }
+      });
+    }
+  });
+
+  $("llCloseIntroVideo")?.addEventListener("click", () => {
+    introVideo?.pause();
+    introDialog?.close();
+  });
+
+  introDialog?.addEventListener("click", event => {
+    if (event.target === introDialog) {
+      introVideo?.pause();
+      introDialog.close();
+    }
+  });
   // Autoplay the muted hero video when the file is available.
   const heroVideo = $("llHeroVideo");
 
