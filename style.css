@@ -22393,3 +22393,30 @@ body.dark-mode #youtubeCatalog .youtube-search input {
     transition: none;
   }
 }
+
+/* LEARNLOOP — WIDER DESKTOP LEARNING EXPERIENCES */
+@media (min-width: 801px) {
+  #welcomeScreen .ll-experiences {
+    padding-left: clamp(32px, 4vw, 80px);
+    padding-right: clamp(32px, 4vw, 80px);
+  }
+
+  #welcomeScreen .ll-experience-list {
+    width: min(1500px, 100%);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  #welcomeScreen .ll-experience-row {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+    gap: clamp(45px, 5vw, 90px);
+  }
+
+  #welcomeScreen .ll-experience-row.ll-experience-reverse {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  }
+
+  #welcomeScreen .ll-experience-copy {
+    max-width: 600px;
+  }
+}
