@@ -1,546 +1,933 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080d1b">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071321">
+  <meta name="description" content="Discover LearnLoop Rwanda — a global learning community from Rwanda. Learn, share and grow.">
   <title>Discover LearnLoop Rwanda</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --purple: #7667ff;
-      --cyan: #62d9e9;
-      --dark: #080d1b;
-      --muted: #aab5cb;
+      color-scheme: dark;
+      --ink: #071321;
+      --violet: #7668f5;
+      --cyan: #65d7df;
+      --white: #fff;
+      --muted: #b8c4d3;
+      --font: "DM Sans", Arial, sans-serif;
+      --display: "Manrope", Arial, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
 
     body {
-      background: var(--dark);
-      color: white;
-      font-family: Inter, Arial, sans-serif;
+      margin: 0;
+      background: var(--ink);
+      color: var(--white);
+      font-family: var(--font);
     }
 
-    .intro {
-      min-height: 100vh;
+    button { font: inherit; }
+
+    .experience {
+      min-height: 100svh;
       position: relative;
+      isolation: isolate;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 35px 7%;
-      background:
-        radial-gradient(ellipse at 75% 35%, #4939a944, transparent 38%),
-        radial-gradient(ellipse at 15% 80%, #147d9b30, transparent 35%),
-        linear-gradient(125deg, #080d1b, #111a31 60%, #090e20);
+      background: #071321;
     }
 
-    .intro::before {
+    .experience::after {
       content: "";
       position: absolute;
       inset: 0;
+      z-index: -1;
       pointer-events: none;
-      opacity: .15;
-      background-image:
-        linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
-      background-size: 55px 55px;
-      mask-image: linear-gradient(to bottom, black, transparent);
+      background:
+        linear-gradient(
+          90deg,
+          rgba(5,14,27,.96) 0%,
+          rgba(5,14,27,.83) 40%,
+          rgba(5,14,27,.25) 100%
+        ),
+        linear-gradient(
+          0deg,
+          rgba(5,14,27,.78),
+          transparent 46%
+        );
     }
 
-    header, main, footer {
-      position: relative;
-      z-index: 1;
+    .scene-image {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background-size: cover;
+      background-position: center;
+      opacity: 1;
+      transform: scale(1.025);
+      transition: opacity .7s ease, transform 7s ease;
     }
 
-    header {
+    .scene-image.is-moving {
+      transform: scale(1.09);
+    }
+
+    .topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 3;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      padding: 28px clamp(22px, 6vw, 88px);
+      border-bottom: 1px solid rgba(255,255,255,.13);
     }
 
     .brand {
-      display: flex;
+      display: inline-flex;
+      gap: 13px;
       align-items: center;
-      gap: 12px;
-      font-weight: 800;
-      letter-spacing: .5px;
+      color: #fff;
+      text-decoration: none;
     }
 
     .brand-mark {
-      width: 43px;
-      height: 43px;
+      width: 42px;
+      height: 42px;
       display: grid;
       place-items: center;
-      border-radius: 13px;
-      background: linear-gradient(135deg, var(--purple), #35b8dc);
-      font-size: 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #8275ff, #42b8ca);
+      font: 800 22px var(--display);
+      box-shadow: 0 8px 26px rgba(91,102,235,.35);
     }
 
-    .brand small {
+    .brand-name {
+      font: 800 13px var(--display);
+      letter-spacing: .12em;
+    }
+
+    .brand-tag {
       display: block;
-      color: var(--muted);
+      margin-top: 5px;
+      color: #c1ccda;
+      font: 600 9px var(--font);
+      letter-spacing: .24em;
+    }
+
+    .top-note {
+      color: #d0d8e3;
       font-size: 10px;
-      letter-spacing: 2px;
-      margin-top: 4px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
     }
 
-    .edition {
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: 2px;
-    }
-
-    main {
-      width: min(1120px, 100%);
-      margin: auto;
-      padding: 75px 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .main-content {
+      min-height: 100svh;
+      display: flex;
       align-items: center;
-      gap: 55px;
+      padding: 150px clamp(22px, 10vw, 150px) 160px;
+    }
+
+    .copy {
+      max-width: 690px;
+      position: relative;
+      z-index: 2;
     }
 
     .eyebrow {
-      color: var(--cyan);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #a9e8ed;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: var(--cyan);
     }
 
     h1 {
-      font-size: clamp(43px, 6vw, 76px);
-      line-height: 1.05;
-      letter-spacing: -3px;
-      margin-bottom: 25px;
+      margin: 25px 0 22px;
+      max-width: 760px;
+      font: 700 clamp(43px, 7vw, 88px)/1.04 var(--display);
+      letter-spacing: -.065em;
     }
 
     h1 span {
-      background: linear-gradient(90deg, #a99dff, #5bd9e9);
-      background-clip: text;
-      -webkit-background-clip: text;
-      color: transparent;
+      color: #9b91ff;
     }
 
-    .description {
-      color: #b6c1d5;
-      font-size: 16px;
-      line-height: 1.9;
-      max-width: 480px;
+    .lead {
+      max-width: 550px;
+      color: #d0d9e5;
+      font-size: clamp(15px, 1.5vw, 18px);
+      line-height: 1.85;
     }
 
-    .visual {
-      min-height: 390px;
-      position: relative;
-      display: grid;
-      place-items: center;
-      border: 1px solid #ffffff20;
-      border-radius: 28px;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 50% 45%, #7667ff42, transparent 45%),
-        linear-gradient(145deg, #182849, #10172b);
-      box-shadow: 0 30px 90px #0007;
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      margin-top: 34px;
     }
 
-    .orbit {
-      width: 270px;
-      height: 270px;
-      position: absolute;
-      border: 1px solid #9b91ff55;
-      border-radius: 50%;
-      animation: rotate 18s linear infinite;
-    }
-
-    .orbit.two {
-      width: 340px;
-      height: 340px;
-      border-color: #62d9e933;
-      animation-direction: reverse;
-    }
-
-    .globe {
-      width: 160px;
-      height: 160px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      font-size: 75px;
-      background: linear-gradient(145deg, #7667ff, #168eb4);
-      box-shadow: 0 0 75px #7667ff88;
-      animation: float 4s ease-in-out infinite;
-    }
-
-    .orbit-label {
-      position: absolute;
-      padding: 10px 15px;
-      border: 1px solid #ffffff30;
-      background: #111c35dd;
-      border-radius: 12px;
-      font-size: 12px;
-      color: #e3e9ff;
-      backdrop-filter: blur(12px);
-    }
-
-    .label-one { top: 17%; left: 7%; }
-    .label-two { top: 25%; right: 6%; }
-    .label-three { bottom: 17%; left: 12%; }
-    .label-four { bottom: 12%; right: 9%; }
-
-    .play-button {
+    .watch {
       display: inline-flex;
       align-items: center;
       gap: 13px;
       border: 0;
-      padding: 16px 24px;
-      margin-top: 35px;
-      border-radius: 12px;
-      background: linear-gradient(110deg, #7667ff, #398edb);
-      color: white;
-      font-weight: 800;
+      border-radius: 7px;
+      padding: 15px 21px 15px 15px;
+      color: #101b2a;
+      background: #fff;
       cursor: pointer;
-      box-shadow: 0 12px 35px #5748e955;
+      font-weight: 700;
+      box-shadow: 0 12px 36px rgba(0,0,0,.2);
       transition: transform .2s, box-shadow .2s;
     }
 
-    .play-button:hover {
+    .watch:hover {
       transform: translateY(-3px);
-      box-shadow: 0 18px 45px #5748e977;
+      box-shadow: 0 18px 42px rgba(0,0,0,.3);
     }
 
     .play-icon {
-      width: 30px;
-      height: 30px;
+      width: 38px;
+      height: 38px;
       display: grid;
       place-items: center;
       border-radius: 50%;
-      background: #ffffff25;
+      color: white;
+      background: var(--violet);
+      padding-left: 2px;
     }
 
-    footer {
+    .watch small {
+      display: block;
+      margin-top: 3px;
+      color: #677386;
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .scroll-cue {
+      color: #d5dce6;
+      font-size: 11px;
+      letter-spacing: .08em;
+    }
+
+    .bottomline {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 2;
       display: flex;
+      align-items: center;
       justify-content: space-between;
       gap: 20px;
-      flex-wrap: wrap;
-      color: #8290aa;
+      padding: 22px clamp(22px, 6vw, 88px);
+      border-top: 1px solid rgba(255,255,255,.16);
+      color: #c0cad8;
       font-size: 10px;
-      letter-spacing: 2px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
     }
+
+    .bottomline strong {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .bottom-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+    }
+
+    /* INTRODUCTION PLAYER */
 
     .player {
       position: fixed;
       inset: 0;
-      z-index: 10;
+      z-index: 20;
       display: none;
-      place-items: center;
-      padding: 20px;
-      background: #050916ed;
-      backdrop-filter: blur(18px);
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: rgba(3,9,18,.94);
+      backdrop-filter: blur(16px);
     }
 
-    .player.open { display: grid; }
-
-    .player-card {
-      width: min(760px, 100%);
-      padding: 38px;
-      border: 1px solid #ffffff25;
-      border-radius: 22px;
-      background: linear-gradient(145deg, #192642, #0c1428);
-      box-shadow: 0 30px 100px #0009;
-      text-align: center;
+    .player.open {
+      display: flex;
     }
 
-    .player-kicker {
+    .player-shell {
+      width: min(1100px, 100%);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 13px;
+      background: #0b1727;
+      box-shadow: 0 35px 110px rgba(0,0,0,.55);
+    }
+
+    .player-stage {
+      min-height: min(66vh, 620px);
+      display: grid;
+      grid-template-columns: 1.04fr .96fr;
+    }
+
+    .stage-photo {
+      min-height: 420px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      transition: background-image .5s ease;
+    }
+
+    .stage-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(5,12,22,.42), transparent 65%);
+    }
+
+    .stage-copy {
+      padding: clamp(28px, 5vw, 65px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stage-index {
       color: var(--cyan);
       font-size: 10px;
-      letter-spacing: 3px;
-      font-weight: 800;
-    }
-
-    .player h2 {
-      font-size: clamp(30px, 5vw, 48px);
-      margin: 20px 0;
-    }
-
-    .player-copy {
-      color: #b6c1d5;
-      line-height: 1.8;
-      min-height: 65px;
-      font-size: 15px;
-    }
-
-    .progress-track {
-      height: 4px;
-      border-radius: 10px;
-      background: #ffffff20;
-      margin: 30px 0;
-      overflow: hidden;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--purple), var(--cyan));
-    }
-
-    .player-actions {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .player-actions button {
-      padding: 12px 20px;
-      border: 1px solid #ffffff30;
-      border-radius: 9px;
-      background: #ffffff10;
-      color: white;
       font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    .stage-copy h2 {
+      margin: 20px 0 16px;
+      font: 700 clamp(34px, 4.6vw, 58px)/1.08 var(--display);
+      letter-spacing: -.05em;
+    }
+
+    .stage-copy p {
+      color: #b9c6d6;
+      font-size: 15px;
+      line-height: 1.9;
+      max-width: 440px;
+    }
+
+    .stage-rule {
+      width: 55px;
+      height: 2px;
+      margin-top: 28px;
+      background: linear-gradient(90deg, var(--violet), var(--cyan));
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 17px 22px;
+      border-top: 1px solid rgba(255,255,255,.12);
+    }
+
+    .control {
+      min-width: 40px;
+      height: 38px;
+      padding: 0 13px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 5px;
+      background: transparent;
+      color: white;
       cursor: pointer;
     }
 
-    .player-actions .primary {
-      background: var(--purple);
-      border-color: var(--purple);
+    .control:hover {
+      background: rgba(255,255,255,.1);
     }
 
-    @keyframes rotate {
-      to { transform: rotate(360deg); }
+    .control.primary {
+      border-color: var(--violet);
+      background: var(--violet);
     }
 
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-16px); }
+    .timeline {
+      flex: 1;
+      height: 3px;
+      overflow: hidden;
+      border-radius: 5px;
+      background: rgba(255,255,255,.18);
+    }
+
+    .timeline-fill {
+      height: 100%;
+      width: 0;
+      background: var(--cyan);
+      transition: width .25s linear;
+    }
+
+    .counter {
+      color: #aebacc;
+      font-size: 11px;
+      min-width: 48px;
+      text-align: right;
+    }
+
+    .close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      z-index: 2;
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 50%;
+      background: rgba(5,12,22,.55);
+      color: #fff;
+      cursor: pointer;
+      font-size: 20px;
     }
 
     @media (max-width: 760px) {
-      .intro { padding: 24px 6%; }
-      main {
-        grid-template-columns: 1fr;
-        padding: 65px 0;
-        gap: 40px;
+      .topbar {
+        padding: 19px 21px;
       }
-      h1 { letter-spacing: -2px; }
-      .visual { min-height: 330px; }
-      .orbit.two { width: 290px; height: 290px; }
-      .orbit { width: 225px; height: 225px; }
-      .globe { width: 125px; height: 125px; font-size: 60px; }
-      .edition { display: none; }
-      .player-card { padding: 28px 20px; }
+
+      .top-note {
+        display: none;
+      }
+
+      .main-content {
+        padding: 130px 25px 145px;
+        align-items: center;
+      }
+
+      .experience::after {
+        background:
+          linear-gradient(90deg, rgba(5,14,27,.94), rgba(5,14,27,.68)),
+          linear-gradient(0deg, rgba(5,14,27,.8), transparent);
+      }
+
+      .bottomline {
+        padding: 17px 21px;
+        font-size: 8px;
+        letter-spacing: .1em;
+      }
+
+      .bottomline > span:first-child {
+        display: none;
+      }
+
+      .player {
+        padding: 10px;
+      }
+
+      .player-stage {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-photo {
+        min-height: 220px;
+      }
+
+      .stage-copy {
+        padding: 26px;
+      }
+
+      .stage-copy h2 {
+        margin: 13px 0 10px;
+      }
+
+      .stage-copy p {
+        font-size: 13px;
+      }
+
+      .player-controls {
+        gap: 7px;
+        padding: 12px;
+      }
+
+      .control {
+        min-width: 35px;
+        height: 35px;
+        padding: 0 9px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
         scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
       }
     }
   </style>
 </head>
 
 <body>
-  <section class="intro">
-    <header>
-      <div class="brand">
-        <div class="brand-mark">L</div>
-        <div>
-          LEARNLOOP RWANDA
-          <small>LEARN • SHARE • GROW</small>
-        </div>
-      </div>
-      <div class="edition">A GLOBAL LEARNING COMMUNITY FROM RWANDA</div>
+
+  <section class="experience" aria-label="Discover LearnLoop Rwanda">
+
+    <div
+      class="scene-image"
+      id="heroImage"
+      role="img"
+      aria-label="Students learning together">
+    </div>
+
+    <header class="topbar">
+
+      <a class="brand" href="#" aria-label="LearnLoop Rwanda">
+        <span class="brand-mark">L</span>
+
+        <span>
+          <span class="brand-name">LEARNLOOP RWANDA</span>
+          <span class="brand-tag">LEARN · SHARE · GROW</span>
+        </span>
+      </a>
+
+      <span class="top-note">
+        A global learning community from Rwanda
+      </span>
+
     </header>
 
-    <main>
-      <div>
-        <div class="eyebrow">WELCOME TO A NEW WAY OF LEARNING</div>
+    <main class="main-content">
+
+      <div class="copy">
+
+        <div class="eyebrow">
+          Education connects us
+        </div>
 
         <h1>
-          Knowledge is better when it is <span>shared.</span>
+          Knowledge is better when it is
+          <span>shared.</span>
         </h1>
 
-        <p class="description">
-          LearnLoop Rwanda connects learners, educators and institutions
-          through knowledge, collaboration and meaningful educational
-          opportunities.
+        <p class="lead">
+          A learning community bringing learners, educators and
+          institutions together to discover knowledge, exchange
+          ideas and create new opportunities.
         </p>
 
-        <button class="play-button" id="startIntro">
-          <span class="play-icon">▶</span>
-          Discover LearnLoop
-        </button>
+        <div class="actions">
+
+          <button
+            class="watch"
+            id="openPlayer"
+            type="button">
+
+            <span class="play-icon" aria-hidden="true">▶</span>
+
+            <span>
+              Discover LearnLoop
+              <small>Play the introduction · 45 seconds</small>
+            </span>
+
+          </button>
+
+          <span class="scroll-cue">
+            Built around people. Powered by learning.
+          </span>
+
+        </div>
+
       </div>
 
-      <div class="visual">
-        <div class="orbit"></div>
-        <div class="orbit two"></div>
-
-        <div class="globe">🌍</div>
-
-        <div class="orbit-label label-one">📚 Learning</div>
-        <div class="orbit-label label-two">🎓 Education</div>
-        <div class="orbit-label label-three">🤝 Community</div>
-        <div class="orbit-label label-four">🌱 Growth</div>
-      </div>
     </main>
 
-    <footer>
-      <span>LEARN • SHARE • GROW</span>
-      <span>LEARNLOOP RWANDA</span>
-      <span>KNOWLEDGE IS BETTER WHEN IT IS SERVED</span>
+    <footer class="bottomline">
+
+      <span>
+        <strong>LEARN</strong> · SHARE · GROW
+      </span>
+
+      <span>
+        KNOWLEDGE IS BETTER WHEN IT IS SERVED
+      </span>
+
+      <span class="bottom-right">
+        <i class="live-dot"></i>
+        LEARNLOOP RWANDA
+      </span>
+
     </footer>
+
   </section>
 
-  <section class="player" id="player" role="dialog"
-    aria-modal="true" aria-labelledby="playerTitle">
-    <div class="player-card">
-      <div class="player-kicker">THE LEARNLOOP EXPERIENCE</div>
 
-      <h2 id="playerTitle">Welcome to LearnLoop Rwanda</h2>
+  <!-- INTRODUCTION PLAYER -->
 
-      <p class="player-copy" id="playerCopy" aria-live="polite">
-        A community where knowledge connects people and creates opportunities.
-      </p>
+  <section
+    class="player"
+    id="player"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sceneTitle">
 
-      <div class="progress-track">
-        <div class="progress-bar" id="progressBar"></div>
+    <div class="player-shell">
+
+      <button
+        class="close"
+        id="closePlayer"
+        type="button"
+        aria-label="Close introduction">
+        ×
+      </button>
+
+      <div class="player-stage">
+
+        <div
+          class="stage-photo"
+          id="stagePhoto"
+          role="img"
+          aria-label="Learning scene">
+        </div>
+
+        <div class="stage-copy">
+
+          <div class="stage-index" id="sceneIndex">
+            01 / 06 · THE BEGINNING
+          </div>
+
+          <h2 id="sceneTitle">
+            A world of knowledge.
+          </h2>
+
+          <p id="sceneText">
+            Learning opens doors, expands perspectives and helps
+            people shape what comes next.
+          </p>
+
+          <div class="stage-rule"></div>
+
+        </div>
+
       </div>
 
-      <div class="player-actions">
-        <button id="previous">Previous</button>
-        <button class="primary" id="pause">Pause</button>
-        <button id="next">Next</button>
-        <button id="close">Close</button>
+      <div class="player-controls">
+
+        <button
+          class="control"
+          id="previous"
+          type="button"
+          aria-label="Previous scene">
+          ←
+        </button>
+
+        <button
+          class="control primary"
+          id="togglePlay"
+          type="button">
+          Pause
+        </button>
+
+        <button
+          class="control"
+          id="next"
+          type="button"
+          aria-label="Next scene">
+          →
+        </button>
+
+        <div class="timeline">
+          <div
+            class="timeline-fill"
+            id="timelineFill">
+          </div>
+        </div>
+
+        <span class="counter" id="counter">
+          01 / 06
+        </span>
+
       </div>
+
     </div>
+
   </section>
+
 
   <script>
-    const slides = [
-      {
-        title: "Welcome to LearnLoop Rwanda",
-        copy: "A community where knowledge connects people and creates opportunities."
-      },
-      {
-        title: "Learn",
-        copy: "Discover educational resources, build new skills and explore opportunities for personal and academic development."
-      },
-      {
-        title: "Share",
-        copy: "Connect with other learners and educators. Exchange ideas, ask questions and share valuable knowledge."
-      },
-      {
-        title: "Grow",
-        copy: "Develop your potential through collaboration, learning pathways, educational communities and recognition."
-      },
-      {
-        title: "Education without boundaries",
-        copy: "LearnLoop Rwanda brings learners, teachers and institutions together in one connected learning community."
-      },
-      {
-        title: "Knowledge is better when it is served.",
-        copy: "LEARN • SHARE • GROW. Welcome to LearnLoop Rwanda."
-      }
-    ];
+    (() => {
 
-    const player = document.getElementById("player");
-    const title = document.getElementById("playerTitle");
-    const copy = document.getElementById("playerCopy");
-    const progress = document.getElementById("progressBar");
-    const pauseButton = document.getElementById("pause");
+      const scenes = [
 
-    let current = 0;
-    let playing = false;
-    let interval = null;
+        {
+          kicker: "01 / 06 · THE BEGINNING",
+          title: "A world of knowledge.",
+          text: "Learning opens doors, expands perspectives and helps people shape what comes next.",
+          image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85"
+        },
 
-    function renderSlide() {
-      title.textContent = slides[current].title;
-      copy.textContent = slides[current].copy;
-      progress.style.width =
-        ((current + 1) / slides.length * 100) + "%";
-    }
+        {
+          kicker: "02 / 06 · LEARN",
+          title: "Discover your potential.",
+          text: "Explore learning resources, develop practical skills and find opportunities to keep moving forward.",
+          image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1400&q=85"
+        },
 
-    function stopPlayback() {
-      clearInterval(interval);
-      interval = null;
-      playing = false;
-      pauseButton.textContent = "Play";
-    }
+        {
+          kicker: "03 / 06 · SHARE",
+          title: "Knowledge grows when shared.",
+          text: "Connect with educators and fellow learners. Ask questions, exchange ideas and contribute what you know.",
+          image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=85"
+        },
 
-    function startPlayback() {
-      if (playing) return;
+        {
+          kicker: "04 / 06 · CONNECT",
+          title: "Stronger together.",
+          text: "Bring learners, teachers and educational institutions into one connected learning community.",
+          image: "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1400&q=85"
+        },
 
-      playing = true;
-      pauseButton.textContent = "Pause";
+        {
+          kicker: "05 / 06 · GROW",
+          title: "Turn progress into possibility.",
+          text: "Build confidence, strengthen your abilities and take meaningful steps toward your goals.",
+          image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1400&q=85"
+        },
 
-      interval = setInterval(() => {
-        if (current < slides.length - 1) {
-          current++;
-          renderSlide();
-        } else {
-          stopPlayback();
+        {
+          kicker: "06 / 06 · OUR PURPOSE",
+          title: "The future is something we learn together.",
+          text: "LearnLoop Rwanda. Learn · Share · Grow. Knowledge is better when it is served.",
+          image: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1400&q=85"
         }
-      }, 4500);
-    }
 
-    function openPlayer() {
-      current = 0;
-      renderSlide();
-      player.classList.add("open");
-      startPlayback();
-      document.getElementById("close").focus();
-    }
+      ];
 
-    function closePlayer() {
-      stopPlayback();
-      player.classList.remove("open");
-      document.getElementById("startIntro").focus();
-    }
+      const $ = id => document.getElementById(id);
 
-    document.getElementById("startIntro")
-      .addEventListener("click", openPlayer);
+      const player = $("player");
+      const heroImage = $("heroImage");
+      const stagePhoto = $("stagePhoto");
+      const sceneIndex = $("sceneIndex");
+      const sceneTitle = $("sceneTitle");
+      const sceneText = $("sceneText");
+      const timelineFill = $("timelineFill");
+      const counter = $("counter");
+      const togglePlay = $("togglePlay");
 
-    pauseButton.addEventListener("click", () => {
-      if (playing) {
-        stopPlayback();
-      } else {
-        startPlayback();
+      const reducedMotion =
+        window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+      let index = 0;
+      let timer = null;
+      let playing = false;
+
+      const sceneDuration = 7500;
+
+      heroImage.style.backgroundImage =
+        `url("${scenes[0].image}")`;
+
+      function render() {
+
+        const scene = scenes[index];
+
+        sceneIndex.textContent = scene.kicker;
+        sceneTitle.textContent = scene.title;
+        sceneText.textContent = scene.text;
+
+        stagePhoto.style.backgroundImage =
+          `url("${scene.image}")`;
+
+        stagePhoto.setAttribute(
+          "aria-label",
+          scene.title
+        );
+
+        counter.textContent =
+          `${String(index + 1).padStart(2, "0")} / ${String(scenes.length).padStart(2, "0")}`;
+
+        timelineFill.style.width =
+          `${((index + 1) / scenes.length) * 100}%`;
       }
-    });
 
-    document.getElementById("next").addEventListener("click", () => {
-      current = Math.min(current + 1, slides.length - 1);
-      renderSlide();
-      if (current === slides.length - 1) stopPlayback();
-    });
+      function stop() {
 
-    document.getElementById("previous").addEventListener("click", () => {
-      current = Math.max(current - 1, 0);
-      renderSlide();
-    });
+        if (timer) {
+          window.clearInterval(timer);
+        }
 
-    document.getElementById("close")
-      .addEventListener("click", closePlayer);
-
-    player.addEventListener("click", event => {
-      if (event.target === player) closePlayer();
-    });
-
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && player.classList.contains("open")) {
-        closePlayer();
+        timer = null;
+        playing = false;
+        togglePlay.textContent = "Play";
       }
-    });
+
+      function start() {
+
+        if (playing) return;
+
+        if (index === scenes.length - 1) {
+          index = 0;
+        }
+
+        playing = true;
+        togglePlay.textContent = "Pause";
+
+        render();
+
+        timer = window.setInterval(() => {
+
+          if (index < scenes.length - 1) {
+
+            index++;
+            render();
+
+          } else {
+
+            stop();
+
+          }
+
+        }, sceneDuration);
+      }
+
+      function open() {
+
+        index = 0;
+        render();
+
+        player.classList.add("open");
+
+        document.body.style.overflow = "hidden";
+
+        if (!reducedMotion) {
+          start();
+        }
+
+        $("closePlayer").focus();
+      }
+
+      function close() {
+
+        stop();
+
+        player.classList.remove("open");
+
+        document.body.style.overflow = "";
+
+        $("openPlayer").focus();
+      }
+
+      $("openPlayer").addEventListener(
+        "click",
+        open
+      );
+
+      $("closePlayer").addEventListener(
+        "click",
+        close
+      );
+
+      $("previous").addEventListener(
+        "click",
+        () => {
+
+          stop();
+
+          index = Math.max(0, index - 1);
+
+          render();
+
+        }
+      );
+
+      $("next").addEventListener(
+        "click",
+        () => {
+
+          stop();
+
+          index = Math.min(
+            scenes.length - 1,
+            index + 1
+          );
+
+          render();
+
+        }
+      );
+
+      togglePlay.addEventListener(
+        "click",
+        () => playing ? stop() : start()
+      );
+
+      player.addEventListener(
+        "click",
+        event => {
+
+          if (event.target === player) {
+            close();
+          }
+
+        }
+      );
+
+      document.addEventListener(
+        "keydown",
+        event => {
+
+          if (
+            event.key === "Escape" &&
+            player.classList.contains("open")
+          ) {
+            close();
+          }
+
+          if (!player.classList.contains("open")) {
+            return;
+          }
+
+          if (event.key === "ArrowRight") {
+            $("next").click();
+          }
+
+          if (event.key === "ArrowLeft") {
+            $("previous").click();
+          }
+
+        }
+      );
+
+    })();
   </script>
+
 </body>
 </html>
