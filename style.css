@@ -22672,3 +22672,202 @@ body.dark-mode #youtubeCatalog .youtube-search input {
     transition: none;
   }
 }
+
+/* =====================================================
+   LEARNLOOP — PREMIUM COMMUNITY IMPACT SECTION
+   ===================================================== */
+
+#welcomeScreen .ll-impact {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(85px, 9vw, 135px) clamp(24px, 6vw, 100px);
+  background:
+    radial-gradient(ellipse at 5% 15%, rgba(85,72,232,.15), transparent 35%),
+    linear-gradient(125deg, #080d1b 0%, #10172b 55%, #090e1d 100%) !important;
+  color: #fff;
+}
+
+#welcomeScreen .ll-impact-layout {
+  width: min(1550px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(280px, .8fr) minmax(0, 1.5fr);
+  gap: clamp(55px, 8vw, 130px);
+  align-items: center;
+}
+
+#welcomeScreen .ll-impact-intro {
+  max-width: 470px;
+}
+
+#welcomeScreen .ll-impact-intro .ll-section-kicker {
+  color: #aaa0ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .19em;
+}
+
+#welcomeScreen .ll-impact-intro h2 {
+  margin: 25px 0;
+  color: #fff !important;
+  font-size: clamp(37px, 4.2vw, 58px);
+  line-height: 1.12;
+  letter-spacing: -.055em;
+}
+
+#welcomeScreen .ll-impact-intro h2 em {
+  display: block;
+  margin-top: 8px;
+  color: #aaa0ff !important;
+  font-style: normal;
+}
+
+#welcomeScreen .ll-impact-intro > p {
+  color: #aeb9cc !important;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+#welcomeScreen .ll-impact-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 27px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(255,255,255,.16);
+  color: #d4d8e6;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+#welcomeScreen .ll-impact-source-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #70d9b0;
+}
+
+#welcomeScreen .ll-impact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid rgba(255,255,255,.17);
+  border-left: 1px solid rgba(255,255,255,.17);
+}
+
+#welcomeScreen .ll-impact-item {
+  min-height: 205px;
+  padding: clamp(24px, 3vw, 39px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  border-right: 1px solid rgba(255,255,255,.17);
+  border-bottom: 1px solid rgba(255,255,255,.17);
+  background: rgba(255,255,255,.018);
+  transition: background .25s ease;
+}
+
+#welcomeScreen .ll-impact-item:hover {
+  background: rgba(130,116,255,.09);
+}
+
+#welcomeScreen .ll-impact-label {
+  color: #9d94ed !important;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+#welcomeScreen .ll-impact-item strong {
+  display: block;
+  margin: 22px 0 12px;
+  color: #fff !important;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(42px, 5vw, 65px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+#welcomeScreen .ll-impact-item strong.has-public-stat-value::after {
+  content: "+";
+  margin-left: 4px;
+  color: #a69aff;
+  font-size: .55em;
+  vertical-align: top;
+}
+
+#welcomeScreen .ll-impact-item p {
+  margin: 0;
+  color: #aeb9cc !important;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+#welcomeScreen .ll-impact-footer {
+  width: min(1550px, 100%);
+  margin: 55px auto 0;
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  border-top: 1px solid rgba(255,255,255,.14);
+  color: #8994aa;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+
+@media (max-width: 900px) {
+  #welcomeScreen .ll-impact-layout {
+    grid-template-columns: 1fr;
+    gap: 45px;
+  }
+
+  #welcomeScreen .ll-impact-intro {
+    max-width: 700px;
+  }
+}
+
+@media (max-width: 540px) {
+  #welcomeScreen .ll-impact {
+    padding: 70px 18px;
+  }
+
+  #welcomeScreen .ll-impact-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #welcomeScreen .ll-impact-item {
+    min-height: 155px;
+    padding: 18px 13px;
+  }
+
+  #welcomeScreen .ll-impact-item strong {
+    font-size: clamp(31px, 9vw, 43px);
+    margin: 17px 0 10px;
+  }
+
+  #welcomeScreen .ll-impact-label {
+    font-size: 8px;
+    letter-spacing: .08em;
+  }
+
+  #welcomeScreen .ll-impact-item p {
+    font-size: 11px;
+  }
+
+  #welcomeScreen .ll-impact-footer {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #welcomeScreen .ll-impact-item {
+    transition: none;
+  }
+}
