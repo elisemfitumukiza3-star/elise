@@ -1,0 +1,546 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d1b">
+  <title>Discover LearnLoop Rwanda</title>
+
+  <style>
+    :root {
+      --purple: #7667ff;
+      --cyan: #62d9e9;
+      --dark: #080d1b;
+      --muted: #aab5cb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--dark);
+      color: white;
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    .intro {
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 35px 7%;
+      background:
+        radial-gradient(ellipse at 75% 35%, #4939a944, transparent 38%),
+        radial-gradient(ellipse at 15% 80%, #147d9b30, transparent 35%),
+        linear-gradient(125deg, #080d1b, #111a31 60%, #090e20);
+    }
+
+    .intro::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .15;
+      background-image:
+        linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+      background-size: 55px 55px;
+      mask-image: linear-gradient(to bottom, black, transparent);
+    }
+
+    header, main, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: .5px;
+    }
+
+    .brand-mark {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--purple), #35b8dc);
+      font-size: 22px;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 2px;
+      margin-top: 4px;
+    }
+
+    .edition {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+
+    main {
+      width: min(1120px, 100%);
+      margin: auto;
+      padding: 75px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 55px;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: clamp(43px, 6vw, 76px);
+      line-height: 1.05;
+      letter-spacing: -3px;
+      margin-bottom: 25px;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, #a99dff, #5bd9e9);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .description {
+      color: #b6c1d5;
+      font-size: 16px;
+      line-height: 1.9;
+      max-width: 480px;
+    }
+
+    .visual {
+      min-height: 390px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ffffff20;
+      border-radius: 28px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 45%, #7667ff42, transparent 45%),
+        linear-gradient(145deg, #182849, #10172b);
+      box-shadow: 0 30px 90px #0007;
+    }
+
+    .orbit {
+      width: 270px;
+      height: 270px;
+      position: absolute;
+      border: 1px solid #9b91ff55;
+      border-radius: 50%;
+      animation: rotate 18s linear infinite;
+    }
+
+    .orbit.two {
+      width: 340px;
+      height: 340px;
+      border-color: #62d9e933;
+      animation-direction: reverse;
+    }
+
+    .globe {
+      width: 160px;
+      height: 160px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font-size: 75px;
+      background: linear-gradient(145deg, #7667ff, #168eb4);
+      box-shadow: 0 0 75px #7667ff88;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .orbit-label {
+      position: absolute;
+      padding: 10px 15px;
+      border: 1px solid #ffffff30;
+      background: #111c35dd;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #e3e9ff;
+      backdrop-filter: blur(12px);
+    }
+
+    .label-one { top: 17%; left: 7%; }
+    .label-two { top: 25%; right: 6%; }
+    .label-three { bottom: 17%; left: 12%; }
+    .label-four { bottom: 12%; right: 9%; }
+
+    .play-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      border: 0;
+      padding: 16px 24px;
+      margin-top: 35px;
+      border-radius: 12px;
+      background: linear-gradient(110deg, #7667ff, #398edb);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 35px #5748e955;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .play-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 45px #5748e977;
+    }
+
+    .play-icon {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #ffffff25;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      color: #8290aa;
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    .player {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: #050916ed;
+      backdrop-filter: blur(18px);
+    }
+
+    .player.open { display: grid; }
+
+    .player-card {
+      width: min(760px, 100%);
+      padding: 38px;
+      border: 1px solid #ffffff25;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #192642, #0c1428);
+      box-shadow: 0 30px 100px #0009;
+      text-align: center;
+    }
+
+    .player-kicker {
+      color: var(--cyan);
+      font-size: 10px;
+      letter-spacing: 3px;
+      font-weight: 800;
+    }
+
+    .player h2 {
+      font-size: clamp(30px, 5vw, 48px);
+      margin: 20px 0;
+    }
+
+    .player-copy {
+      color: #b6c1d5;
+      line-height: 1.8;
+      min-height: 65px;
+      font-size: 15px;
+    }
+
+    .progress-track {
+      height: 4px;
+      border-radius: 10px;
+      background: #ffffff20;
+      margin: 30px 0;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--purple), var(--cyan));
+    }
+
+    .player-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .player-actions button {
+      padding: 12px 20px;
+      border: 1px solid #ffffff30;
+      border-radius: 9px;
+      background: #ffffff10;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .player-actions .primary {
+      background: var(--purple);
+      border-color: var(--purple);
+    }
+
+    @keyframes rotate {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-16px); }
+    }
+
+    @media (max-width: 760px) {
+      .intro { padding: 24px 6%; }
+      main {
+        grid-template-columns: 1fr;
+        padding: 65px 0;
+        gap: 40px;
+      }
+      h1 { letter-spacing: -2px; }
+      .visual { min-height: 330px; }
+      .orbit.two { width: 290px; height: 290px; }
+      .orbit { width: 225px; height: 225px; }
+      .globe { width: 125px; height: 125px; font-size: 60px; }
+      .edition { display: none; }
+      .player-card { padding: 28px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <section class="intro">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">L</div>
+        <div>
+          LEARNLOOP RWANDA
+          <small>LEARN • SHARE • GROW</small>
+        </div>
+      </div>
+      <div class="edition">A GLOBAL LEARNING COMMUNITY FROM RWANDA</div>
+    </header>
+
+    <main>
+      <div>
+        <div class="eyebrow">WELCOME TO A NEW WAY OF LEARNING</div>
+
+        <h1>
+          Knowledge is better when it is <span>shared.</span>
+        </h1>
+
+        <p class="description">
+          LearnLoop Rwanda connects learners, educators and institutions
+          through knowledge, collaboration and meaningful educational
+          opportunities.
+        </p>
+
+        <button class="play-button" id="startIntro">
+          <span class="play-icon">▶</span>
+          Discover LearnLoop
+        </button>
+      </div>
+
+      <div class="visual">
+        <div class="orbit"></div>
+        <div class="orbit two"></div>
+
+        <div class="globe">🌍</div>
+
+        <div class="orbit-label label-one">📚 Learning</div>
+        <div class="orbit-label label-two">🎓 Education</div>
+        <div class="orbit-label label-three">🤝 Community</div>
+        <div class="orbit-label label-four">🌱 Growth</div>
+      </div>
+    </main>
+
+    <footer>
+      <span>LEARN • SHARE • GROW</span>
+      <span>LEARNLOOP RWANDA</span>
+      <span>KNOWLEDGE IS BETTER WHEN IT IS SERVED</span>
+    </footer>
+  </section>
+
+  <section class="player" id="player" role="dialog"
+    aria-modal="true" aria-labelledby="playerTitle">
+    <div class="player-card">
+      <div class="player-kicker">THE LEARNLOOP EXPERIENCE</div>
+
+      <h2 id="playerTitle">Welcome to LearnLoop Rwanda</h2>
+
+      <p class="player-copy" id="playerCopy" aria-live="polite">
+        A community where knowledge connects people and creates opportunities.
+      </p>
+
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="player-actions">
+        <button id="previous">Previous</button>
+        <button class="primary" id="pause">Pause</button>
+        <button id="next">Next</button>
+        <button id="close">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const slides = [
+      {
+        title: "Welcome to LearnLoop Rwanda",
+        copy: "A community where knowledge connects people and creates opportunities."
+      },
+      {
+        title: "Learn",
+        copy: "Discover educational resources, build new skills and explore opportunities for personal and academic development."
+      },
+      {
+        title: "Share",
+        copy: "Connect with other learners and educators. Exchange ideas, ask questions and share valuable knowledge."
+      },
+      {
+        title: "Grow",
+        copy: "Develop your potential through collaboration, learning pathways, educational communities and recognition."
+      },
+      {
+        title: "Education without boundaries",
+        copy: "LearnLoop Rwanda brings learners, teachers and institutions together in one connected learning community."
+      },
+      {
+        title: "Knowledge is better when it is served.",
+        copy: "LEARN • SHARE • GROW. Welcome to LearnLoop Rwanda."
+      }
+    ];
+
+    const player = document.getElementById("player");
+    const title = document.getElementById("playerTitle");
+    const copy = document.getElementById("playerCopy");
+    const progress = document.getElementById("progressBar");
+    const pauseButton = document.getElementById("pause");
+
+    let current = 0;
+    let playing = false;
+    let interval = null;
+
+    function renderSlide() {
+      title.textContent = slides[current].title;
+      copy.textContent = slides[current].copy;
+      progress.style.width =
+        ((current + 1) / slides.length * 100) + "%";
+    }
+
+    function stopPlayback() {
+      clearInterval(interval);
+      interval = null;
+      playing = false;
+      pauseButton.textContent = "Play";
+    }
+
+    function startPlayback() {
+      if (playing) return;
+
+      playing = true;
+      pauseButton.textContent = "Pause";
+
+      interval = setInterval(() => {
+        if (current < slides.length - 1) {
+          current++;
+          renderSlide();
+        } else {
+          stopPlayback();
+        }
+      }, 4500);
+    }
+
+    function openPlayer() {
+      current = 0;
+      renderSlide();
+      player.classList.add("open");
+      startPlayback();
+      document.getElementById("close").focus();
+    }
+
+    function closePlayer() {
+      stopPlayback();
+      player.classList.remove("open");
+      document.getElementById("startIntro").focus();
+    }
+
+    document.getElementById("startIntro")
+      .addEventListener("click", openPlayer);
+
+    pauseButton.addEventListener("click", () => {
+      if (playing) {
+        stopPlayback();
+      } else {
+        startPlayback();
+      }
+    });
+
+    document.getElementById("next").addEventListener("click", () => {
+      current = Math.min(current + 1, slides.length - 1);
+      renderSlide();
+      if (current === slides.length - 1) stopPlayback();
+    });
+
+    document.getElementById("previous").addEventListener("click", () => {
+      current = Math.max(current - 1, 0);
+      renderSlide();
+    });
+
+    document.getElementById("close")
+      .addEventListener("click", closePlayer);
+
+    player.addEventListener("click", event => {
+      if (event.target === player) closePlayer();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && player.classList.contains("open")) {
+        closePlayer();
+      }
+    });
+  </script>
+</body>
+</html>
