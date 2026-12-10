@@ -129,44 +129,60 @@
   <main class="ll-public-main">
 
     <!-- CINEMATIC HERO -->
-    <section class="ll-cinematic-hero">
-      <div class="ll-hero-background">
-        <img
-          src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=2200&q=90"
-          alt="Learners collaborating in an educational environment">
-      </div>
-      <div class="ll-hero-overlay"></div>
+    
+<section class="ll-cinematic-hero">
+  <div class="ll-hero-background">
+    <img
+      src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=2200&q=90"
+      alt="University learners celebrating their education"
+      class="ll-hero-poster"
+    >
+    <video
+      id="llHeroVideo"
+      class="ll-hero-video"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      poster="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=2200&q=90"
+    >
+      <source src="/learnloop-intro.mp4" type="video/mp4">
+    </video>
+  </div>
 
-      <div class="ll-hero-content">
-        <span class="ll-eyebrow">LEARN · SHARE · GROW</span>
-        <h1>Where knowledge connects <em>the world.</em></h1>
-        <p>
-          Discover ideas, develop practical skills and connect with a
-          community that believes knowledge is better when it is shared.
-        </p>
-        <div class="ll-hero-actions">
-          <button type="button" id="publicHeroRegisterButton">
-            Begin your learning journey <span>→</span>
-          </button>
-          <a href="#ll-our-approach">Discover LearnLoop ↓</a>
-        </div>
-        <div class="ll-hero-location">
-          <span>RWANDA</span>
-          <span class="ll-location-line"></span>
-          <span>CONNECTED TO THE WORLD</span>
-        </div>
-      </div>
+  <div class="ll-hero-overlay"></div>
 
-      <button type="button" class="ll-hero-video-trigger" id="llOpenIntroVideo">
-        <span class="ll-play-symbol">▶</span>
-        <span><strong>Discover LearnLoop</strong><small>Watch our introduction</small></span>
+  <div class="ll-hero-content">
+    <span class="ll-eyebrow">LEARN · SHARE · GROW</span>
+    <h1>Where knowledge connects <em>the world.</em></h1>
+    <p>
+      Discover ideas, develop practical skills and connect with a
+      community that believes knowledge is better when it is shared.
+    </p>
+    <div class="ll-hero-actions">
+      <button type="button" id="publicHeroRegisterButton">
+        Begin your learning journey <span>→</span>
       </button>
+      <a href="#ll-our-approach">Discover LearnLoop ↓</a>
+    </div>
+    <div class="ll-hero-location">
+      <span>RWANDA</span>
+      <span class="ll-location-line"></span>
+      <span>CONNECTED TO THE WORLD</span>
+    </div>
+  </div>
 
-      <div class="ll-hero-bottom">
-        <span>01 / A GLOBAL LEARNING COMMUNITY</span>
-        <a href="#ll-our-approach">SCROLL TO EXPLORE ↓</a>
-      </div>
-    </section>
+  <div class="ll-hero-video-label">
+    <span class="ll-video-live-dot"></span>
+    LEARNLOOP RWANDA · LEARN WITHOUT LIMITS
+  </div>
+
+  <div class="ll-hero-bottom">
+    <span>01 / A GLOBAL LEARNING COMMUNITY</span>
+    <a href="#ll-our-approach">SCROLL TO EXPLORE ↓</a>
+  </div>
+</section>
 
     <!-- INTRO VIDEO DIALOG: ADD YOUR VIDEO URL LATER -->
     <dialog class="ll-video-dialog" id="llIntroVideoDialog">
