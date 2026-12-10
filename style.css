@@ -22167,3 +22167,35 @@ body.dark-mode #youtubeCatalog .youtube-search input {
     padding: 20px 15px;
   }
 }
+/* LEARNLOOP — REFINED PUBLIC STATISTICS */
+#welcomeScreen .ll-stats-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(1120px, 100%);
+  gap: 20px;
+}
+
+#welcomeScreen .ll-stat-card {
+  min-height: 165px;
+  padding: 28px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #17233c, #10192d);
+  border: 1px solid rgba(164, 177, 211, .2);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, .18);
+}
+
+#welcomeScreen .ll-stat-card strong {
+  font-size: clamp(36px, 4vw, 48px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1.5px;
+}
+
+#welcomeScreen .ll-stat-card p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 780px) {
+  #welcomeScreen .ll-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
