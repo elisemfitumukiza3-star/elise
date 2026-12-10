@@ -10,10 +10,9 @@ export default defineConfig({
   teacher: "teacher.html",
   liveClass: "live-class.html",
   careers: "careers.html",
-               academy: "academy.html"
        committee: "committee.html",
   activateAccount: "activate-account.html"
-       
+                      academy: "academy.html"
      }
     }
   }
