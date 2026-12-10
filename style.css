@@ -24424,3 +24424,79 @@ body.edu-page {
   }
 
 }
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 40px 20px;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    line-height: 1.8;
+    color: #f4f6fc;
+    background: #0b1222;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 55px;
+    background: #111c32;
+    border: 1px solid rgba(210, 220, 245, .14);
+    border-radius: 12px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, .2);
+  }
+
+  h1 {
+    color: #ffffff;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.2;
+    letter-spacing: -.04em;
+  }
+
+  h2 {
+    margin-top: 35px;
+    color: #a99cff;
+    font-size: 1.2rem;
+  }
+
+  p, li {
+    color: #c3cde0;
+  }
+
+  strong {
+    color: #ffffff;
+  }
+
+  a {
+    color: #b5a8ff;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+  }
+
+  .brand {
+    color: #a99cff;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  @media(max-width: 600px) {
+    body {
+      padding: 18px 12px;
+    }
+
+    main {
+      padding: 25px 20px;
+    }
+  }
+</style>
