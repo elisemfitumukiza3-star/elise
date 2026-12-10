@@ -687,24 +687,44 @@
 
 
     <main class="main-area">
-      <header class="topbar">
-        <button class="mobile-menu icon-button" id="menuButton">☰</button>
-        <div class="topbar-title">
-          <strong id="topbarTitle">Home feed</strong>
-          <span id="topbarSubtitle">Ideas grow when we share them.</span>
-        </div>
-      <button
-  type="button"
-  id="themeToggleButton"
-  class="icon-button"
-  aria-label="Switch to dark mode"
-  title="Switch to dark mode"
->
-  🌙 Dark mode
-</button>
-        <button class="button button-primary" id="newPostTop">＋ Create post</button>
-      </header>
+     <header class="topbar">
+  <button
+    class="mobile-menu icon-button"
+    id="menuButton"
+    type="button"
+    aria-label="Open navigation"
+  >
+    ☰
+  </button>
 
+  <div class="topbar-title">
+    <strong id="topbarTitle">Home feed</strong>
+    <span id="topbarSubtitle">
+      Ideas grow when we share them.
+    </span>
+  </div>
+
+  <div class="topbar-actions">
+
+    <button
+      type="button"
+      class="button button-primary"
+      id="newPostTop"
+    >
+      ＋ Create post
+    </button>
+
+    <button
+      type="button"
+      class="icon-button account-top-button"
+      id="accountButton"
+      aria-label="My account"
+      title="My account"
+    >
+      👤
+    </button>
+  </div>
+</header>
       <div id="statusBanner" class="status-banner hidden"></div>
 
       <div class="content-layout">
