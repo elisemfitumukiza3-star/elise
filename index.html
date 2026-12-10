@@ -2591,7 +2591,64 @@
 
 <!-- PDF LIBRARY -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<!-- COMMITTEE MEMBER WORKSPACE CHOICE -->
+<dialog id="committeeModeDialog" class="committee-mode-dialog">
+  <div class="committee-mode-content">
 
+    <div class="committee-mode-symbol">✦</div>
+
+    <span class="committee-mode-eyebrow">
+      LEARNLOOP RWANDA · COMMITTEE
+    </span>
+
+    <h2>Welcome, Committee Member</h2>
+
+    <p class="committee-appointment-message">
+      You have been appointed to be a member of the
+      LearnLoop Committee. Thank you for accepting the
+      responsibility of helping our learning community grow.
+    </p>
+
+    <p class="committee-mode-question">
+      How would you like to continue today?
+    </p>
+
+    <div class="committee-mode-options">
+
+      <button
+        type="button"
+        id="continueAsStudentButton"
+        class="committee-mode-option"
+      >
+        <span class="committee-mode-option-icon">🎓</span>
+        <span>
+          <strong>Log in as Student</strong>
+          <small>Continue to the normal LearnLoop learning community.</small>
+        </span>
+        <span class="committee-mode-arrow">→</span>
+      </button>
+
+      <button
+        type="button"
+        id="continueAsCommitteeButton"
+        class="committee-mode-option committee-mode-option-primary"
+      >
+        <span class="committee-mode-option-icon">🏛️</span>
+        <span>
+          <strong id="committeePositionChoice">Committee Workspace</strong>
+          <small>Continue to your appointed committee workspace.</small>
+        </span>
+        <span class="committee-mode-arrow">→</span>
+      </button>
+
+    </div>
+
+    <p class="committee-mode-footer">
+      Your appointment remains unchanged whichever option you choose.
+    </p>
+
+  </div>
+</dialog>
 
 </body>
 </html>
