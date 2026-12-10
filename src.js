@@ -8,7 +8,48 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./src/config.js";
    ========================================================= */
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+/* ---------- Public homepage statistics ---------- */
 
+async function loadPublicHomepageStats() {
+  const section = document.querySelector("#ll-public-stats");
+  if (!section) return;
+
+  try {
+    const { data, error } = await supabase.rpc(
+      "get_public_homepage_stats"
+    );
+
+    if (error) throw error;
+
+    const stats = Array.isArray(data) ? data[0] : data;
+
+    if (!stats || typeof stats !== "object") {
+      throw new Error("Invalid statistics response.");
+    }
+
+    section.querySelectorAll("[data-public-stat]").forEach(element => {
+      const key = element.dataset.publicStat;
+      const value = Number(stats[key]);
+
+      if (Number.isFinite(value)) {
+        element.textContent = value.toLocaleString();
+      } else {
+        element.textContent = "—";
+      }
+    });
+
+    section.dataset.loaded = "true";
+  } catch (error) {
+    console.error("Public homepage statistics error:", error);
+
+    section.querySelectorAll("[data-public-stat]").forEach(element => {
+      element.textContent = "—";
+    });
+  }
+}
+
+// Module scripts run after the HTML has been parsed.
+loadPublicHomepageStats();
 async function loadPublicHomepageStats() {
   const metrics = [
     { key: "users", table: "profiles" },
