@@ -17365,3 +17365,139 @@ img {
     font-size: 12px;
   }
 }
+/* Committee member workspace selection */
+.committee-mode-dialog {
+  width: min(470px, calc(100% - 30px));
+  max-width: 470px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 24px;
+  color: #f8f8ff;
+  background: rgba(18, 20, 43, .88);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 25px 90px rgba(0,0,0,.48);
+  overflow: hidden;
+}
+
+.committee-mode-dialog::backdrop {
+  background: rgba(5, 7, 20, .72);
+  backdrop-filter: blur(7px);
+}
+
+.committee-mode-content {
+  padding: 30px;
+  text-align: center;
+}
+
+.committee-mode-symbol {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  font-size: 25px;
+  color: white;
+  background: linear-gradient(135deg, #5548e8, #9185ff);
+  box-shadow: 0 8px 28px rgba(85,72,232,.35);
+}
+
+.committee-mode-eyebrow {
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 800;
+  color: #a99fff;
+}
+
+.committee-mode-content h2 {
+  margin: 12px 0;
+  font-size: 25px;
+  color: white;
+}
+
+.committee-appointment-message,
+.committee-mode-question {
+  color: #c5c7d8;
+  line-height: 1.65;
+  font-size: 13px;
+}
+
+.committee-mode-question {
+  margin: 22px 0 13px;
+  color: white;
+  font-weight: 700;
+}
+
+.committee-mode-options {
+  display: grid;
+  gap: 12px;
+}
+
+.committee-mode-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  text-align: left;
+  color: white;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 15px;
+  background: rgba(255,255,255,.055);
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.committee-mode-option:hover {
+  transform: translateY(-2px);
+  border-color: #8175ff;
+  background: rgba(255,255,255,.11);
+}
+
+.committee-mode-option-primary {
+  border-color: rgba(129,117,255,.55);
+  background: rgba(85,72,232,.19);
+}
+
+.committee-mode-option-icon {
+  font-size: 25px;
+}
+
+.committee-mode-option strong,
+.committee-mode-option small {
+  display: block;
+}
+
+.committee-mode-option strong {
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.committee-mode-option small {
+  color: #bfc1d5;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.committee-mode-arrow {
+  margin-left: auto;
+  font-size: 20px;
+  color: #aaa0ff;
+}
+
+.committee-mode-footer {
+  margin: 19px 0 0;
+  font-size: 10px;
+  color: #a8aabd;
+}
+
+@media (max-width: 480px) {
+  .committee-mode-content {
+    padding: 23px 18px;
+  }
+
+  .committee-mode-content h2 {
+    font-size: 22px;
+  }
+}
