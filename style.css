@@ -22871,3 +22871,314 @@ body.dark-mode #youtubeCatalog .youtube-search input {
     transition: none;
   }
 }
+
+/* =====================================================
+   LEARNLOOP RWANDA — EXPANDED INSTITUTIONAL FOOTER
+   ===================================================== */
+
+#welcomeScreen .ll-institutional-footer {
+  padding: 76px clamp(24px, 6vw, 100px) 24px;
+  color: #edf1ff !important;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(111,94,235,.14), transparent 35%),
+    linear-gradient(145deg, #080d1b, #060a14 75%) !important;
+  border-top: 1px solid rgba(164,177,211,.16);
+}
+
+#welcomeScreen .ll-footer-identity {
+  width: min(1550px, 100%);
+  margin: 0 auto;
+  padding-bottom: 55px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(240px, .7fr);
+  gap: 55px;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,.13);
+}
+
+#welcomeScreen .ll-footer-identity-main {
+  max-width: 650px;
+}
+
+#welcomeScreen .ll-footer-brand {
+  display: inline-flex;
+  margin-bottom: 24px;
+  color: #fff !important;
+}
+
+#welcomeScreen .ll-footer-brand img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+#welcomeScreen .ll-footer-identity h2 {
+  margin: 0 0 15px;
+  color: #fff !important;
+  font-size: clamp(27px, 3vw, 39px);
+  line-height: 1.2;
+  letter-spacing: -.04em;
+}
+
+#welcomeScreen .ll-footer-identity-main > p {
+  max-width: 590px;
+  color: #aeb9d1 !important;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+#welcomeScreen .ll-footer-tagline {
+  display: inline-block;
+  margin-top: 10px;
+  color: #b1a7ff !important;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .19em;
+}
+
+#welcomeScreen .ll-footer-identity-note {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-self: end;
+  min-width: 240px;
+  padding: 27px 30px;
+  border: 1px solid rgba(164,177,211,.18);
+  background: rgba(255,255,255,.025);
+}
+
+#welcomeScreen .ll-footer-identity-note > span:not(.ll-footer-note-line) {
+  color: #a99fff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .17em;
+}
+
+#welcomeScreen .ll-footer-identity-note strong {
+  color: #fff;
+  font-size: 16px;
+  letter-spacing: .04em;
+}
+
+#welcomeScreen .ll-footer-note-line {
+  width: 48px;
+  height: 1px;
+  margin: 8px 0;
+  background: #8274ff;
+}
+
+/* Eight navigation directories */
+
+#welcomeScreen .ll-footer-directory {
+  width: min(1550px, 100%);
+  margin: 0 auto;
+  padding: 54px 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 38px;
+  row-gap: 45px;
+}
+
+#welcomeScreen .ll-footer-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+#welcomeScreen .ll-footer-column h3 {
+  margin: 0 0 9px;
+  color: #a99fff !important;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+#welcomeScreen .ll-footer-column > a {
+  color: #c4cce0 !important;
+  font-size: 12px;
+  line-height: 1.6;
+  text-decoration: none;
+  transition: color .2s ease, transform .2s ease;
+}
+
+#welcomeScreen .ll-footer-column > a:hover {
+  color: #fff !important;
+  transform: translateX(3px);
+}
+
+#welcomeScreen .ll-footer-planned {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: #8793ac !important;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#welcomeScreen .ll-footer-planned small {
+  padding: 2px 6px;
+  border: 1px solid rgba(169,159,255,.22);
+  border-radius: 3px;
+  color: #a99fff !important;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .07em;
+}
+
+/* Future initiatives */
+
+#welcomeScreen .ll-footer-future {
+  width: min(1550px, 100%);
+  margin: 0 auto;
+  padding: 35px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 35px;
+  align-items: center;
+  border: 1px solid rgba(164,177,211,.16);
+  background: linear-gradient(115deg, rgba(130,116,255,.10), rgba(255,255,255,.025));
+}
+
+#welcomeScreen .ll-footer-overline {
+  color: #aaa0ff;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .17em;
+}
+
+#welcomeScreen .ll-footer-future h3 {
+  margin: 12px 0;
+  color: #fff !important;
+  font-size: clamp(21px, 2.5vw, 29px);
+}
+
+#welcomeScreen .ll-footer-future p,
+#welcomeScreen .ll-footer-connect p {
+  margin: 0;
+  color: #aeb9d1 !important;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+#welcomeScreen .ll-footer-future-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#welcomeScreen .ll-footer-future-list span {
+  padding: 12px;
+  border: 1px solid rgba(164,177,211,.14);
+  color: #d7dcf0;
+  font-size: 11px;
+}
+
+/* Contact and social directory */
+
+#welcomeScreen .ll-footer-connect {
+  width: min(1550px, 100%);
+  margin: 0 auto;
+  padding: 42px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 45px;
+  border-bottom: 1px solid rgba(255,255,255,.13);
+}
+
+#welcomeScreen .ll-footer-connect h3 {
+  margin-bottom: 12px;
+  color: #fff !important;
+  font-size: 14px;
+}
+
+#welcomeScreen .ll-footer-connect .ll-footer-planned {
+  margin-top: 15px;
+}
+
+/* Copyright and legal links */
+
+#welcomeScreen .ll-footer-bottom {
+  width: min(1550px, 100%);
+  margin: 0 auto;
+  padding-top: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: #929eb6 !important;
+  font-size: 10px;
+}
+
+#welcomeScreen .ll-footer-bottom div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+#welcomeScreen .ll-footer-bottom a {
+  color: #c5cde0 !important;
+  text-decoration: none;
+}
+
+#welcomeScreen .ll-footer-bottom a:hover {
+  color: #fff !important;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1050px) {
+  #welcomeScreen .ll-footer-directory {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 25px;
+  }
+}
+
+@media (max-width: 700px) {
+  #welcomeScreen .ll-institutional-footer {
+    padding: 55px 22px 22px;
+  }
+
+  #welcomeScreen .ll-footer-identity {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-bottom: 35px;
+  }
+
+  #welcomeScreen .ll-footer-identity-note {
+    justify-self: stretch;
+  }
+
+  #welcomeScreen .ll-footer-directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px 20px;
+    padding: 38px 0;
+  }
+
+  #welcomeScreen .ll-footer-future,
+  #welcomeScreen .ll-footer-connect {
+    grid-template-columns: 1fr;
+  }
+
+  #welcomeScreen .ll-footer-future {
+    padding: 24px;
+  }
+
+  #welcomeScreen .ll-footer-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 390px) {
+  #welcomeScreen .ll-footer-directory {
+    grid-template-columns: 1fr;
+  }
+
+  #welcomeScreen .ll-footer-future-list {
+    grid-template-columns: 1fr;
+  }
+}
