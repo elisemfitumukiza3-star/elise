@@ -207,9 +207,6 @@
 <p id="llIntroVideoMessage">
   The LearnLoop introduction video will appear here when its video file is added.
 </p>
-      <p id="llIntroVideoMessage">
-        The LearnLoop introduction video will appear here when its video file is added.
-      </p>
     </dialog>
 
     <!-- INTRODUCTION -->
@@ -227,6 +224,68 @@
         </div>
       </div>
     </section>
+
+<section class="ll-stats-section" id="ll-platform-statistics">
+  <div class="ll-stats-heading">
+    <span class="ll-section-kicker">OUR GROWING COMMUNITY</span>
+    <h2>Learning. Connecting. Making an impact.</h2>
+    <p>Discover the growing LearnLoop educational ecosystem.</p>
+  </div>
+
+  <div class="ll-stats-grid">
+    <article class="ll-stat-card">
+      <span>INSTITUTIONS</span>
+      <strong data-public-stat="schools">—</strong>
+      <p>Registered schools</p>
+    </article>
+
+    <article class="ll-stat-card">
+      <span>EDUCATORS</span>
+      <strong data-public-stat="teachers">—</strong>
+      <p>Teachers and school staff</p>
+    </article>
+
+    <article class="ll-stat-card">
+      <span>LEARNERS</span>
+      <strong data-public-stat="learners">—</strong>
+      <p>Registered learners</p>
+    </article>
+
+    <article class="ll-stat-card">
+      <span>COMMUNITY</span>
+      <strong data-public-stat="users">—</strong>
+      <p>Registered users</p>
+    </article>
+
+    <article class="ll-stat-card">
+      <span>PARTNERSHIPS</span>
+      <strong data-public-stat="partners">—</strong>
+      <p>Institutional partners</p>
+    </article>
+
+    <article class="ll-stat-card">
+      <span>EDUCATION</span>
+      <strong data-public-stat="lessons">—</strong>
+      <p>Published lessons</p>
+    </article>
+
+    <article class="ll-stat-card">
+      <span>ACHIEVEMENT</span>
+      <strong data-public-stat="certificates">—</strong>
+      <p>Certificates issued</p>
+    </article>
+
+    <article class="ll-stat-card">
+      <span>CERTIFICATION</span>
+      <strong data-public-stat="pathways">—</strong>
+      <p>Certificate pathways</p>
+    </article>
+  </div>
+
+  <p class="ll-stats-note">
+    Statistics are populated from verified LearnLoop records.
+  </p>
+</section>
 
     <!-- PLATFORM DESTINATIONS -->
     <section class="ll-platform-section">
@@ -401,91 +460,55 @@
 
 <!-- END LEARNLOOP PUBLIC HOMEPAGE -->
 
+
 <script>
 (() => {
-  const $ = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
 
-  // Keep existing LearnLoop registration behavior.
-  const openRegistration = () => $("publicRegisterButton")?.click();
+  const openRegistration = () =>
+    $("publicRegisterButton")?.click();
 
   [
     "llAcademyJoinButton",
     "llVideoJoinButton",
     "llCommunityJoinButton",
     "llClosingJoinButton"
-  ].forEach((id) => $(id)?.addEventListener("click", openRegistration));
+  ].forEach(id => {
+    $(id)?.addEventListener("click", openRegistration);
+  });
 
-  // Responsive navigation.
   const menuButton = $("llMobileMenuToggle");
   const navigation = $("llMainNavigation");
 
   menuButton?.addEventListener("click", () => {
-    const isOpen = navigation?.classList.toggle("is-open") || false;
-    menuButton.setAttribute("aria-expanded", String(isOpen));
+    const open = navigation?.classList.toggle("is-open") || false;
+    menuButton.setAttribute("aria-expanded", String(open));
   });
 
-  navigation?.querySelectorAll("a").forEach((link) => {
+  navigation?.querySelectorAll("a").forEach(link => {
     link.addEventListener("click", () => {
       navigation.classList.remove("is-open");
       menuButton?.setAttribute("aria-expanded", "false");
     });
   });
 
-  // Introduction video dialog.
-  const videoDialog = $("llIntroVideoDialog");
-  const video = $("llIntroVideo");
-  const videoMessage = $("llIntroVideoMessage");
+  // Autoplay the muted hero video when the file is available.
+  const heroVideo = $("llHeroVideo");
 
-  $("llOpenIntroVideo")?.addEventListener("click", async () => {
-    if (!videoDialog || !video) return;
+  if (heroVideo) {
+    heroVideo.play().catch(() => {
+      // The poster image remains visible if autoplay is unavailable.
+    });
 
-    if (!videoDialog.open) videoDialog.showModal();
+    heroVideo.addEventListener("error", () => {
+      heroVideo.classList.add("is-unavailable");
+    });
+  }
 
-    const videoUrl = (video.dataset.videoSrc || "").trim();
-
-    if (!videoUrl) {
-      videoMessage.textContent =
-        "The LearnLoop introduction video is ready to be connected. Add your video URL to the data-video-src attribute.";
-      return;
-    }
-
-    if (video.src !== videoUrl) {
-      video.src = videoUrl;
-      video.load();
-    }
-
-    videoMessage.textContent = "Now playing the LearnLoop introduction.";
-
-    try {
-      await video.play();
-    } catch {
-      videoMessage.textContent =
-        "Press play to watch the LearnLoop introduction.";
-    }
-  });
-
-  const closeVideo = () => {
-    if (!videoDialog) return;
-    video?.pause();
-    if (videoDialog.open) videoDialog.close();
-  };
-
-  $("llCloseIntroVideo")?.addEventListener("click", closeVideo);
-
-  videoDialog?.addEventListener("click", (event) => {
-    if (event.target === videoDialog) closeVideo();
-  });
-
-  videoDialog?.addEventListener("close", () => {
-    video?.pause();
-  });
-
-  // Current footer year.
   const year = $("llCurrentYear");
   if (year) year.textContent = new Date().getFullYear();
 })();
 </script>
-
 
  
   <div class="welcome-login-panel">
