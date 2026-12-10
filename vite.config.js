@@ -13,6 +13,7 @@ export default defineConfig({
         committee: "committee.html",
         activateAccount: "activate-account.html",
         academy: "academy.html"
+        digitalLibrary: "digital-library.html"
       }
     }
   }
