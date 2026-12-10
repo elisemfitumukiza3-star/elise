@@ -1,366 +1,520 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c1425">
-
+  <meta name="theme-color" content="#0b1222">
   <title>Digital Library | LearnLoop Rwanda</title>
-  <meta name="description" content="Discover the LearnLoop Rwanda Digital Library, a learning resource space for books, notes, study materials and educational knowledge.">
-
+  <meta name="description" content="Explore the LearnLoop Digital Library subject areas and educational resource collections.">
   <link rel="canonical" href="https://elise-neon.vercel.app/digital-library.html">
   <link rel="icon" type="image/png" href="/learnloop-icon.png.png">
-  <link rel="stylesheet" href="/public-pages.css">
+  <link rel="stylesheet" href="/education-pages.css">
 </head>
 
-<body class="ll-public-page ll-library-page">
+<body class="edu-page">
 
-<header class="ll-public-header">
-  <a class="ll-public-brand" href="/">
-    <img src="/learnloop-icon.png.png" alt="">
-    <span>
-      LearnLoop
-      <small>RWANDA · LEARN • SHARE • GROW</small>
-    </span>
-  </a>
+  <header class="edu-header">
+    <div class="edu-shell edu-header-inner">
 
- <footer class="ll-public-footer">
-  <div class="ll-public-footer-content">
-
-    <div class="ll-public-footer-brand">
-      <a class="ll-public-brand" href="/">
-        <img src="/learnloop-icon.png.png" alt="">
-        <span>
-          LearnLoop
-          <small>RWANDA · LEARN • SHARE • GROW</small>
-        </span>
+      <a class="edu-brand" href="/" aria-label="LearnLoop Rwanda home">
+        <strong>LearnLoop</strong>
+        <small>RWANDA · LEARN · SHARE · GROW</small>
       </a>
-      <p>
-        Knowledge is better when it is served.
-        A global learning community from Rwanda.
-      </p>
-    </div>
 
-    <div class="ll-public-footer-column">
-      <h3>Learning &amp; Education</h3>
-      <a href="/academy.html">LearnLoop Academy</a>
-      <a href="/digital-library.html">Digital Library</a>
-      <a href="/#ll-video-learning">Video Learning</a>
-      <a href="/#ll-community">Learning Community</a>
-    </div>
-
-    <div class="ll-public-footer-column">
-      <h3>Explore LearnLoop</h3>
-      <a href="/">Homepage</a>
-      <a href="/#ll-academy">Learning Opportunities</a>
-      <a href="/#ll-library">Educational Resources</a>
-    </div>
-
-    <div class="ll-public-footer-column">
-      <h3>Information</h3>
-      <a href="/privacy.html">Privacy Policy</a>
-      <a href="/careers.html">Careers</a>
-      <a href="/#ll-community">Contact &amp; Community</a>
-    </div>
-
-  </div>
-
-  <div class="ll-public-footer-bottom">
-    <span>© <span id="llLibraryYear">2026</span> LearnLoop Rwanda. All rights reserved.</span>
-    <span>Public information page · LL-EDU-002</span>
-    <span>LEARN • SHARE • GROW</span>
-  </div>
-</footer>
-</header>
-
-<main>
-
-  <!-- LIBRARY HERO -->
-  <section class="ll-library-hero">
-    <div class="ll-library-hero-copy">
-
-      <div class="ll-public-breadcrumb">
+      <nav class="edu-nav" aria-label="Main navigation">
         <a href="/">Home</a>
-        <span>/</span>
-        <span>Learning &amp; Education</span>
-        <span>/</span>
-        <span>Digital Library</span>
-      </div>
-
-      <span class="ll-library-eyebrow">
-        LEARNLOOP RWANDA · LL-EDU-002
-      </span>
-
-      <h1>
-        A world of knowledge.
-        <em>Within reach.</em>
-      </h1>
-
-      <p>
-        Discover a space dedicated to educational resources,
-        reading, independent study and the exploration of ideas.
-        Build knowledge one resource at a time.
-      </p>
-
-      <div class="ll-library-actions">
-        <a href="#library-experience" class="ll-library-button">
-          Discover the Library <span>→</span>
+        <a href="/academy.html">Academy</a>
+        <a class="edu-nav-current" href="/digital-library.html" aria-current="page">
+          Digital Library
         </a>
-        <a href="/academy.html" class="ll-library-secondary-link">
-          Explore the Academy
+        <a href="/privacy.html">Privacy</a>
+        <a href="/careers.html">Careers</a>
+      </nav>
+
+    </div>
+  </header>
+
+  <main>
+
+    <section class="edu-hero">
+      <div class="edu-shell edu-hero-content">
+
+        <div class="edu-breadcrumb">
+          <a href="/">Home</a> / Learning &amp; Education / Digital Library
+        </div>
+
+        <span class="edu-eyebrow">LEARNLOOP RWANDA · LL-EDU-002</span>
+
+        <h1>A place for knowledge. <em>Room to grow.</em></h1>
+
+        <p>
+          The LearnLoop Digital Library is designed to bring educational
+          reading, study support and subject references into one organised
+          learning space.
+        </p>
+
+        <div class="edu-actions">
+          <a class="edu-button" href="#library-collections">
+            Browse subject areas
+          </a>
+
+          <a class="edu-secondary-link" href="/academy.html">
+            Visit LearnLoop Academy
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="edu-section">
+      <div class="edu-shell edu-intro-grid">
+
+        <div>
+          <span class="edu-kicker">ABOUT THE LIBRARY</span>
+
+          <h2>
+            Make knowledge easier to
+            <em>discover and explore.</em>
+          </h2>
+        </div>
+
+        <div>
+          <p>
+            The Digital Library is intended to support independent study
+            and continued learning by organising educational material
+            around clear subject areas.
+          </p>
+
+          <p>
+            As resources are published, this space can bring together
+            reading materials, study notes, reference documents and other
+            learning resources. The subject index below describes the areas
+            the library is organised to support; it is not a claim that
+            every collection already contains published files.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <section
+      class="edu-section"
+      id="library-collections"
+      style="background:#0e172a"
+    >
+      <div class="edu-shell">
+
+        <div class="edu-section-heading">
+          <span class="edu-kicker">LIBRARY SUBJECT INDEX</span>
+
+          <h2>
+            Explore knowledge across
+            <em>different disciplines.</em>
+          </h2>
+
+          <p>
+            Search or select a subject area to narrow this index.
+          </p>
+        </div>
+
+        <div class="edu-search-wrap">
+          <label class="edu-search-label" for="librarySearch">
+            Search subject areas
+          </label>
+
+          <input
+            class="edu-search"
+            id="librarySearch"
+            type="search"
+            placeholder="For example: science, medicine, technology..."
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="edu-filter-row" aria-label="Filter subject areas">
+
+          <button
+            class="edu-filter"
+            type="button"
+            data-filter="all"
+            aria-pressed="true"
+          >
+            All subjects
+          </button>
+
+          <button
+            class="edu-filter"
+            type="button"
+            data-filter="health"
+            aria-pressed="false"
+          >
+            Health &amp; Science
+          </button>
+
+          <button
+            class="edu-filter"
+            type="button"
+            data-filter="technology"
+            aria-pressed="false"
+          >
+            Technology
+          </button>
+
+          <button
+            class="edu-filter"
+            type="button"
+            data-filter="humanities"
+            aria-pressed="false"
+          >
+            Humanities
+          </button>
+
+          <button
+            class="edu-filter"
+            type="button"
+            data-filter="professional"
+            aria-pressed="false"
+          >
+            Professional studies
+          </button>
+
+        </div>
+
+        <div class="edu-grid" id="librarySubjectGrid">
+
+          <article
+            class="edu-card edu-subject-card"
+            data-category="health"
+            data-search="medicine medical health anatomy pathology nursing public health"
+          >
+            <span class="edu-index">HEALTH &amp; SCIENCE</span>
+            <h3>Medicine &amp; Health</h3>
+            <p>
+              Medical learning, health sciences, public health and
+              related study references.
+            </p>
+          </article>
+
+          <article
+            class="edu-card edu-subject-card"
+            data-category="health"
+            data-search="biology chemistry physics mathematics natural science"
+          >
+            <span class="edu-index">HEALTH &amp; SCIENCE</span>
+            <h3>Natural Sciences</h3>
+            <p>
+              Biology, chemistry, physics, mathematics and foundational
+              scientific knowledge.
+            </p>
+          </article>
+
+          <article
+            class="edu-card edu-subject-card"
+            data-category="technology"
+            data-search="computer information technology digital skills programming computing"
+          >
+            <span class="edu-index">TECHNOLOGY</span>
+            <h3>Computing &amp; Technology</h3>
+            <p>
+              Computer studies, digital literacy, information technology
+              and technical learning.
+            </p>
+          </article>
+
+          <article
+            class="edu-card edu-subject-card"
+            data-category="humanities"
+            data-search="languages english french kinyarwanda communication writing"
+          >
+            <span class="edu-index">HUMANITIES</span>
+            <h3>Languages &amp; Communication</h3>
+            <p>
+              Language learning, writing, reading comprehension and
+              communication skills.
+            </p>
+          </article>
+
+          <article
+            class="edu-card edu-subject-card"
+            data-category="professional"
+            data-search="business entrepreneurship finance economics management"
+          >
+            <span class="edu-index">PROFESSIONAL STUDIES</span>
+            <h3>Business &amp; Finance</h3>
+            <p>
+              Business studies, entrepreneurship, financial literacy
+              and management concepts.
+            </p>
+          </article>
+
+          <article
+            class="edu-card edu-subject-card"
+            data-category="professional"
+            data-search="education teaching pedagogy leadership training"
+          >
+            <span class="edu-index">PROFESSIONAL STUDIES</span>
+            <h3>Education &amp; Leadership</h3>
+            <p>
+              Teaching, learning methods, leadership development and
+              educational practice.
+            </p>
+          </article>
+
+          <article
+            class="edu-card edu-subject-card"
+            data-category="humanities"
+            data-search="social sciences history geography culture society"
+          >
+            <span class="edu-index">HUMANITIES</span>
+            <h3>Social Sciences</h3>
+            <p>
+              Society, history, geography, culture and the study of
+              human communities.
+            </p>
+          </article>
+
+          <article
+            class="edu-card edu-subject-card"
+            data-category="professional"
+            data-search="career readiness workplace skills safety wellbeing"
+          >
+            <span class="edu-index">PROFESSIONAL STUDIES</span>
+            <h3>Career &amp; Workplace Skills</h3>
+            <p>
+              Career readiness, workplace learning, professional conduct
+              and practical skills.
+            </p>
+          </article>
+
+          <article
+            class="edu-card edu-subject-card"
+            data-category="health"
+            data-search="wellness first aid safety health education"
+          >
+            <span class="edu-index">HEALTH &amp; SCIENCE</span>
+            <h3>Wellness &amp; Safety</h3>
+            <p>
+              Wellness education, first-aid learning and general
+              safety awareness.
+            </p>
+          </article>
+
+        </div>
+
+        <p class="edu-empty" id="libraryEmpty" role="status">
+          No subject areas match your search. Try another term.
+        </p>
+
+      </div>
+    </section>
+
+    <section class="edu-band">
+      <div class="edu-shell edu-band-grid">
+
+        <div>
+          <span class="edu-kicker">A RESOURCE-LED APPROACH</span>
+
+          <h2>
+            Read carefully. Connect ideas.
+            <em>Build understanding.</em>
+          </h2>
+        </div>
+
+        <ul class="edu-list">
+          <li>Use reading materials to deepen classroom learning.</li>
+          <li>Organise notes around the subjects you are studying.</li>
+          <li>Compare information and keep track of useful references.</li>
+          <li>Connect independent reading with structured Academy lessons.</li>
+        </ul>
+
+      </div>
+    </section>
+
+    <section class="edu-section">
+      <div class="edu-shell">
+
+        <div class="edu-section-heading">
+          <span class="edu-kicker">USING THE LIBRARY</span>
+
+          <h2>
+            A thoughtful way to
+            <em>study independently.</em>
+          </h2>
+        </div>
+
+        <div class="edu-steps">
+
+          <article class="edu-step">
+            <strong>01 · Choose a subject</strong>
+            <p>
+              Start with the area of knowledge you want to understand.
+            </p>
+          </article>
+
+          <article class="edu-step">
+            <strong>02 · Find a resource</strong>
+            <p>
+              Use the subject index to locate relevant published materials
+              when available.
+            </p>
+          </article>
+
+          <article class="edu-step">
+            <strong>03 · Read and review</strong>
+            <p>
+              Study carefully and record the key ideas in your own notes.
+            </p>
+          </article>
+
+          <article class="edu-step">
+            <strong>04 · Apply what you learn</strong>
+            <p>
+              Connect your reading to lessons, projects and practical learning.
+            </p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="edu-cta">
+      <div class="edu-shell">
+
+        <span class="edu-kicker">CONTINUE LEARNING</span>
+
+        <h2>Let every question lead to new knowledge.</h2>
+
+        <p>
+          Use the LearnLoop Academy for structured courses and guided
+          learning activities.
+        </p>
+
+        <a class="edu-button" href="/academy.html">
+          Visit LearnLoop Academy
         </a>
+
       </div>
+    </section>
 
-      <div class="ll-library-hero-note">
-        <span></span>
-        KNOWLEDGE · DISCOVERY · CONTINUOUS LEARNING
-      </div>
-    </div>
+  </main>
 
-    <div class="ll-library-hero-image">
-      <img
-        src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1500&q=90"
-        alt="A large academic library with shelves of books"
-      >
-      <div class="ll-library-image-caption">
-        <span>THE LEARNLOOP DIGITAL LIBRARY</span>
-        <strong>Explore. Read. Understand.</strong>
-      </div>
-    </div>
-  </section>
+  <footer class="edu-footer">
+    <div class="edu-shell">
 
-  <!-- INTRODUCTION -->
-  <section class="ll-library-introduction" id="library-experience">
-    <div class="ll-library-intro-heading">
-      <span class="ll-library-section-label">ABOUT THE LIBRARY</span>
-      <h2>
-        Knowledge should be
-        <em>accessible and shared.</em>
-      </h2>
-    </div>
+      <div class="edu-footer-grid">
 
-    <div class="ll-library-intro-copy">
-      <p>
-        The LearnLoop Digital Library is a dedicated learning
-        resource space intended to bring educational materials
-        and useful study references closer to learners.
-      </p>
+        <div class="edu-footer-brand">
+          <strong>LearnLoop Rwanda</strong>
+          <small>LEARN · SHARE · GROW</small>
 
-      <p>
-        It supports independent exploration, reading and
-        continuous knowledge development across different
-        areas of education.
-      </p>
-    </div>
-  </section>
-
-  <!-- RESOURCE CATEGORIES -->
-  <section class="ll-library-resources">
-
-    <div class="ll-library-section-heading">
-      <span class="ll-library-section-label">EXPLORE KNOWLEDGE</span>
-      <h2>Different resources. <em>One learning destination.</em></h2>
-      <p>
-        Discover the types of educational materials the
-        LearnLoop Library is designed to bring together.
-      </p>
-    </div>
-
-    <div class="ll-library-resource-grid">
-
-      <article class="ll-library-resource-card">
-        <div class="ll-library-resource-image">
-          <img
-            src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1000&q=85"
-            alt="A collection of books and reading materials"
-            loading="lazy"
-          >
-          <span>01</span>
-        </div>
-        <div class="ll-library-resource-copy">
-          <span>READING MATERIALS</span>
-          <h3>Books &amp; Publications</h3>
           <p>
-            Educational reading materials and publications
-            that support subject exploration and knowledge.
+            Knowledge is better when it is served.
+            A global learning community from Rwanda.
           </p>
         </div>
-      </article>
 
-      <article class="ll-library-resource-card">
-        <div class="ll-library-resource-image">
-          <img
-            src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=85"
-            alt="A learner studying and writing notes"
-            loading="lazy"
-          >
-          <span>02</span>
+        <div>
+          <h3>Learning &amp; Education</h3>
+
+          <div class="edu-footer-links">
+            <a href="/academy.html">LearnLoop Academy</a>
+            <a href="/digital-library.html">Digital Library</a>
+            <a href="/#ll-video-learning">Video Learning</a>
+            <a href="/#ll-community">Learning Community</a>
+          </div>
         </div>
-        <div class="ll-library-resource-copy">
-          <span>STUDY SUPPORT</span>
-          <h3>Notes &amp; Study Guides</h3>
-          <p>
-            Study notes, reference materials and learning
-            guides for reviewing educational topics.
-          </p>
+
+        <div>
+          <h3>Information</h3>
+
+          <div class="edu-footer-links">
+            <a href="/">Homepage</a>
+            <a href="/privacy.html">Privacy Policy</a>
+            <a href="/careers.html">Careers</a>
+            <a href="/#ll-community">Contact &amp; Community</a>
+          </div>
         </div>
-      </article>
 
-      <article class="ll-library-resource-card">
-        <div class="ll-library-resource-image">
-          <img
-            src="https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1000&q=85"
-            alt="Books arranged for academic reading"
-            loading="lazy"
-          >
-          <span>03</span>
-        </div>
-        <div class="ll-library-resource-copy">
-          <span>SUBJECT EXPLORATION</span>
-          <h3>Educational References</h3>
-          <p>
-            Reference materials that help learners explore
-            subjects and strengthen their understanding.
-          </p>
-        </div>
-      </article>
+      </div>
+
+      <div class="edu-footer-bottom">
+        <span>
+          © <span class="edu-year"></span>
+          LearnLoop Rwanda. All rights reserved.
+        </span>
+
+        <span>Public information page · LL-EDU-002</span>
+        <span>LEARN · SHARE · GROW</span>
+      </div>
 
     </div>
+  </footer>
 
-    <p class="ll-library-availability-note">
-      Resource availability depends on the materials
-      published and made accessible through LearnLoop.
-    </p>
+  <script>
+    document.querySelectorAll(".edu-year").forEach(el => {
+      el.textContent = new Date().getFullYear();
+    });
 
-  </section>
+    const searchInput = document.getElementById("librarySearch");
 
-  <!-- LEARNING APPROACH -->
-  <section class="ll-library-approach">
+    const subjectCards = [
+      ...document.querySelectorAll(".edu-subject-card")
+    ];
 
-    <div class="ll-library-approach-image">
-      <img
-        src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1400&q=90"
-        alt="Interior of a quiet library reading space"
-        loading="lazy"
-      >
-    </div>
+    const filterButtons = [
+      ...document.querySelectorAll(".edu-filter")
+    ];
 
-    <div class="ll-library-approach-copy">
-      <span class="ll-library-section-label">A CULTURE OF LEARNING</span>
+    const emptyMessage = document.getElementById("libraryEmpty");
 
-      <h2>
-        Read with purpose.
-        <em>Learn beyond the classroom.</em>
-      </h2>
+    let activeFilter = "all";
 
-      <p>
-        Learning does not end when a lesson finishes.
-        Reading, exploring references and reviewing
-        educational materials can help learners develop
-        a deeper understanding of the subjects they study.
-      </p>
+    function filterLibrary() {
+      const query = searchInput.value.trim().toLowerCase();
 
-      <ul>
-        <li>Encourage independent learning.</li>
-        <li>Explore knowledge across different subjects.</li>
-        <li>Support continuous educational development.</li>
-        <li>Connect reading with structured learning.</li>
-      </ul>
+      let visibleCount = 0;
 
-      <a href="/academy.html" class="ll-library-button">
-        Discover LearnLoop Academy <span>→</span>
-      </a>
-    </div>
+      subjectCards.forEach(card => {
+        const matchesFilter =
+          activeFilter === "all" ||
+          card.dataset.category === activeFilter;
 
-  </section>
+        const matchesSearch =
+          !query ||
+          (
+            card.dataset.search + " " + card.textContent
+          ).toLowerCase().includes(query);
 
-  <!-- HOW TO USE -->
-  <section class="ll-library-journey">
+        const visible = matchesFilter && matchesSearch;
 
-    <div class="ll-library-section-heading">
-      <span class="ll-library-section-label">YOUR READING JOURNEY</span>
-      <h2>Make every learning resource count.</h2>
-      <p>
-        A simple approach to getting value from educational materials.
-      </p>
-    </div>
+        card.hidden = !visible;
 
-    <div class="ll-library-journey-grid">
+        if (visible) {
+          visibleCount++;
+        }
+      });
 
-      <article>
-        <span>01</span>
-        <h3>Identify your subject</h3>
-        <p>Decide what topic or area of knowledge you want to explore.</p>
-      </article>
+      emptyMessage.style.display =
+        visibleCount ? "none" : "block";
+    }
 
-      <article>
-        <span>02</span>
-        <h3>Discover resources</h3>
-        <p>Explore the materials made available through the Library.</p>
-      </article>
+    searchInput.addEventListener("input", filterLibrary);
 
-      <article>
-        <span>03</span>
-        <h3>Read and understand</h3>
-        <p>Study the material and make useful notes as you learn.</p>
-      </article>
+    filterButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
 
-      <article>
-        <span>04</span>
-        <h3>Apply your knowledge</h3>
-        <p>Connect your reading with lessons, activities and discussions.</p>
-      </article>
+        filterButtons.forEach(item => {
+          item.setAttribute(
+            "aria-pressed",
+            String(item === button)
+          );
+        });
 
-    </div>
-  </section>
-
-  <!-- FINAL CTA -->
-  <section class="ll-library-closing">
-    <span class="ll-library-section-label">THE PURSUIT OF KNOWLEDGE</span>
-
-    <h2>
-      Every great discovery
-      <em>begins with curiosity.</em>
-    </h2>
-
-    <p>
-      Continue exploring the LearnLoop Rwanda learning environment
-      and discover opportunities to develop your knowledge.
-    </p>
-
-    <a href="/" class="ll-library-button">
-      Return to LearnLoop <span>→</span>
-    </a>
-  </section>
-
-</main>
-
-<footer class="ll-public-footer">
-  <div class="ll-public-footer-main">
-    <a class="ll-public-brand" href="/">
-      <img src="/learnloop-icon.png.png" alt="">
-      <span>
-        LearnLoop
-        <small>RWANDA · LEARN • SHARE • GROW</small>
-      </span>
-    </a>
-
-    <p>Knowledge is better when it is served.</p>
-  </div>
-
-  <div class="ll-public-footer-bottom">
-    <span>© <span id="llLibraryYear">2026</span> LearnLoop Rwanda.</span>
-    <span>Public information page · LL-EDU-002</span>
-    <a href="/privacy.html">Privacy Policy</a>
-    <a href="/">Return to homepage</a>
-  </div>
-</footer>
-
-<script>
-  document.getElementById("llLibraryYear").textContent =
-    new Date().getFullYear();
-</script>
+        filterLibrary();
+      });
+    });
+  </script>
 
 </body>
 </html>
