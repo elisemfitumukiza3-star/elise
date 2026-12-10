@@ -17510,3 +17510,100 @@ img {
     backdrop-filter: none;
   }
 }
+
+/* Premium committee glass typography spacing */
+
+.committee-mode-content {
+  padding: 42px 36px 34px;
+  line-height: 1.7;
+}
+
+.committee-mode-eyebrow {
+  display: block;
+  margin-bottom: 16px;
+  letter-spacing: 2.8px;
+  line-height: 1.8;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.committee-mode-dialog h2 {
+  margin: 0 0 18px;
+  font-size: clamp(25px, 5vw, 30px);
+  line-height: 1.35;
+  letter-spacing: 0.2px;
+  font-weight: 650;
+}
+
+.committee-appointment-message {
+  margin: 0 0 24px;
+  font-size: 14px;
+  line-height: 1.95;
+  letter-spacing: 0.25px;
+}
+
+.committee-mode-question {
+  margin: 24px 0 15px;
+  font-size: 13px;
+  line-height: 1.8;
+  letter-spacing: 0.5px;
+}
+
+.committee-mode-options {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.committee-mode-option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 82px;
+  padding: 17px 19px;
+  text-align: left;
+  line-height: 1.6;
+}
+
+.committee-mode-option strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0.2px;
+}
+
+.committee-mode-option small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.75;
+  letter-spacing: 0.15px;
+}
+
+.committee-mode-option-icon {
+  flex-shrink: 0;
+  font-size: 23px;
+}
+
+.committee-mode-arrow {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 19px;
+}
+
+.committee-mode-footer {
+  margin: 22px 0 0;
+  font-size: 11px;
+  line-height: 1.8;
+  letter-spacing: 0.3px;
+  text-align: center;
+  color: rgba(255,255,255,.72);
+}
+
+@media (max-width: 480px) {
+  .committee-mode-content {
+    padding: 32px 23px 26px;
+  }
+}
