@@ -10,6 +10,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./src/config.js";
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 /* ---------- Public homepage statistics ---------- */
 
+
 async function loadPublicHomepageStats() {
   const section = document.querySelector("#ll-public-stats");
   if (!section) return;
@@ -31,10 +32,12 @@ async function loadPublicHomepageStats() {
       const key = element.dataset.publicStat;
       const value = Number(stats[key]);
 
-      if (Number.isFinite(value)) {
+      if (Number.isFinite(value) && value >= 0) {
         element.textContent = value.toLocaleString();
+        element.classList.add("has-public-stat-value");
       } else {
         element.textContent = "—";
+        element.classList.remove("has-public-stat-value");
       }
     });
 
@@ -44,9 +47,13 @@ async function loadPublicHomepageStats() {
 
     section.querySelectorAll("[data-public-stat]").forEach(element => {
       element.textContent = "—";
+      element.classList.remove("has-public-stat-value");
     });
+
+    section.dataset.loaded = "error";
   }
 }
+
 
 // Module scripts run after the HTML has been parsed.
 loadPublicHomepageStats();
