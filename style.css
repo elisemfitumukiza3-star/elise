@@ -17306,4 +17306,62 @@ img {
     animation-iteration-count: 1 !important;
   }
 }
+/* LearnLoop topbar account placement */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
 
+.topbar-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.account-top-button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.07);
+  cursor: pointer;
+}
+
+.account-top-button:hover {
+  background: rgba(255,255,255,.14);
+  border-color: #8175ff;
+}
+
+@media (max-width: 650px) {
+  .topbar {
+    gap: 8px;
+  }
+
+  .topbar-actions {
+    gap: 7px;
+  }
+
+  .topbar-actions #themeToggleButton {
+    font-size: 0;
+    width: 40px;
+    min-width: 40px;
+  }
+
+  .topbar-actions #newPostTop {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+}
