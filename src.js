@@ -9,6 +9,59 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./src/config.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+async function loadPublicHomepageStats() {
+  const metrics = [
+    { key: "users", table: "profiles" },
+    { key: "schools", table: "schools" },
+    { key: "learners", table: "school_students" },
+    { key: "teachers", table: "school_staff" },
+    { key: "lessons", table: "school_lessons" },
+    { key: "certificates", table: "certificates" }
+  ];
+
+  await Promise.all(metrics.map(async metric => {
+    const element = document.querySelector(
+      `[data-public-stat="${metric.key}"]`
+    );
+
+    if (!element) return;
+
+    const { count, error } = await supabase
+      .from(metric.table)
+      .select("id", { count: "exact", head: true });
+
+    if (error || count === null) {
+      console.warn(
+        `Public statistic unavailable: ${metric.key}`,
+        error
+      );
+      element.textContent = "—";
+      return;
+    }
+
+    const target = count;
+    const duration = 1100;
+    const start = performance.now();
+
+    function animate(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.floor(target * eased);
+
+      element.textContent =
+        current.toLocaleString() + "+";
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }));
+}
+
+loadPublicHomepageStats();
+
 const OWNER_EMAIL = "elisemfitumukiza3@gmail.com";
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const STORAGE_BUCKET = "learning-files";
