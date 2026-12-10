@@ -17607,3 +17607,43 @@ img {
     padding: 32px 23px 26px;
   }
 }
+
+/* ONLY the committee appointment dialog — no global typography changes */
+
+#committeeModeDialog,
+#committeeModeDialog * {
+  box-sizing: border-box;
+}
+
+#committeeModeDialog {
+  color: #fff;
+  font-family: inherit;
+}
+
+#committeeModeDialog h2 {
+  color: #fff;
+  font-size: 29px;
+  line-height: 1.4;
+  letter-spacing: .2px;
+}
+
+#committeeModeDialog p {
+  color: rgba(255,255,255,.96);
+  font-size: 14px;
+  line-height: 1.9;
+  letter-spacing: .15px;
+}
+
+#committeeModeDialog strong {
+  color: #fff;
+  line-height: 1.6;
+}
+
+#committeeModeDialog small {
+  color: rgba(255,255,255,.94);
+  line-height: 1.8;
+}
+
+#committeeModeDialog .committee-mode-option {
+  color: #fff;
+}
