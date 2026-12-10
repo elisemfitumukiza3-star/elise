@@ -12,7 +12,7 @@ export default defineConfig({
         careers: "careers.html",
         committee: "committee.html",
         activateAccount: "activate-account.html",
-        academy: "academy.html"
+        academy: "academy.html",
         digitalLibrary: "digital-library.html"
       }
     }
