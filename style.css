@@ -21875,3 +21875,189 @@ body.dark-mode #youtubeCatalog .youtube-search input {
     transition: none !important;
   }
 }
+
+/* =====================================================
+   LEARNLOOP — COMPLETE DARK PUBLIC HOMEPAGE OVERRIDE
+   Scoped to the signed-out homepage only.
+===================================================== */
+
+:root {
+  --ll-navy: #080e1d;
+  --ll-navy-deep: #060b17;
+  --ll-violet: #7968f0;
+  --ll-violet-light: #c5bcff;
+  --ll-page: #0b1222;
+  --ll-surface: #141e31;
+  --ll-text: #edf1ff;
+  --ll-muted: #aab5ca;
+  --ll-border: #293750;
+}
+
+#welcomeScreen:not(.hidden) {
+  color: #edf1ff !important;
+  background: #0b1222 !important;
+}
+
+/* Main sections */
+#welcomeScreen .ll-site-header,
+#welcomeScreen .ll-introduction,
+#welcomeScreen .ll-platform-section,
+#welcomeScreen .ll-editorial-feature,
+#welcomeScreen .ll-audience-section,
+#welcomeScreen .ll-professional-section,
+#welcomeScreen .ll-certificate-section {
+  color: #edf1ff !important;
+  background: #0b1222 !important;
+  border-color: #293750 !important;
+}
+
+/* Header and navigation */
+#welcomeScreen .ll-site-header {
+  background: rgba(8, 14, 29, .97) !important;
+  border-bottom: 1px solid #293750 !important;
+}
+
+#welcomeScreen .ll-brand,
+#welcomeScreen .ll-brand span,
+#welcomeScreen .ll-nav-link,
+#welcomeScreen .ll-nav-dropdown > summary {
+  color: #edf1ff !important;
+}
+
+#welcomeScreen .ll-main-navigation {
+  background: #0b1222 !important;
+}
+
+#welcomeScreen .ll-mega-menu {
+  background: #141e31 !important;
+  border: 1px solid #34425d !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .4) !important;
+}
+
+#welcomeScreen .ll-mega-intro h3,
+#welcomeScreen .ll-mega-links strong {
+  color: #edf1ff !important;
+}
+
+#welcomeScreen .ll-mega-intro p,
+#welcomeScreen .ll-mega-links small {
+  color: #aab5ca !important;
+}
+
+#welcomeScreen .ll-mega-links a {
+  border-color: #293750 !important;
+}
+
+#welcomeScreen .ll-mega-links a:hover {
+  background: #202c43 !important;
+}
+
+/* Login and mobile menu */
+#welcomeScreen .ll-login-button,
+#welcomeScreen .ll-mobile-menu-toggle {
+  color: #edf1ff !important;
+  background: #18243a !important;
+  border-color: #34425d !important;
+}
+
+#welcomeScreen .ll-mobile-menu-toggle > span:not(.ll-sr-only) {
+  background: #edf1ff !important;
+}
+
+/* Section headings and descriptions */
+#welcomeScreen .ll-introduction h2,
+#welcomeScreen .ll-section-heading h2,
+#welcomeScreen .ll-editorial-feature h2,
+#welcomeScreen .ll-professional-copy h2,
+#welcomeScreen .ll-certificate-section h2,
+#welcomeScreen .ll-audience-card h3,
+#welcomeScreen .ll-professional-card h3 {
+  color: #edf1ff !important;
+}
+
+#welcomeScreen .ll-introduction-grid p,
+#welcomeScreen .ll-section-heading > p,
+#welcomeScreen .ll-editorial-feature-copy p,
+#welcomeScreen .ll-professional-copy p,
+#welcomeScreen .ll-certificate-section p,
+#welcomeScreen .ll-audience-card p,
+#welcomeScreen .ll-professional-card p {
+  color: #aab5ca !important;
+}
+
+/* Audience and professional cards */
+#welcomeScreen .ll-audience-card,
+#welcomeScreen .ll-professional-card {
+  color: #edf1ff !important;
+  background: #141e31 !important;
+  border: 1px solid #293750 !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .2) !important;
+}
+
+#welcomeScreen .ll-professional-icon {
+  color: #c5bcff !important;
+  background: #28254c !important;
+}
+
+#welcomeScreen .ll-professional-card button.ll-professional-secondary {
+  color: #edf1ff !important;
+  background: #202c43 !important;
+  border-color: #3b4965 !important;
+}
+
+/* Certificate verification */
+#welcomeScreen .ll-certificate-section {
+  border-color: #293750 !important;
+}
+
+#welcomeScreen .ll-certificate-section form label {
+  color: #dce4f5 !important;
+}
+
+#welcomeScreen .ll-certificate-input-row input {
+  color: #edf1ff !important;
+  background: #141e31 !important;
+  border: 1px solid #3b4965 !important;
+}
+
+#welcomeScreen .ll-certificate-input-row input::placeholder {
+  color: #8997b0 !important;
+}
+
+/* Video dialog */
+#welcomeScreen .ll-video-dialog {
+  color: #edf1ff !important;
+  background: #141e31 !important;
+  border: 1px solid #34425d !important;
+}
+
+#welcomeScreen .ll-video-dialog-header h2 {
+  color: #edf1ff !important;
+}
+
+#welcomeScreen #llIntroVideoMessage {
+  color: #aab5ca !important;
+}
+
+/* Footer and closing section remain dark */
+#welcomeScreen .ll-closing-section {
+  background: linear-gradient(120deg, #101a35, #25204f) !important;
+}
+
+#welcomeScreen .ll-site-footer {
+  background: #060b17 !important;
+}
+
+/* Prevent generic white form rules from leaking into homepage */
+#welcomeScreen input,
+#welcomeScreen select,
+#welcomeScreen textarea {
+  color: #edf1ff !important;
+  background-color: #141e31 !important;
+  border-color: #34425d !important;
+}
+
+#welcomeScreen input::placeholder,
+#welcomeScreen textarea::placeholder {
+  color: #8997b0 !important;
+}
