@@ -117,7 +117,38 @@ const STORAGE_BUCKET = "learning-files";
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) =>
   [...root.querySelectorAll(selector)];
+// LEARNLOOP INTERNATIONAL PHONE COUNTRY PICKER
+let profilePhoneIti = null;
 
+function initProfilePhonePicker() {
+  const phoneInput = $("#profilePhone");
+
+  if (!phoneInput || !window.intlTelInput || profilePhoneIti) {
+    return;
+  }
+
+  profilePhoneIti = window.intlTelInput(phoneInput, {
+    initialCountry: "rw",
+    separateDialCode: true,
+    nationalMode: true,
+    allowDropdown: true,
+    countrySearch: true,
+    autoPlaceholder: "polite"
+  });
+
+  phoneInput.addEventListener("countrychange", () => {
+    const selected = profilePhoneIti.getSelectedCountryData();
+    const codeField = $("#profileCountryCode");
+
+    if (codeField) {
+      codeField.value = selected?.dialCode
+        ? `+${selected.dialCode}`
+        : "";
+    }
+  });
+}
+
+initProfilePhonePicker();
 const state = {
   session: null,
   profile: null,
