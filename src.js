@@ -14542,7 +14542,6 @@ quizPanel.replaceChildren();
       downloadButton.type = "button";
       downloadButton.textContent = "Download Certificate (PDF)";
 downloadButton.addEventListener("click", async () => {
-    alert("Certificate button clicked.");
     try {
 
   const learnerName = nameInput.value.trim();
@@ -14622,29 +14621,29 @@ for (let i = 0; i < 6; i++) {
   pdf.ellipse(268 - i * 2, 111 + i * 4, 2, 4, "S");
 }
 
-// Official LearnLoop PNG logo
-const learnLoopLogo = await new Promise((resolve) => {
-  const image = new Image();
+// Use the already-loaded LearnLoop logo without delaying PDF generation.
+const existingLogo = document.querySelector(
+  'img[src="/learnloop-icon.png.png"]'
+);
 
-  image.onload = () => {
-    const canvas = document.createElement("canvas");
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
+if (existingLogo?.complete && existingLogo.naturalWidth > 0) {
+  const logoCanvas = document.createElement("canvas");
+  logoCanvas.width = existingLogo.naturalWidth;
+  logoCanvas.height = existingLogo.naturalHeight;
 
-    const context = canvas.getContext("2d");
-    context.drawImage(image, 0, 0);
+  const logoContext = logoCanvas.getContext("2d");
+  logoContext.drawImage(existingLogo, 0, 0);
 
-    resolve(canvas.toDataURL("image/png"));
-  };
-
-  image.onerror = () => resolve(null);
-  image.src = "/learnloop-icon.png.png";
-});
-
-if (learnLoopLogo) {
-  pdf.addImage(learnLoopLogo, "PNG", 105, 15, 20, 20);
+  pdf.addImage(
+    logoCanvas.toDataURL("image/png"),
+    "PNG",
+    105,
+    15,
+    20,
+    20
+  );
 }
-
+       
 // LearnLoop wordmark
 pdf.setTextColor(...navy);
 pdf.setFont("helvetica", "bold");
@@ -14689,7 +14688,7 @@ pdf.text(learnerName, 148.5, 89, {
 // Completion statement
 pdf.setFont("helvetica", "normal");
 pdf.setFontSize(11);
-pdf.text("has successfully completed the LearnLoop learning programme", 148.5, 108, {
+pdf.text("who has successfully completed the LearnLoop learning programme", 148.5, 108, {
   align: "center"
 });
 
@@ -14787,10 +14786,24 @@ pdf.text(completionDate, 148, 173, {
   align: "center"
 });
 
+
 // ================================================
 // LEARNLOOP OFFICIAL CERTIFICATE SIGNATURES
 // Regular certificates only
 // ================================================
+
+// Signature-style LearnLoop wordmarks
+pdf.setTextColor(85, 72, 232); // LearnLoop violet
+pdf.setFont("times", "italic");
+pdf.setFontSize(14);
+
+pdf.text("LearnLoop", 211, 171, {
+  align: "center"
+});
+
+pdf.text("LearnLoop", 263, 171, {
+  align: "center"
+});
 
 // Two signature lines
 pdf.setDrawColor(...gold);
@@ -14820,7 +14833,7 @@ pdf.text("PLATFORM ADMINISTRATOR", 211, 187, {
   align: "center"
 });
 
-pdf.text("ACADEMIC COORDINATOR", 263, 187, {
+pdf.text("DIRECTOR OF EDUCATION", 263, 187, {
   align: "center"
 });
 
@@ -14833,17 +14846,23 @@ pdf.line(95, 194, 202, 194);
 pdf.setFont("helvetica", "normal");
 pdf.setFontSize(7);
 pdf.setTextColor(...navy);
-pdf.text("LEARN • SHARE • GROW  |  elise-neon.vercel.app", 148.5, 198, {
+pdf.text("LEARN • SHARE • GROW  |  https://elise-neon.vercel.app", 148.5, 198, {
   align: "center"
 });
  
       
+// Start the PDF download immediately while the click is active.
+pdf.save(`LearnLoop-${course.slug}-Certificate.pdf`);
+
+downloadButton.textContent = "Certificate downloaded";
+
+// Save the official certificate record after starting the download.
 const { error: saveCertificateError } = await supabase
   .from("certificates")
   .insert({
     user_id: learnerId,
     learner_name: learnerName,
-   course_title: course.title,
+    course_title: course.title,
     score: score,
     certificate_number: certificateNumber,
     completion_date: completionDate
@@ -14851,13 +14870,14 @@ const { error: saveCertificateError } = await supabase
 
 if (saveCertificateError) {
   console.error("Certificate registration failed:", saveCertificateError);
-  alert(
-    "We could not register your certificate. Please try again. Your certificate has not been downloaded."
-  );
-  return;
-}
-pdf.save(`LearnLoop-${course.slug}-Certificate.pdf`);
 
+  alert(
+    "Your PDF has downloaded, but its official verification record could not be saved. Please contact the LearnLoop administrator."
+  );
+} else {
+  downloadButton.textContent = "Certificate downloaded ✓";
+}
+       
   } catch (error) {
     console.error("Certificate download failed:", error);
     alert("Certificate download failed: " + error.message);
