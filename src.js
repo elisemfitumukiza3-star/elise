@@ -888,6 +888,53 @@ async function sendWelcomePasswordReset() {
   }
 }
 
+async function sendAuthDialogPasswordReset() {
+  const email = $("#authEmail")?.value.trim();
+  const message = $("#authMessage");
+  const button = $("#authForgotPasswordButton");
+
+  if (!email) {
+    if (message) {
+      message.textContent = "Enter your account email first.";
+    }
+
+    $("#authEmail")?.focus();
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Sending...";
+
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo:
+          `${window.location.origin}/reset-password.html`
+      }
+    );
+
+    if (error) throw error;
+
+    if (message) {
+      message.textContent =
+        "If an account exists for that email, a password reset link has been sent. Check your inbox.";
+    }
+
+  } catch (error) {
+    console.error("Password reset error:", error);
+
+    if (message) {
+      message.textContent =
+        error.message || "Could not send the reset email.";
+    }
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Forgot your password?";
+  }
+}
+
 async function handleAuth(event) {
   event.preventDefault();
 
