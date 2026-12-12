@@ -3233,6 +3233,9 @@ body.committee-light-mode .footer {
       <button data-section="administration">
         <span class="nav-icon">12</span> Platform Administration
       </button>
+      <button data-section="teacher-support" id="teacherSupportNav" hidden>
+  <span class="nav-icon">14</span> Teacher Support Inbox
+</button>
       <button data-section="settings">
         <span class="nav-icon">13</span> Settings
       </button>
@@ -4652,7 +4655,127 @@ body.committee-light-mode .footer {
         </div>
         <div class="placeholder">This workspace will contain carefully permission-controlled platform administration tools, access oversight and administrative records.</div>
       </section>
+<!-- 14 TEACHER SUPPORT INBOX -->
+<section class="workspace-section" id="teacher-support">
+  <div class="heading">
+    <div>
+      <span class="eyebrow">TEACHER SERVICES</span>
+      <h1>Teacher Support Inbox</h1>
+      <p>Receive, review and respond to support requests submitted by LearnLoop teachers.</p>
+    </div>
+    <button type="button" class="host-refresh-button" id="teacherSupportRefresh">
+      Refresh inbox
+    </button>
+  </div>
 
+  <div class="host-stat-grid">
+    <article class="host-stat-card">
+      <span>Total requests</span>
+      <strong id="supportTotal">0</strong>
+    </article>
+    <article class="host-stat-card">
+      <span>Open</span>
+      <strong id="supportOpen">0</strong>
+    </article>
+    <article class="host-stat-card">
+      <span>In progress</span>
+      <strong id="supportProgress">0</strong>
+    </article>
+    <article class="host-stat-card">
+      <span>Resolved</span>
+      <strong id="supportResolved">0</strong>
+    </article>
+  </div>
+
+  <div class="panel" style="margin-top:20px">
+    <div class="panel-head">
+      <div>
+        <h2>Submitted teacher requests</h2>
+        <p class="muted">Select a request to review its details and respond.</p>
+      </div>
+      <select id="teacherSupportFilter" aria-label="Filter support requests">
+        <option value="all">All requests</option>
+        <option value="open">Open</option>
+        <option value="in_progress">In progress</option>
+        <option value="resolved">Resolved</option>
+      </select>
+    </div>
+
+    <p id="teacherSupportMessage" class="muted" aria-live="polite">
+      Checking support inbox access...
+    </p>
+
+    <div id="teacherSupportList"></div>
+  </div>
+
+  <div class="panel" id="teacherSupportDetails"
+       style="margin-top:20px" hidden>
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">REQUEST DETAILS</span>
+        <h2 id="supportDetailSubject">Selected request</h2>
+        <p class="muted" id="supportDetailReference"></p>
+      </div>
+      <span id="supportDetailStatus" class="badge">Open</span>
+    </div>
+
+    <div class="dashboard-grid">
+      <div>
+        <p class="muted">Teacher name</p>
+        <strong id="supportDetailName">—</strong>
+      </div>
+      <div>
+        <p class="muted">Teacher email</p>
+        <strong id="supportDetailEmail">—</strong>
+      </div>
+      <div>
+        <p class="muted">Category</p>
+        <strong id="supportDetailCategory">—</strong>
+      </div>
+      <div>
+        <p class="muted">Submitted</p>
+        <strong id="supportDetailDate">—</strong>
+      </div>
+    </div>
+
+    <div style="margin-top:20px">
+      <h3>Teacher's message</h3>
+      <p id="supportDetailMessage"
+         style="white-space:pre-wrap;line-height:1.8"></p>
+      <p id="supportAttachmentArea" class="muted"></p>
+    </div>
+
+    <div style="margin-top:22px">
+      <label for="supportReplyInput"><strong>Official response</strong></label>
+      <textarea id="supportReplyInput" rows="5"
+        placeholder="Write your response to the teacher..."
+        style="display:block;width:100%;margin-top:9px;padding:13px;border:1px solid #374665;border-radius:10px;background:#1a2843;color:#f3f5ff;resize:vertical"></textarea>
+    </div>
+
+    <div style="margin-top:17px">
+      <label for="supportStatusSelect"><strong>Request status</strong></label>
+      <select id="supportStatusSelect"
+        style="display:block;width:100%;max-width:320px;margin-top:9px;padding:12px;border-radius:9px">
+        <option value="open">Open</option>
+        <option value="in_progress">In progress</option>
+        <option value="resolved">Resolved</option>
+      </select>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button type="button" class="host-refresh-button"
+        id="teacherSupportSaveReply">
+        Save response and status
+      </button>
+      <button type="button" class="host-refresh-button"
+        id="teacherSupportCloseDetails">
+        Close details
+      </button>
+    </div>
+    <p id="teacherSupportSaveMessage" class="muted"
+       aria-live="polite"></p>
+  </div>
+</section>
       <!-- 13 SETTINGS -->
       <section class="workspace-section" id="settings">
         <div class="heading">
