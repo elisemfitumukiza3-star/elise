@@ -4032,19 +4032,19 @@ async function loadAccountDetails() {
 }
   loadAccountDetails();
 }
+
 // ============================================
-// TEACHER SUPPORT INBOX
+// LEARNLOOP SUPPORT CENTER — CENTRAL INBOX
 // ============================================
 
-let teacherSupportRows = [];
-let selectedTeacherSupport = null;
+let platformSupportRows = [];
+let selectedPlatformSupport = null;
 
 function setTeacherSupportMessage(message, isError = false) {
   const element = $("teacherSupportMessage");
   if (!element) return;
-
   element.textContent = message;
-  element.style.color = isError ? "#e47777" : "";
+  element.style.color = isError ? "#c74646" : "";
 }
 
 function updateTeacherSupportCounts(rows) {
@@ -4063,14 +4063,14 @@ function renderTeacherSupportList() {
 
   const filter = $("teacherSupportFilter")?.value || "all";
 
-  const rows = teacherSupportRows.filter(row =>
+  const rows = platformSupportRows.filter(row =>
     filter === "all" || row.status === filter
   );
 
   if (!rows.length) {
     container.innerHTML = `
       <div class="placeholder">
-        No teacher support requests found for this filter.
+        No support requests found.
       </div>
     `;
     return;
@@ -4080,46 +4080,60 @@ function renderTeacherSupportList() {
     <button type="button"
       class="panel"
       data-support-id="${escapeHTML(row.id)}"
-      style="display:block;width:100%;text-align:left;margin:10px 0;cursor:pointer;color:inherit">
-      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      style="display:block;width:100%;text-align:left;
+      margin:10px 0;padding:18px;cursor:pointer;color:inherit">
+
+      <div style="display:flex;justify-content:space-between;
+        gap:12px;flex-wrap:wrap">
         <strong>${escapeHTML(row.subject || "Support request")}</strong>
         <span>${escapeHTML(
           String(row.status || "open").replace("_", " ")
         )}</span>
       </div>
+
       <p class="muted">
-        ${escapeHTML(row.teacher_name || "Teacher")}
-        · ${escapeHTML(row.teacher_email || "")}
+        ${escapeHTML(row.requester_name || "LearnLoop user")}
+        · ${escapeHTML(row.requester_email || "")}
       </p>
+
       <p class="muted">
-        ${escapeHTML(row.category || "Other")}
+        Workspace: ${escapeHTML(row.source_workspace || "Not specified")}
+        · Role: ${escapeHTML(row.requester_role || "Not specified")}
+      </p>
+
+      <p class="muted">
+        ${escapeHTML(row.category || "General")}
         · ${escapeHTML(
           row.created_at
             ? new Date(row.created_at).toLocaleString()
             : "Date unavailable"
         )}
       </p>
-      <span class="muted">Open request →</span>
+
+      <span class="muted">Review request →</span>
     </button>
   `).join("");
 }
 
 async function loadTeacherSupportRequests() {
-  setTeacherSupportMessage("Loading teacher requests...");
+  setTeacherSupportMessage("Loading Support Center requests...");
 
   const { data, error } = await supabase
-    .from("teacher_support_requests")
+    .from("platform_support_requests")
     .select(`
       id,
-      teacher_id,
-      teacher_name,
-      teacher_email,
+      requester_id,
+      requester_name,
+      requester_email,
+      requester_role,
+      source_workspace,
       category,
       subject,
       message,
       attachment_path,
       status,
       admin_reply,
+      replied_by,
       replied_at,
       created_at,
       updated_at
@@ -4127,50 +4141,65 @@ async function loadTeacherSupportRequests() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Teacher support loading failed:", error);
+    console.error("Support Center inbox error:", error);
     setTeacherSupportMessage(
-      "Could not load requests: " + error.message,
+      "Unable to load requests: " + error.message,
       true
     );
     return;
   }
 
-  teacherSupportRows = data || [];
-  updateTeacherSupportCounts(teacherSupportRows);
+  platformSupportRows = data || [];
+  updateTeacherSupportCounts(platformSupportRows);
   renderTeacherSupportList();
 
   setTeacherSupportMessage(
-    `${teacherSupportRows.length} support request(s) received.`
+    `${platformSupportRows.length} support request(s) received.`
   );
 }
 
 async function openTeacherSupportRequest(id) {
-  const row = teacherSupportRows.find(item => item.id === id);
+  const row = platformSupportRows.find(item => item.id === id);
   if (!row) return;
 
-  selectedTeacherSupport = row;
+  selectedPlatformSupport = row;
 
   $("teacherSupportDetails").hidden = false;
-  $("supportDetailSubject").textContent = row.subject || "Support request";
-  $("supportDetailReference").textContent = "Ticket ID: " + row.id;
-  $("supportDetailName").textContent = row.teacher_name || "Not provided";
-  $("supportDetailEmail").textContent = row.teacher_email || "Not provided";
-  $("supportDetailCategory").textContent = row.category || "Other";
+  $("supportDetailSubject").textContent =
+    row.subject || "Support request";
+
+  $("supportDetailReference").textContent =
+    "Reference: " + row.id;
+
+  $("supportDetailName").textContent =
+    row.requester_name || "Not provided";
+
+  $("supportDetailEmail").textContent =
+    row.requester_email || "Not provided";
+
+  $("supportDetailCategory").textContent =
+    `${row.category || "General"} · ${row.requester_role || "User"} · ${
+      row.source_workspace || "Unknown workspace"
+    }`;
+
   $("supportDetailDate").textContent = row.created_at
     ? new Date(row.created_at).toLocaleString()
     : "Not available";
+
   $("supportDetailMessage").textContent = row.message || "";
+
   $("supportDetailStatus").textContent =
     String(row.status || "open").replace("_", " ");
+
   $("supportReplyInput").value = row.admin_reply || "";
   $("supportStatusSelect").value = row.status || "open";
   $("teacherSupportSaveMessage").textContent = "";
 
   const attachmentArea = $("supportAttachmentArea");
-  attachmentArea.textContent = "";
+  attachmentArea.replaceChildren();
 
   if (row.attachment_path) {
-    attachmentArea.textContent = "Preparing secure attachment link...";
+    attachmentArea.textContent = "Preparing secure attachment...";
 
     const { data, error } = await supabase.storage
       .from("teacher-support-attachments")
@@ -4178,22 +4207,25 @@ async function openTeacherSupportRequest(id) {
 
     if (error) {
       attachmentArea.textContent =
-        "The attachment could not be opened: " + error.message;
+        "Attachment unavailable: " + error.message;
     } else {
-      attachmentArea.textContent = "";
+      attachmentArea.replaceChildren();
 
       const link = document.createElement("a");
       link.href = data.signedUrl;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = "Open teacher attachment";
+      link.textContent = "Open secure attachment";
+
       attachmentArea.appendChild(link);
     }
+  } else {
+    attachmentArea.textContent = "No attachment provided.";
   }
 }
 
 async function saveTeacherSupportResponse() {
-  if (!selectedTeacherSupport) return;
+  if (!selectedPlatformSupport) return;
 
   const button = $("teacherSupportSaveReply");
   const message = $("teacherSupportSaveMessage");
@@ -4206,10 +4238,11 @@ async function saveTeacherSupportResponse() {
     return;
   }
 
-  if (status === "resolved" && !reply &&
-      !selectedTeacherSupport.admin_reply) {
+  if (status === "resolved" &&
+      !reply &&
+      !selectedPlatformSupport.admin_reply) {
     message.textContent =
-      "Please write a response before resolving this request.";
+      "Write a response before resolving this request.";
     return;
   }
 
@@ -4217,33 +4250,47 @@ async function saveTeacherSupportResponse() {
   button.textContent = "Saving...";
 
   try {
+    const { data: authData, error: authError } =
+      await supabase.auth.getUser();
+
+    if (authError) throw authError;
+    if (!authData.user) throw new Error("Your session has expired.");
+
     const update = {
       status,
-      admin_reply: reply || selectedTeacherSupport.admin_reply || null,
-      replied_at: reply ? new Date().toISOString() :
-        selectedTeacherSupport.replied_at
+      admin_reply: reply ||
+        selectedPlatformSupport.admin_reply || null,
+      replied_by: reply
+        ? authData.user.id
+        : selectedPlatformSupport.replied_by,
+      replied_at: reply
+        ? new Date().toISOString()
+        : selectedPlatformSupport.replied_at
     };
 
     const { data, error } = await supabase
-      .from("teacher_support_requests")
+      .from("platform_support_requests")
       .update(update)
-      .eq("id", selectedTeacherSupport.id)
+      .eq("id", selectedPlatformSupport.id)
       .select()
       .single();
 
     if (error) throw error;
 
-    selectedTeacherSupport = data;
+    selectedPlatformSupport = data;
 
-    message.textContent = "Response and status saved successfully.";
+    message.textContent =
+      "Response and request status saved successfully.";
+
     await loadTeacherSupportRequests();
 
     $("supportDetailStatus").textContent =
       String(data.status).replace("_", " ");
 
   } catch (error) {
-    console.error("Support response save failed:", error);
-    message.textContent = "Could not save response: " + error.message;
+    console.error("Support Center response error:", error);
+    message.textContent =
+      "Could not save response: " + error.message;
   } finally {
     button.disabled = false;
     button.textContent = "Save response and status";
@@ -4254,7 +4301,7 @@ async function installTeacherSupportInbox() {
   const nav = $("teacherSupportNav");
   if (!nav) return;
 
-  nav.style.display = "none";
+  nav.hidden = true;
 
   try {
     const { data: allowed, error } = await supabase.rpc(
@@ -4265,7 +4312,7 @@ async function installTeacherSupportInbox() {
 
     if (allowed !== true) return;
 
-    nav.style.display = "flex";
+    nav.hidden = false;
 
     $("teacherSupportRefresh")?.addEventListener(
       "click", loadTeacherSupportRequests
@@ -4288,19 +4335,22 @@ async function installTeacherSupportInbox() {
 
     $("teacherSupportCloseDetails")?.addEventListener("click", () => {
       $("teacherSupportDetails").hidden = true;
-      selectedTeacherSupport = null;
+      selectedPlatformSupport = null;
     });
 
     await loadTeacherSupportRequests();
 
   } catch (error) {
-    console.error("Teacher Support permission check failed:", error);
+    console.error("Support Center initialization failed:", error);
+
     setTeacherSupportMessage(
-      "Support inbox access could not be verified. Please contact the Host.",
+      "Support Center access could not be verified: " +
+      error.message,
       true
     );
   }
 }
+
 async function startCommitteeV2() {
   installChartStyles();
   await loadCommitteeAnalytics();
