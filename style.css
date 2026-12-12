@@ -24445,3 +24445,91 @@ body.dark-mode #academyQuizDialog #academyQuizPanel > p:last-of-type:not(:first-
     color: #a99fff !important;
   }
 }
+
+/* =========================================
+   LEARNLOOP LOGIN — PASSWORD VISIBILITY
+========================================= */
+
+#authDialog .ll-password-field {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+#authDialog .ll-password-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 50px 12px 14px !important;
+  background: #111827 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #a99fff !important;
+  opacity: 1 !important;
+  border: 1px solid #46516a;
+  border-radius: 10px;
+  font-size: 15px;
+  letter-spacing: .04em;
+}
+
+#authDialog .ll-password-input::placeholder {
+  color: #aab4c8 !important;
+  -webkit-text-fill-color: #aab4c8 !important;
+}
+
+#authDialog .ll-password-input:focus {
+  border-color: #8274ff !important;
+  outline: 2px solid rgba(130,116,255,.22);
+}
+
+#authDialog .ll-password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#authDialog .ll-password-toggle:hover {
+  background: #29334a !important;
+  color: #ffffff !important;
+}
+
+#authDialog .ll-password-toggle svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#authDialog #authForgotPasswordButton {
+  display: inline-flex;
+  width: fit-content;
+  margin: 5px 0 12px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #a99fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#authDialog #authForgotPasswordButton:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
