@@ -24713,3 +24713,201 @@ body.dark-mode #academyQuizDialog #academyQuizPanel > p:last-of-type:not(:first-
   color: #a99fff;
   cursor: pointer;
 }
+
+/* =====================================================
+   LEARNLOOP COMMUNITY — FIXED TOP BAR
+   ACCOUNT DROPDOWN + RESPONSIVE SIDEBAR
+===================================================== */
+
+/* Fixed-on-scroll community header */
+.app-shell .main-area .topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1200 !important;
+  min-height: 68px;
+  margin-top: 0 !important;
+  background: rgba(255, 255, 255, .96) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 0 0 14px 14px !important;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, .07);
+}
+
+/* Keep hamburger visible on desktop and mobile */
+.app-shell .main-area .mobile-menu {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 11px;
+  background: #f0f2f7;
+  color: #5548e8;
+  border: 1px solid #e1e5ee;
+  font-size: 22px;
+  cursor: pointer;
+  z-index: 1202;
+}
+
+/* Desktop sidebar collapse and restore */
+@media (min-width: 901px) {
+  .app-shell.sidebar-collapsed #sidebar {
+    display: none !important;
+  }
+
+  .app-shell.sidebar-collapsed .main-area {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .app-shell:not(.sidebar-collapsed) .main-area {
+    width: calc(100% - 252px) !important;
+    margin-left: 252px !important;
+  }
+}
+
+/* Account menu positioning */
+.account-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.account-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 1500;
+  width: 230px;
+  padding: 10px;
+  background: #ffffff;
+  color: #17251f;
+  border: 1px solid #e2e7ef;
+  border-radius: 15px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, .17);
+}
+
+.account-dropdown-heading {
+  padding: 10px 11px 13px;
+  font-weight: 800;
+}
+
+.account-dropdown-heading small {
+  display: block;
+  margin-top: 3px;
+  color: #84909e;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.account-dropdown > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #263449;
+  text-align: left;
+  font-weight: 600;
+}
+
+.account-dropdown > button:hover {
+  background: #f1f3fa;
+  transform: none;
+}
+
+.account-dropdown-divider {
+  height: 1px;
+  margin: 7px 4px;
+  background: #e8ebf1;
+}
+
+.account-dropdown > .account-signout {
+  color: #d04444;
+}
+
+/* Dark mode account menu */
+body.dark-mode .account-dropdown {
+  background: #1f2937;
+  color: #f3f4f6;
+  border-color: #374151;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, .4);
+}
+
+body.dark-mode .account-dropdown-heading small {
+  color: #aab5c6;
+}
+
+body.dark-mode .account-dropdown > button {
+  color: #f3f4f6;
+}
+
+body.dark-mode .account-dropdown > button:hover {
+  background: #374151;
+}
+
+body.dark-mode .account-dropdown-divider {
+  background: #374151;
+}
+
+body.dark-mode .account-dropdown > .account-signout {
+  color: #fca5a5;
+}
+
+body.dark-mode .app-shell .main-area .topbar {
+  background: rgba(31, 41, 55, .96) !important;
+  border-color: #374151 !important;
+}
+
+body.dark-mode .app-shell .main-area .mobile-menu {
+  background: #293449;
+  border-color: #475569;
+  color: #c4b5fd;
+}
+
+/* Mobile sidebar and topbar */
+@media (max-width: 900px) {
+  .app-shell .main-area .topbar {
+    top: 0 !important;
+    margin-left: -16px !important;
+    margin-right: -16px !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  #sidebar {
+    z-index: 2000 !important;
+  }
+
+  .account-dropdown {
+    right: 0;
+    width: min(230px, calc(100vw - 30px));
+  }
+}
+
+@media (max-width: 560px) {
+  .app-shell .main-area .topbar {
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+
+  .topbar-title span {
+    display: none;
+  }
+
+  .topbar-actions {
+    gap: 7px !important;
+  }
+
+  #newPostTop {
+    padding: 9px !important;
+    font-size: 11px !important;
+  }
+}
