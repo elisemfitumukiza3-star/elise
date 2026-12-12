@@ -1712,6 +1712,27 @@ body {
   .teacher-account-menu { right:0; }
 }
 
+
+/* Dashboard statistical overview */
+.teacher-statistics-panel { margin: 0 0 20px; padding: 23px 25px; }
+.teacher-stats-heading { align-items: flex-start; }
+.teacher-stats-heading h2 { margin: 5px 0 4px; color: #183b34; font-size: 19px; }
+.teacher-stats-heading p { margin: 0; color: #788b85; font-size: 12px; }
+.teacher-section-kicker { color: #26866c; font-size: 9px; font-weight: 850; letter-spacing: 1.5px; }
+.teacher-live-indicator { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border-radius:30px; background:#eaf7f0; color:#24775d; font-size:10px; font-weight:750; white-space:nowrap; }
+.teacher-live-indicator i { width:7px; height:7px; border-radius:50%; background:#2ba879; box-shadow:0 0 0 3px #2ba87920; }
+.teacher-chart { display:grid; gap:17px; margin-top:22px; }
+.teacher-chart-row { display:grid; grid-template-columns:170px minmax(70px,1fr) 42px; align-items:center; gap:14px; }
+.teacher-chart-label { display:flex; align-items:center; gap:9px; color:#50665f; font-size:12px; font-weight:650; }
+.teacher-chart-dot { width:9px; height:9px; border-radius:3px; flex:0 0 9px; }
+.dot-classes { background:#397f70; } .dot-learners { background:#7770cf; } .dot-lessons { background:#d49a43; } .dot-assessments { background:#4d91c2; }
+.teacher-chart-track { height:10px; overflow:hidden; border-radius:20px; background:#edf2ef; }
+.teacher-chart-bar { display:block; height:100%; min-width:0; border-radius:20px; transition:width .55s ease; }
+.bar-classes { background:#397f70; } .bar-learners { background:#7770cf; } .bar-lessons { background:#d49a43; } .bar-assessments { background:#4d91c2; }
+.teacher-chart-row > strong { color:#203e36; font-size:12px; text-align:right; font-variant-numeric:tabular-nums; }
+.teacher-chart-note { margin:18px 0 0; color:#87958f; font-size:10px; line-height:1.5; }
+@media(max-width:650px) { .teacher-statistics-panel { padding:18px 15px; } .teacher-chart-row { grid-template-columns:118px minmax(45px,1fr) 32px; gap:8px; } .teacher-chart-label { font-size:10px; } .teacher-stats-heading h2 { font-size:16px; } }
+
 </style>
 </head>
 <body>
@@ -1853,6 +1874,23 @@ body {
       <small>Published assessments</small>
     </div>
   </div>
+</section>
+<section class="teacher-statistics-panel panel" aria-labelledby="teacherStatsTitle">
+  <div class="panel-head teacher-stats-heading">
+    <div>
+      <span class="teacher-section-kicker">YOUR TEACHING AT A GLANCE</span>
+      <h2 id="teacherStatsTitle">Teaching portfolio overview</h2>
+      <p>Live totals from your authorized teaching records.</p>
+    </div>
+    <span class="teacher-live-indicator"><i></i> Live data</span>
+  </div>
+  <div class="teacher-chart" id="teacherPortfolioChart" role="img" aria-label="Comparison of classes, learners, published lessons and published assessments">
+    <div class="teacher-chart-row" data-chart="classes"><div class="teacher-chart-label"><span class="teacher-chart-dot dot-classes"></span>Classes</div><div class="teacher-chart-track"><span id="tdChartClasses" class="teacher-chart-bar bar-classes" style="width:0%"></span></div><strong id="tdChartClassesValue">—</strong></div>
+    <div class="teacher-chart-row" data-chart="learners"><div class="teacher-chart-label"><span class="teacher-chart-dot dot-learners"></span>Learners</div><div class="teacher-chart-track"><span id="tdChartLearners" class="teacher-chart-bar bar-learners" style="width:0%"></span></div><strong id="tdChartLearnersValue">—</strong></div>
+    <div class="teacher-chart-row" data-chart="lessons"><div class="teacher-chart-label"><span class="teacher-chart-dot dot-lessons"></span>Published lessons</div><div class="teacher-chart-track"><span id="tdChartLessons" class="teacher-chart-bar bar-lessons" style="width:0%"></span></div><strong id="tdChartLessonsValue">—</strong></div>
+    <div class="teacher-chart-row" data-chart="assessments"><div class="teacher-chart-label"><span class="teacher-chart-dot dot-assessments"></span>Published assessments</div><div class="teacher-chart-track"><span id="tdChartAssessments" class="teacher-chart-bar bar-assessments" style="width:0%"></span></div><strong id="tdChartAssessmentsValue">—</strong></div>
+  </div>
+  <p class="teacher-chart-note">Bars compare the totals on a shared scale; they do not represent learner grades or growth percentages.</p>
 </section>
 <section class="grid">
  <div class="panel">
@@ -2071,6 +2109,27 @@ async function loadTeacherDashboardMetrics() {
     const element = document.getElementById(id);
     if (element) element.textContent = String(value);
   }
+  function updateTeacherPortfolioChart() {
+    const metrics = [
+      ["tdMetricClasses", "tdChartClasses", "tdChartClassesValue"],
+      ["tdMetricLearners", "tdChartLearners", "tdChartLearnersValue"],
+      ["tdMetricLessons", "tdChartLessons", "tdChartLessonsValue"],
+      ["tdMetricAssessments", "tdChartAssessments", "tdChartAssessmentsValue"]
+    ];
+    const values = metrics.map(([metricId]) => {
+      const raw = document.getElementById(metricId)?.textContent ?? "—";
+      return /^\d+$/.test(raw.trim()) ? Number(raw.trim()) : null;
+    });
+    const max = Math.max(1, ...values.filter(value => value !== null));
+    metrics.forEach(([metricId, barId, valueId], index) => {
+      const raw = document.getElementById(metricId)?.textContent ?? "—";
+      const bar = document.getElementById(barId);
+      const value = document.getElementById(valueId);
+      const amount = values[index];
+      if (value) value.textContent = amount === null ? "—" : String(amount);
+      if (bar) bar.style.width = amount === null ? "0%" : `${amount === 0 ? 0 : Math.max(3, amount / max * 100)}%`;
+    });
+  }
 
   if (classesResult.error) {
     setMetric("tdMetricClasses", "—");
@@ -2120,6 +2179,8 @@ async function loadTeacherDashboardMetrics() {
 
     setMetric("tdMetricAssessments", publishedAssessments.length);
   }
+
+  updateTeacherPortfolioChart();
 }
 async function loadTeacherDashboardSchedule() {
   const supabase = window.learnLoopPortalSupabase;
