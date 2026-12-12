@@ -504,11 +504,9 @@ if (profilePhoneIti && phoneInput) {
   const savedCode = String(
     profile.country_calling_code || "+250"
   ).replace("+", "");
-
-  const matchingCountry = profilePhoneIti
-    .getCountryData()
-    .find(country => country.dialCode === savedCode);
-
+const matchingCountry = window.intlTelInput
+  .getCountryData()
+  .find(country => country.dialCode === savedCode);
   profilePhoneIti.setCountry(
     matchingCountry?.iso2 || "rw"
   );
