@@ -11513,14 +11513,39 @@ $("#hostCertificatesList")?.addEventListener("click", async event => {
     renderHostCertificateSearch(certificateSearch.value);
   });
 
+
 $("#menuButton")?.addEventListener("click", () => {
-  if (window.matchMedia("(min-width: 769px)").matches) {
-    document.querySelector(".app-shell")
-      ?.classList.toggle("sidebar-collapsed");
+  const appShell = document.querySelector(".app-shell");
+  const sidebar = $("#sidebar");
+  const menuButton = $("#menuButton");
+
+  if (window.matchMedia("(min-width: 901px)").matches) {
+    appShell?.classList.toggle("sidebar-collapsed");
+
+    const expanded =
+      !appShell?.classList.contains("sidebar-collapsed");
+
+    menuButton?.setAttribute("aria-expanded", String(expanded));
+    menuButton?.setAttribute(
+      "aria-label",
+      expanded ? "Collapse sidebar" : "Open sidebar"
+    );
   } else {
-    openMobileMenu();
+    const isOpen = sidebar?.classList.contains("open");
+
+    if (isOpen) {
+      closeMobileMenu();
+    } else {
+      openMobileMenu();
+    }
+
+    menuButton?.setAttribute(
+      "aria-expanded",
+      String(!isOpen)
+    );
   }
 });
+
  // Navigate when any LearnLoop page button is clicked.
 document.addEventListener("click", event => {
   const navButton = event.target.closest("[data-view]");
@@ -11530,13 +11555,94 @@ document.addEventListener("click", event => {
   navigate(navButton.dataset.view);
   closeMobileMenu();
 });
-  $("#accountButton")?.addEventListener("click", () => {
-    if (state.session) openProfile();
-    else {
-      setAuthMode("login");
-      openDialog("authDialog");
-    }
-  });
+  
+/* LEARNLOOP ACCOUNT MENU */
+
+const accountButton = $("#accountButton");
+const accountMenu = $("#accountMenu");
+
+function setAccountMenuOpen(open) {
+  accountMenu?.classList.toggle("hidden", !open);
+
+  accountButton?.setAttribute(
+    "aria-expanded",
+    String(open)
+  );
+}
+
+accountButton?.addEventListener("click", event => {
+  event.stopPropagation();
+
+  const isOpen =
+    accountButton.getAttribute("aria-expanded") === "true";
+
+  setAccountMenuOpen(!isOpen);
+});
+
+$("#accountMenuProfile")?.addEventListener("click", () => {
+  setAccountMenuOpen(false);
+
+  if (state.session) {
+    openProfile();
+  } else {
+    setAuthMode("login");
+    openDialog("authDialog");
+  }
+});
+
+/* Restore the saved community theme */
+const savedCommunityTheme =
+  localStorage.getItem("learnloop-theme");
+
+document.body.classList.toggle(
+  "dark-mode",
+  savedCommunityTheme === "dark"
+);
+
+function updateAccountThemeLabel() {
+  const dark = document.body.classList.contains("dark-mode");
+
+  const label = $("#accountThemeLabel");
+  const icon = $("#accountThemeIcon");
+
+  if (label) label.textContent = dark ? "Light Mode" : "Dark Mode";
+  if (icon) icon.textContent = dark ? "☀" : "☾";
+}
+
+updateAccountThemeLabel();
+
+$("#accountMenuTheme")?.addEventListener("click", () => {
+  const dark = document.body.classList.toggle("dark-mode");
+
+  localStorage.setItem(
+    "learnloop-theme",
+    dark ? "dark" : "light"
+  );
+
+  updateAccountThemeLabel();
+  setAccountMenuOpen(false);
+});
+
+$("#accountMenuSignOut")?.addEventListener("click", async () => {
+  setAccountMenuOpen(false);
+  await signOut();
+});
+
+/* Close the account menu when clicking elsewhere */
+document.addEventListener("click", event => {
+  if (!event.target.closest(".account-menu-wrap")) {
+    setAccountMenuOpen(false);
+  }
+});
+
+/* Close account menu with Escape */
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    setAccountMenuOpen(false);
+  }
+});
+
+   
 
   $("#profileButton")?.addEventListener("click", () => {
     if (state.session) openProfile();
