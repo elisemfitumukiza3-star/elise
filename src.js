@@ -1958,12 +1958,12 @@ async function getCommitteeAccess() {
   return null;
 }
 
+
 async function showCommitteeModeChoice() {
   if (!state.session?.user) return false;
 
   const previousChoice = sessionStorage.getItem(COMMITTEE_MODE_KEY);
 
-  // Keep the selected workspace when refreshing the page.
   if (previousChoice === "student") return false;
 
   if (previousChoice === "committee") {
@@ -1973,7 +1973,6 @@ async function showCommitteeModeChoice() {
 
   const access = await getCommitteeAccess();
 
-  // Ordinary learners do not receive the committee prompt.
   if (!access) return false;
 
   const dialog = document.getElementById("committeeModeDialog");
@@ -1981,46 +1980,51 @@ async function showCommitteeModeChoice() {
     "committeePositionChoice"
   );
 
-  if (!dialog || !positionLabel) {
-    console.error("Committee choice dialog is missing from index.html.");
+  const hostChoices = document.getElementById(
+    "hostOfficeWorkspaceChoices"
+  );
+
+  const committeeButton = document.getElementById(
+    "continueAsCommitteeButton"
+  );
+
+  if (!dialog || !positionLabel || !hostChoices) {
+    console.error("Workspace selection interface is incomplete.");
     return false;
   }
 
   positionLabel.textContent = access.label;
 
-  if (!dialog.open) {
-    dialog.showModal();
+  // Only the verified Host receives office preview choices.
+  hostChoices.hidden = !access.isHost;
+
+  if (committeeButton) {
+    committeeButton.hidden = Boolean(access.isHost);
   }
+
+  const heading = document.getElementById("committeeModeHeading");
+  const description = document.getElementById(
+    "committeeModeDescription"
+  );
+
+  if (access.isHost) {
+    if (heading) heading.textContent = "Welcome, Platform Host";
+    if (description) {
+      description.textContent =
+        "Choose your Host workspace or preview any of the eight senior offices.";
+    }
+  } else {
+    if (heading) heading.textContent = "Welcome, Committee Member";
+    if (description) {
+      description.textContent =
+        "Choose between your normal LearnLoop account and your authorized Committee workspace.";
+    }
+  }
+
+  if (!dialog.open) dialog.showModal();
 
   return true;
 }
-
-/* ---------- Committee choice buttons ---------- */
-
-const studentChoiceButton = document.getElementById(
-  "continueAsStudentButton"
-);
-
-const committeeChoiceButton = document.getElementById(
-  "continueAsCommitteeButton"
-);
-
-studentChoiceButton?.addEventListener("click", async () => {
-  sessionStorage.setItem(COMMITTEE_MODE_KEY, "student");
-
-  const dialog = document.getElementById("committeeModeDialog");
-
-  if (dialog?.open) dialog.close();
-await updateCommitteeDutyNav();
-
-  await navigate("feed");
-});
-
-committeeChoiceButton?.addEventListener("click", () => {
-  sessionStorage.setItem(COMMITTEE_MODE_KEY, "committee");
-
-  window.location.replace("/committee.html");
-});
 
 /* ---------- Login completion ---------- */
 
