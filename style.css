@@ -24533,3 +24533,70 @@ body.dark-mode #academyQuizDialog #academyQuizPanel > p:last-of-type:not(:first-
   color: #ffffff;
   text-decoration: underline;
 }
+
+/* ==============================================
+   LEARNLOOP PUBLIC HEADER — INTERACTION REPAIR
+============================================== */
+
+#welcomeScreen .ll-site-header {
+  position: relative !important;
+  z-index: 10000 !important;
+  isolation: isolate;
+}
+
+#welcomeScreen .ll-main-navigation {
+  position: relative;
+  z-index: 10001 !important;
+}
+
+#welcomeScreen .ll-nav-dropdown {
+  position: relative;
+  z-index: 1;
+}
+
+#welcomeScreen .ll-nav-dropdown > summary {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+#welcomeScreen .ll-mega-menu {
+  z-index: 10002 !important;
+  pointer-events: none;
+}
+
+#welcomeScreen .ll-nav-dropdown:hover > .ll-mega-menu,
+#welcomeScreen .ll-nav-dropdown:focus-within > .ll-mega-menu,
+#welcomeScreen .ll-nav-dropdown[open] > .ll-mega-menu {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translate(-50%, 0) !important;
+}
+
+#welcomeScreen .ll-nav-actions {
+  position: relative !important;
+  z-index: 10005 !important;
+  pointer-events: auto !important;
+}
+
+#welcomeScreen .ll-nav-actions button {
+  position: relative;
+  z-index: 10006;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+@media (max-width: 780px) {
+  #welcomeScreen .ll-main-navigation {
+    z-index: 10001 !important;
+  }
+
+  #welcomeScreen .ll-nav-dropdown[open] > .ll-mega-menu {
+    display: grid !important;
+    position: static !important;
+    width: 100% !important;
+    transform: none !important;
+  }
+}
