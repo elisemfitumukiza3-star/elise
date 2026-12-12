@@ -2011,6 +2011,7 @@ studentChoiceButton?.addEventListener("click", async () => {
   const dialog = document.getElementById("committeeModeDialog");
 
   if (dialog?.open) dialog.close();
+await updateCommitteeDutyNav();
 
   await navigate("feed");
 });
@@ -2053,7 +2054,7 @@ supabase.auth.onAuthStateChange((event, session) => {
     }
 
     updateAccountUI();
-
+await updateCommitteeDutyNav();
     const welcomeScreen = document.getElementById("welcomeScreen");
     const appShell = document.querySelector(".app-shell");
 
