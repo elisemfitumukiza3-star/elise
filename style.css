@@ -23902,3 +23902,283 @@ h6 {
 #welcomeScreen h4 {
   font-family: var(--ll-font-heading);
 }
+
+/* =========================================================
+   LEARNLOOP ACADEMY — TEXT, QUIZ & INPUT VISIBILITY PATCH
+   Append-only override. Scoped to Academy; other pages unchanged.
+   ========================================================= */
+
+/* Keep Academy text above decorative heading effects. */
+#academyView .academy-heading,
+#academyView .academy-window-header,
+#academyView .academy-course-card,
+#academyView .academy-topic-sidebar,
+#academyView .academy-lesson-area,
+#academyView #academyReviews,
+#academyQuizDialog .academy-quiz-window {
+  position: relative;
+  isolation: isolate;
+}
+
+#academyView .academy-heading::before,
+#academyView .academy-heading::after,
+#academyView .academy-window-header::before,
+#academyView .academy-window-header::after,
+#academyView .academy-course-card::before,
+#academyView .academy-course-card::after,
+#academyQuizDialog .academy-quiz-window::before,
+#academyQuizDialog .academy-quiz-window::after {
+  pointer-events: none !important;
+}
+
+#academyView .academy-heading > *,
+#academyView .academy-window-header > *,
+#academyView .academy-course-card > *,
+#academyQuizDialog .academy-quiz-window > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Light-mode Academy surfaces and readable text. */
+body:not(.dark-mode) #academyView .academy-study-panel,
+body:not(.dark-mode) #academyView .academy-topic-sidebar,
+body:not(.dark-mode) #academyView .academy-lesson-area,
+body:not(.dark-mode) #academyView #academyReviews,
+body:not(.dark-mode) #academyView #academyReviewAverage,
+body:not(.dark-mode) #academyView #academyReviewList > *,
+body:not(.dark-mode) #academyQuizDialog .academy-quiz-window {
+  background: #ffffff !important;
+  color: #17213d !important;
+}
+
+body:not(.dark-mode) #academyView .academy-topic-sidebar h1,
+body:not(.dark-mode) #academyView .academy-topic-sidebar h2,
+body:not(.dark-mode) #academyView .academy-topic-sidebar h3,
+body:not(.dark-mode) #academyView .academy-topic-sidebar p,
+body:not(.dark-mode) #academyView .academy-topic-sidebar span,
+body:not(.dark-mode) #academyView .academy-topic-sidebar strong,
+body:not(.dark-mode) #academyView .academy-lesson-area,
+body:not(.dark-mode) #academyView .academy-lesson-area :is(h1,h2,h3,h4,h5,h6,p,li,span,strong,em,b,small,label),
+body:not(.dark-mode) #academyView #academyReviews :is(h1,h2,h3,h4,p,label,span,strong,small),
+body:not(.dark-mode) #academyQuizDialog .academy-quiz-window :is(h1,h2,h3,h4,h5,h6,p,li,span,strong,em,b,small,label,legend) {
+  color: #26334d !important;
+}
+
+/* Topic buttons remain readable in both states. */
+#academyView #academyTopicList .academy-topic-item {
+  min-height: 48px;
+  color: #26334d !important;
+  background: #ffffff !important;
+  border-color: #d9dfeb !important;
+  opacity: 1;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#academyView #academyTopicList .academy-topic-item :is(span,strong,small) {
+  color: inherit !important;
+}
+
+#academyView #academyTopicList .academy-topic-item:disabled {
+  opacity: .78 !important;
+}
+
+/* Every Academy typing field: course reviews, quiz answers and dynamically
+   generated text inputs/textareas/selects/contenteditable controls. */
+#academyView :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+                 textarea, select, [contenteditable="true"]),
+#academyQuizDialog :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+                       textarea, select, [contenteditable="true"]) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 11px 13px;
+  color: #17213d !important;
+  -webkit-text-fill-color: #17213d !important;
+  caret-color: #5145bd !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd3e1 !important;
+  border-radius: 10px;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  font: inherit;
+  line-height: 1.5;
+}
+
+#academyView textarea,
+#academyQuizDialog textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+#academyView :is(input,textarea,select,[contenteditable="true"]):focus,
+#academyQuizDialog :is(input,textarea,select,[contenteditable="true"]):focus {
+  color: #17213d !important;
+  -webkit-text-fill-color: #17213d !important;
+  background: #ffffff !important;
+  border-color: #6558d9 !important;
+  outline: 3px solid rgba(101,88,217,.16);
+  outline-offset: 1px;
+}
+
+#academyView :is(input,textarea)::placeholder,
+#academyQuizDialog :is(input,textarea)::placeholder {
+  color: #778196 !important;
+  -webkit-text-fill-color: #778196 !important;
+  opacity: 1 !important;
+}
+
+#academyView input:-webkit-autofill,
+#academyView textarea:-webkit-autofill,
+#academyQuizDialog input:-webkit-autofill,
+#academyQuizDialog textarea:-webkit-autofill {
+  -webkit-text-fill-color: #17213d !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  caret-color: #5145bd !important;
+}
+
+/* Quiz questions, answer choices, feedback and dynamically created elements. */
+#academyQuizDialog #academyQuizPanel,
+#academyQuizDialog #academyCertificatePanel {
+  min-width: 0;
+  color: #26334d !important;
+  line-height: 1.65;
+}
+
+#academyQuizDialog #academyQuizPanel :is(h1,h2,h3,h4,h5,h6,p,li,span,strong,em,b,small,label,legend),
+#academyQuizDialog #academyCertificatePanel :is(h1,h2,h3,h4,h5,h6,p,li,span,strong,em,b,small,label) {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+#academyQuizDialog #academyQuizPanel :is(label, .quiz-option, .answer-option, .question-option, [role="radio"], [role="checkbox"]) {
+  display: block;
+  color: #26334d !important;
+  line-height: 1.55;
+}
+
+#academyQuizDialog #academyQuizPanel :is(input[type="radio"],input[type="checkbox"]) {
+  width: auto !important;
+  min-height: 0 !important;
+  display: inline-block;
+  accent-color: #6558d9;
+  margin: 0 8px 0 0;
+}
+
+#academyQuizDialog .academy-quiz-window {
+  position: relative;
+  z-index: 0;
+  overflow: visible;
+  background: #ffffff !important;
+  color: #26334d !important;
+}
+
+#academyQuizDialog #closeAcademyQuizDialog {
+  position: relative;
+  z-index: 3;
+  color: #26334d !important;
+  background: #f1f3f8 !important;
+  border: 1px solid #d9dfeb !important;
+}
+
+/* Dark mode: switch both surfaces AND form text together to avoid pale text
+   disappearing on white fields or dark text disappearing on dark panels. */
+body.dark-mode #academyView .academy-study-panel,
+body.dark-mode #academyView .academy-topic-sidebar,
+body.dark-mode #academyView .academy-lesson-area,
+body.dark-mode #academyView #academyReviews,
+body.dark-mode #academyView #academyReviewAverage,
+body.dark-mode #academyView #academyReviewList > *,
+body.dark-mode #academyQuizDialog .academy-quiz-window {
+  background: #151f34 !important;
+  border-color: #35415c !important;
+  color: #edf2ff !important;
+}
+
+body.dark-mode #academyView .academy-topic-sidebar :is(h1,h2,h3,h4,p,span,strong,small),
+body.dark-mode #academyView .academy-lesson-area :is(h1,h2,h3,h4,h5,h6,p,li,span,strong,em,b,small,label),
+body.dark-mode #academyView #academyReviews :is(h1,h2,h3,h4,p,label,span,strong,small),
+body.dark-mode #academyQuizDialog .academy-quiz-window :is(h1,h2,h3,h4,h5,h6,p,li,span,strong,em,b,small,label,legend) {
+  color: #edf2ff !important;
+}
+
+body.dark-mode #academyView #academyTopicList .academy-topic-item {
+  color: #edf2ff !important;
+  background: #202d46 !important;
+  border-color: #40516f !important;
+}
+
+body.dark-mode #academyView #academyTopicList .academy-topic-item:hover:not(:disabled) {
+  color: #ffffff !important;
+  background: #303f61 !important;
+  border-color: #8275ef !important;
+}
+
+body.dark-mode #academyView :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+                                textarea, select, [contenteditable="true"]),
+body.dark-mode #academyQuizDialog :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+                                      textarea, select, [contenteditable="true"]) {
+  color: #edf2ff !important;
+  -webkit-text-fill-color: #edf2ff !important;
+  caret-color: #c2baff !important;
+  background: #0f1729 !important;
+  border-color: #465675 !important;
+}
+
+body.dark-mode #academyView :is(input,textarea)::placeholder,
+body.dark-mode #academyQuizDialog :is(input,textarea)::placeholder {
+  color: #aab6ce !important;
+  -webkit-text-fill-color: #aab6ce !important;
+}
+
+body.dark-mode #academyView input:-webkit-autofill,
+body.dark-mode #academyView textarea:-webkit-autofill,
+body.dark-mode #academyQuizDialog input:-webkit-autofill,
+body.dark-mode #academyQuizDialog textarea:-webkit-autofill {
+  -webkit-text-fill-color: #edf2ff !important;
+  box-shadow: 0 0 0 1000px #0f1729 inset !important;
+  caret-color: #c2baff !important;
+}
+
+body.dark-mode #academyQuizDialog #academyQuizPanel,
+body.dark-mode #academyQuizDialog #academyCertificatePanel,
+body.dark-mode #academyQuizDialog #academyQuizPanel :is(label,.quiz-option,.answer-option,.question-option,[role="radio"],[role="checkbox"]) {
+  color: #edf2ff !important;
+}
+
+body.dark-mode #academyQuizDialog #closeAcademyQuizDialog {
+  color: #edf2ff !important;
+  background: #26334d !important;
+  border-color: #465675 !important;
+}
+
+/* Avoid blur/faded overlays over active Academy text and controls. */
+#academyView :is(.academy-topic-sidebar,.academy-lesson-area,.academy-study-panel,#academyReviews) :is(input,textarea,select,button,label),
+#academyQuizDialog .academy-quiz-window :is(input,textarea,select,button,label) {
+  position: relative;
+  z-index: 2;
+  filter: none !important;
+  text-shadow: none;
+}
+
+@media (max-width: 640px) {
+  #academyView .academy-study-panel,
+  #academyView .academy-topic-sidebar,
+  #academyView .academy-lesson-area {
+    min-width: 0;
+    padding: 15px;
+  }
+
+  #academyQuizDialog {
+    width: min(96vw, 760px);
+    max-width: 96vw;
+    max-height: 92vh;
+  }
+
+  #academyQuizDialog .academy-quiz-window {
+    padding: 17px;
+  }
+}
