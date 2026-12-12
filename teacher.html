@@ -1577,96 +1577,100 @@ body {
 }
 
 /* ==========================================================
-   TEACHER WORKSPACE — CONSISTENT RESPONSIVE FINISH
-   Preserves the existing LearnLoop portal and Supabase modules.
+   TEACHER WORKSPACE UPGRADE — VISIBLE NAVIGATION & MODULES
 ========================================================== */
-:root {
-  color-scheme: light;
-  --teacher-focus: rgba(35,138,112,.22);
+.nav-label { margin-top: 8px; }
+.portal-layout.workspace-open {
+  display: block;
+  max-width: 1600px;
 }
-html { scroll-behavior: smooth; }
-body { background: #edf3f0; }
-button, input, textarea, select { font: inherit; }
-button:focus-visible, a:focus-visible,
-input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 3px solid var(--teacher-focus);
-  outline-offset: 2px;
-}
-.nav button { text-align: left; }
-.nav button[aria-current="page"] {
-  background: #e3c477;
-  color: #173b35;
-  font-weight: 800;
-}
-.topbar { backdrop-filter: blur(12px); }
-.search input { transition: border-color .18s, box-shadow .18s; }
-.search input:focus {
-  border-color: #238a70;
-  box-shadow: 0 0 0 4px rgba(35,138,112,.10);
-}
-.metric, .panel, .workspace-panel {
-  box-shadow: 0 7px 24px rgba(16,61,54,.055);
-}
-.metric:hover, .panel:hover {
-  box-shadow: 0 12px 28px rgba(16,61,54,.09);
-}
-.workspace-panel { border-radius: 18px; }
-.workspace-header { position: sticky; top: 0; z-index: 5; }
-.workspace-content {
-  overflow-x: auto;
-  overscroll-behavior: contain;
-}
-.workspace-content table,
-.workspace-content .table-wrap {
-  max-width: 100%;
-}
-.workspace-content img,
-.workspace-content video,
-.workspace-content iframe {
-  max-width: 100%;
-}
-.workspace-content input,
-.workspace-content textarea,
-.workspace-content select {
-  max-width: 100%;
-}
-.workspace-tabs { scrollbar-width: thin; }
-.workspace-module-nav { scrollbar-width: thin; }
-.teacher-search-results button {
+.portal-layout.workspace-open > .content { display: none; }
+.portal-layout.workspace-open > .workspace-panel {
+  display: block;
   width: 100%;
-  border: 0;
+  min-height: calc(100vh - 120px);
+}
+.workspace-panel[hidden] { display: none !important; }
+.workspace-content {
+  background: #f7faf8;
+  min-height: 620px;
+}
+.workspace-content .panel {
+  border: 1px solid #e0eae4;
+  box-shadow: 0 8px 28px rgba(16,61,54,.055);
+}
+.workspace-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
+  gap: 14px;
+}
+.workspace-feature {
   background: #fff;
-  color: #18334d;
-  text-align: left;
-  padding: 12px 14px;
-  cursor: pointer;
+  border: 1px solid #e1ebe5;
+  border-radius: 14px;
+  padding: 20px;
+  min-width: 0;
 }
-.teacher-search-results button:hover,
-.teacher-search-results button:focus-visible {
-  background: #edf6f1;
+.workspace-feature strong {
+  display: block;
+  color: #176b58;
+  font-size: 25px;
+  margin-bottom: 8px;
 }
-@media (max-width: 760px) {
-  .main { width: 100%; margin-left: 0; }
-  .topbar { min-height: 66px; height: auto; }
-  .search { min-width: 0; }
-  .search input { min-width: 0; }
-  .top-right { gap: 7px; }
-  .content { padding: 13px; }
-  .workspace-content { padding: 15px; }
-  #privateClassForm { grid-template-columns: 1fr; }
-  #privateClassForm label,
-  #privateClassForm input,
-  #privateClassForm textarea,
-  #privateClassForm button,
-  #privateClassMessage { grid-column: 1 / -1; }
+.workspace-feature p {
+  margin: 0;
+  color: #62756d;
+  font-size: 13px;
+  line-height: 1.6;
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
+.teacher-data-list { display: grid; gap: 0; }
+.teacher-data-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 4px;
+  border-bottom: 1px solid #e7eeea;
+  font-size: 13px;
+}
+.teacher-data-row strong { color: #176b58; }
+.teacher-session {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 17px 0;
+  border-bottom: 1px solid #e7eeea;
+}
+.teacher-session-date {
+  flex: 0 0 115px;
+  border-radius: 12px;
+  background: #eaf5f0;
+  padding: 12px;
+  color: #176b58;
+  font-size: 12px;
+}
+.teacher-session-date strong { display:block; margin-top:5px; font-size:16px; }
+.teacher-session-info { flex:1; min-width:0; }
+.teacher-session-info p { margin:5px 0; color:#62756d; font-size:13px; }
+.teacher-session-info small { color:#82918d; }
+.teacher-session a { color:#176b58; font-size:12px; font-weight:750; }
+.teacher-setup-note {
+  margin-top: 20px;
+  padding: 17px;
+  border-left: 4px solid #d5a94e;
+  border-radius: 10px;
+  background: #fff8e9;
+  color: #5d5135;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.teacher-setup-note p { margin: 6px 0 0; }
+@media(max-width:760px) {
+  .portal-layout.workspace-open { padding: 10px; }
+  .teacher-session { align-items:flex-start; flex-wrap:wrap; }
+  .teacher-session-date { flex-basis:90px; }
+  .teacher-session-info { flex-basis:calc(100% - 115px); }
+  .teacher-session a { margin-left:108px; }
 }
 
 </style>
@@ -1687,8 +1691,16 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   <button data-page="Live Classes"><span class="ico">◉</span>Live Classes</button>
   <button data-page="Learning Materials"><span class="ico">▧</span>Learning Materials</button>
   <button data-page="Student Progress"><span class="ico">▥</span>Student Progress</button>
+  <div class="nav-label">ACADEMIC OPERATIONS</div>
+  <button data-page="Analytics & Performance"><span class="ico">◫</span>Analytics & Performance</button>
+  <button data-page="Academic Timetable"><span class="ico">▦</span>Academic Timetable</button>
+  <button data-page="Reports & Exports"><span class="ico">⇩</span>Reports & Exports</button>
+  <div class="nav-label">LEARNER SUPPORT</div>
+  <button data-page="Certificates & Achievements"><span class="ico">◇</span>Certificates & Achievements</button>
+  <button data-page="Parent & Guardian Engagement"><span class="ico">♧</span>Parent & Guardian Engagement</button>
   <button data-page="Messages"><span class="ico">✉</span>Messages</button>
   <button data-page="My Profile"><span class="ico">⚙</span>My Profile</button>
+  <button data-page="Settings"><span class="ico">☷</span>Workspace Settings</button>
  </nav>
  <div class="sidebar-foot">
   Your Teaching Workspace<br>
@@ -3043,11 +3055,29 @@ const teacherWorkspaces = {
   "Student Progress": {
     description: "Monitor learner activity and progress."
   },
+  "Analytics & Performance": {
+    description: "Review live teaching activity and performance indicators from your teacher records."
+  },
+  "Academic Timetable": {
+    description: "Review scheduled live teaching sessions and upcoming class commitments."
+  },
+  "Reports & Exports": {
+    description: "Generate a downloadable snapshot of your current teaching records."
+  },
+  "Certificates & Achievements": {
+    description: "Review certificate workflow readiness and learner achievement records."
+  },
+  "Parent & Guardian Engagement": {
+    description: "Review the parent communication workspace setup and the data connection required."
+  },
   "Messages": {
     description: "Manage communication with learners."
   },
   "My Profile": {
     description: "Manage your professional teaching identity."
+  },
+  "Settings": {
+    description: "Review your teacher workspace account and access settings."
   }
 };
 
@@ -5869,6 +5899,220 @@ async function renderPrivateTeacherProfile() {
   });
 }
 
+
+async function renderTeacherAnalytics() {
+  const supabase = teacherRequireAccess();
+  if (!supabase) return;
+
+  teacherWorkspaceLayout(
+    "Analytics & Performance",
+    "A live snapshot of the teaching records currently stored for your account.",
+    `<section class="workspace-feature-grid" id="teacherAnalyticsCards">
+      <article class="workspace-feature"><strong>Loading…</strong><p>Classes</p></article>
+      <article class="workspace-feature"><strong>Loading…</strong><p>Learners</p></article>
+      <article class="workspace-feature"><strong>Loading…</strong><p>Lessons</p></article>
+      <article class="workspace-feature"><strong>Loading…</strong><p>Assessments</p></article>
+    </section>
+    <section class="panel" style="margin-top:18px">
+      <div class="panel-head"><h2>Performance data</h2><button type="button" id="teacherAnalyticsRefresh">↻ Refresh</button></div>
+      <p id="teacherAnalyticsStatus" role="status">Loading your teacher records…</p>
+      <div id="teacherAnalyticsDetails"></div>
+      <p class="muted">These figures are retrieved from your existing teacher tables. They are record counts, not a calculated learner achievement score.</p>
+    </section>`
+  );
+
+  const cards = document.getElementById("teacherAnalyticsCards");
+  const status = document.getElementById("teacherAnalyticsStatus");
+  const details = document.getElementById("teacherAnalyticsDetails");
+
+  async function load() {
+    status.textContent = "Refreshing records…";
+    const tables = [
+      ["Classes", "private_teacher_classes"],
+      ["Lessons", "private_teacher_lessons"],
+      ["Assignments", "private_teacher_assignments"],
+      ["Assessments", "private_teacher_assessments"],
+      ["Materials", "private_teacher_materials"],
+      ["Live sessions", "private_teacher_live_classes"]
+    ];
+    const results = await Promise.all(tables.map(async ([label, table]) => {
+      const { count, error } = await supabase.from(table)
+        .select("id", { count: "exact", head: true })
+        .eq("teacher_id", teacherPortalUser.id);
+      return { label, count: error ? null : (count ?? 0), error };
+    }));
+
+    const { data: classRows, error: memberError } = await supabase
+      .from("private_teacher_classes")
+      .select("id")
+      .eq("teacher_id", teacherPortalUser.id);
+    let learnerCount = null;
+    if (!memberError && classRows?.length) {
+      const ids = classRows.map(row => row.id);
+      const { data: members, error } = await supabase
+        .from("private_teacher_class_members")
+        .select("student_id")
+        .in("class_id", ids);
+      if (!error) learnerCount = new Set((members || []).map(row => row.student_id)).size;
+    } else if (!memberError) {
+      learnerCount = 0;
+    }
+
+    const failed = results.filter(item => item.error);
+    const display = [
+      { label: "Classes", count: results.find(x => x.label === "Classes")?.count },
+      { label: "Unique learners", count: learnerCount },
+      { label: "Lessons", count: results.find(x => x.label === "Lessons")?.count },
+      { label: "Assessments", count: results.find(x => x.label === "Assessments")?.count }
+    ];
+    cards.innerHTML = display.map(item => `
+      <article class="workspace-feature">
+        <strong>${item.count === null || item.count === undefined ? "—" : item.count}</strong>
+        <p>${teacherEscape(item.label)}</p>
+      </article>`).join("");
+    details.innerHTML = `<div class="teacher-data-list">${results.map(item => `
+      <div class="teacher-data-row"><span>${teacherEscape(item.label)}</span>
+      <strong>${item.count === null ? "Unavailable" : item.count}</strong></div>`).join("")}</div>`;
+    status.textContent = failed.length || memberError
+      ? "Some records could not be read. Check the table permissions and try again."
+      : "Your teacher records were refreshed successfully.";
+  }
+  document.getElementById("teacherAnalyticsRefresh")?.addEventListener("click", load);
+  await load();
+}
+
+async function renderTeacherTimetable() {
+  const supabase = teacherRequireAccess();
+  if (!supabase) return;
+  teacherWorkspaceLayout(
+    "Academic Timetable",
+    "Upcoming sessions from your existing live-class schedule.",
+    `<section class="panel">
+      <div class="panel-head"><h2>Scheduled teaching sessions</h2><button type="button" id="teacherTimetableRefresh">↻ Refresh</button></div>
+      <p id="teacherTimetableStatus" role="status">Loading sessions…</p>
+      <div id="teacherTimetableList"></div>
+    </section>`
+  );
+  const list = document.getElementById("teacherTimetableList");
+  const status = document.getElementById("teacherTimetableStatus");
+  async function load() {
+    status.textContent = "Loading scheduled sessions…";
+    const { data, error } = await supabase.from("private_teacher_live_classes")
+      .select("id,title,description,scheduled_start,scheduled_end,status,class_id,meeting_url")
+      .eq("teacher_id", teacherPortalUser.id)
+      .order("scheduled_start", { ascending: true });
+    if (error) {
+      status.textContent = "Could not load your timetable: " + error.message;
+      list.innerHTML = "";
+      return;
+    }
+    const sessions = data || [];
+    status.textContent = sessions.length
+      ? `${sessions.length} session record(s) found.`
+      : "No live teaching sessions have been scheduled yet.";
+    list.innerHTML = sessions.map(item => {
+      const start = item.scheduled_start ? new Date(item.scheduled_start) : null;
+      const end = item.scheduled_end ? new Date(item.scheduled_end) : null;
+      const valid = start && !Number.isNaN(start.getTime());
+      return `<article class="teacher-session">
+        <div class="teacher-session-date">${valid ? teacherEscape(start.toLocaleDateString()) : "Date pending"}
+          <strong>${valid ? teacherEscape(start.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})) : ""}</strong></div>
+        <div class="teacher-session-info"><strong>${teacherEscape(item.title || "Untitled session")}</strong>
+          <p>${teacherEscape(item.description || "No session description")}</p>
+          <small>${valid ? teacherEscape(start.toLocaleString()) : "Start time not set"}
+          ${end && !Number.isNaN(end.getTime()) ? " – " + teacherEscape(end.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})) : ""}
+          · ${teacherEscape(item.status || "status pending")}</small></div>
+        ${item.meeting_url ? `<a href="${teacherEscape(item.meeting_url)}" target="_blank" rel="noopener noreferrer">Open meeting</a>` : ""}
+      </article>`;
+    }).join("");
+  }
+  document.getElementById("teacherTimetableRefresh")?.addEventListener("click", load);
+  await load();
+}
+
+async function renderTeacherReports() {
+  const supabase = teacherRequireAccess();
+  if (!supabase) return;
+  teacherWorkspaceLayout(
+    "Reports & Exports",
+    "Build a CSV snapshot from the teacher records your account is allowed to access.",
+    `<section class="panel">
+      <h2>Teaching activity report</h2>
+      <p>The export includes counts from your existing teacher-owned tables. It does not expose learner answer keys or private message content.</p>
+      <button type="button" id="teacherBuildReport">Generate & download CSV</button>
+      <p id="teacherReportStatus" role="status"></p>
+      <div id="teacherReportPreview"></div>
+    </section>`
+  );
+  document.getElementById("teacherBuildReport")?.addEventListener("click", async () => {
+    const status = document.getElementById("teacherReportStatus");
+    const preview = document.getElementById("teacherReportPreview");
+    status.textContent = "Collecting your records…";
+    const tables = [
+      ["Classes", "private_teacher_classes"],
+      ["Lessons", "private_teacher_lessons"],
+      ["Assignments", "private_teacher_assignments"],
+      ["Assessments", "private_teacher_assessments"],
+      ["Materials", "private_teacher_materials"],
+      ["Live sessions", "private_teacher_live_classes"]
+    ];
+    const rows = [];
+    for (const [label, table] of tables) {
+      const { count, error } = await supabase.from(table)
+        .select("id", { count: "exact", head: true })
+        .eq("teacher_id", teacherPortalUser.id);
+      rows.push([label, error ? "Unavailable" : String(count ?? 0)]);
+    }
+    const csv = ["Category,Record count", ...rows.map(row =>
+      row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")
+    )].join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "learnloop-teacher-activity-report.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    preview.innerHTML = `<div class="teacher-data-list">${rows.map(row =>
+      `<div class="teacher-data-row"><span>${teacherEscape(row[0])}</span><strong>${teacherEscape(row[1])}</strong></div>`
+    ).join("")}</div>`;
+    status.textContent = "CSV report generated. Counts marked Unavailable could not be read.";
+  });
+}
+
+function renderTeacherSetupPage(page) {
+  const content = {
+    "Certificates & Achievements": {
+      intro: "Certificate issuing is not connected to a teacher-owned certificate table in the supplied portal schema.",
+      items: ["Certificate templates and signatories", "Learner eligibility and achievement verification", "Certificate issue history and verification codes"],
+      note: "This screen is visible as part of the teacher workspace, but issuing certificates is intentionally disabled until the certificate database tables, storage rules and RLS policies are provided."
+    },
+    "Parent & Guardian Engagement": {
+      intro: "The supplied teacher schema does not include a parent/guardian relationship or messaging table.",
+      items: ["Verified guardian-to-learner links", "Teacher-to-guardian communication", "Meeting requests and follow-up records"],
+      note: "No guardian records are fabricated or exposed. This module needs a verified guardian data model and row-level security before communication can be enabled."
+    },
+    "Settings": {
+      intro: "Your workspace uses the existing authorized Teacher Portal account.",
+      items: ["Account identity is controlled by portal authentication", "Classroom and learner access follows Supabase row-level security", "Use Log out to end this teacher portal session"],
+      note: "Security-sensitive account permissions cannot be changed from this page."
+    }
+  }[page];
+  teacherWorkspaceLayout(page, content.intro, `
+    <section class="panel">
+      <h2>${teacherEscape(page)} workspace</h2>
+      <p>${teacherEscape(content.intro)}</p>
+      <div class="workspace-feature-grid">
+        ${content.items.map((item, i) => `<article class="workspace-feature">
+          <strong>${String(i + 1).padStart(2, "0")}</strong><p>${teacherEscape(item)}</p>
+        </article>`).join("")}
+      </div>
+      <div class="teacher-setup-note"><strong>Connection status</strong><p>${teacherEscape(content.note)}</p></div>
+    </section>`);
+}
+
 function renderTeacherModuleNotice(page) {
   const descriptions = {
     "Quizzes & Tests": "Question banks, timed quizzes, answer keys, learner attempts and results.",
@@ -5900,7 +6144,6 @@ let teacherRecentWorkspacePages = [];
 let activeTeacherWorkspacePage = "";
 
 function renderTeacherWorkspaceTabs() {
-  if (!teacherWorkspaceTabs) return;
   teacherWorkspaceTabs.replaceChildren();
 
   teacherRecentWorkspacePages.forEach(page => {
@@ -5934,7 +6177,7 @@ function rememberTeacherWorkspace(page) {
   renderTeacherWorkspaceTabs();
 }
 
-teacherWorkspaceTabs?.addEventListener("click", event => {
+teacherWorkspaceTabs.addEventListener("click", event => {
   const tab = event.target.closest("[data-workspace-tab]");
 
   if (!tab) return;
@@ -5993,6 +6236,18 @@ document.querySelectorAll(".nav button").forEach(item => {
   renderPrivateTeacherMessages();
 } else if (page === "My Profile") {
   renderPrivateTeacherProfile();
+} else if (page === "Analytics & Performance") {
+  renderTeacherAnalytics();
+} else if (page === "Academic Timetable") {
+  renderTeacherTimetable();
+} else if (page === "Reports & Exports") {
+  renderTeacherReports();
+} else if (
+  page === "Certificates & Achievements" ||
+  page === "Parent & Guardian Engagement" ||
+  page === "Settings"
+) {
+  renderTeacherSetupPage(page);
 } else {
   renderTeacherModuleNotice(page);
 }
