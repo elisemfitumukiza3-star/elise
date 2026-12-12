@@ -171,90 +171,203 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
       </div>
     </header>
 
-    <div class="content">
-      <section class="page active" id="page-dashboard">
-        <div class="page-head"><div><div class="eyebrow">Your teaching space</div><h1>Overview</h1><p>A clear view of your teaching workspace.</p></div><div class="date-pill" id="todayLabel">LearnLoop Rwanda</div></div>
-        <div class="welcome"><div class="welcome-inner"><h2 id="welcomeTitle">Welcome to your teaching workspace.</h2><p>Your new LearnLoop Teacher Portal starts here. We will build each workspace carefully, connect it to your approved data and test it before moving to the next feature.</p><div class="welcome-tag">✦ &nbsp; LEARN • SHARE • GROW</div></div></div>
-        <div class="section-title">
-  <h2>Your teaching overview</h2>
-  <span id="dashboardStatus" aria-live="polite">
-    Waiting for secure sign-in…
-  </span>
+   <div class="content">
+
+  <!-- OVERVIEW -->
+  <section class="page active" id="page-dashboard">
+
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Your teaching space</div>
+        <h1>Overview</h1>
+        <p>A clear view of your teaching workspace.</p>
+      </div>
+      <div class="date-pill" id="todayLabel">LearnLoop Rwanda</div>
+    </div>
+
+    <div class="welcome">
+      <div class="welcome-inner">
+        <h2 id="welcomeTitle">Welcome to your teaching workspace.</h2>
+        <p>Your LearnLoop teaching workspace brings your classes, learners and teaching activities together.</p>
+        <div class="welcome-tag">✦ &nbsp; LEARN • SHARE • GROW</div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2>Your teaching overview</h2>
+      <span id="dashboardStatus" aria-live="polite">
+        Waiting for secure sign-in…
+      </span>
+    </div>
+
+    <div class="stats">
+
+      <article class="stat">
+        <div class="stat-top">My classes <span class="stat-icon">▦</span></div>
+        <div class="stat-value" id="tdMetricClasses">—</div>
+        <div class="stat-note">Classes assigned to you</div>
+      </article>
+
+      <article class="stat">
+        <div class="stat-top">My learners <span class="stat-icon">♙</span></div>
+        <div class="stat-value" id="tdMetricLearners">—</div>
+        <div class="stat-note">Unique learners in your classes</div>
+      </article>
+
+      <article class="stat">
+        <div class="stat-top">Published lessons <span class="stat-icon">▤</span></div>
+        <div class="stat-value" id="tdMetricLessons">—</div>
+        <div class="stat-note">Published teaching materials</div>
+      </article>
+
+      <article class="stat">
+        <div class="stat-top">Assessments <span class="stat-icon">✎</span></div>
+        <div class="stat-value" id="tdMetricAssessments">—</div>
+        <div class="stat-note">Published assessments</div>
+      </article>
+
+    </div>
+
+  </section>
+  <!-- END OVERVIEW -->
+
+
+  <!-- MY CLASSES -->
+  <section class="page" id="page-classes">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Teaching workspace</div>
+        <h1>My classes</h1>
+        <p>Organise your classes and classroom activity.</p>
+      </div>
+    </div>
+    <div class="workspace-placeholder">
+      <h2>Class management</h2>
+      <p>Manage your assigned classes, class details and learner membership.</p>
+      <div class="notice">Class records will appear here when connected.</div>
+    </div>
+  </section>
+
+
+  <!-- LEARNERS -->
+  <section class="page" id="page-learners">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Student support</div>
+        <h1>Learners</h1>
+        <p>Follow learner participation and progress.</p>
+      </div>
+    </div>
+    <div class="workspace-placeholder">
+      <h2>Learner workspace</h2>
+      <p>Manage learner lists, individual profiles, attendance and learning progress.</p>
+      <div class="notice">Learner data will appear here when connected.</div>
+    </div>
+  </section>
+
+
+  <!-- LESSONS -->
+  <section class="page" id="page-lessons">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Learning content</div>
+        <h1>Lessons & resources</h1>
+        <p>Create and organise learning materials.</p>
+      </div>
+    </div>
+    <div class="workspace-placeholder">
+      <h2>Lesson library</h2>
+      <p>Manage lesson creation, editing, publishing and learning resources.</p>
+      <div class="notice">Lesson management will be connected here.</div>
+    </div>
+  </section>
+
+
+  <!-- ASSESSMENTS -->
+  <section class="page" id="page-assessments">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Evaluation</div>
+        <h1>Assessments</h1>
+        <p>Prepare tasks and review learner results.</p>
+      </div>
+    </div>
+    <div class="workspace-placeholder">
+      <h2>Assessment centre</h2>
+      <p>Create assignments, quizzes, marking workflows and learner feedback.</p>
+      <div class="notice">Assessment management will be connected here.</div>
+    </div>
+  </section>
+
+
+  <!-- TIMETABLE -->
+  <section class="page" id="page-timetable">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Planning</div>
+        <h1>Timetable</h1>
+        <p>Keep track of lessons and upcoming activities.</p>
+      </div>
+    </div>
+    <div class="workspace-placeholder">
+      <h2>Teaching schedule</h2>
+      <p>View your weekly timetable and upcoming teaching activities.</p>
+      <div class="notice">Timetable will be connected here.</div>
+    </div>
+  </section>
+
+
+  <!-- REPORTS -->
+  <section class="page" id="page-reports">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Performance insights</div>
+        <h1>Reports & analytics</h1>
+        <p>Understand class activity and learner outcomes.</p>
+      </div>
+    </div>
+    <div class="workspace-placeholder">
+      <h2>Academic reports</h2>
+      <p>Review verified performance summaries and learner outcomes.</p>
+      <div class="notice">Reporting will be connected here.</div>
+    </div>
+  </section>
+
+
+  <!-- PROFILE -->
+  <section class="page" id="page-profile">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Your account</div>
+        <h1>My profile</h1>
+        <p>Your teacher identity and professional information.</p>
+      </div>
+    </div>
+    <div class="workspace-placeholder">
+      <h2>Teacher profile</h2>
+      <p>View and manage your professional information.</p>
+      <div class="notice">Profile management will be connected here.</div>
+    </div>
+  </section>
+
+
+  <!-- SETTINGS -->
+  <section class="page" id="page-settings">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Preferences</div>
+        <h1>Settings</h1>
+        <p>Manage your workspace preferences.</p>
+      </div>
+    </div>
+    <div class="workspace-placeholder">
+      <h2>Workspace settings</h2>
+      <p>Manage your account and workspace preferences.</p>
+      <div class="notice">Settings will be connected here.</div>
+    </div>
+  </section>
+
 </div>
-
-<div class="stats">
-
-  <article class="stat">
-    <div class="stat-top">
-      My classes
-      <span class="stat-icon">▦</span>
-    </div>
-    <div class="stat-value" id="tdMetricClasses">—</div>
-    <div class="stat-note">Classes assigned to you</div>
-  </article>
-
-  <article class="stat">
-    <div class="stat-top">
-      My learners
-      <span class="stat-icon">♙</span>
-    </div>
-    <div class="stat-value" id="tdMetricLearners">—</div>
-    <div class="stat-note">Unique learners in your classes</div>
-  </article>
-
-  <article class="stat">
-    <div class="stat-top">
-      Published lessons
-      <span class="stat-icon">▤</span>
-    </div>
-    <div class="stat-value" id="tdMetricLessons">—</div>
-    <div class="stat-note">Lessons with published status</div>
-  </article>
-
-  <article class="stat">
-    <div class="stat-top">
-      Assessments
-      <span class="stat-icon">✎</span>
-    </div>
-    <div class="stat-value" id="tdMetricAssessments">—</div>
-    <div class="stat-note">Assessments with published status</div>
-  </article>
-
-</div>
-</section>
-      <section class="page" id="page-classes">
-        <div class="page-head"><div><div class="eyebrow">Teaching workspace</div><h1>My classes</h1><p>Organise your classes and classroom activity.</p></div></div>
-        <div class="workspace-placeholder"><h2>Class management</h2><p>This workspace is reserved for your real class records, class creation, class details and learner membership. We will implement and connect it as the next feature after the new portal foundation is confirmed.</p><div class="notice">No sample classes or invented records are displayed.</div></div>
-      </section>
-      <section class="page" id="page-learners">
-        <div class="page-head"><div><div class="eyebrow">Student support</div><h1>Learners</h1><p>Follow learner participation and progress.</p></div></div>
-        <div class="workspace-placeholder"><h2>Learner workspace</h2><p>We will add learner lists, individual profiles, attendance and learning progress using your approved database records.</p><div class="notice">Learner data will only appear after the database connection is implemented.</div></div>
-      </section>
-      <section class="page" id="page-lessons">
-        <div class="page-head"><div><div class="eyebrow">Learning content</div><h1>Lessons & resources</h1><p>Create and organise learning materials.</p></div></div>
-        <div class="workspace-placeholder"><h2>Lesson library</h2><p>We will build lesson creation, editing, publishing, resource uploads and class assignment in this workspace.</p><div class="notice">Feature not connected yet.</div></div>
-      </section>
-      <section class="page" id="page-assessments">
-        <div class="page-head"><div><div class="eyebrow">Evaluation</div><h1>Assessments</h1><p>Prepare tasks and review learner results.</p></div></div>
-        <div class="workspace-placeholder"><h2>Assessment centre</h2><p>We will add assignment creation, quizzes, marking workflows, grading and feedback as a dedicated feature.</p><div class="notice">Feature not connected yet.</div></div>
-      </section>
-      <section class="page" id="page-timetable">
-        <div class="page-head"><div><div class="eyebrow">Planning</div><h1>Timetable</h1><p>Keep track of lessons and upcoming activities.</p></div></div>
-        <div class="workspace-placeholder"><h2>Teaching schedule</h2><p>We will build your weekly timetable and upcoming teaching activities here.</p><div class="notice">Feature not connected yet.</div></div>
-      </section>
-      <section class="page" id="page-reports">
-        <div class="page-head"><div><div class="eyebrow">Performance insights</div><h1>Reports & analytics</h1><p>Understand class activity and learner outcomes.</p></div></div>
-        <div class="workspace-placeholder"><h2>Academic reports</h2><p>We will add verified performance summaries, filters and exportable reports after the underlying teaching data workflows are connected.</p><div class="notice">Feature not connected yet.</div></div>
-      </section>
-      <section class="page" id="page-profile">
-        <div class="page-head"><div><div class="eyebrow">Your account</div><h1>My profile</h1><p>Your teacher identity and professional information.</p></div></div>
-        <div class="workspace-placeholder"><h2>Teacher profile</h2><p>We will connect your approved teacher profile, professional details and profile editing controls.</p><div class="notice">Feature not connected yet.</div></div>
-      </section>
-      <section class="page" id="page-settings">
-        <div class="page-head"><div><div class="eyebrow">Preferences</div><h1>Settings</h1><p>Manage your workspace preferences.</p></div></div>
-        <div class="workspace-placeholder"><h2>Workspace settings</h2><p>We will add safe account preferences and portal settings here.</p><div class="notice">Feature not connected yet.</div></div>
-      </section>
-    </div>
   </main>
 </div>
 
