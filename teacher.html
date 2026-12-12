@@ -156,23 +156,52 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
       <section class="page active" id="page-dashboard">
         <div class="page-head"><div><div class="eyebrow">Your teaching space</div><h1>Overview</h1><p>A clear view of your teaching workspace.</p></div><div class="date-pill" id="todayLabel">LearnLoop Rwanda</div></div>
         <div class="welcome"><div class="welcome-inner"><h2 id="welcomeTitle">Welcome to your teaching workspace.</h2><p>Your new LearnLoop Teacher Portal starts here. We will build each workspace carefully, connect it to your approved data and test it before moving to the next feature.</p><div class="welcome-tag">✦ &nbsp; LEARN • SHARE • GROW</div></div></div>
-        <div class="section-title"><h2>Your teaching overview</h2><span>Live figures will be connected in the dashboard feature step</span></div>
-        <div class="stats">
-          <article class="stat"><div class="stat-top">My classes <span class="stat-icon">▦</span></div><div class="stat-value">—</div><div class="stat-note">Awaiting live data connection</div></article>
-          <article class="stat"><div class="stat-top">My learners <span class="stat-icon">♙</span></div><div class="stat-value">—</div><div class="stat-note">Awaiting live data connection</div></article>
-          <article class="stat"><div class="stat-top">Published lessons <span class="stat-icon">▤</span></div><div class="stat-value">—</div><div class="stat-note">Awaiting live data connection</div></article>
-          <article class="stat"><div class="stat-top">Assessments <span class="stat-icon">✎</span></div><div class="stat-value">—</div><div class="stat-note">Awaiting live data connection</div></article>
-        </div>
-        <div class="dashboard-grid">
-          <section class="panel"><div class="panel-head"><h3>Teaching activity</h3><small>Activity chart will be added next</small></div><div class="empty-state"><div><b>Your teaching activity will appear here</b>We will connect real class, lesson and assessment data in the dashboard feature.</div></div></section>
-          <section class="panel"><div class="panel-head"><h3>Quick access</h3><small>Workspace shortcuts</small></div><div class="quick-grid">
-            <button class="quick" data-go="classes"><i>▦</i><span><b>My classes</b><small>Class workspace</small></span></button>
-            <button class="quick" data-go="learners"><i>♙</i><span><b>Learners</b><small>Student workspace</small></span></button>
-            <button class="quick" data-go="lessons"><i>▤</i><span><b>Lessons</b><small>Learning materials</small></span></button>
-            <button class="quick" data-go="assessments"><i>✎</i><span><b>Assessments</b><small>Tasks and results</small></span></button>
-          </div></section>
-        </div>
-      </section>
+        <div class="section-title">
+  <h2>Your teaching overview</h2>
+  <span id="dashboardStatus" aria-live="polite">
+    Waiting for secure sign-in…
+  </span>
+</div>
+
+<div class="stats">
+
+  <article class="stat">
+    <div class="stat-top">
+      My classes
+      <span class="stat-icon">▦</span>
+    </div>
+    <div class="stat-value" id="tdMetricClasses">—</div>
+    <div class="stat-note">Classes assigned to you</div>
+  </article>
+
+  <article class="stat">
+    <div class="stat-top">
+      My learners
+      <span class="stat-icon">♙</span>
+    </div>
+    <div class="stat-value" id="tdMetricLearners">—</div>
+    <div class="stat-note">Unique learners in your classes</div>
+  </article>
+
+  <article class="stat">
+    <div class="stat-top">
+      Published lessons
+      <span class="stat-icon">▤</span>
+    </div>
+    <div class="stat-value" id="tdMetricLessons">—</div>
+    <div class="stat-note">Lessons with published status</div>
+  </article>
+
+  <article class="stat">
+    <div class="stat-top">
+      Assessments
+      <span class="stat-icon">✎</span>
+    </div>
+    <div class="stat-value" id="tdMetricAssessments">—</div>
+    <div class="stat-note">Assessments with published status</div>
+  </article>
+
+</div>
 
       <section class="page" id="page-classes">
         <div class="page-head"><div><div class="eyebrow">Teaching workspace</div><h1>My classes</h1><p>Organise your classes and classroom activity.</p></div></div>
@@ -214,100 +243,366 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 
 <script type="module" src="./portal-auth.js"></script>
 <script>
-const pageNames={
- dashboard:"Overview",
- classes:"My classes",
- learners:"Learners",
- lessons:"Lessons & resources",
- assessments:"Assessments",
- timetable:"Timetable",
- reports:"Reports & analytics",
- profile:"My profile",
- settings:"Settings"
+<script>
+const pageNames = {
+  dashboard: "Overview",
+  classes: "My classes",
+  learners: "Learners",
+  lessons: "Lessons & resources",
+  assessments: "Assessments",
+  timetable: "Timetable",
+  reports: "Reports & analytics",
+  profile: "My profile",
+  settings: "Settings"
 };
 
-function showPage(name){
- if(!pageNames[name])return;
- document.querySelectorAll(".page").forEach(page=>{
-  page.classList.toggle("active",page.id==="page-"+name);
- });
- document.querySelectorAll("[data-page]").forEach(button=>{
-  button.classList.toggle("active",button.dataset.page===name);
- });
- document.getElementById("crumbPage").textContent=pageNames[name];
- document.getElementById("sidebar").classList.remove("open");
- window.scrollTo({top:0,behavior:"smooth"});
+let teacherPortalUser = null;
+let dashboardRequestRunning = false;
+
+function showPage(name) {
+  if (!pageNames[name]) return;
+
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.toggle(
+      "active",
+      page.id === "page-" + name
+    );
+  });
+
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === name
+    );
+  });
+
+  document.getElementById("crumbPage").textContent =
+    pageNames[name];
+
+  document.getElementById("sidebar").classList.remove("open");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
-document.querySelectorAll("[data-page]").forEach(button=>{
- button.addEventListener("click",()=>showPage(button.dataset.page));
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
 });
 
-document.querySelectorAll("[data-go]").forEach(button=>{
- button.addEventListener("click",()=>showPage(button.dataset.go));
+document.querySelectorAll("[data-go]").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.go);
+  });
 });
 
-document.getElementById("mobileMenu").addEventListener("click",()=>{
- document.getElementById("sidebar").classList.toggle("open");
+document.getElementById("mobileMenu").addEventListener("click", () => {
+  document.getElementById("sidebar").classList.toggle("open");
 });
 
-document.getElementById("todayLabel").textContent=
- new Intl.DateTimeFormat("en",{
-  weekday:"long",
-  day:"numeric",
-  month:"long",
-  year:"numeric"
- }).format(new Date());
+document.getElementById("todayLabel").textContent =
+  new Intl.DateTimeFormat("en", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(new Date());
 
-function toast(message){
- const element=document.getElementById("toast");
- element.textContent=message;
- element.style.display="block";
- setTimeout(()=>element.style.display="none",3000);
+function toast(message) {
+  const element = document.getElementById("toast");
+
+  element.textContent = message;
+  element.style.display = "block";
+
+  setTimeout(() => {
+    element.style.display = "none";
+  }, 3000);
 }
 
-document.getElementById("helpButton").addEventListener("click",()=>{
- toast("Help and support will be added in a later feature.");
+function setDashboardStatus(message) {
+  const element = document.getElementById("dashboardStatus");
+
+  if (element) {
+    element.textContent = message;
+  }
+}
+
+function setTeacherMetric(id, value) {
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.textContent = String(value);
+  }
+}
+
+async function loadTeacherDashboardMetrics() {
+  const supabase = window.learnLoopPortalSupabase;
+
+  if (!supabase || !teacherPortalUser) {
+    setDashboardStatus("Waiting for secure sign-in…");
+    return;
+  }
+
+  if (dashboardRequestRunning) return;
+
+  dashboardRequestRunning = true;
+
+  const metricIds = [
+    "tdMetricClasses",
+    "tdMetricLearners",
+    "tdMetricLessons",
+    "tdMetricAssessments"
+  ];
+
+  metricIds.forEach(id => {
+    setTeacherMetric(id, "…");
+  });
+
+  setDashboardStatus("Loading your records…");
+
+  try {
+    const [
+      classesResult,
+      lessonsResult,
+      assessmentsResult
+    ] = await Promise.all([
+
+      supabase
+        .from("private_teacher_classes")
+        .select("id")
+        .eq("teacher_id", teacherPortalUser.id),
+
+      supabase
+        .from("private_teacher_lessons")
+        .select("id,status")
+        .eq("teacher_id", teacherPortalUser.id),
+
+      supabase
+        .from("private_teacher_assessments")
+        .select("id,status")
+        .eq("teacher_id", teacherPortalUser.id)
+
+    ]);
+
+    // CLASSES
+
+    if (classesResult.error) {
+      console.error(
+        "Teacher classes metric error:",
+        classesResult.error
+      );
+
+      setTeacherMetric("tdMetricClasses", "—");
+      setTeacherMetric("tdMetricLearners", "—");
+
+    } else {
+      const classes = classesResult.data || [];
+
+      const classIds = classes
+        .map(item => item.id)
+        .filter(Boolean);
+
+      setTeacherMetric(
+        "tdMetricClasses",
+        classes.length
+      );
+
+      // LEARNERS
+
+      if (!classIds.length) {
+        setTeacherMetric("tdMetricLearners", 0);
+
+      } else {
+        const {
+          data: members,
+          error: membersError
+        } = await supabase
+          .from("private_teacher_class_members")
+          .select("student_id")
+          .in("class_id", classIds);
+
+        if (membersError) {
+          console.error(
+            "Teacher learners metric error:",
+            membersError
+          );
+
+          setTeacherMetric("tdMetricLearners", "—");
+
+        } else {
+          const uniqueLearners = new Set(
+            (members || [])
+              .map(member => member.student_id)
+              .filter(Boolean)
+          );
+
+          setTeacherMetric(
+            "tdMetricLearners",
+            uniqueLearners.size
+          );
+        }
+      }
+    }
+
+    // PUBLISHED LESSONS
+
+    if (lessonsResult.error) {
+      console.error(
+        "Teacher lessons metric error:",
+        lessonsResult.error
+      );
+
+      setTeacherMetric("tdMetricLessons", "—");
+
+    } else {
+      const publishedLessons =
+        (lessonsResult.data || []).filter(item => {
+          return item.status === "published";
+        });
+
+      setTeacherMetric(
+        "tdMetricLessons",
+        publishedLessons.length
+      );
+    }
+
+    // PUBLISHED ASSESSMENTS
+
+    if (assessmentsResult.error) {
+      console.error(
+        "Teacher assessments metric error:",
+        assessmentsResult.error
+      );
+
+      setTeacherMetric("tdMetricAssessments", "—");
+
+    } else {
+      const publishedAssessments =
+        (assessmentsResult.data || []).filter(item => {
+          return item.status === "published";
+        });
+
+      setTeacherMetric(
+        "tdMetricAssessments",
+        publishedAssessments.length
+      );
+    }
+
+    setDashboardStatus(
+      "Last updated: " +
+      new Intl.DateTimeFormat("en", {
+        hour: "2-digit",
+        minute: "2-digit"
+      }).format(new Date())
+    );
+
+  } catch (error) {
+    console.error(
+      "Teacher dashboard load error:",
+      error
+    );
+
+    metricIds.forEach(id => {
+      setTeacherMetric(id, "—");
+    });
+
+    setDashboardStatus(
+      "Could not load dashboard data. Use refresh to try again."
+    );
+
+  } finally {
+    dashboardRequestRunning = false;
+  }
+}
+
+// AUTHORIZATION
+
+window.addEventListener("portal:authorized", event => {
+
+  const user = event.detail?.user;
+  const access = event.detail?.access;
+
+  if (!user?.id) {
+    console.error(
+      "Teacher authorization event did not include a user ID."
+    );
+
+    setDashboardStatus(
+      "Sign-in details were not received."
+    );
+
+    return;
+  }
+
+  teacherPortalUser = user;
+
+  const name =
+    event.detail?.displayName ||
+    access?.full_name ||
+    access?.name ||
+    user.user_metadata?.full_name ||
+    user.email?.split("@")[0] ||
+    "Teacher";
+
+  document.getElementById("teacherName").textContent =
+    name;
+
+  document.getElementById("teacherAvatar").textContent =
+    name.trim().charAt(0).toUpperCase();
+
+  document.getElementById("welcomeTitle").textContent =
+    "Welcome back, " + name + ".";
+
+  loadTeacherDashboardMetrics();
 });
 
-window.addEventListener("portal:authorized",event=>{
- const user=event.detail?.user;
- const access=event.detail?.access;
- const name=
-  event.detail?.displayName||
-  access?.full_name||
-  access?.name||
-  user?.user_metadata?.full_name||
-  user?.email?.split("@")[0]||
-  "Teacher";
+// REFRESH DASHBOARD
 
- document.getElementById("teacherName").textContent=name;
- document.getElementById("teacherAvatar").textContent=
-  name.trim().charAt(0).toUpperCase();
- document.getElementById("welcomeTitle").textContent=
-  "Welcome back, "+name+".";
-});
+document.getElementById("refreshDashboard")
+  ?.addEventListener("click", () => {
+    loadTeacherDashboardMetrics();
+  });
 
-document.getElementById("logoutButton").addEventListener("click",async()=>{
- const client=window.learnLoopPortalSupabase;
+// HELP
 
- if(!client){
-  toast("Authentication service is not ready.");
-  return;
- }
+document.getElementById("helpButton")
+  .addEventListener("click", () => {
+    toast("Help and support will be added in a later feature.");
+  });
 
- const button=document.getElementById("logoutButton");
- button.disabled=true;
+// LOGOUT
 
- try{
-  const {error}=await client.auth.signOut();
-  if(error)throw error;
-  window.location.href="./index.html";
- }catch(error){
-  toast(error.message||"Unable to sign out.");
-  button.disabled=false;
- }
-});
+document.getElementById("logoutButton")
+  .addEventListener("click", async () => {
+
+    const client = window.learnLoopPortalSupabase;
+
+    if (!client) {
+      toast("Authentication service is not ready.");
+      return;
+    }
+
+    const button =
+      document.getElementById("logoutButton");
+
+    button.disabled = true;
+
+    try {
+      const { error } = await client.auth.signOut();
+
+      if (error) throw error;
+
+      window.location.href = "./index.html";
+
+    } catch (error) {
+      toast(error.message || "Unable to sign out.");
+
+      button.disabled = false;
+    }
+  });
 </script>
 </body>
 </html>
