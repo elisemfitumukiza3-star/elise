@@ -1192,6 +1192,42 @@ document.getElementById("mobileMenu").addEventListener("click", () => {
   document.getElementById("sidebar").classList.toggle("open");
 });
 
+/* OVERVIEW QUICK ACTIONS */
+
+document.querySelectorAll("[data-go]").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.go);
+  });
+});
+
+/* HELP CENTER */
+
+const helpModal = document.getElementById("helpModal");
+
+document.getElementById("openHelpCenter").addEventListener("click", () => {
+  helpModal.classList.add("open");
+});
+
+document.getElementById("helpButton").addEventListener("click", () => {
+  helpModal.classList.add("open");
+});
+
+document.getElementById("closeHelpCenter").addEventListener("click", () => {
+  helpModal.classList.remove("open");
+});
+
+helpModal.addEventListener("click", event => {
+  if (event.target === helpModal) {
+    helpModal.classList.remove("open");
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    helpModal.classList.remove("open");
+  }
+});
+
 /* DATE */
 
 document.getElementById("todayLabel").textContent =
