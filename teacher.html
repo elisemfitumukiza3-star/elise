@@ -1575,6 +1575,100 @@ body {
     min-height: 76px !important;
   }
 }
+
+/* ==========================================================
+   TEACHER WORKSPACE — CONSISTENT RESPONSIVE FINISH
+   Preserves the existing LearnLoop portal and Supabase modules.
+========================================================== */
+:root {
+  color-scheme: light;
+  --teacher-focus: rgba(35,138,112,.22);
+}
+html { scroll-behavior: smooth; }
+body { background: #edf3f0; }
+button, input, textarea, select { font: inherit; }
+button:focus-visible, a:focus-visible,
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid var(--teacher-focus);
+  outline-offset: 2px;
+}
+.nav button { text-align: left; }
+.nav button[aria-current="page"] {
+  background: #e3c477;
+  color: #173b35;
+  font-weight: 800;
+}
+.topbar { backdrop-filter: blur(12px); }
+.search input { transition: border-color .18s, box-shadow .18s; }
+.search input:focus {
+  border-color: #238a70;
+  box-shadow: 0 0 0 4px rgba(35,138,112,.10);
+}
+.metric, .panel, .workspace-panel {
+  box-shadow: 0 7px 24px rgba(16,61,54,.055);
+}
+.metric:hover, .panel:hover {
+  box-shadow: 0 12px 28px rgba(16,61,54,.09);
+}
+.workspace-panel { border-radius: 18px; }
+.workspace-header { position: sticky; top: 0; z-index: 5; }
+.workspace-content {
+  overflow-x: auto;
+  overscroll-behavior: contain;
+}
+.workspace-content table,
+.workspace-content .table-wrap {
+  max-width: 100%;
+}
+.workspace-content img,
+.workspace-content video,
+.workspace-content iframe {
+  max-width: 100%;
+}
+.workspace-content input,
+.workspace-content textarea,
+.workspace-content select {
+  max-width: 100%;
+}
+.workspace-tabs { scrollbar-width: thin; }
+.workspace-module-nav { scrollbar-width: thin; }
+.teacher-search-results button {
+  width: 100%;
+  border: 0;
+  background: #fff;
+  color: #18334d;
+  text-align: left;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.teacher-search-results button:hover,
+.teacher-search-results button:focus-visible {
+  background: #edf6f1;
+}
+@media (max-width: 760px) {
+  .main { width: 100%; margin-left: 0; }
+  .topbar { min-height: 66px; height: auto; }
+  .search { min-width: 0; }
+  .search input { min-width: 0; }
+  .top-right { gap: 7px; }
+  .content { padding: 13px; }
+  .workspace-content { padding: 15px; }
+  #privateClassForm { grid-template-columns: 1fr; }
+  #privateClassForm label,
+  #privateClassForm input,
+  #privateClassForm textarea,
+  #privateClassForm button,
+  #privateClassMessage { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -5806,6 +5900,7 @@ let teacherRecentWorkspacePages = [];
 let activeTeacherWorkspacePage = "";
 
 function renderTeacherWorkspaceTabs() {
+  if (!teacherWorkspaceTabs) return;
   teacherWorkspaceTabs.replaceChildren();
 
   teacherRecentWorkspacePages.forEach(page => {
@@ -5839,7 +5934,7 @@ function rememberTeacherWorkspace(page) {
   renderTeacherWorkspaceTabs();
 }
 
-teacherWorkspaceTabs.addEventListener("click", event => {
+teacherWorkspaceTabs?.addEventListener("click", event => {
   const tab = event.target.closest("[data-workspace-tab]");
 
   if (!tab) return;
