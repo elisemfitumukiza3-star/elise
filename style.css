@@ -25016,3 +25016,61 @@ body:not(.dark-mode) .app-shell .account-top-button.has-profile-picture {
   padding: 0 !important;
   border: 2px solid #5548e8 !important;
 }
+/* LEARNLOOP — PERSISTENT COMMUNITY TOP BAR */
+
+/* Desktop */
+@media (min-width: 901px) {
+  .app-shell .main-area .topbar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 286px !important;
+    width: calc(100vw - 320px) !important;
+    z-index: 5000 !important;
+    min-height: 68px !important;
+    margin: 0 !important;
+    border-radius: 0 0 14px 14px !important;
+    background: rgba(255,255,255,.97) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 5px 20px rgba(0,0,0,.08) !important;
+  }
+
+  /* Space for the fixed header */
+  .app-shell .main-area {
+    padding-top: 105px !important;
+  }
+
+  /* When the sidebar is collapsed */
+  .app-shell.sidebar-collapsed .main-area .topbar {
+    left: 34px !important;
+    width: calc(100vw - 68px) !important;
+  }
+}
+
+/* Mobile and tablet */
+@media (max-width: 900px) {
+  .app-shell .main-area .topbar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    min-height: 64px !important;
+    margin: 0 !important;
+    border-radius: 0 0 12px 12px !important;
+    z-index: 5000 !important;
+    background: rgba(255,255,255,.97) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 5px 20px rgba(0,0,0,.08) !important;
+  }
+
+  .app-shell .main-area {
+    padding-top: 90px !important;
+  }
+}
+
+/* Dark mode */
+body.dark-mode .app-shell .main-area .topbar {
+  background: rgba(31,41,55,.97) !important;
+  border-color: #374151 !important;
+}
