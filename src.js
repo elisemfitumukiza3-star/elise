@@ -1573,30 +1573,41 @@ async function loadNotifications() {
   </article>
 `).join("");
 }
+
 async function updateCommitteeDutyNav() {
-  const button = document.getElementById("committeeDutyNavButton");
+  const committeeButton = document.getElementById(
+    "committeeDutyNavButton"
+  );
 
-  if (!button || !state.session) {
-    button?.classList.add("hidden");
-    return;
+  const hostButton = document.getElementById(
+    "hostDashboardButton"
+  );
+
+  // Hide privileged navigation until permissions are checked.
+  committeeButton?.classList.add("hidden");
+  hostButton?.classList.add("hidden");
+
+  if (!state.session?.user) return;
+
+  // Host dashboard belongs exclusively to the platform owner.
+  if (hostButton) {
+    hostButton.classList.toggle("hidden", !isOwner());
   }
 
-  const { data, error } = await supabase
-    .from("committee_members")
-    .select("id")
-    .eq("user_id", state.session.user.id)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
+  // Committee workspace is shown only to verified committee members
+  // and the verified platform host.
+  try {
+    const access = await getCommitteeAccess();
 
-  if (error) {
-    console.error("Could not check committee membership:", error);
-    button.classList.add("hidden");
-    return;
+    if (committeeButton) {
+      committeeButton.classList.toggle("hidden", !access);
+    }
+  } catch (error) {
+    console.error("Committee navigation verification failed:", error);
+    committeeButton?.classList.add("hidden");
   }
-
-  button.classList.toggle("hidden", !data);
 }
+
 function renderSchoolPublicProfile(school) {
   const data = school?.profile_data || {};
 
