@@ -1042,26 +1042,54 @@
     </span>
   </div>
 
-  <div class="topbar-actions">
+  
+<div class="topbar-actions">
+  <button
+    type="button"
+    class="button button-primary"
+    id="newPostTop"
+  >
+    ＋ Create post
+  </button>
 
-    <button
-      type="button"
-      class="button button-primary"
-      id="newPostTop"
-    >
-      ＋ Create post
-    </button>
-
+  <div class="account-menu-wrap">
     <button
       type="button"
       class="icon-button account-top-button"
       id="accountButton"
       aria-label="My account"
+      aria-expanded="false"
+      aria-controls="accountMenu"
       title="My account"
     >
       👤
     </button>
+
+    <div id="accountMenu" class="account-dropdown hidden">
+      <div class="account-dropdown-heading">
+        **My account**
+        <small>LearnLoop community</small>
+      </div>
+
+      <button type="button" id="accountMenuProfile">
+        <span>◉</span> Profile
+      </button>
+
+      <button type="button" id="accountMenuTheme">
+        <span id="accountThemeIcon">☾</span>
+        <span id="accountThemeLabel">Dark Mode</span>
+      </button>
+
+      <div class="account-dropdown-divider"></div>
+
+      <button type="button" id="accountMenuSignOut"
+        class="account-signout">
+        <span>↪</span> Sign Out
+      </button>
+    </div>
   </div>
+</div>
+
 </header>
       <div id="statusBanner" class="status-banner hidden"></div>
 
