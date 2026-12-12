@@ -2212,20 +2212,54 @@
     </main>
   </div>
 
-  <dialog id="authDialog" class="dialog-card">
-    <form id="authForm" method="dialog">
-      <button class="dialog-close" type="button" data-close="authDialog">×</button>
-      <span class="eyebrow">WELCOME TO LEARNLOOP</span>
-      <h2 id="authTitle">Sign in</h2>
-      <p class="muted">Sign in to post, save resources, and manage your profile.</p>
-      <label>Email<input type="email" id="authEmail" required autocomplete="email"></label>
-      <label>Password<input type="password" id="authPassword" required minlength="6" autocomplete="current-password"></label>
-      <label id="authNameWrap" class="hidden">Display name<input id="authName" autocomplete="name"></label>
-      <button class="button button-primary full-width" id="authSubmit" type="submit">Sign in</button>
-      <button class="text-button" id="toggleAuthMode" type="button">Need an account? Sign up</button>
-      <p class="small muted" id="authMessage"></p>
-    </form>
-  </dialog>
+ 
+<label for="authEmail">Email</label>
+<input
+  type="email"
+  id="authEmail"
+  required
+  autocomplete="email"
+>
+
+<label for="authPassword">Password</label>
+
+<div class="ll-password-field">
+  <input
+    type="password"
+    id="authPassword"
+    class="ll-password-input"
+    required
+    minlength="6"
+    autocomplete="current-password"
+  >
+
+  <button
+    type="button"
+    id="authPasswordToggle"
+    class="ll-password-toggle"
+    aria-label="Show password"
+    aria-pressed="false"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  </button>
+</div>
+
+<button
+  class="text-button"
+  id="authForgotPasswordButton"
+  type="button"
+>
+  Forgot your password?
+</button>
+
+<label id="authNameWrap" class="hidden">
+  Display name
+  <input id="authName" autocomplete="name">
+</label>
+
 
   <dialog id="profileDialog" class="dialog-card">
    
