@@ -789,6 +789,9 @@ function setAuthMode(mode) {
   state.authMode = mode === "signup" ? "signup" : "login";
 
   const signup = state.authMode === "signup";
+   $("#authForgotPasswordButton")
+  ?.classList.toggle("hidden", signup);
+   
   if ($("#authTitle")) {
     $("#authTitle").textContent = signup ? "Create your account" : "Welcome back";
   }
