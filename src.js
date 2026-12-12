@@ -497,13 +497,28 @@ if (removeButton) {
     $("#profileBio").value = profile.bio || "";
   }
 
-  if ($("#profileCountryCode")) {
-    $("#profileCountryCode").value = profile.country_calling_code || "";
-  }
+ const phoneInput = $("#profilePhone");
+const codeField = $("#profileCountryCode");
 
-  if ($("#profilePhone")) {
-    $("#profilePhone").value = profile.phone_number || "";
+if (profilePhoneIti && phoneInput) {
+  const savedCode = String(
+    profile.country_calling_code || "+250"
+  ).replace("+", "");
+
+  const matchingCountry = profilePhoneIti
+    .getCountryData()
+    .find(country => country.dialCode === savedCode);
+
+  profilePhoneIti.setCountry(
+    matchingCountry?.iso2 || "rw"
+  );
+
+  phoneInput.value = profile.phone_number || "";
+
+  if (codeField) {
+    codeField.value = profile.country_calling_code || "+250";
   }
+}
 
   const preview = $("#profilePicturePreviewImage");
   const placeholder = $("#profilePicturePlaceholder");
