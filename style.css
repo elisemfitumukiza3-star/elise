@@ -24600,3 +24600,54 @@ body.dark-mode #academyQuizDialog #academyQuizPanel > p:last-of-type:not(:first-
     transform: none !important;
   }
 }
+
+/* LEARNLOOP AUTH DIALOG — FIX FORM POSITIONING */
+
+#authDialog.ll-auth-dialog {
+  position: fixed !important;
+  inset: 50% auto auto 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+  z-index: 999999 !important;
+}
+
+#authDialog #authForm {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  width: 100% !important;
+  position: relative !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+#authDialog #authForm > label,
+#authDialog #authForm > input,
+#authDialog #authForm > .ll-password-field,
+#authDialog #authForm > button,
+#authDialog #authForm > p {
+  position: relative !important;
+  inset: auto !important;
+  order: initial !important;
+  transform: none !important;
+  float: none !important;
+  width: 100%;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+#authDialog .ll-auth-header {
+  position: relative !important;
+  display: flex !important;
+  margin-bottom: 22px !important;
+}
+
+#authDialog .ll-password-field {
+  display: flex !important;
+  align-items: center !important;
+}
+
+#authDialog .ll-auth-switch {
+  margin-top: 18px !important;
+}
