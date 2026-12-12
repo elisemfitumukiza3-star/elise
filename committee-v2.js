@@ -4361,7 +4361,8 @@ async function startCommitteeV2() {
     installAppointmentsWorkspace();
     installRecruitmentWorkspace();
   await installTeacherSupportInbox();
-  
+  renderHostAccessDirectory();
+await loadHostAuditActivity();
   // Refresh after returning to the tab.
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) loadCommitteeAnalytics();
