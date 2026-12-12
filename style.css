@@ -24943,3 +24943,50 @@ body.dark-mode .app-shell .main-area .mobile-menu {
   background: #222235;
   color: #fff;
 }
+
+/* =========================================
+   LEARNLOOP — FIXED COMMUNITY TOP BAR
+========================================= */
+
+.app-shell .main-area .topbar {
+  position: sticky !important;
+  top: 10px !important;
+  z-index: 1200 !important;
+  width: 100%;
+  isolation: isolate;
+}
+
+/* Account owner's actual uploaded profile image */
+.app-shell .account-top-button {
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 800;
+}
+
+.app-shell .account-top-button img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+}
+
+.app-shell .account-top-button.has-profile-picture {
+  padding: 0 !important;
+  border: 2px solid #8175ff !important;
+}
+
+@media (max-width: 900px) {
+  .app-shell .main-area .topbar {
+    top: 0 !important;
+  }
+}
