@@ -2213,53 +2213,101 @@
   </div>
 
  
-<label for="authEmail">Email</label>
-<input
-  type="email"
-  id="authEmail"
-  required
-  autocomplete="email"
->
 
-<label for="authPassword">Password</label>
+<!-- LEARNLOOP LOGIN / REGISTRATION MODAL -->
+<dialog id="authDialog" class="dialog-card ll-auth-dialog">
 
-<div class="ll-password-field">
-  <input
-    type="password"
-    id="authPassword"
-    class="ll-password-input"
-    required
-    minlength="6"
-    autocomplete="current-password"
-  >
+  <div class="ll-auth-header">
+    <div>
+      <span>LEARNLOOP RWANDA</span>
+      <h2 id="authTitle">Welcome back</h2>
+      <p>Continue your learning journey.</p>
+    </div>
 
-  <button
-    type="button"
-    id="authPasswordToggle"
-    class="ll-password-toggle"
-    aria-label="Show password"
-    aria-pressed="false"
-  >
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
-      <circle cx="12" cy="12" r="3"/>
-    </svg>
-  </button>
-</div>
+    <button
+      type="button"
+      class="dialog-close"
+      data-close="authDialog"
+      aria-label="Close"
+    >×</button>
+  </div>
 
-<button
-  class="text-button"
-  id="authForgotPasswordButton"
-  type="button"
->
-  Forgot your password?
-</button>
+  <form id="authForm">
 
-<label id="authNameWrap" class="hidden">
-  Display name
-  <input id="authName" autocomplete="name">
-</label>
+    <label for="authEmail">Email address</label>
+    <input
+      type="email"
+      id="authEmail"
+      placeholder="Enter your email"
+      autocomplete="email"
+      required
+    >
 
+    <label for="authPassword">Password</label>
+
+    <div class="ll-password-field">
+      <input
+        type="password"
+        id="authPassword"
+        class="ll-password-input"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        minlength="6"
+        required
+      >
+
+      <button
+        type="button"
+        id="authPasswordToggle"
+        class="ll-password-toggle"
+        aria-label="Show password"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <label id="authNameWrap" class="hidden" for="authName">
+      Display name
+      <input
+        type="text"
+        id="authName"
+        placeholder="Choose a display name"
+        autocomplete="name"
+        maxlength="80"
+      >
+    </label>
+
+    <button
+      type="button"
+      id="authForgotPasswordButton"
+      class="ll-auth-forgot"
+    >
+      Forgot your password?
+    </button>
+
+    <button
+      type="submit"
+      id="authSubmit"
+      class="ll-auth-submit"
+    >
+      Log in
+    </button>
+
+    <p id="authMessage" role="status" aria-live="polite"></p>
+
+  </form>
+
+  <div class="ll-auth-switch">
+    <button type="button" id="toggleAuthMode">
+      New to LearnLoop? Create an account
+    </button>
+  </div>
+
+</dialog>
 
   <dialog id="profileDialog" class="dialog-card">
    
