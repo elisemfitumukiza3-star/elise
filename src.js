@@ -8,12 +8,20 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./src/config.js";
    ========================================================= */
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-/* ---------- Public homepage statistics ---------- */
 
+/* =========================================================
+   LEARNLOOP — LIVE COMMUNITY IMPACT STATISTICS
+   Public welcome window — #ll-public-stats
+   ========================================================= */
+
+let publicStatsRefreshTimer = null;
+let publicStatsLoading = false;
 
 async function loadPublicHomepageStats() {
   const section = document.querySelector("#ll-public-stats");
-  if (!section) return;
+  if (!section || publicStatsLoading) return;
+
+  publicStatsLoading = true;
 
   try {
     const { data, error } = await supabase.rpc(
@@ -25,38 +33,81 @@ async function loadPublicHomepageStats() {
     const stats = Array.isArray(data) ? data[0] : data;
 
     if (!stats || typeof stats !== "object") {
-      throw new Error("Invalid statistics response.");
+      throw new Error("Invalid public statistics response.");
     }
 
-    section.querySelectorAll("[data-public-stat]").forEach(element => {
-      const key = element.dataset.publicStat;
+    const keys = [
+      "active_schools",
+      "active_teachers",
+      "active_learners",
+      "platform_users",
+      "certificates_issued",
+      "school_staff"
+    ];
+
+    keys.forEach(key => {
+      const element = section.querySelector(
+        `[data-public-stat="${key}"]`
+      );
+
+      if (!element) return;
+
       const value = Number(stats[key]);
 
       if (Number.isFinite(value) && value >= 0) {
         element.textContent = value.toLocaleString();
         element.classList.add("has-public-stat-value");
       } else {
-        element.textContent = "—";
-        element.classList.remove("has-public-stat-value");
+        console.warn(`Invalid public statistic: ${key}`, stats[key]);
       }
     });
 
     section.dataset.loaded = "true";
+    section.dataset.lastUpdated = new Date().toISOString();
+
   } catch (error) {
-    console.error("Public homepage statistics error:", error);
+    console.error(
+      "LearnLoop Community Impact refresh failed:",
+      error
+    );
 
-    section.querySelectorAll("[data-public-stat]").forEach(element => {
-      element.textContent = "—";
-      element.classList.remove("has-public-stat-value");
-    });
+    // Keep the last successful figures visible.
+    // Do not replace valid figures with dashes during temporary errors.
+    if (section.dataset.loaded !== "true") {
+      section.dataset.loaded = "error";
+    }
 
-    section.dataset.loaded = "error";
+  } finally {
+    publicStatsLoading = false;
   }
 }
 
+function startPublicStatsRefresh() {
+  if (publicStatsRefreshTimer) {
+    clearInterval(publicStatsRefreshTimer);
+  }
 
-// Module scripts run after the HTML has been parsed.
-loadPublicHomepageStats();
+  loadPublicHomepageStats();
+
+  publicStatsRefreshTimer = setInterval(() => {
+    if (!document.hidden) {
+      loadPublicHomepageStats();
+    }
+  }, 30000);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    loadPublicHomepageStats();
+  }
+});
+
+window.addEventListener("focus", () => {
+  loadPublicHomepageStats();
+});
+
+// Start public Community Impact statistics.
+startPublicStatsRefresh();
 
 
 const OWNER_EMAIL = "elisemfitumukiza3@gmail.com";
