@@ -2026,6 +2026,53 @@ async function showCommitteeModeChoice() {
   return true;
 }
 
+/* HOST-ONLY SENIOR OFFICE PREVIEW SELECTION */
+
+document.querySelectorAll("[data-host-office]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const access = await getCommitteeAccess();
+
+    if (!access?.isHost) {
+      toast("Host authorization is required.", "error");
+      return;
+    }
+
+    const office = button.dataset.hostOffice;
+
+    const validOffices = [
+      "vice-chairperson",
+      "secretary-general",
+      "treasurer",
+      "education",
+      "partnerships",
+      "technology",
+      "communications",
+      "welfare"
+    ];
+
+    if (!validOffices.includes(office)) return;
+
+    sessionStorage.setItem(COMMITTEE_MODE_KEY, "committee");
+
+    window.location.replace(
+      `/committee.html?officePreview=${encodeURIComponent(office)}`
+    );
+  });
+});
+
+document.getElementById("continueAsHostButton")
+  ?.addEventListener("click", async () => {
+    const access = await getCommitteeAccess();
+
+    if (!access?.isHost) {
+      toast("Host authorization is required.", "error");
+      return;
+    }
+
+    sessionStorage.setItem(COMMITTEE_MODE_KEY, "committee");
+    window.location.replace("/committee.html");
+  });
+
 /* ---------- Login completion ---------- */
 
 async function afterLogin() {
