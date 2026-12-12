@@ -1088,10 +1088,11 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+
 <div class="help-modal" id="helpModal" role="dialog"
      aria-modal="true" aria-labelledby="helpTitle">
 
-  <div class="help-modal-content">
+  <div class="help-modal-content" style="width:min(100%,760px);">
 
     <div class="help-modal-head">
       <div>
@@ -1102,38 +1103,93 @@
               aria-label="Close Help Center">✕</button>
     </div>
 
-    <p style="color:var(--muted);font-size:12px;line-height:1.7;">
-      Find guidance for using your teaching workspace.
+    <p style="color:#aab8cc;font-size:13px;line-height:1.7;">
+      Get assistance with your teaching workspace. Submit a support
+      request and follow its progress here.
     </p>
 
     <div class="help-question">
-      <strong>How do I view my classes?</strong>
-      <p>Open My Classes from the sidebar or use the Quick Actions section on Overview.</p>
+      <strong>Need assistance?</strong>
+      <p>Describe your issue clearly. The LearnLoop support team will review your request.</p>
     </div>
 
-    <div class="help-question">
-      <strong>How do I manage learners?</strong>
-      <p>Open Learners to access the learner management workspace.</p>
-    </div>
+    <form id="teacherSupportForm">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;">
 
-    <div class="help-question">
-      <strong>Where can I manage lessons?</strong>
-      <p>Open Lessons & Resources from the sidebar to access lesson tools.</p>
-    </div>
+        <label style="display:grid;gap:7px;color:#dce5f2;font-size:12px;">
+          Your name
+          <input id="supportTeacherName" readonly
+                 style="padding:12px;border:1px solid #34435c;border-radius:9px;background:#18263d;color:white;">
+        </label>
 
-    <div class="help-question">
-      <strong>Where can I find assessments?</strong>
-      <p>Use the Assessments workspace to access assessment tools.</p>
-    </div>
+        <label style="display:grid;gap:7px;color:#dce5f2;font-size:12px;">
+          Your email
+          <input id="supportTeacherEmail" readonly
+                 style="padding:12px;border:1px solid #34435c;border-radius:9px;background:#18263d;color:white;">
+        </label>
 
-    <div class="help-question">
-      <strong>What if my dashboard shows a loading error?</strong>
-      <p>Use Refresh dashboard. If the problem continues, report the issue to LearnLoop support.</p>
-    </div>
+      </div>
 
-    <div class="notice">
-      This is the first Teacher Help Center guide. Central support
-      requests and ticket tracking will be connected in a later stage.
+      <label style="display:grid;gap:7px;margin-top:15px;color:#dce5f2;font-size:12px;">
+        Support category
+        <select id="supportCategory" required
+                style="padding:12px;border:1px solid #34435c;border-radius:9px;background:#18263d;color:white;">
+          <option value="">Choose a category</option>
+          <option value="account_access">Account access</option>
+          <option value="classes">Classes</option>
+          <option value="learners">Learners</option>
+          <option value="lessons">Lessons and resources</option>
+          <option value="assessments">Assessments</option>
+          <option value="timetable">Timetable</option>
+          <option value="technical">Technical problem</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+
+      <label style="display:grid;gap:7px;margin-top:15px;color:#dce5f2;font-size:12px;">
+        Subject
+        <input id="supportSubject" maxlength="150" required
+               placeholder="Briefly describe your problem"
+               style="padding:12px;border:1px solid #34435c;border-radius:9px;background:#18263d;color:white;">
+      </label>
+
+      <label style="display:grid;gap:7px;margin-top:15px;color:#dce5f2;font-size:12px;">
+        Explain your issue
+        <textarea id="supportMessage" rows="5" maxlength="5000"
+                  required placeholder="Tell us what happened and what you need help with..."
+                  style="padding:12px;border:1px solid #34435c;border-radius:9px;background:#18263d;color:white;resize:vertical;"></textarea>
+      </label>
+
+      <label style="display:grid;gap:7px;margin-top:15px;color:#dce5f2;font-size:12px;">
+        Attachment (optional)
+        <input id="supportAttachment" type="file"
+               accept=".jpg,.jpeg,.png,.webp,.pdf"
+               style="padding:10px;border:1px dashed #52627a;border-radius:9px;color:#dce5f2;">
+        <small style="color:#9eacc1;">PNG, JPG, WEBP or PDF. Maximum 10 MB.</small>
+      </label>
+
+      <button id="submitSupportRequest" type="submit"
+              style="margin-top:18px;padding:13px 20px;border:0;border-radius:9px;background:#8275f5;color:white;font-weight:750;width:100%;">
+        Submit support request
+      </button>
+
+      <p id="supportFormMessage"
+         style="font-size:12px;line-height:1.6;color:#b9c8dc;"
+         role="status"></p>
+    </form>
+
+    <div style="border-top:1px solid #34435c;margin-top:24px;padding-top:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h3 style="color:white;margin:0;font-size:16px;">My support requests</h3>
+        <button id="refreshSupportRequests" type="button"
+                style="padding:8px 12px;border:1px solid #52627a;border-radius:8px;background:#18263d;color:white;">
+          Refresh
+        </button>
+      </div>
+
+      <div id="teacherSupportHistory" style="margin-top:15px;">
+        <p style="color:#9eacc1;font-size:12px;">Your submitted requests will appear here.</p>
+      </div>
     </div>
 
   </div>
