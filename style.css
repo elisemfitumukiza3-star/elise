@@ -25190,3 +25190,260 @@ body.dark-mode .app-shell .main-area .topbar {
     letter-spacing: .7px !important;
   }
 }
+
+/* =========================================================
+   LEARNLOOP RWANDA — GLOBAL LIGHT & DARK MODE VISIBILITY
+   Applies consistent readable colours to forms and controls.
+========================================================= */
+
+/* LIGHT MODE */
+body:not(.dark-mode) {
+  color-scheme: light;
+
+  --ll-field-bg: #ffffff;
+  --ll-field-text: #17251f;
+  --ll-field-placeholder: #64746b;
+  --ll-field-border: #b8c7bd;
+  --ll-field-focus: #5548e8;
+  --ll-form-label: #26382e;
+  --ll-form-muted: #596b60;
+  --ll-menu-bg: #ffffff;
+  --ll-menu-text: #17251f;
+}
+
+/* DARK MODE */
+body.dark-mode {
+  color-scheme: dark;
+
+  --ll-field-bg: #172033;
+  --ll-field-text: #f8fafc;
+  --ll-field-placeholder: #c0ccdc;
+  --ll-field-border: #64748b;
+  --ll-field-focus: #a5b4fc;
+  --ll-form-label: #f1f5f9;
+  --ll-form-muted: #cbd5e1;
+  --ll-menu-bg: #1f2937;
+  --ll-menu-text: #f8fafc;
+}
+
+/* ALL STANDARD TEXT-ENTRY CONTROLS */
+body:not(.dark-mode) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  textarea,
+  select
+),
+body.dark-mode :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  textarea,
+  select
+) {
+  background-color: var(--ll-field-bg) !important;
+  color: var(--ll-field-text) !important;
+  border: 1px solid var(--ll-field-border) !important;
+  caret-color: var(--ll-field-focus);
+}
+
+/* SEARCH, EMAIL, PASSWORD, PHONE, NUMBER AND DATE FIELDS */
+body :is(
+  input[type="text"],
+  input[type="search"],
+  input[type="email"],
+  input[type="password"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="url"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="week"]
+) {
+  min-height: 42px;
+}
+
+/* PLACEHOLDER TEXT */
+body :is(input, textarea)::placeholder {
+  color: var(--ll-field-placeholder) !important;
+  opacity: 1 !important;
+}
+
+/* FOCUSED TYPING AREAS */
+body :is(input, textarea, select):focus,
+body :is(input, textarea, select):focus-visible {
+  background-color: var(--ll-field-bg) !important;
+  color: var(--ll-field-text) !important;
+  border-color: var(--ll-field-focus) !important;
+  outline: 2px solid var(--ll-field-focus) !important;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px rgba(85, 72, 232, .13) !important;
+}
+
+/* DROPDOWN OPTIONS */
+body select option,
+body select optgroup {
+  background-color: var(--ll-menu-bg) !important;
+  color: var(--ll-menu-text) !important;
+}
+
+/* CHECKBOXES AND RADIO BUTTONS */
+body input[type="checkbox"],
+body input[type="radio"] {
+  accent-color: #5548e8;
+  opacity: 1;
+  cursor: pointer;
+}
+
+/* FILE UPLOAD CONTROLS */
+body input[type="file"] {
+  max-width: 100%;
+  color: var(--ll-field-text) !important;
+}
+
+body input[type="file"]::file-selector-button {
+  padding: 9px 14px;
+  margin-right: 10px;
+  border: 1px solid var(--ll-field-border);
+  border-radius: 9px;
+  background: var(--ll-menu-bg);
+  color: var(--ll-menu-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* FORM LABELS AND FIELD DESCRIPTIONS */
+body :is(
+  .app-shell form,
+  .app-shell dialog,
+  #welcomeAuthForm
+) label {
+  color: var(--ll-form-label);
+}
+
+body :is(
+  .app-shell form,
+  .app-shell dialog,
+  #welcomeAuthForm
+) :is(
+  .muted,
+  .hint,
+  .help-text,
+  .field-description,
+  small
+) {
+  color: var(--ll-form-muted);
+}
+
+/* CONTENTEDITABLE TYPING AREAS */
+body [contenteditable="true"] {
+  color: var(--ll-field-text);
+  caret-color: var(--ll-field-focus);
+}
+
+body [contenteditable="true"]:empty:before {
+  color: var(--ll-field-placeholder);
+}
+
+/* CUSTOM MENUS AND AUTOCOMPLETE LISTS */
+body :is(
+  [role="listbox"],
+  [role="menu"],
+  .dropdown-menu,
+  .select-menu,
+  .autocomplete-list
+) {
+  background-color: var(--ll-menu-bg);
+  color: var(--ll-menu-text);
+  border-color: var(--ll-field-border);
+}
+
+body :is(
+  [role="option"],
+  [role="menuitem"]
+) {
+  color: var(--ll-menu-text);
+}
+
+/* TABLES */
+body.dark-mode :is(
+  table,
+  th,
+  td
+) {
+  color: #f1f5f9;
+}
+
+body:not(.dark-mode) :is(
+  table,
+  th,
+  td
+) {
+  color: #26382e;
+}
+
+/* DISABLED FIELDS — STILL READABLE */
+body :is(
+  input,
+  textarea,
+  select
+):disabled {
+  opacity: .75 !important;
+  cursor: not-allowed;
+}
+
+/* BROWSER AUTOFILL */
+body.dark-mode input:-webkit-autofill,
+body.dark-mode input:-webkit-autofill:hover,
+body.dark-mode input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f8fafc !important;
+  box-shadow: 0 0 0 1000px #172033 inset !important;
+  border-color: #64748b !important;
+}
+
+body:not(.dark-mode) input:-webkit-autofill,
+body:not(.dark-mode) input:-webkit-autofill:hover,
+body:not(.dark-mode) input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #17251f !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  border-color: #b8c7bd !important;
+}
+
+/* DATE AND SELECT ICONS */
+body.dark-mode input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+}
+
+/* VALIDATION MESSAGES */
+body :is(
+  .error-message,
+  .field-error,
+  [aria-invalid="true"] + .error-message
+) {
+  color: #dc2626;
+}
+
+body.dark-mode :is(
+  .error-message,
+  .field-error,
+  [aria-invalid="true"] + .error-message
+) {
+  color: #fca5a5;
+}
+
+/* KEEP COLOURED PRIMARY BUTTONS AND ACCENTS INTACT */
+body :is(
+  button.primary,
+  button.btn-primary,
+  button[type="submit"],
+  .primary,
+  .btn-primary
+) {
+  cursor: pointer;
+}
+
+/* SMALL SCREENS */
+@media (max-width: 600px) {
+  body :is(input, textarea, select) {
+    font-size: 16px;
+  }
+}
