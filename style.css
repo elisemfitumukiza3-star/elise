@@ -25447,3 +25447,76 @@ body :is(
     font-size: 16px;
   }
 }
+
+/* HOST OFFICE WORKSPACE SELECTOR */
+
+#hostOfficeWorkspaceChoices {
+  margin-top: 22px;
+}
+
+#hostOfficeWorkspaceChoices[hidden] {
+  display: none !important;
+}
+
+.host-workspace-selector-heading {
+  margin: 20px 0 14px;
+}
+
+.host-workspace-selector-heading > span {
+  color: #7569e8;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.8px;
+}
+
+.host-workspace-selector-heading h3 {
+  margin: 7px 0;
+  color: #17243b;
+  font-size: 19px;
+}
+
+.host-workspace-selector-heading p {
+  color: #748198;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.host-office-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.host-office-choice-grid button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 13px;
+  border: 1px solid #e1e5f0;
+  border-radius: 12px;
+  background: #f8f9fe;
+  color: #25334c;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 750;
+  transition: .2s ease;
+}
+
+.host-office-choice-grid button span {
+  color: #7669e8;
+  font-size: 17px;
+}
+
+.host-office-choice-grid button:hover {
+  border-color: #8175ed;
+  background: #f0efff;
+  transform: translateY(-2px);
+}
+
+@media(max-width:520px) {
+  .host-office-choice-grid {
+    grid-template-columns: 1fr;
+  }
+}
