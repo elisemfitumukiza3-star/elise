@@ -24362,3 +24362,45 @@ body.dark-mode #academyQuizDialog #academyQuizPanel > p:last-of-type:not(:first-
   #academyQuizDialog .academy-quiz-window { padding: 16px !important; }
   #academyQuizDialog #academyQuizPanel button.academy-topic-item { padding: 13px !important; }
 }
+
+/* =====================================================
+   LEARNLOOP PUBLIC NAVIGATION — HOVER DROPDOWNS
+   Mouse/trackpad: open on hover
+   Touch devices: retain tap-to-expand
+===================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  #welcomeScreen .ll-nav-dropdown {
+    position: relative;
+  }
+
+  #welcomeScreen .ll-nav-dropdown:hover > .ll-mega-menu,
+  #welcomeScreen .ll-nav-dropdown:focus-within > .ll-mega-menu,
+  #welcomeScreen .ll-nav-dropdown[open] > .ll-mega-menu {
+    display: grid !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translate(-50%, 0) !important;
+  }
+
+  #welcomeScreen .ll-nav-dropdown:hover > summary,
+  #welcomeScreen .ll-nav-dropdown:focus-within > summary {
+    color: #a99fff !important;
+  }
+
+  /* Narrow screens using a mouse */
+  @media (max-width: 780px) {
+    #welcomeScreen .ll-nav-dropdown:hover > .ll-mega-menu,
+    #welcomeScreen .ll-nav-dropdown:focus-within > .ll-mega-menu,
+    #welcomeScreen .ll-nav-dropdown[open] > .ll-mega-menu {
+      display: grid !important;
+      position: static !important;
+      width: 100% !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: none !important;
+    }
+  }
+}
