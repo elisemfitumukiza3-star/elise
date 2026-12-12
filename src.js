@@ -668,8 +668,18 @@ event.stopPropagation();
 
   const name = $("#profileDisplayName")?.value.trim();
   const bio = $("#profileBio")?.value.trim() || "";
-  const countryCode = $("#profileCountryCode")?.value || "";
-  const phone = $("#profilePhone")?.value.trim() || "";
+const phone = $("#profilePhone")?.value.trim() || "";
+
+const selectedCountry =
+  profilePhoneIti?.getSelectedCountryData();
+
+const countryCode = phone && selectedCountry?.dialCode
+  ? `+${selectedCountry.dialCode}`
+  : "";
+
+if ($("#profileCountryCode")) {
+  $("#profileCountryCode").value = countryCode;
+}
   const picture = $("#profilePicture")?.files?.[0] || null;
 const removePicture = $("#removeProfilePictureButton")?.dataset.removePicture === "true";
   if (!name) {
