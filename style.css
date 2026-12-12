@@ -23801,3 +23801,104 @@ body.dark-mode #youtubeCatalog .youtube-search input {
     gap: 10px;
   }
 }
+
+/* =====================================================
+   LEARNLOOP — GLOBAL TYPOGRAPHY STANDARD
+   Consistent fonts across the main website
+===================================================== */
+
+:root {
+  --ll-font-body: "DM Sans", Inter, "Segoe UI", Arial, sans-serif;
+  --ll-font-heading: "Space Grotesk", "DM Sans", Arial, sans-serif;
+}
+
+/* Main text */
+html,
+body {
+  font-family: var(--ll-font-body);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Consistent headings */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--ll-font-heading);
+  font-synthesis: none;
+  font-weight: 700;
+}
+
+/* Navigation and buttons */
+button,
+.button,
+.btn,
+nav,
+nav a,
+input,
+textarea,
+select,
+option,
+label {
+  font-family: var(--ll-font-body);
+}
+
+/* Brand names */
+.brand,
+.logo {
+  font-family: var(--ll-font-heading);
+  font-weight: 700;
+}
+
+/* Consistent readable paragraphs */
+p,
+li,
+small,
+label,
+.description,
+.subtitle,
+.muted {
+  font-family: var(--ll-font-body);
+  font-synthesis: none;
+}
+
+/* Consistent form text */
+input,
+textarea,
+select {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Better heading readability */
+h1 {
+  line-height: 1.15;
+}
+
+h2 {
+  line-height: 1.25;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  line-height: 1.35;
+}
+
+/* Preserve LearnLoop's existing welcome-page typography */
+#welcomeScreen {
+  font-family: var(--ll-font-body);
+}
+
+#welcomeScreen h1,
+#welcomeScreen h2,
+#welcomeScreen h3,
+#welcomeScreen h4 {
+  font-family: var(--ll-font-heading);
+}
