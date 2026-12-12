@@ -1118,15 +1118,25 @@
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;">
 
         <label style="display:grid;gap:7px;color:#dce5f2;font-size:12px;">
-          Your name
-          <input id="supportTeacherName" readonly
-                 style="padding:12px;border:1px solid #34435c;border-radius:9px;background:#18263d;color:white;">
-        </label>
+         <input
+  id="supportTeacherName"
+  type="text"
+  required
+  maxlength="120"
+  autocomplete="name"
+  placeholder="Enter your full name"
+  style="padding:12px;border:1px solid #34435c;border-radius:9px;background:#18263d;color:white;width:100%;"
+>
 
-        <label style="display:grid;gap:7px;color:#dce5f2;font-size:12px;">
-          Your email
-          <input id="supportTeacherEmail" readonly
-                 style="padding:12px;border:1px solid #34435c;border-radius:9px;background:#18263d;color:white;">
+<input
+  id="supportTeacherEmail"
+  type="email"
+  required
+  maxlength="254"
+  autocomplete="email"
+  placeholder="Enter your email address"
+  style="padding:12px;border:1px solid #34435c;border-radius:9px;background:#18263d;color:white;width:100%;"
+>
         </label>
 
       </div>
