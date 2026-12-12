@@ -792,8 +792,12 @@ function updateAccountUI() {
 
 
 const avatarUrl = state.profile?.avatar_url || "";
-
-for (const id of ["sidebarAvatar", "composerAvatar", "profileCardAvatar"]) {
+for (const id of [
+  "sidebarAvatar",
+  "composerAvatar",
+  "profileCardAvatar",
+  "accountButton"
+]) {
   const el = document.getElementById(id);
   if (!el) continue;
 
@@ -817,9 +821,13 @@ for (const id of ["sidebarAvatar", "composerAvatar", "profileCardAvatar"]) {
 }
 
 const accountButton = $("#accountButton");
+
 if (accountButton) {
-  accountButton.innerHTML = '<span aria-hidden="true">👤</span>';
-  accountButton.setAttribute("aria-label", "My account");
+  accountButton.setAttribute(
+    "aria-label",
+    `My account — ${name}`
+  );
+  accountButton.title = `My account — ${name}`;
 }
 
 
