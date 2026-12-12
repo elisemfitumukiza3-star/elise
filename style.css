@@ -24404,3 +24404,44 @@ body.dark-mode #academyQuizDialog #academyQuizPanel > p:last-of-type:not(:first-
     }
   }
 }
+
+/* =====================================================
+   LEARNLOOP PUBLIC NAVIGATION
+   Desktop mouse: hover only, no mouse-click required.
+   Touch devices: preserve native tap behaviour.
+===================================================== */
+
+@media (min-width: 781px) and (hover: hover) and (pointer: fine) {
+
+  #welcomeScreen .ll-nav-dropdown {
+    position: relative;
+  }
+
+  /* Prevent mouse clicks from toggling the native dropdown */
+  #welcomeScreen .ll-nav-dropdown > summary {
+    pointer-events: none !important;
+    cursor: default !important;
+  }
+
+  /* Keep menu available for hover, but initially invisible */
+  #welcomeScreen .ll-nav-dropdown > .ll-mega-menu {
+    display: grid !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translate(-50%, 10px) !important;
+  }
+
+  /* Reveal the complete menu when the cursor enters */
+  #welcomeScreen .ll-nav-dropdown:hover > .ll-mega-menu,
+  #welcomeScreen .ll-nav-dropdown:focus-within > .ll-mega-menu {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translate(-50%, 0) !important;
+  }
+
+  #welcomeScreen .ll-nav-dropdown:hover > summary {
+    color: #a99fff !important;
+  }
+}
