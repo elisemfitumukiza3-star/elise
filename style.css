@@ -24990,3 +24990,29 @@ body.dark-mode .app-shell .main-area .mobile-menu {
     top: 0 !important;
   }
 }
+/* LEARNLOOP — ACCOUNT AVATAR IN LIGHT MODE */
+body:not(.dark-mode) .app-shell .account-top-button {
+  background: #ffffff !important;
+  border: 2px solid #5548e8 !important;
+  box-shadow: 0 2px 10px rgba(35, 35, 70, 0.15) !important;
+  color: #5548e8 !important;
+  overflow: hidden !important;
+  opacity: 1 !important;
+}
+
+body:not(.dark-mode) .app-shell .account-top-button img {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  filter: none !important;
+}
+
+body:not(.dark-mode) .app-shell .account-top-button.has-profile-picture {
+  padding: 0 !important;
+  border: 2px solid #5548e8 !important;
+}
