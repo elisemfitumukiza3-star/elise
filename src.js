@@ -11547,6 +11547,41 @@ document.addEventListener("click", event => {
   $("#profileForm")?.addEventListener("submit", saveProfile);
   $("#authForm")?.addEventListener("submit", handleAuth);
 
+$("#authForgotPasswordButton")?.addEventListener(
+  "click",
+  sendAuthDialogPasswordReset
+);
+
+$("#authPasswordToggle")?.addEventListener("click", () => {
+  const password = $("#authPassword");
+  const button = $("#authPasswordToggle");
+
+  if (!password || !button) return;
+
+  const show = password.type === "password";
+
+  password.type = show ? "text" : "password";
+
+  button.setAttribute(
+    "aria-label",
+    show ? "Hide password" : "Show password"
+  );
+
+  button.setAttribute("aria-pressed", String(show));
+
+  button.innerHTML = show
+    ? `<svg viewBox="0 0 24 24" aria-hidden="true">
+         <path d="M3 3l18 18"/>
+         <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+         <path d="M9.9 5.2A11 11 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.2 4.2"/>
+         <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1 0 2-.2 2.9-.5"/>
+       </svg>`
+    : `<svg viewBox="0 0 24 24" aria-hidden="true">
+         <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+         <circle cx="12" cy="12" r="3"/>
+       </svg>`;
+});
+
   $("#welcomeAuthForm")?.addEventListener("submit", async event => {
     event.preventDefault();
 
