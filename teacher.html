@@ -1569,7 +1569,201 @@ document.getElementById("refreshDashboard").addEventListener("click", () => {
   loadTeacherDashboardMetrics();
 });
 
-/* HELP */
+
+/* TEACHER HELP CENTER */
+
+const supportModal = document.getElementById("teacherSupportModal");
+const supportForm = document.getElementById("teacherSupportForm");
+const supportFormMessage = document.getElementById("supportFormMessage");
+
+function openTeacherSupport() {
+  if (!teacherPortalUser) {
+    toast("Please sign in again to access support.");
+    return;
+  }
+
+  supportModal.hidden = false;
+
+  document.getElementById("supportTeacherName").value =
+    teacherPortalUser.user_metadata?.full_name ||
+    teacherPortalUser.user_metadata?.name ||
+    teacherPortalUser.email?.split("@")[0] || "";
+
+  document.getElementById("supportTeacherEmail").value =
+    teacherPortalUser.email || "";
+
+  loadTeacherSupportHistory();
+}
+
+document.getElementById("helpButton").addEventListener(
+  "click", openTeacherSupport
+);
+
+document.getElementById("closeTeacherSupport").addEventListener("click", () => {
+  supportModal.hidden = true;
+});
+
+supportModal.addEventListener("click", event => {
+  if (event.target === supportModal) supportModal.hidden = true;
+});
+
+async function loadTeacherSupportHistory() {
+  const client = window.learnLoopPortalSupabase;
+  const container = document.getElementById("teacherSupportHistory");
+
+  if (!client || !teacherPortalUser) return;
+
+  container.textContent = "Loading your requests...";
+
+  const { data, error } = await client
+    .from("teacher_support_requests")
+    .select("id,category,subject,message,status,admin_reply,created_at,replied_at")
+    .eq("teacher_id", teacherPortalUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Unable to load requests: " + error.message;
+    return;
+  }
+
+  if (!data?.length) {
+    container.textContent = "You have not submitted any support requests yet.";
+    return;
+  }
+
+  container.replaceChildren();
+
+  data.forEach(request => {
+    const card = document.createElement("article");
+    card.style.cssText =
+      "padding:16px;border:1px solid #34415a;border-radius:12px;background:#0b1424";
+
+    const heading = document.createElement("strong");
+    heading.textContent = request.subject;
+
+    const status = document.createElement("p");
+    status.style.color = "#49d6bd";
+    status.textContent = "Status: " + request.status.replace("_", " ");
+
+    const description = document.createElement("p");
+    description.style.color = "#b8c4d8";
+    description.textContent = request.message;
+
+    const date = document.createElement("small");
+    date.style.color = "#94a3bd";
+    date.textContent = new Date(request.created_at).toLocaleString();
+
+    card.append(heading, status, description, date);
+
+    if (request.admin_reply) {
+      const reply = document.createElement("p");
+      reply.style.cssText =
+        "padding:12px;background:#17243b;border-radius:8px;color:#49d6bd";
+      reply.textContent = "Administrator reply: " + request.admin_reply;
+      card.append(reply);
+    }
+
+    container.append(card);
+  });
+}
+
+supportForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const client = window.learnLoopPortalSupabase;
+  if (!client || !teacherPortalUser) {
+    supportFormMessage.textContent = "Your sign-in session is unavailable.";
+    return;
+  }
+
+  const button = document.getElementById("supportSubmitButton");
+  button.disabled = true;
+  button.textContent = "Submitting...";
+
+  try {
+    const teacherName =
+      document.getElementById("supportTeacherName").value.trim();
+    const teacherEmail =
+      document.getElementById("supportTeacherEmail").value.trim();
+    const category =
+      document.getElementById("supportCategory").value;
+    const subject =
+      document.getElementById("supportSubject").value.trim();
+    const message =
+      document.getElementById("supportMessage").value.trim();
+    const file =
+      document.getElementById("supportAttachment").files[0];
+
+    if (!teacherName || !teacherEmail || !category || !subject || !message) {
+      throw new Error("Please complete all required fields.");
+    }
+
+    if (file && file.size > 10 * 1024 * 1024) {
+      throw new Error("The attachment must not exceed 10 MB.");
+    }
+
+    let attachmentPath = null;
+
+    if (file) {
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "application/pdf"
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
+        throw new Error("Please attach a JPG, PNG, WEBP or PDF file.");
+      }
+
+      const extension = file.name.split(".").pop().toLowerCase();
+      const uniqueName = crypto.randomUUID() + "." + extension;
+      attachmentPath = teacherPortalUser.id + "/" + uniqueName;
+
+      const { error: uploadError } = await client.storage
+        .from("teacher-support-attachments")
+        .upload(attachmentPath, file, {
+          upsert: false,
+          contentType: file.type
+        });
+
+      if (uploadError) throw uploadError;
+    }
+
+    const { data, error } = await client
+      .from("teacher_support_requests")
+      .insert({
+        teacher_id: teacherPortalUser.id,
+        teacher_name: teacherName,
+        teacher_email: teacherEmail,
+        category,
+        subject,
+        message,
+        attachment_path: attachmentPath
+      })
+      .select("id")
+      .single();
+
+    if (error) throw error;
+
+    supportForm.reset();
+    document.getElementById("supportTeacherName").value = teacherName;
+    document.getElementById("supportTeacherEmail").value = teacherEmail;
+
+    supportFormMessage.textContent =
+      "Request submitted successfully. Ticket: " + data.id;
+
+    await loadTeacherSupportHistory();
+
+  } catch (error) {
+    console.error("Teacher support submission error:", error);
+    supportFormMessage.textContent =
+      error.message || "Unable to submit your request.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Support Request";
+  }
+});
 
 
 /* LOGOUT */
