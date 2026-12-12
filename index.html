@@ -3078,63 +3078,109 @@
 <!-- PDF LIBRARY -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <!-- COMMITTEE MEMBER WORKSPACE CHOICE -->
+
 <dialog id="committeeModeDialog" class="committee-mode-dialog">
   <div class="committee-mode-content">
 
     <div class="committee-mode-symbol">✦</div>
-
     <span class="committee-mode-eyebrow">
-      LEARNLOOP RWANDA · COMMITTEE
+      LEARNLOOP RWANDA · WORKSPACE ACCESS
     </span>
 
-    <h2>Welcome, Committee Member</h2>
+    <h2 id="committeeModeHeading">Welcome to LearnLoop</h2>
 
-    <p class="committee-appointment-message">
-      You have been appointed to be a member of the
-      LearnLoop Committee. Thank you for accepting the
-      responsibility of helping our learning community grow.
+    <p class="committee-appointment-message"
+       id="committeeModeDescription">
+      Choose the workspace you want to enter.
     </p>
 
     <p class="committee-mode-question">
-      How would you like to continue today?
+      Select your workspace
     </p>
 
+    <!-- Available to Host and Committee members -->
     <div class="committee-mode-options">
-
-      <button
-        type="button"
+      <button type="button"
         id="continueAsStudentButton"
-        class="committee-mode-option"
-      >
+        class="committee-mode-option">
         <span class="committee-mode-option-icon">🎓</span>
         <span>
           <strong>Log in as Student</strong>
-          <small>Continue to the normal LearnLoop learning community.</small>
+          <small>Enter the normal LearnLoop community.</small>
         </span>
         <span class="committee-mode-arrow">→</span>
       </button>
 
-      <button
-        type="button"
+      <button type="button"
         id="continueAsCommitteeButton"
-        class="committee-mode-option committee-mode-option-primary"
-      >
+        class="committee-mode-option committee-mode-option-primary">
         <span class="committee-mode-option-icon">🏛️</span>
         <span>
           <strong id="committeePositionChoice">Committee Workspace</strong>
-          <small>Continue to your appointed committee workspace.</small>
+          <small>Enter your authorized Committee workspace.</small>
         </span>
         <span class="committee-mode-arrow">→</span>
       </button>
-
     </div>
 
+    <!-- Visible only to the verified Platform Host -->
+    <section id="hostOfficeWorkspaceChoices" hidden>
+      <div class="host-workspace-selector-heading">
+        <span>PLATFORM HOST ACCESS</span>
+        <h3>Select an office to preview</h3>
+        <p>
+          Inspect the eight senior-office permission structures
+          without changing official appointments.
+        </p>
+      </div>
+
+      <div class="host-office-choice-grid">
+        <button type="button" data-host-office="vice-chairperson">
+          Vice Chairperson <span>→</span>
+        </button>
+        <button type="button" data-host-office="secretary-general">
+          Secretary General <span>→</span>
+        </button>
+        <button type="button" data-host-office="treasurer">
+          Treasurer / Finance Officer <span>→</span>
+        </button>
+        <button type="button" data-host-office="education">
+          Director of Education <span>→</span>
+        </button>
+        <button type="button" data-host-office="partnerships">
+          Director of Partnerships <span>→</span>
+        </button>
+        <button type="button" data-host-office="technology">
+          Director of Technology <span>→</span>
+        </button>
+        <button type="button" data-host-office="communications">
+          Director of Communications <span>→</span>
+        </button>
+        <button type="button" data-host-office="welfare">
+          Director of Welfare &amp; Safeguarding <span>→</span>
+        </button>
+      </div>
+
+      <button type="button" id="continueAsHostButton"
+        class="committee-mode-option committee-mode-option-primary"
+        style="width:100%;margin-top:14px">
+        <span class="committee-mode-option-icon">🛡️</span>
+        <span>
+          <strong>Host Workspace</strong>
+          <small>Return to your main administration workspace.</small>
+        </span>
+        <span class="committee-mode-arrow">→</span>
+      </button>
+    </section>
+
     <p class="committee-mode-footer">
-      Your appointment remains unchanged whichever option you choose.
+      Office preview does not change the official appointment
+      or the authenticated Host identity.
     </p>
 
   </div>
 </dialog>
+
 
 </body>
 </html>
