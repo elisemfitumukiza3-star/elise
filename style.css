@@ -24911,3 +24911,35 @@ body.dark-mode .app-shell .main-area .mobile-menu {
     font-size: 11px !important;
   }
 }
+/* LearnLoop international phone picker */
+.ll-profile-dialog .iti {
+  width: 100%;
+  display: block;
+}
+
+.ll-profile-dialog .iti input {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 10px;
+}
+
+.ll-profile-dialog .iti__dropdown-content {
+  z-index: 99999;
+}
+
+.ll-profile-dialog .iti__country-list {
+  max-height: 260px;
+  background: #171725;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.14);
+}
+
+.ll-profile-dialog .iti__country:hover,
+.ll-profile-dialog .iti__country.iti__highlight {
+  background: rgba(85,72,232,.25);
+}
+
+.ll-profile-dialog .iti__search-input {
+  background: #222235;
+  color: #fff;
+}
