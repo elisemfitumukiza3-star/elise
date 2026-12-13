@@ -3539,6 +3539,9 @@ body.committee-light-mode #teacher-support
      <button data-section="teacher-support" id="teacherSupportNav" hidden>
   <span class="nav-icon">14</span> Support Center Inbox
 </button>
+      <button data-section="office-workspace" id="officeWorkspaceNav" hidden>
+  <span class="nav-icon">15</span> My Office Workspace
+</button>
       <button data-section="settings">
         <span class="nav-icon">13</span> Settings
       </button>
@@ -4985,13 +4988,13 @@ body.committee-light-mode #teacher-support
         </div>
         <div class="placeholder">This workspace will contain carefully permission-controlled platform administration tools, access oversight and administrative records.</div>
       </section>
-<!-- 14 TEACHER SUPPORT INBOX -->
+<!-- 13  SUPPORT CENTER INBOX -->
 <section class="workspace-section" id="teacher-support">
   <div class="heading">
     <div>
-      <span class="eyebrow">TEACHER SERVICES</span>
+      <span class="eyebrow">SUPPORT SERVICES</span>
       <h1>Support Center Inbox</h1>
-      <p>Receive, review and respond to support requests submitted by LearnLoop teachers.</p>
+      <p>Receive, review and respond to support requests submitted by LearnLoop users.</p>
     </div>
     <button type="button" class="host-refresh-button" id="teacherSupportRefresh">
       Refresh inbox
@@ -5106,7 +5109,148 @@ body.committee-light-mode #teacher-support
        aria-live="polite"></p>
   </div>
 </section>
-      <!-- 13 SETTINGS -->
+      
+<!-- SENIOR OFFICE WORKSPACE -->
+<section class="workspace-section" id="office-workspace" hidden>
+  <div class="heading">
+    <div>
+      <span class="eyebrow">LEARNLOOP RWANDA · LEADERSHIP</span>
+      <h1 id="officeWorkspaceHeading">My Office Workspace</h1>
+      <p id="officeWorkspaceMandate">
+        Your authorised office responsibilities and specialist tools.
+      </p>
+    </div>
+  </div>
+
+  <div id="officeWorkspaceMessage" class="placeholder">
+    Verifying your office appointment...
+  </div>
+
+  <!-- TREASURER MODULE -->
+  <div id="treasurerOfficePanel" hidden>
+    <div class="metrics">
+      <div class="metric">
+        <div>
+          <strong id="financeTotalRecords">0</strong>
+          <small>Financial records</small>
+        </div>
+      </div>
+      <div class="metric">
+        <div>
+          <strong id="financePendingRecords">0</strong>
+          <small>Awaiting approval</small>
+        </div>
+      </div>
+    </div>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Record income or expenditure</h2>
+      </div>
+
+      <form id="financeRecordForm" class="host-form">
+        <label for="financeRecordType">Record type</label>
+        <select id="financeRecordType" required>
+          <option value="income">Income</option>
+          <option value="expense">Expenditure</option>
+        </select>
+
+        <label for="financeCategory">Category</label>
+        <input id="financeCategory" maxlength="100"
+          placeholder="e.g. Programme funding" required>
+
+        <label for="financeDescription">Description</label>
+        <textarea id="financeDescription" rows="3"
+          maxlength="1000" required></textarea>
+
+        <label for="financeAmount">Amount</label>
+        <input id="financeAmount" type="number"
+          min="0.01" step="0.01" required>
+
+        <label for="financeCurrency">Currency</label>
+        <select id="financeCurrency" required>
+          <option value="RWF">RWF</option>
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+        </select>
+
+        <label for="financeReference">Reference number (optional)</label>
+        <input id="financeReference" maxlength="100">
+
+        <button type="submit">Submit financial record</button>
+        <p id="financeFormMessage" class="muted"></p>
+      </form>
+    </article>
+
+    <article class="panel" style="margin-top:18px">
+      <div class="panel-head">
+        <h2>Financial register</h2>
+        <button type="button" id="financeRefreshButton">
+          Refresh records
+        </button>
+      </div>
+      <div id="financeRecordsList">
+        No records loaded.
+      </div>
+    </article>
+  </div>
+
+  <!-- WELFARE AND SAFEGUARDING MODULE -->
+  <div id="welfareOfficePanel" hidden>
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Restricted safeguarding register</h2>
+      </div>
+
+      <p class="muted">
+        Record only the minimum information needed to track a concern.
+        Do not enter unnecessary identifying, medical or highly sensitive
+        personal details. Follow appropriate safeguarding procedures
+        for urgent concerns.
+      </p>
+
+      <form id="safeguardingCaseForm" class="host-form">
+        <label for="safeguardingCategory">Concern category</label>
+        <select id="safeguardingCategory" required>
+          <option value="wellbeing">Wellbeing</option>
+          <option value="conduct">Conduct</option>
+          <option value="safety_concern">Safety concern</option>
+          <option value="other">Other</option>
+        </select>
+
+        <label for="safeguardingPriority">Priority</label>
+        <select id="safeguardingPriority" required>
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+
+        <label for="safeguardingSummary">Brief case summary</label>
+        <textarea id="safeguardingSummary"
+          rows="4" maxlength="1000" required
+          placeholder="Use a brief, non-identifying summary."></textarea>
+
+        <button type="submit">Register concern</button>
+        <p id="safeguardingFormMessage" class="muted"></p>
+      </form>
+    </article>
+
+    <article class="panel" style="margin-top:18px">
+      <div class="panel-head">
+        <h2>Restricted case register</h2>
+        <button type="button" id="safeguardingRefreshButton">
+          Refresh cases
+        </button>
+      </div>
+      <div id="safeguardingCasesList">
+        No cases loaded.
+      </div>
+    </article>
+  </div>
+</section>
+
+      <!-- 14 SETTINGS -->
       <section class="workspace-section" id="settings">
         <div class="heading">
           <div><h1>Settings</h1><p>Configure workspace preferences and governance settings.</p></div>
