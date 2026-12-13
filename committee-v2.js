@@ -5494,6 +5494,30 @@ async function installOfficeHolderWorkspaces() {
     portal.innerHTML = roleViews;
     document.body.appendChild(portal);
     document.body.classList.add("ll-role-portal-mode");
+    // Provide an accessible logout control above the hidden app.
+portal.querySelectorAll("[data-role-logout]").forEach(button => {
+  button.addEventListener("click", async () => {
+    if (!confirm("Are you sure you want to sign out?")) return;
+
+    button.disabled = true;
+    button.textContent = "Signing out...";
+
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) throw error;
+
+      document.body.classList.remove("ll-role-portal-mode");
+      window.location.replace("./index.html");
+
+    } catch (error) {
+      console.error("Office portal logout failed:", error);
+      button.disabled = false;
+      button.textContent = "Sign out";
+      showStatus("Logout failed: " + error.message, "error");
+    }
+  });
+});
 document.getElementById("llRolePortalStyles")?.remove();
     const style = document.createElement("style");
     style.id = "llRolePortalStyles";
