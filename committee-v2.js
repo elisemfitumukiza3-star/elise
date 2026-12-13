@@ -1618,7 +1618,6 @@ async function renderOfficeTestingPreview(office) {
         </ul>
       </section>
     `;
-    `;
 
     // Add editable responsibility controls only to offices that are not
     // restricted to a read-only Host preview.
