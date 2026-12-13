@@ -5481,6 +5481,746 @@ async function installOfficeHolderWorkspaces() {
   }
 }
 
+// ============================================
+// TREASURER + WELFARE SPECIALIST WORKSPACES
+// ============================================
+
+let specialistOfficeAppointments = {
+  treasurer: null,
+  welfare: null
+};
+
+function installSpecialistOfficeStyles() {
+  if ($("specialistOfficeStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "specialistOfficeStyles";
+
+  style.textContent = `
+    #office-workspace .panel,
+    #office-workspace .metric {
+      background:#101d30;
+      color:#e9f0fb;
+      border:1px solid #293c57;
+      box-shadow:none;
+    }
+
+    #office-workspace .panel h2,
+    #office-workspace .panel h3,
+    #office-workspace .metric strong {
+      color:#f3d38f;
+    }
+
+    #office-workspace .muted,
+    #office-workspace .metric small {
+      color:#b9c8dc;
+    }
+
+    #office-workspace input,
+    #office-workspace textarea,
+    #office-workspace select {
+      width:100%;
+      padding:12px;
+      margin:6px 0 13px;
+      border:1px solid #435875;
+      border-radius:8px;
+      background:#0c192b;
+      color:#fff;
+      font:inherit;
+    }
+
+    #office-workspace button {
+      padding:11px 16px;
+      border:0;
+      border-radius:8px;
+      background:#e9b957;
+      color:#14243a;
+      font-weight:750;
+      cursor:pointer;
+    }
+
+    #office-workspace button:disabled {
+      opacity:.55;
+      cursor:not-allowed;
+    }
+
+    .specialist-record {
+      background:#192b43;
+      border:1px solid #354a67;
+      border-radius:10px;
+      padding:15px;
+      margin-top:12px;
+      color:#e9f0fb;
+    }
+
+    .specialist-record strong {
+      color:#f3d38f;
+    }
+
+    .specialist-record p {
+      color:#c4d1e1;
+      line-height:1.6;
+      overflow-wrap:anywhere;
+    }
+
+    .specialist-actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:12px;
+    }
+
+    .specialist-actions button.secondary {
+      background:#354a67;
+      color:#fff;
+    }
+
+    .specialist-status {
+      display:inline-block;
+      padding:5px 9px;
+      border-radius:20px;
+      background:#263e5d;
+      color:#f3d38f;
+      font-size:11px;
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+function specialistMessage(id, message, isError = false) {
+  const element = $(id);
+  if (!element) return;
+
+  element.textContent = message;
+  element.style.color = isError ? "#ff9999" : "#a8e4c1";
+}
+
+async function getSpecialistUser() {
+  const { data: { user }, error } = await supabase.auth.getUser();
+
+  if (error) throw error;
+  if (!user) throw new Error("Your session has expired. Please sign in again.");
+
+  return user;
+}
+
+async function loadSpecialistAppointments() {
+  const user = await getSpecialistUser();
+
+  const { data: appointments, error } = await supabase
+    .from("committee_v2_appointments")
+    .select(`
+      id,
+      position_id,
+      user_id,
+      appointee_name,
+      start_date,
+      end_date,
+      status,
+      approval_status
+    `)
+    .eq("user_id", user.id)
+    .eq("status", "active");
+
+  if (error) throw error;
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  const activeAppointments = (appointments || []).filter(item =>
+    (!item.start_date || item.start_date <= today) &&
+    (!item.end_date || item.end_date >= today) &&
+    (
+      !item.approval_status ||
+      ["approved", "active"].includes(
+        String(item.approval_status).toLowerCase()
+      )
+    )
+  );
+
+  const result = {
+    treasurer: null,
+    welfare: null
+  };
+
+  for (const appointment of activeAppointments) {
+    const { data: position, error: positionError } = await supabase
+      .from("committee_v2_positions")
+      .select("id,title")
+      .eq("id", appointment.position_id)
+      .maybeSingle();
+
+    if (positionError) throw positionError;
+    if (!position) continue;
+
+    const title = String(position.title || "").trim().toLowerCase();
+
+    if (title === "treasurer / finance officer") {
+      result.treasurer = appointment;
+    }
+
+    if (title === "director of welfare & safeguarding") {
+      result.welfare = appointment;
+    }
+  }
+
+  specialistOfficeAppointments = result;
+
+  return { user, result };
+}
+
+// ============================================
+// FINANCE REGISTER
+// ============================================
+
+async function loadFinanceRecords() {
+  const appointment = specialistOfficeAppointments.treasurer;
+
+  if (!appointment) return;
+
+  const container = $("financeRecordsList");
+  if (container) container.textContent = "Loading financial records...";
+
+  const { data: records, error } = await supabase
+    .from("committee_v2_finance_records")
+    .select(`
+      id,
+      record_type,
+      category,
+      description,
+      amount,
+      currency,
+      reference_number,
+      status,
+      submitted_by,
+      approved_by,
+      approved_at,
+      created_at
+    `)
+    .eq("office_position_id", appointment.position_id)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  const rows = records || [];
+
+  $("financeTotalRecords").textContent = rows.length;
+
+  $("financePendingRecords").textContent =
+    rows.filter(item => item.status === "submitted").length;
+
+  if (!container) return;
+
+  if (!rows.length) {
+    container.innerHTML = `
+      <p class="muted">No financial records have been submitted yet.</p>
+    `;
+    return;
+  }
+
+  container.innerHTML = rows.map(record => {
+    const amount = Number(record.amount).toLocaleString();
+
+    const canReview =
+      record.status === "submitted";
+
+    return `
+      <article class="specialist-record">
+        <strong>${escapeHTML(record.category)}</strong>
+
+        <p>
+          ${escapeHTML(record.record_type.toUpperCase())}
+          · ${escapeHTML(record.currency)} ${amount}
+        </p>
+
+        <p>${escapeHTML(record.description)}</p>
+
+        <small>
+          Reference:
+          ${escapeHTML(record.reference_number || "Not provided")}
+        </small>
+
+        <p>
+          <span class="specialist-status">
+            ${escapeHTML(record.status)}
+          </span>
+        </p>
+
+        <small>
+          Recorded:
+          ${record.created_at
+            ? escapeHTML(new Date(record.created_at).toLocaleDateString())
+            : "—"}
+        </small>
+
+        ${canReview ? `
+          <div class="specialist-actions">
+            <button
+              type="button"
+              data-finance-action="approve"
+              data-finance-id="${escapeHTML(record.id)}">
+              Approve
+            </button>
+
+            <button
+              type="button"
+              class="secondary"
+              data-finance-action="reject"
+              data-finance-id="${escapeHTML(record.id)}">
+              Reject
+            </button>
+          </div>
+        ` : ""}
+      </article>
+    `;
+  }).join("");
+}
+
+async function submitFinanceRecord(event) {
+  event.preventDefault();
+
+  const appointment = specialistOfficeAppointments.treasurer;
+  const form = $("financeRecordForm");
+  const button = form?.querySelector("button[type='submit']");
+
+  if (!appointment || !form || !button) return;
+
+  const amount = Number($("financeAmount").value);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    specialistMessage("financeFormMessage", "Enter a valid positive amount.", true);
+    return;
+  }
+
+  const user = await getSpecialistUser();
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+
+  try {
+    const payload = {
+      office_position_id: appointment.position_id,
+      record_type: $("financeRecordType").value,
+      category: $("financeCategory").value.trim(),
+      description: $("financeDescription").value.trim(),
+      amount,
+      currency: $("financeCurrency").value,
+      reference_number: $("financeReference").value.trim() || null,
+      status: "submitted",
+      submitted_by: user.id
+    };
+
+    const { error } = await supabase
+      .from("committee_v2_finance_records")
+      .insert(payload);
+
+    if (error) throw error;
+
+    form.reset();
+
+    specialistMessage(
+      "financeFormMessage",
+      "Financial record submitted successfully. It is awaiting review."
+    );
+
+    await loadFinanceRecords();
+
+  } catch (error) {
+    console.error("Finance submission failed:", error);
+
+    specialistMessage(
+      "financeFormMessage",
+      "Could not submit record: " + error.message,
+      true
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit financial record";
+  }
+}
+
+async function handleFinanceReview(event) {
+  const button = event.target.closest("[data-finance-action]");
+  if (!button) return;
+
+  const appointment = specialistOfficeAppointments.treasurer;
+  if (!appointment) return;
+
+  const action = button.dataset.financeAction;
+  const recordId = button.dataset.financeId;
+
+  if (!["approve", "reject"].includes(action) || !recordId) return;
+
+  const user = await getSpecialistUser();
+
+  if (!confirm(
+    action === "approve"
+      ? "Approve this financial record? You cannot approve your own submission."
+      : "Reject this financial record?"
+  )) return;
+
+  button.disabled = true;
+
+  try {
+    const update = {
+      status: action === "approve" ? "approved" : "rejected",
+      approved_by: user.id,
+      approved_at: action === "approve"
+        ? new Date().toISOString()
+        : null,
+      updated_at: new Date().toISOString()
+    };
+
+    let query = supabase
+      .from("committee_v2_finance_records")
+      .update(update)
+      .eq("id", recordId)
+      .eq("office_position_id", appointment.position_id)
+      .eq("status", "submitted");
+
+    const { data, error } = await query.select("id").maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      throw new Error(
+        "The record was not updated. Check approval permission and whether you submitted it yourself."
+      );
+    }
+
+    await loadFinanceRecords();
+
+    showStatus(
+      action === "approve"
+        ? "Financial record approved."
+        : "Financial record rejected.",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Finance review failed:", error);
+
+    showStatus(
+      "Finance review failed: " + error.message,
+      "error"
+    );
+
+    button.disabled = false;
+  }
+}
+
+// ============================================
+// WELFARE & SAFEGUARDING REGISTER
+// ============================================
+
+async function loadSafeguardingCases() {
+  const appointment = specialistOfficeAppointments.welfare;
+
+  if (!appointment) return;
+
+  const container = $("safeguardingCasesList");
+  if (container) container.textContent = "Loading restricted case register...";
+
+  const { data: cases, error } = await supabase
+    .from("committee_v2_safeguarding_cases")
+    .select(`
+      id,
+      case_reference,
+      category,
+      priority,
+      summary,
+      status,
+      created_at
+    `)
+    .eq("office_position_id", appointment.position_id)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  if (!container) return;
+
+  if (!cases?.length) {
+    container.innerHTML = `
+      <p class="muted">No safeguarding cases have been registered.</p>
+    `;
+    return;
+  }
+
+  container.innerHTML = cases.map(item => `
+    <article class="specialist-record">
+      <strong>${escapeHTML(item.case_reference)}</strong>
+
+      <p>
+        ${escapeHTML(item.category)}
+        · Priority: ${escapeHTML(item.priority)}
+      </p>
+
+      <p>${escapeHTML(item.summary)}</p>
+
+      <p>
+        <span class="specialist-status">
+          ${escapeHTML(item.status)}
+        </span>
+      </p>
+
+      <label>
+        Update case status
+        <select
+          data-case-status="${escapeHTML(item.id)}"
+          aria-label="Update case status">
+          ${["new", "reviewing", "referred", "resolved", "closed"]
+            .map(status => `
+              <option value="${status}"
+                ${item.status === status ? "selected" : ""}>
+                ${status.replace("_", " ")}
+              </option>
+            `).join("")}
+        </select>
+      </label>
+    </article>
+  `).join("");
+}
+
+async function submitSafeguardingCase(event) {
+  event.preventDefault();
+
+  const appointment = specialistOfficeAppointments.welfare;
+  const form = $("safeguardingCaseForm");
+  const button = form?.querySelector("button[type='submit']");
+
+  if (!appointment || !form || !button) return;
+
+  const summary = $("safeguardingSummary").value.trim();
+
+  if (!summary) {
+    specialistMessage(
+      "safeguardingFormMessage",
+      "Enter a brief non-identifying summary.",
+      true
+    );
+    return;
+  }
+
+  const user = await getSpecialistUser();
+
+  button.disabled = true;
+  button.textContent = "Registering...";
+
+  try {
+    const payload = {
+      office_position_id: appointment.position_id,
+      category: $("safeguardingCategory").value,
+      priority: $("safeguardingPriority").value,
+      summary,
+      status: "new",
+      created_by: user.id
+    };
+
+    const { error } = await supabase
+      .from("committee_v2_safeguarding_cases")
+      .insert(payload);
+
+    if (error) throw error;
+
+    form.reset();
+
+    specialistMessage(
+      "safeguardingFormMessage",
+      "Concern registered successfully."
+    );
+
+    await loadSafeguardingCases();
+
+  } catch (error) {
+    console.error("Safeguarding registration failed:", error);
+
+    specialistMessage(
+      "safeguardingFormMessage",
+      "Could not register concern: " + error.message,
+      true
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Register concern";
+  }
+}
+
+async function updateSafeguardingStatus(select) {
+  const appointment = specialistOfficeAppointments.welfare;
+  if (!appointment || !select) return;
+
+  const allowed = [
+    "new",
+    "reviewing",
+    "referred",
+    "resolved",
+    "closed"
+  ];
+
+  if (!allowed.includes(select.value)) return;
+
+  const previousValue = select.dataset.previousValue || "new";
+  select.disabled = true;
+
+  try {
+    const { data, error } = await supabase
+      .from("committee_v2_safeguarding_cases")
+      .update({
+        status: select.value,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", select.dataset.caseStatus)
+      .eq("office_position_id", appointment.position_id)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) throw new Error("The case could not be updated.");
+
+    select.dataset.previousValue = select.value;
+
+    showStatus("Safeguarding case status updated.", "success");
+
+  } catch (error) {
+    select.value = previousValue;
+
+    showStatus(
+      "Could not update case status: " + error.message,
+      "error"
+    );
+
+  } finally {
+    select.disabled = false;
+  }
+}
+
+// ============================================
+// INSTALL AND AUTHORIZE SPECIALIST WORKSPACES
+// ============================================
+
+async function installSpecialistOfficeWorkspace() {
+  const section = $("office-workspace");
+  const nav = $("officeWorkspaceNav");
+  const message = $("officeWorkspaceMessage");
+
+  if (!section || !nav || !message) return;
+
+  installSpecialistOfficeStyles();
+
+  // Keep the specialist area hidden until appointment verification succeeds.
+  nav.hidden = true;
+  section.hidden = true;
+
+  $("treasurerOfficePanel").hidden = true;
+  $("welfareOfficePanel").hidden = true;
+
+  try {
+    const { user, result } = await loadSpecialistAppointments();
+
+    const hasTreasurer = Boolean(result.treasurer);
+    const hasWelfare = Boolean(result.welfare);
+
+    if (!hasTreasurer && !hasWelfare) {
+      message.textContent =
+        "No active Treasurer or Welfare & Safeguarding appointment is assigned to this account.";
+      return;
+    }
+
+    nav.hidden = false;
+    section.hidden = false;
+
+    $("treasurerOfficePanel").hidden = !hasTreasurer;
+    $("welfareOfficePanel").hidden = !hasWelfare;
+
+    const titles = [];
+
+    if (hasTreasurer) titles.push("Treasurer / Finance Officer");
+    if (hasWelfare) titles.push("Director of Welfare & Safeguarding");
+
+    $("officeWorkspaceHeading").textContent =
+      titles.join(" and ");
+
+    $("officeWorkspaceMandate").textContent =
+      "Authorised specialist workspace · " + user.email;
+
+    message.textContent =
+      "Your active office appointment has been verified.";
+
+    if (hasTreasurer) {
+      await loadFinanceRecords();
+    }
+
+    if (hasWelfare) {
+      await loadSafeguardingCases();
+    }
+
+    // Connect forms only once.
+    const financeForm = $("financeRecordForm");
+
+    if (financeForm && financeForm.dataset.installed !== "true") {
+      financeForm.dataset.installed = "true";
+      financeForm.addEventListener("submit", submitFinanceRecord);
+    }
+
+    const safeguardingForm = $("safeguardingCaseForm");
+
+    if (
+      safeguardingForm &&
+      safeguardingForm.dataset.installed !== "true"
+    ) {
+      safeguardingForm.dataset.installed = "true";
+      safeguardingForm.addEventListener(
+        "submit",
+        submitSafeguardingCase
+      );
+    }
+
+    const financeList = $("financeRecordsList");
+
+    if (financeList && financeList.dataset.installed !== "true") {
+      financeList.dataset.installed = "true";
+      financeList.addEventListener("click", handleFinanceReview);
+    }
+
+    const caseList = $("safeguardingCasesList");
+
+    if (caseList && caseList.dataset.installed !== "true") {
+      caseList.dataset.installed = "true";
+
+      caseList.addEventListener("change", event => {
+        const select = event.target.closest("[data-case-status]");
+        if (select) updateSafeguardingStatus(select);
+      });
+    }
+
+    $("financeRefreshButton")?.addEventListener(
+      "click",
+      loadFinanceRecords
+    );
+
+    $("safeguardingRefreshButton")?.addEventListener(
+      "click",
+      loadSafeguardingCases
+    );
+
+  } catch (error) {
+    console.error("Specialist office workspace failed:", error);
+
+    nav.hidden = true;
+    section.hidden = true;
+
+    message.textContent =
+      "Specialist workspace could not be verified: " + error.message;
+
+    showStatus(
+      "Specialist workspace error: " + error.message,
+      "error"
+    );
+  }
+}
+
 async function startCommitteeV2() {
   installChartStyles();
   await loadCommitteeAnalytics();
@@ -5490,6 +6230,7 @@ async function startCommitteeV2() {
   installCommitteeMembersWorkspace();
     installAppointmentsWorkspace();
   await installOfficeHolderWorkspaces();
+  await installSpecialistOfficeWorkspace();
     installRecruitmentWorkspace();
   await installTeacherSupportInbox();
   renderHostAccessDirectory();
