@@ -4446,58 +4446,8 @@ async function installTeacherSupportInbox() {
     );
   }
 }
-/* =========================================
-   LEARNLOOP — EIGHT OFFICE WORKSPACES
-   Authenticated office-holder workspaces.
-   Supabase RLS remains the authority.
-========================================= */
 
-const OFFICE_WORKSPACE_CONFIG = {
-  "Vice Chairperson": {
-    key: "vice-chairperson",
-    description: "Governance oversight, institutional coordination and leadership performance.",
-    modules: ["Governance oversight", "Department coordination", "Leadership performance", "Institutional planning"]
-  },
-  "Secretary General": {
-    key: "secretary-general",
-    description: "Institutional records, meetings, formal decisions and announcements.",
-    modules: ["Official records", "Meeting coordination", "Resolutions register", "Announcements"]
-  },
-  "Treasurer / Finance Officer": {
-    key: "treasurer",
-    description: "Financial administration, accountability and financial reporting.",
-    modules: ["Financial planning", "Budget oversight", "Financial reporting", "Accountability"],
-    restricted: true
-  },
-  "Director of Education": {
-    key: "education",
-    description: "Education programmes, learning activities and academic coordination.",
-    modules: ["Education programmes", "Learning activities", "Academic partnerships", "Programme performance"]
-  },
-  "Director of Partnerships": {
-    key: "partnerships",
-    description: "Institutional partnerships, external relations and collaboration.",
-    modules: ["Partnership pipeline", "Partner coordination", "Collaboration planning", "Partnership performance"]
-  },
-  "Director of Technology": {
-    key: "technology",
-    description: "Technology operations, digital systems and technical coordination.",
-    modules: ["Technology operations", "Platform improvement", "Technical projects", "Digital security coordination"]
-  },
-  "Director of Communications": {
-    key: "communications",
-    description: "Institutional communications, publications and public information.",
-    modules: ["Communications planning", "Announcements", "Publications", "Media coordination"]
-  },
-  "Director of Welfare & Safeguarding": {
-    key: "welfare",
-    description: "Member welfare, wellbeing coordination and institutional safeguarding.",
-    modules: ["Member welfare", "Safeguarding governance", "Wellbeing programmes", "Policy compliance"],
-    restricted: true
-  }
-};
 
-let officeHolderWorkspaces = [];
 
 function officeWorkspaceStyles() {
   if ($("officeHolderWorkspaceStyles")) return;
