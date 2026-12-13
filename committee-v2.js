@@ -1568,35 +1568,46 @@ async function renderOfficeTestingPreview(office) {
         </article>
       </div>
 
-      ${restrictedOffice ? `
-        <div class="placeholder">
-          <h3>Restricted office modules</h3>
-          <p>
-            Dedicated finance and safeguarding records must be
-            implemented with separate access controls before
-            their contents can appear here.
-          </p>
-          <p>
-            No confidential finance or safeguarding record
-            details are displayed in this preview.
-          </p>
-        </div>
-      ` : `
-        <section style="margin-top:22px">
-          <h3>Office responsibilities</h3>
-          ${recordList(responsibilities, "Responsibilities")}
-        </section>
-
-        <section style="margin-top:22px">
-          <h3>Office reports</h3>
-          ${recordList(reports, "Reports")}
-        </section>
-
-        <section style="margin-top:22px">
-          <h3>Office decisions</h3>
-          ${recordList(decisions, "Decisions")}
-        </section>
-      `}
+     ${office.key === "treasurer" ? `
+  <section style="margin-top:22px">
+    <h3>Finance Office — Protected Preview</h3>
+    <div class="host-stat-grid">
+      <article class="host-stat-card">
+        <span>Financial records</span>
+        <strong>${financeRecordCount}</strong>
+      </article>
+    </div>
+    <p class="muted">
+      Read-only Host preview. Financial record details are not displayed here.
+    </p>
+  </section>
+` : office.key === "welfare" ? `
+  <section style="margin-top:22px">
+    <h3>Welfare & Safeguarding — Protected Preview</h3>
+    <div class="host-stat-grid">
+      <article class="host-stat-card">
+        <span>Registered cases</span>
+        <strong>${safeguardingCaseCount}</strong>
+      </article>
+    </div>
+    <p class="muted">
+      Read-only Host preview. Confidential case details are not displayed here.
+    </p>
+  </section>
+` : `
+  <section style="margin-top:22px">
+    <h3>Office responsibilities</h3>
+    ${recordList(responsibilities, "Responsibilities")}
+  </section>
+  <section style="margin-top:22px">
+    <h3>Office reports</h3>
+    ${recordList(reports, "Reports")}
+  </section>
+  <section style="margin-top:22px">
+    <h3>Office decisions</h3>
+    ${recordList(decisions, "Decisions")}
+  </section>
+`}
 
       <section style="margin-top:22px">
         <h3>Office permission structure</h3>
