@@ -4551,6 +4551,33 @@ body.committee-light-mode #teacher-support
           maxlength="1500"
           placeholder="Describe the assistant's duties and responsibilities..."></textarea>
 
+<label>Delegated permissions</label>
+
+<div class="host-safeguard">
+  <label>
+    <input type="checkbox" name="assistantPermission"
+      value="responsibilities.manage">
+    Manage office responsibilities
+  </label>
+
+  <label>
+    <input type="checkbox" name="assistantPermission"
+      value="reports.manage">
+    Prepare and submit office reports
+  </label>
+
+  <label>
+    <input type="checkbox" name="assistantPermission"
+      value="decisions.manage">
+    Propose office decisions
+  </label>
+
+  <p>
+    Only selected permissions will be granted.
+    Assistants cannot appoint other assistants or grant themselves access.
+  </p>
+</div>
+
         <button type="submit" id="officeAssistantSubmit">
           Appoint Office Assistant
         </button>
