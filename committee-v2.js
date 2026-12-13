@@ -2997,7 +2997,16 @@ function renderOfficeAssistantWorkspace() {
               member?.email ||
               item.assistant_user_id
             )}</td>
-            <td>${escapeHTML(item.responsibilities || "Not specified")}</td>
+            <td>
+  ${escapeHTML(item.responsibilities || "Not specified")}
+  <br>
+  <small>
+    Permissions:
+    ${escapeHTML(
+      (item.permission_keys || []).join(", ") || "None assigned"
+    )}
+  </small>
+</td>
             <td>${item.created_at
               ? new Date(item.created_at).toLocaleDateString()
               : "—"}</td>
