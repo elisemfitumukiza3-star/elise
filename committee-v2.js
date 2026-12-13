@@ -957,7 +957,7 @@ function renderHostAccessDirectory() {
       <tr>
         <td>
           <strong>${escapeHTML(item.display_name || "Unnamed member")}</strong>
-          <small style="display:block;color:#8795a7">${escapeHTML(item.user_id)}</small>
+                    <small style="display:block;color:#8795a7">${escapeHTML(item.user_id)}</small>
         </td>
         <td>${escapeHTML(item.email || "—")}</td>
         <td>${isHost ? "Host" : "Committee Member"}</td>
@@ -1678,6 +1678,7 @@ function installOfficeResponsibilityActions(body, office, position) {
       </select>
 
       <label>Due date</label>
+
       <input type="date" name="due_date">
 
       <button type="submit"
@@ -1916,7 +1917,7 @@ const GOVERNANCE_PROTECTED_OFFICES = [
   "treasurer / finance officer",
   "director of education",
   "director of partnerships",
-  "director of technology",
+    "director of technology",
   "director of communications",
   "director of welfare & safeguarding"
 ];
@@ -2020,7 +2021,7 @@ function renderGovernancePositions() {
     }
 
     const action = `${editAction}${statusAction}`;
-    
+
     return `
       <tr>
         <td>
@@ -2875,7 +2876,7 @@ function renderAppointmentTables() {
       position?.title,
       item.status,
       item.start_date,
-      item.end_date
+            item.end_date
     ].join(" ").toLowerCase().includes(query);
   });
 
@@ -3833,966 +3834,573 @@ async function handleRecruitmentReview(event) {
   );
 
   if (!application) return;
+    if (!nav) return;
 
-  const nextStatus = button.dataset.recruitmentReview;
-
-  if (!confirm(
-    `Change application ${application.application_reference || ""} to ${nextStatus}?`
-  )) return;
-
-  const notes = prompt("Optional review notes:", "") || "";
-
-  button.disabled = true;
-
-  try {
-    const { data, error } = await supabase.rpc(
-      "committee_v2_review_application_v1",
-      {
-        p_application_id:application.id,
-        p_new_status:nextStatus,
-        p_review_notes:notes || null
-      }
-    );
-
-    if (error) throw error;
-    if (!data?.success) throw new Error("Review was not confirmed.");
-
-    await loadRecruitmentWorkspace();
-
-    showStatus("Application updated: " + nextStatus, "success");
-
-  } catch (error) {
-    showStatus("Application review failed: " + error.message, "error");
-    button.disabled = false;
-  }
-}
-
-async function handleRecruitmentVacancyToggle(event) {
-  const button = event.target.closest("[data-vacancy-toggle]");
-  if (!button || !recruitmentCanManage) return;
-
-  const positionId = button.dataset.vacancyToggle;
-  const open = button.dataset.open === "true";
-  const position = recruitmentPositions.find(item => item.id === positionId);
-
-  if (!position) return;
-
-  if (!confirm(
-    `${open ? "Publish/reopen" : "Close"} the vacancy for ${position.title}?`
-  )) return;
-
-  button.disabled = true;
-
-  try {
-    const { error } = await supabase.rpc(
-      "committee_v2_set_vacancy_v1",
-      {
-        p_position_id:positionId,
-        p_open:open,
-        p_deadline:position.recruitment_deadline || null,
-        p_description:position.recruitment_description || position.description || ""
-      }
-    );
-
-    if (error) throw error;
-
-    await loadRecruitmentWorkspace();
-
-    showStatus("Vacancy status updated.", "success");
-
-  } catch (error) {
-    showStatus("Vacancy update failed: " + error.message, "error");
-    button.disabled = false;
-  }
-}
-
-let unifiedRecruitmentRecords = [];
-
-
-function ensureHostApplicationDrawer() {
-  let root = document.getElementById("llHostApplicationDrawer");
-  if (root) return root;
-
-  root = document.createElement("div");
-  root.id = "llHostApplicationDrawer";
-  root.innerHTML = `
-    <div class="ll-app-drawer-backdrop" data-drawer-close></div>
-    <aside class="ll-app-drawer" role="dialog"
-      aria-modal="true" aria-label="Application details">
-      <header class="ll-app-drawer-head">
-        <div>
-          <span>LEARNLOOP RWANDA · RECRUITMENT</span>
-          <h2 id="llHostDrawerTitle">Application details</h2>
-          <p id="llHostDrawerSubtitle"></p>
-        </div>
-        <button type="button" data-drawer-close aria-label="Close">×</button>
-      </header>
-      <main class="ll-app-drawer-content">
-        <div id="llHostDrawerDetails"></div>
-        <section class="ll-drawer-documents">
-          <h3>Application documents</h3>
-          <div id="llHostDrawerDocuments">Loading documents...</div>
-        </section>
-      </main>
-      <footer class="ll-app-drawer-footer">
-        <h3>Application Pipeline</h3>
-        <div id="llHostDrawerPipeline"></div>
-      </footer>
-    </aside>
-  `;
-
-  document.body.appendChild(root);
-
-  root.addEventListener("click", event => {
-    if (event.target.closest("[data-drawer-close]")) {
-      root.classList.remove("open");
-    }
+  nav.addEventListener("click", () => {
+    loadTeacherSupportRequests();
   });
 
-  return root;
-}
-
-function renderHostApplicationPipeline(status) {
-  const stages = ["Received", "Under review", "Decision"];
-  const value = String(status || "submitted").toLowerCase();
-
-  let active = 0;
-  if (["reviewing", "under_review", "shortlisted", "interview"].includes(value)) {
-    active = 1;
-  } else if (["approved", "selected", "rejected"].includes(value)) {
-    active = 2;
-  }
-
-  return `
-    <div class="ll-app-pipeline">
-      ${stages.map((stage, index) => `
-        <div class="ll-app-pipeline-step ${index <= active ? "active" : ""}">
-          <span>${index < active ? "✓" : index + 1}</span>
-          <small>${stage}</small>
-        </div>
-      `).join("")}
-    </div>
-    <p class="ll-app-pipeline-status">
-      Current status: <strong>${escapeHTML(value.replaceAll("_", " "))}</strong>
-    </p>
-  `;
-}
-
-function renderHostApplicationFields(details) {
-  const ignored = new Set([
-    "cv_storage_path",
-    "qualification_storage_paths",
-    "id",
-    "user_id",
-    "applicant_user_id"
-  ]);
-
-  const entries = Object.entries(details || {})
-    .filter(([key, value]) =>
-      !ignored.has(key) &&
-      value !== null &&
-      value !== undefined &&
-      value !== ""
-    );
-
-  if (!entries.length) {
-    return `<p class="ll-drawer-empty">No additional answers were submitted.</p>`;
-  }
-
-  return `
-    <div class="ll-drawer-field-grid">
-      ${entries.map(([key, value]) => {
-        const display = typeof value === "object"
-          ? JSON.stringify(value, null, 2)
-          : String(value);
-
-        return `
-          <article class="ll-drawer-field">
-            <span>${escapeHTML(key.replaceAll("_", " "))}</span>
-            <p>${escapeHTML(display)}</p>
-          </article>
-        `;
-      }).join("")}
-    </div>
-  `;
-}
-
-async function openHostApplicationDetails(applicationId) {
-  const item = unifiedRecruitmentRecords.find(
-    record => record.application_id === applicationId
-  );
-  if (!item) return;
-
-  const root = ensureHostApplicationDrawer();
-  const title = document.getElementById("llHostDrawerTitle");
-  const subtitle = document.getElementById("llHostDrawerSubtitle");
-  const details = document.getElementById("llHostDrawerDetails");
-  const documents = document.getElementById("llHostDrawerDocuments");
-  const pipeline = document.getElementById("llHostDrawerPipeline");
-
-  title.textContent = item.applicant_name || "Applicant";
-  subtitle.textContent =
-    `${item.position_title || "Position not specified"} · ${item.applicant_email || ""}`;
-
-  details.innerHTML = `
-    <div class="ll-drawer-profile">
-      <span>APPLICANT INFORMATION</span>
-      <h3>${escapeHTML(item.applicant_name || "Unknown applicant")}</h3>
-      <p>${escapeHTML(item.applicant_email || "No email supplied")}</p>
-      <div>
-        <small>REFERENCE</small>
-        <strong>${escapeHTML(item.reference_number || "Not assigned")}</strong>
-      </div>
-    </div>
-    <h3 class="ll-drawer-section-title">Submitted application details</h3>
-    ${renderHostApplicationFields(item.application_details)}
-  `;
-
-  documents.textContent = "Loading secure documents...";
-  pipeline.innerHTML = renderHostApplicationPipeline(item.application_status);
-  root.classList.add("open");
-
-  try {
-    const { data, error } = await supabase.functions.invoke(
-      "career-application-documents",
-      {
-        body: {
-          kind: item.application_type,
-          application_id: item.application_id
-        }
-      }
-    );
-
-    if (error) throw error;
-    if (data?.error) throw new Error(data.error);
-
-    const files = data?.documents || [];
-
-    documents.innerHTML = files.length
-      ? files.map(file => `
-          <a class="ll-drawer-document" href="${escapeHTML(file.url)}"
-            target="_blank" rel="noopener noreferrer">
-            <span>↗</span>
-            <div>
-              <strong>${escapeHTML(file.label)}</strong>
-              <small>Open secure document</small>
-            </div>
-          </a>
-        `).join("")
-      : `<p class="ll-drawer-empty">No CV or qualification files were uploaded.</p>`;
-
-  } catch (error) {
-    console.error("Application documents:", error);
-    documents.textContent =
-      "Documents could not be loaded: " + error.message;
-  }
-}
-
-function renderUnifiedRecruitmentRegister() {
-  const body = $("unifiedRecruitmentBody");
-  if (!body) return;
-
-  const search = (
-    $("unifiedRecruitmentSearch")?.value || ""
-  ).trim().toLowerCase();
-
-  const type = $("unifiedRecruitmentType")?.value || "all";
-
-  const filtered = unifiedRecruitmentRecords.filter(item => {
-    const searchable = [
-      item.applicant_name,
-      item.applicant_email,
-      item.reference_number,
-      item.position_title,
-      item.application_type,
-      item.application_status
-    ].join(" ").toLowerCase();
-
-    return (type === "all" || item.application_type === type)
-      && searchable.includes(search);
-  });
-
-  body.innerHTML = filtered.length
-    ? filtered.map(item => `
-        <tr>
-          <td>
-            <strong>${escapeHTML(item.applicant_name || "Unknown")}</strong>
-            <small style="display:block">
-              ${escapeHTML(item.applicant_email || "No email")}
-            </small>
-          </td>
-          <td>${escapeHTML(item.application_type)}</td>
-          <td>${escapeHTML(item.position_title || "Not specified")}</td>
-          <td>${escapeHTML(item.reference_number || "—")}</td>
-          <td>${escapeHTML(item.application_status || "Unknown")}</td>
-          <td>
-            ${item.submitted_at
-              ? escapeHTML(new Date(item.submitted_at).toLocaleDateString())
-              : "—"}
-          </td>
-          <td>
-            <button type="button"
-              class="ll-view-application"
-              data-view-application="${escapeHTML(item.application_id)}">
-              See Details
-            </button>
-          </td>
-        </tr>
-      `).join("")
-    : `<tr><td colspan="7">No matching applications found.</td></tr>`;
-
-  const message = $("unifiedRecruitmentMessage");
-  if (message) {
-    message.textContent =
-      `${filtered.length} of ${unifiedRecruitmentRecords.length} applications shown.`;
-  }
-}
-
-async function loadUnifiedRecruitmentRegister() {
-  const panel = $("unifiedRecruitmentPanel");
-  if (!panel) return;
-
-  if (!appointmentsIsHost) {
-    panel.hidden = true;
-    return;
-  }
-
-  panel.hidden = false;
-
-  const message = $("unifiedRecruitmentMessage");
-  if (message) message.textContent = "Loading applications...";
-
-  try {
-    const { data, error } = await supabase.rpc(
-      "learnloop_recruitment_register_v1"
-    );
-
-    if (error) throw error;
-
-    unifiedRecruitmentRecords = data || [];
-    renderUnifiedRecruitmentRegister();
-
-  } catch (error) {
-    console.error("Unified recruitment register error:", error);
-
-    if (message) {
-      message.textContent =
-        "Could not load applications: " + error.message;
-    }
-  }
-}
-
-function installUnifiedRecruitmentRegister() {
-  $("unifiedRecruitmentRefresh")?.addEventListener(
+  $("teacherSupportRefresh")?.addEventListener(
     "click",
-    loadUnifiedRecruitmentRegister
+    loadTeacherSupportRequests
   );
 
-  $("unifiedRecruitmentSearch")?.addEventListener(
-    "input",
-    renderUnifiedRecruitmentRegister
-  );
-
-  $("unifiedRecruitmentType")?.addEventListener(
+  $("teacherSupportFilter")?.addEventListener(
     "change",
-    renderUnifiedRecruitmentRegister
+    renderTeacherSupportList
   );
-  
-$("unifiedRecruitmentBody")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-view-application]");
-  if (!button) return;
 
-  openHostApplicationDetails(button.dataset.viewApplication);
-});
+  $("teacherSupportList")?.addEventListener("click", event => {
+    const button = event.target.closest("[data-support-id]");
+    if (!button) return;
 
-}
-
-function installLearnLoopFormWizard(form, options = {}) {
-  if (!form || form.dataset.wizardInstalled === "true") return;
-
-  const steps = [...form.querySelectorAll("[data-wizard-step]")];
-  if (!steps.length) return;
-
-  form.dataset.wizardInstalled = "true";
-
-  let currentStep = 0;
-
-  let navigation = form.querySelector(".ll-wizard-navigation");
-
-  if (!navigation) {
-    navigation = document.createElement("div");
-    navigation.className = "ll-wizard-navigation";
-    form.appendChild(navigation);
-  }
-
-  let backButton =
-    form.querySelector("[data-wizard-back], #vacancyWizardBack");
-
-  let nextButton =
-    form.querySelector("[data-wizard-next], #vacancyWizardNext");
-
-  if (!backButton) {
-    backButton = document.createElement("button");
-    backButton.type = "button";
-    backButton.textContent = "Back";
-    backButton.dataset.wizardBack = "";
-    navigation.appendChild(backButton);
-  }
-
-  if (!nextButton) {
-    nextButton = document.createElement("button");
-    nextButton.type = "button";
-    nextButton.textContent = "Continue";
-    nextButton.dataset.wizardNext = "";
-    navigation.appendChild(nextButton);
-  }
-
-  if (backButton.parentElement !== navigation) {
-    navigation.appendChild(backButton);
-  }
-
-  if (nextButton.parentElement !== navigation) {
-    navigation.appendChild(nextButton);
-  }
-
-  const submitButton = form.querySelector('[type="submit"]');
-
-  const progressBar =
-    form.querySelector("[data-wizard-progress], #vacancyWizardProgressBar");
-
-  const stepLabel =
-    form.querySelector("[data-wizard-label], #vacancyWizardStepLabel");
-
-  const percentLabel =
-    form.querySelector("[data-wizard-percent], #vacancyWizardPercent");
-
-  function setVisible(element, visible) {
-    if (!element) return;
-    element.hidden = !visible;
-    element.style.display = visible ? "inline-flex" : "none";
-  }
-
-  function renderStep() {
-    steps.forEach((step, index) => {
-      step.hidden = index !== currentStep;
-    });
-
-    const progress = Math.round(
-      ((currentStep + 1) / steps.length) * 100
-    );
-
-    if (progressBar) progressBar.style.width = progress + "%";
-
-    if (stepLabel) {
-      stepLabel.textContent =
-        `Step ${currentStep + 1} of ${steps.length}`;
-    }
-
-    if (percentLabel) {
-      percentLabel.textContent = progress + "%";
-    }
-
-    setVisible(backButton, currentStep > 0);
-    setVisible(nextButton, currentStep < steps.length - 1);
-    setVisible(submitButton, currentStep === steps.length - 1);
-  }
-
-  function validateCurrentStep() {
-    const fields = [
-      ...steps[currentStep].querySelectorAll(
-        "input:not([type=hidden]), select, textarea"
-      )
-    ];
-
-    for (const field of fields) {
-      if (!field.checkValidity()) {
-        field.reportValidity();
-        field.focus();
-        return false;
-      }
-    }
-
-    return true;
-  }
-
-  nextButton.addEventListener("click", () => {
-    if (!validateCurrentStep()) return;
-
-    if (currentStep < steps.length - 1) {
-      currentStep++;
-      renderStep();
-    }
+    openTeacherSupportRequest(button.dataset.supportId);
   });
 
-  backButton.addEventListener("click", () => {
-    if (currentStep > 0) {
-      currentStep--;
-      renderStep();
-    }
-  });
+  $("teacherSupportSaveReply")?.addEventListener(
+    "click",
+    saveTeacherSupportResponse
+  );
 
-  form.addEventListener("reset", () => {
-    setTimeout(() => {
-      currentStep = 0;
-      renderStep();
-    }, 0);
-  });
-
-  renderStep();
+  loadTeacherSupportRequests();
 }
 
-function installRecruitmentWorkspace() {
-    installLearnLoopFormWizard(
-    $("recruitmentVacancyForm")
-  );
-  $("recruitmentVacancyForm")?.addEventListener(
-    "submit", handleRecruitmentVacancyPublish
-  );
 
-  $("recruitmentApplicationForm")?.addEventListener(
-    "submit", handleRecruitmentApplication
-  );
+// ============================================
+// OFFICE-HOLDER WORKSPACES
+// ============================================
 
-  $("recruitmentApplicationsBody")?.addEventListener(
-    "click", handleRecruitmentReview
-  );
+let officeWorkspaceUser = null;
+let officeWorkspaceAppointments = [];
+let officeWorkspacePermissions = [];
+let officeWorkspacePosition = null;
+let officeWorkspaceAssistant = null;
 
-  $("recruitmentVacancyList")?.addEventListener(
-    "click", handleRecruitmentVacancyToggle
-  );
+const OFFICE_WORKSPACE_CONFIG = {
+  "vice chairperson": {
+    key: "vice-chairperson",
+    title: "Vice Chairperson",
+    description: "Governance oversight, institutional structure and coordination.",
+    sections: [
+      "governance",
+      "departments",
+      "teams",
+      "reports",
+      "decisions",
+      "recruitment",
+      "responsibilities"
+    ]
+  },
+  "secretary general": {
+    key: "secretary-general",
+    title: "Secretary General",
+    description: "Institutional records, meetings, decisions and announcements.",
+    sections: [
+      "records",
+      "meetings",
+      "decisions",
+      "reports",
+      "announcements",
+      "responsibilities"
+    ]
+  },
+  "treasurer / finance officer": {
+    key: "treasurer",
+    title: "Treasurer / Finance Officer",
+    description: "Financial administration and financial reporting.",
+    sections: [
+      "finance",
+      "reports",
+      "responsibilities"
+    ]
+  },
+  "director of education": {
+    key: "education",
+    title: "Director of Education",
+    description: "Education programmes, teams and recruitment.",
+    sections: [
+      "education",
+      "teams",
+      "recruitment",
+      "reports",
+      "responsibilities"
+    ]
+  },
+  "director of partnerships": {
+    key: "partnerships",
+    title: "Director of Partnerships",
+    description: "Partnership development and coordination.",
+    sections: [
+      "partnerships",
+      "teams",
+      "reports",
+      "responsibilities"
+    ]
+  },
+  "director of technology": {
+    key: "technology",
+    title: "Director of Technology",
+    description: "Technology operations and technical coordination.",
+    sections: [
+      "technology",
+      "teams",
+      "reports",
+      "responsibilities"
+    ]
+  },
+  "director of communications": {
+    key: "communications",
+    title: "Director of Communications",
+    description: "Communications, announcements and publications.",
+    sections: [
+      "communications",
+      "announcements",
+      "publications",
+      "reports",
+      "responsibilities"
+    ]
+  },
+  "director of welfare & safeguarding": {
+    key: "welfare",
+    title: "Director of Welfare & Safeguarding",
+    description: "Member welfare and institutional safeguarding.",
+    sections: [
+      "welfare",
+      "safeguarding",
+      "reports",
+      "responsibilities"
+    ]
+  }
+};
 
-  $("recruitmentRefresh")?.addEventListener(
-    "click", loadRecruitmentWorkspace
-  );
-installUnifiedRecruitmentRegister();
-  loadRecruitmentWorkspace();
+function getOfficeWorkspaceConfig(position) {
+  const title = String(position?.title || "")
+    .trim()
+    .toLowerCase();
+
+  return OFFICE_WORKSPACE_CONFIG[title] || null;
 }
 
-async function installCommitteeAccountMenu() {
-const trigger = $("committeeAccountTrigger");
-  const dropdown = $("committeeAccountDropdown");
-  const menu = $("committeeAccountMenu");
-  const darkButton = $("committeeDarkModeButton");
-  const profileDialog = $("committeeProfileDialog");
+function renderOfficeWorkspaceNavigation(config) {
+  const navigation = $("officeWorkspaceNavigation");
+  if (!navigation) return;
 
-  if (!trigger || !dropdown || !menu) return;
-
-  const applyTheme = dark => {
-    document.body.classList.toggle("committee-light-mode", !dark);
-    darkButton?.setAttribute("aria-pressed", String(dark));
-    localStorage.setItem("committee-dark-mode", dark ? "on" : "off");
+  const labels = {
+    governance: "Governance oversight",
+    departments: "Departments",
+    teams: "Teams",
+    reports: "Reports",
+    decisions: "Decisions",
+    recruitment: "Recruitment",
+    responsibilities: "Responsibilities",
+    records: "Institutional records",
+    meetings: "Meetings",
+    announcements: "Announcements",
+    finance: "Finance",
+    education: "Education programmes",
+    partnerships: "Partnerships",
+    technology: "Technology operations",
+    communications: "Communications",
+    publications: "Publications",
+    welfare: "Member welfare",
+    safeguarding: "Safeguarding"
   };
 
-  applyTheme(localStorage.getItem("committee-dark-mode") !== "off");
+  navigation.innerHTML = config.sections.map(section => `
+    <button type="button"
+      data-office-section="${escapeHTML(section)}">
+      ${escapeHTML(labels[section] || section)}
+    </button>
+  `).join("");
+}
 
-  trigger.addEventListener("click", () => {
-    const opening = dropdown.hidden;
-    dropdown.hidden = !opening;
-    trigger.setAttribute("aria-expanded", String(opening));
-  });
+function renderOfficeWorkspaceOverview() {
+  const overview = $("officeWorkspaceOverview");
+  if (!overview || !officeWorkspacePosition) return;
 
-  document.addEventListener("click", event => {
-    if (!menu.contains(event.target)) {
-      dropdown.hidden = true;
-      trigger.setAttribute("aria-expanded", "false");
-    }
-  });
+  const config = getOfficeWorkspaceConfig(officeWorkspacePosition);
+  if (!config) return;
 
-  darkButton?.addEventListener("click", () => {
-    applyTheme(document.body.classList.contains("committee-light-mode"));
-  });
+  const responsibilities = officeWorkspaceAppointments.length
+    ? "Active office appointment"
+    : "No active appointment";
 
-  $("committeeProfileButton")?.addEventListener("click", () => {
-    dropdown.hidden = true;
+  overview.innerHTML = `
+    <div class="host-stat-grid">
+      <article class="host-stat-card">
+        <span>Office</span>
+        <strong>${escapeHTML(config.title)}</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Appointment status</span>
+        <strong>${escapeHTML(responsibilities)}</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Delegated permissions</span>
+        <strong>${officeWorkspacePermissions.length}</strong>
+      </article>
+    </div>
+    <p>${escapeHTML(config.description)}</p>
+  `;
+}
 
-    if (profileDialog?.showModal) {
-      profileDialog.showModal();
-    }
-  });
+async function loadOfficeWorkspace() {
+  const workspace = $("officeHolderWorkspace");
+  const message = $("officeWorkspaceMessage");
 
-  $("committeeProfileClose")?.addEventListener("click", () => {
-    profileDialog?.close();
-  });
-$("committeeProfileDone")?.addEventListener("click", () => {
-  profileDialog?.close();
-});
-  profileDialog?.addEventListener("click", event => {
-    if (event.target === profileDialog) profileDialog.close();
-  });
+  if (!workspace || !message) return;
 
-  $("committeeLogoutButton")?.addEventListener("click", async () => {
-    const button = $("committeeLogoutButton");
-    button.disabled = true;
-    button.querySelector("span:last-child").textContent = "Signing out...";
-
-    try {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
-
-      window.location.replace("./index.html");
-    } catch (error) {
-      console.error("Committee logout failed:", error);
-      button.disabled = false;
-      button.querySelector("span:last-child").textContent = "Logout";
-      showStatus("Logout failed: " + error.message, "error");
-    }
-  });
-
- 
-
-async function loadAccountDetails() {
-  const setText = (id, value) => {
-    const element = $(id);
-    if (element) element.textContent = value || "—";
-  };
+  message.textContent = "Verifying your appointment and permissions...";
 
   try {
-    const { data: { user }, error } = await supabase.auth.getUser();
+    const { data:{user}, error:userError } =
+      await supabase.auth.getUser();
 
-    if (error) throw error;
-    if (!user) throw new Error("No authenticated user found.");
+    if (userError) throw userError;
+    if (!user) throw new Error("Your session has expired.");
 
-    const { data: access, error: accessError } = await supabase
+    officeWorkspaceUser = user;
+
+    const { data: access, error:accessError } = await supabase
       .from("committee_v2_access")
-      .select("display_name,email,access_role,status,created_at")
+      .select("access_role,status")
       .eq("user_id", user.id)
       .maybeSingle();
 
     if (accessError) throw accessError;
 
-    const metadata = user.user_metadata || {};
-    const name =
-      access?.display_name ||
-      metadata.full_name ||
-      metadata.name ||
-      user.email?.split("@")[0] ||
-      "LearnLoop Member";
+    const isHost =
+      access?.access_role === "host" &&
+      access?.status === "active";
 
-    const email = access?.email || user.email || "";
+    const [
+      positionsResult,
+      appointmentsResult
+    ] = await Promise.all([
+      supabase
+        .from("committee_v2_positions")
+        .select("id,title,status,department_id")
+        .order("title"),
 
-    const initials = name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map(part => part[0].toUpperCase())
-      .join("");
+      supabase
+        .from("committee_v2_appointments")
+        .select("id,position_id,user_id,appointee_name,start_date,end_date,status,created_at")
+        .eq("user_id", user.id)
+        .eq("status", "active")
+        .order("created_at", { ascending:false })
+    ]);
 
-    setText("committeeAccountName", name);
-    setText("committeeAccountEmail", email);
-    setText("committeeAccountGreeting", "Hi, " + name);
-    setText("committeeAccountAvatar", initials || "LL");
+    if (positionsResult.error) throw positionsResult.error;
+    if (appointmentsResult.error) throw appointmentsResult.error;
 
-    setText("committeeProfileDisplayName", name);
-    setText("committeeProfileDisplayEmail", email);
-    setText("committeeProfileAvatar", initials || "LL");
+    const positions = positionsResult.data || [];
+    officeWorkspaceAppointments = appointmentsResult.data || [];
 
-    setText("profileFullName", name);
-    setText("profileEmail", email);
-    setText(
-      "profilePhone",
-      metadata.phone || metadata.phone_number || "Not provided"
-    );
-    setText("profileUserId", user.id);
-    setText("profileAccessRole", access?.access_role || "Not assigned");
-    setText("profileLegacyRole", "Not assigned");
-    setText("profileResponsibilities", "Not specified");
-    setText("profileMembershipStatus", access?.status || "Not available");
-    setText(
-      "profileEmailVerification",
-      user.email_confirmed_at ? "Verified" : "Not verified"
-    );
-    setText(
-      "profileLastSignIn",
-      user.last_sign_in_at
-        ? new Date(user.last_sign_in_at).toLocaleString()
-        : "Not available"
-    );
-    setText(
-      "profileCreatedAt",
-      access?.created_at
-        ? new Date(access.created_at).toLocaleDateString()
-        : new Date(user.created_at).toLocaleDateString()
-    );
+    const activeOffice = officeWorkspaceAppointments
+      .map(appointment => ({
+        appointment,
+        position: positions.find(
+          position => position.id === appointment.position_id
+        )
+      }))
+      .find(item => getOfficeWorkspaceConfig(item.position));
 
-    setText("committeeProfileName", name);
-    setText("committeeProfileEmail", email);
-    setText("committeeProfileStatus", access?.status || "Unknown");
+    if (!activeOffice) {
+      workspace.hidden = true;
+      message.textContent = isHost
+        ? "No senior office is currently appointed to this account. Use Host testing mode to preview office workspaces."
+        : "No active senior office appointment was found for your account.";
+      return;
+    }
+
+    officeWorkspacePosition = activeOffice.position;
+
+    const config = getOfficeWorkspaceConfig(officeWorkspacePosition);
+
+    const { data: assistant, error:assistantError } = await supabase
+      .from("committee_v2_office_assistants")
+      .select("*")
+      .eq("assistant_user_id", user.id)
+      .eq("status", "active")
+      .is("ended_at", null)
+      .order("created_at", { ascending:false })
+      .limit(1)
+      .maybeSingle();
+
+    if (assistantError) throw assistantError;
+
+    officeWorkspaceAssistant = assistant || null;
+
+    officeWorkspacePermissions = [];
+
+    if (officeWorkspaceAssistant) {
+      officeWorkspacePermissions =
+        officeWorkspaceAssistant.permission_keys || [];
+    }
+
+    workspace.hidden = false;
+
+    $("officeWorkspaceTitle").textContent = config.title;
+    $("officeWorkspaceDescription").textContent =
+      config.description;
+
+    renderOfficeWorkspaceNavigation(config);
+    renderOfficeWorkspaceOverview();
+
+    message.textContent =
+      `${config.title} workspace loaded successfully.`;
 
   } catch (error) {
-    console.error("Account details could not load:", error);
-    setText("committeeAccountEmail", "Account details unavailable");
-    setText("committeeProfileDisplayName", "Account unavailable");
+    console.error("Office workspace error:", error);
+    workspace.hidden = true;
+    message.textContent =
+      "Office workspace could not load: " + error.message;
   }
 }
-await loadAccountDetails();
+
+function installOfficeWorkspace() {
+  $("officeWorkspaceRefresh")?.addEventListener(
+    "click",
+    loadOfficeWorkspace
+  );
+
+  $("officeWorkspaceNavigation")?.addEventListener(
+    "click",
+    event => {
+      const button = event.target.closest("[data-office-section]");
+      if (!button) return;
+
+      const section = button.dataset.officeSection;
+
+      showStatus(
+        `${section.replaceAll("_", " ")} workspace selected.`,
+        "success"
+      );
+    }
+  );
+
+  loadOfficeWorkspace();
 }
 
+
 // ============================================
-// LEARNLOOP SUPPORT CENTER — CENTRAL INBOX
+// SPECIALIST OFFICE WORKSPACES
 // ============================================
 
-let platformSupportRows = [];
-let selectedPlatformSupport = null;
+let specialistOfficeRecords = [];
+let specialistOfficePosition = null;
+let specialistOfficeAppointment = null;
 
-function setTeacherSupportMessage(message, isError = false) {
-  const element = $("teacherSupportMessage");
+function setSpecialistOfficeMessage(message, isError = false) {
+  const element = $("specialistOfficeMessage");
   if (!element) return;
+
   element.textContent = message;
   element.style.color = isError ? "#c74646" : "";
 }
 
-function updateTeacherSupportCounts(rows) {
-  $("supportTotal").textContent = rows.length;
-  $("supportOpen").textContent =
-    rows.filter(row => row.status === "open").length;
-  $("supportProgress").textContent =
-    rows.filter(row => row.status === "in_progress").length;
-  $("supportResolved").textContent =
-    rows.filter(row => row.status === "resolved").length;
-}
+async function loadSpecialistOfficeWorkspace() {
+  const workspace = $("specialistOfficeWorkspace");
+  if (!workspace) return;
 
-function renderTeacherSupportList() {
-  const container = $("teacherSupportList");
-  if (!container) return;
-
-  const filter = $("teacherSupportFilter")?.value || "all";
-
-  const rows = platformSupportRows.filter(row =>
-    filter === "all" || row.status === filter
+  setSpecialistOfficeMessage(
+    "Verifying specialist office authority..."
   );
-
-  if (!rows.length) {
-    container.innerHTML = `
-      <div class="placeholder">
-        No support requests found.
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = rows.map(row => `
-    <button type="button"
-      class="panel"
-      data-support-id="${escapeHTML(row.id)}"
-      style="display:block;width:100%;text-align:left;
-      margin:10px 0;padding:18px;cursor:pointer;color:inherit">
-
-      <div style="display:flex;justify-content:space-between;
-        gap:12px;flex-wrap:wrap">
-        <strong>${escapeHTML(row.subject || "Support request")}</strong>
-        <span>${escapeHTML(
-          String(row.status || "open").replace("_", " ")
-        )}</span>
-      </div>
-
-      <p class="muted">
-        ${escapeHTML(row.requester_name || "LearnLoop user")}
-        · ${escapeHTML(row.requester_email || "")}
-      </p>
-
-      <p class="muted">
-        Workspace: ${escapeHTML(row.source_workspace || "Not specified")}
-        · Role: ${escapeHTML(row.requester_role || "Not specified")}
-      </p>
-
-      <p class="muted">
-        ${escapeHTML(row.category || "General")}
-        · ${escapeHTML(
-          row.created_at
-            ? new Date(row.created_at).toLocaleString()
-            : "Date unavailable"
-        )}
-      </p>
-
-      <span class="muted">Review request →</span>
-    </button>
-  `).join("");
-}
-
-async function loadTeacherSupportRequests() {
-  setTeacherSupportMessage("Loading Support Center requests...");
-
-  const { data, error } = await supabase
-    .from("platform_support_requests")
-    .select(`
-      id,
-      requester_id,
-      requester_name,
-      requester_email,
-      requester_role,
-      source_workspace,
-      category,
-      subject,
-      message,
-      attachment_path,
-      status,
-      admin_reply,
-      replied_by,
-      replied_at,
-      created_at,
-      updated_at
-    `)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Support Center inbox error:", error);
-    setTeacherSupportMessage(
-      "Unable to load requests: " + error.message,
-      true
-    );
-    return;
-  }
-
-  platformSupportRows = data || [];
-  updateTeacherSupportCounts(platformSupportRows);
-  renderTeacherSupportList();
-
-  setTeacherSupportMessage(
-    `${platformSupportRows.length} support request(s) received.`
-  );
-}
-
-async function openTeacherSupportRequest(id) {
-  const row = platformSupportRows.find(item => item.id === id);
-  if (!row) return;
-
-  selectedPlatformSupport = row;
-
-  $("teacherSupportDetails").hidden = false;
-  $("supportDetailSubject").textContent =
-    row.subject || "Support request";
-
-  $("supportDetailReference").textContent =
-    "Reference: " + row.id;
-
-  $("supportDetailName").textContent =
-    row.requester_name || "Not provided";
-
-  $("supportDetailEmail").textContent =
-    row.requester_email || "Not provided";
-
-  $("supportDetailCategory").textContent =
-    `${row.category || "General"} · ${row.requester_role || "User"} · ${
-      row.source_workspace || "Unknown workspace"
-    }`;
-
-  $("supportDetailDate").textContent = row.created_at
-    ? new Date(row.created_at).toLocaleString()
-    : "Not available";
-
-  $("supportDetailMessage").textContent = row.message || "";
-
-  $("supportDetailStatus").textContent =
-    String(row.status || "open").replace("_", " ");
-
-  $("supportReplyInput").value = row.admin_reply || "";
-  $("supportStatusSelect").value = row.status || "open";
-  $("teacherSupportSaveMessage").textContent = "";
-
-  const attachmentArea = $("supportAttachmentArea");
-  attachmentArea.replaceChildren();
-
-  if (row.attachment_path) {
-    attachmentArea.textContent = "Preparing secure attachment...";
-
-    const { data, error } = await supabase.storage
-      .from("teacher-support-attachments")
-      .createSignedUrl(row.attachment_path, 300);
-
-    if (error) {
-      attachmentArea.textContent =
-        "Attachment unavailable: " + error.message;
-    } else {
-      attachmentArea.replaceChildren();
-
-      const link = document.createElement("a");
-      link.href = data.signedUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "Open secure attachment";
-
-      attachmentArea.appendChild(link);
-    }
-  } else {
-    attachmentArea.textContent = "No attachment provided.";
-  }
-}
-
-async function saveTeacherSupportResponse() {
-  if (!selectedPlatformSupport) return;
-
-  const button = $("teacherSupportSaveReply");
-  const message = $("teacherSupportSaveMessage");
-
-  const reply = $("supportReplyInput").value.trim();
-  const status = $("supportStatusSelect").value;
-
-  if (!["open", "in_progress", "resolved"].includes(status)) {
-    message.textContent = "Invalid request status.";
-    return;
-  }
-
-  if (status === "resolved" &&
-      !reply &&
-      !selectedPlatformSupport.admin_reply) {
-    message.textContent =
-      "Write a response before resolving this request.";
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Saving...";
 
   try {
-    const { data: authData, error: authError } =
+    const { data:{user}, error:userError } =
       await supabase.auth.getUser();
 
-    if (authError) throw authError;
-    if (!authData.user) throw new Error("Your session has expired.");
+    if (userError) throw userError;
+    if (!user) throw new Error("Your session has expired.");
 
-    const update = {
-      status,
-      admin_reply: reply ||
-        selectedPlatformSupport.admin_reply || null,
-      replied_by: reply
-        ? authData.user.id
-        : selectedPlatformSupport.replied_by,
-      replied_at: reply
-        ? new Date().toISOString()
-        : selectedPlatformSupport.replied_at
-    };
+    const { data: positions, error:positionError } = await supabase
+      .from("committee_v2_positions")
+      .select("id,title,status")
+      .order("title");
 
+    if (positionError) throw positionError;
+
+    const { data: appointments, error:appointmentError } =
+      await supabase
+        .from("committee_v2_appointments")
+        .select("id,position_id,user_id,appointee_name,status,start_date,end_date")
+        .eq("user_id", user.id)
+        .eq("status", "active");
+
+    if (appointmentError) throw appointmentError;
+
+    const specialist = (appointments || [])
+      .map(appointment => ({
+        appointment,
+        position: (positions || []).find(
+          item => item.id === appointment.position_id
+        )
+      }))
+      .find(item => {
+        const config = getOfficeWorkspaceConfig(item.position);
+        return config && ["treasurer", "welfare"].includes(config.key);
+      });
+
+    if (!specialist) {
+      workspace.hidden = true;
+      setSpecialistOfficeMessage(
+        "This protected workspace is only available to the appointed Treasurer or Director of Welfare & Safeguarding."
+      );
+      return;
+    }
+
+    specialistOfficeAppointment = specialist.appointment;
+    specialistOfficePosition = specialist.position;
+
+    workspace.hidden = false;
+
+    const config = getOfficeWorkspaceConfig(specialistOfficePosition);
+
+    $("specialistOfficeTitle").textContent = config.title;
+
+    if (config.key === "treasurer") {
+      await loadFinanceOfficeWorkspace();
+    } else {
+      await loadSafeguardingOfficeWorkspace();
+    }
+
+  } catch (error) {
+    console.error("Specialist office workspace error:", error);
+    workspace.hidden = true;
+    setSpecialistOfficeMessage(
+      "Specialist office workspace could not load: " + error.message,
+      true
+    );
+  }
+}
+
+async function loadFinanceOfficeWorkspace() {
+  const body = $("financeRecordsBody");
+  if (!body || !specialistOfficePosition) return;
+
+  setSpecialistOfficeMessage("Loading finance records...");
+
+  try {
     const { data, error } = await supabase
-      .from("platform_support_requests")
-      .update(update)
-      .eq("id", selectedPlatformSupport.id)
-      .select()
-      .single();
+      .from("committee_v2_finance_records")
+      .select("id,office_position_id,record_type,description,amount,currency,record_date,reference,created_at")
+      .eq("office_position_id", specialistOfficePosition.id)
+      .order("record_date", { ascending:false })
+      .limit(100);
 
     if (error) throw error;
 
-    selectedPlatformSupport = data;
+    specialistOfficeRecords = data || [];
 
-    message.textContent =
-      "Response and request status saved successfully.";
+    body.innerHTML = specialistOfficeRecords.length
+      ? specialistOfficeRecords.map(item => `
+          <tr>
+            <td>${escapeHTML(item.record_date || "—")}</td>
+            <td>${escapeHTML(item.record_type || "—")}</td>
+            <td>${escapeHTML(item.description || "—")}</td>
+            <td>${escapeHTML(item.currency || "RWF")}</td>
+            <td>${Number(item.amount || 0).toLocaleString()}</td>
+            <td>${escapeHTML(item.reference || "—")}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="6">No finance records have been recorded.</td></tr>`;
 
-    await loadTeacherSupportRequests();
+    const totalIncome = specialistOfficeRecords
+      .filter(item => item.record_type === "income")
+      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
 
-    $("supportDetailStatus").textContent =
-      String(data.status).replace("_", " ");
+    const totalExpense = specialistOfficeRecords
+      .filter(item => item.record_type === "expense")
+      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+    $("financeTotalIncome").textContent =
+      totalIncome.toLocaleString();
+
+    $("financeTotalExpenses").textContent =
+      totalExpense.toLocaleString();
+
+    $("financeNetBalance").textContent =
+      (totalIncome - totalExpense).toLocaleString();
+
+    setSpecialistOfficeMessage(
+      "Finance office records loaded successfully."
+    );
 
   } catch (error) {
-    console.error("Support Center response error:", error);
-    message.textContent =
-      "Could not save response: " + error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = "Save response and status";
+    console.error("Finance workspace error:", error);
+    setSpecialistOfficeMessage(
+      "Finance records could not load: " + error.message,
+      true
+    );
   }
 }
 
-async function installTeacherSupportInbox() {
-  const nav = $("teacherSupportNav");
+async function loadSafeguardingOfficeWorkspace() {
+  const body = $("safeguardingCasesBody");
+  if (!body || !specialistOfficePosition) return;
+
+  setSpecialistOfficeMessage(
+    "Loading confidential safeguarding case register..."
+  );
+
+  try {
+    const { data, error } = await supabase
+      .from("committee_v2_safeguarding_cases")
+      .select("id,office_position_id,case_reference,category,status,priority,created_at,updated_at")
+      .eq("office_position_id", specialistOfficePosition.id)
+      .order("created_at", { ascending:false })
+      .limit(100);
+
+    if (error) throw error;
+
+    specialistOfficeRecords = data || [];
+
+    body.innerHTML = specialistOfficeRecords.length
+      ? specialistOfficeRecords.map(item => `
+          <tr>
+            <td>${escapeHTML(item.case_reference || "—")}</td>
+            <td>${escapeHTML(item.category || "—")}</td>
+            <td>${escapeHTML(item.priority || "—")}</td>
+            <td>${escapeHTML(item.status || "—")}</td>
+            <td>${item.created_at
+              ? new Date(item.created_at).toLocaleDateString()
+              : "—"}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="5">No safeguarding cases have been recorded.</td></tr>`;
+
+    $("safeguardingTotalCases").textContent =
+      specialistOfficeRecords.length;
+
+    $("safeguardingOpenCases").textContent =
+      specialistOfficeRecords.filter(item =>
+        !["closed", "resolved"].includes(
+          String(item.status || "").toLowerCase()
+        )
+      ).length;
+
+    setSpecialistOfficeMessage(
+      "Confidential safeguarding register loaded."
+    );
+
+  } catch (error) {
+    console.error("Safeguarding workspace error:", error);
+    setSpecialistOfficeMessage(
+      "Safeguarding register could not load: " + error.message,
+      true
+    );
+  }
+}
+
+function installSpecialistOfficeWorkspace() {
+  $("specialistOfficeRefresh")?.addEventListener(
+    "click",
+    loadSpecialistOfficeWorkspace
+  );
+
+  loadSpecialistOfficeWorkspace();
+}
   if (!nav) return;
 
   nav.hidden = true;
@@ -5751,8 +5359,7 @@ document.getElementById("llRolePortalStyles")?.remove();
         .ll-role-sidebar-footer {
           display:none;
         }
-
-        .ll-role-nav button {
+                .ll-role-nav button {
           justify-content:center;
           padding:12px 3px;
           font-size:0;
@@ -6292,6 +5899,7 @@ async function handleFinanceReview(event) {
       "error"
     );
 
+  } finally {
     button.disabled = false;
   }
 }
