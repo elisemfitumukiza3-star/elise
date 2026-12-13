@@ -1472,7 +1472,10 @@ async function renderOfficeTestingPreview(office) {
       return `
         <div style="display:grid;gap:10px">
           ${records.map(item => `
-            <article style="
+          <article
+  data-duty-id="${escapeHTML(item.id || "")}"
+  data-duty-status="${escapeHTML(item.status || "pending")}"
+  style="
               padding:13px;
               border:1px solid #455675;
               border-radius:10px;
@@ -1596,6 +1599,184 @@ async function renderOfficeTestingPreview(office) {
       </div>
     `;
   }
+}
+if (!restrictedOffice) {
+  installOfficeResponsibilityActions(body, office, position);
+}
+function installOfficeResponsibilityActions(body, office, position) {
+  const section = [...body.querySelectorAll("section")]
+    .find(item =>
+      item.querySelector("h3")?.textContent.trim() ===
+      "Office responsibilities"
+    );
+
+  if (!section) return;
+
+  const records = section.querySelector("div");
+
+  section.insertAdjacentHTML("afterbegin", `
+    <form data-office-duty-form
+      data-position-id="${escapeHTML(position.id)}"
+      data-office-key="${escapeHTML(office.key)}"
+      style="
+        display:grid;
+        gap:12px;
+        padding:18px;
+        margin-bottom:18px;
+        border:1px solid #455675;
+        border-radius:12px;
+        background:#172943;
+      ">
+      <h4 style="margin:0">Create responsibility</h4>
+
+      <input name="title" required maxlength="180"
+        placeholder="Responsibility title"
+        style="padding:12px;border-radius:8px">
+
+      <textarea name="description" rows="3"
+        placeholder="Describe the expected work"
+        style="padding:12px;border-radius:8px"></textarea>
+
+      <select name="priority"
+        style="padding:12px;border-radius:8px">
+        <option value="normal">Normal priority</option>
+        <option value="low">Low priority</option>
+        <option value="high">High priority</option>
+        <option value="urgent">Urgent</option>
+      </select>
+
+      <label>Due date</label>
+      <input type="date" name="due_date">
+
+      <button type="submit"
+        style="padding:12px;border:0;border-radius:8px;
+        background:#5548e8;color:white;font-weight:700">
+        Create responsibility
+      </button>
+
+      <p data-duty-message aria-live="polite"></p>
+    </form>
+  `);
+
+  section.querySelectorAll("article[data-duty-id]").forEach(article => {
+    const current = article.dataset.dutyStatus;
+    const statuses = ["pending", "ongoing", "completed", "cancelled"];
+
+    article.insertAdjacentHTML("beforeend", `
+      <label style="display:block;margin-top:12px">
+        Update progress
+        <select
+          data-duty-status
+          data-id="${escapeHTML(article.dataset.dutyId)}"
+          data-position-id="${escapeHTML(position.id)}"
+          style="display:block;padding:9px;margin-top:6px;border-radius:7px">
+          ${statuses.map(status => `
+            <option value="${status}"
+              ${current === status ? "selected" : ""}>
+              ${status.charAt(0).toUpperCase() + status.slice(1)}
+            </option>
+          `).join("")}
+        </select>
+      </label>
+    `);
+  });
+
+  if (body.dataset.dutyActionsInstalled === "true") return;
+  body.dataset.dutyActionsInstalled = "true";
+
+  body.addEventListener("submit", async event => {
+    const form = event.target.closest("[data-office-duty-form]");
+    if (!form) return;
+
+    event.preventDefault();
+
+    const message = form.querySelector("[data-duty-message]");
+    const button = form.querySelector('button[type="submit"]');
+    const title = form.elements.title.value.trim();
+
+    if (!title) {
+      message.textContent = "Enter a responsibility title.";
+      return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Saving responsibility...";
+
+    try {
+      const { data: { user }, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) throw new Error("Your session has expired.");
+
+      const payload = {
+        office_position_id: form.dataset.positionId,
+        title,
+        description: form.elements.description.value.trim() || null,
+        priority: form.elements.priority.value,
+        due_date: form.elements.due_date.value || null,
+        status: "pending",
+        created_by: user.id
+      };
+
+      const { error } = await supabase
+        .from("committee_v2_responsibilities")
+        .insert(payload);
+
+      if (error) throw error;
+
+      showStatus("Responsibility created successfully.", "success");
+
+      const office = OFFICE_TESTING_ROLES.find(
+        item => item.key === form.dataset.officeKey
+      );
+
+      if (office) await renderOfficeTestingPreview(office);
+
+    } catch (error) {
+      console.error("Responsibility creation:", error);
+      message.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+
+  body.addEventListener("change", async event => {
+    const select = event.target.closest("select[data-duty-status]");
+    if (!select) return;
+
+    select.disabled = true;
+
+    try {
+      const completed = select.value === "completed";
+
+      const { data, error } = await supabase
+        .from("committee_v2_responsibilities")
+        .update({
+          status: select.value,
+          completed_at: completed ? new Date().toISOString() : null
+        })
+        .eq("id", select.dataset.id)
+        .eq("office_position_id", select.dataset.positionId)
+        .select("id")
+        .maybeSingle();
+
+      if (error) throw error;
+      if (!data) throw new Error("Update was not authorized or the record was not found.");
+
+      showStatus("Responsibility progress updated.", "success");
+
+      const office = OFFICE_TESTING_ROLES.find(item =>
+        item.key === body.querySelector("[data-office-duty-form]")
+          ?.dataset.officeKey
+      );
+
+      if (office) await renderOfficeTestingPreview(office);
+
+    } catch (error) {
+      showStatus("Progress update failed: " + error.message, "error");
+      select.disabled = false;
+    }
+  });
 }
 
 function installOfficeTestingAccess() {
