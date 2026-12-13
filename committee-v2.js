@@ -4439,23 +4439,22 @@ $("committeeProfileDone")?.addEventListener("click", () => {
   });
 
  
+
 async function loadAccountDetails() {
+  const setText = (id, value) => {
+    const element = $(id);
+    if (element) element.textContent = value || "—";
+  };
+
   try {
     const { data: { user }, error } = await supabase.auth.getUser();
+
     if (error) throw error;
-    if (!user) return;
+    if (!user) throw new Error("No authenticated user found.");
 
     const { data: access, error: accessError } = await supabase
       .from("committee_v2_access")
-      .select(`
-        display_name,
-        email,
-        access_role,
-        status,
-        legacy_role,
-        legacy_responsibilities,
-        created_at
-      `)
+      .select("display_name,email,access_role,status,created_at")
       .eq("user_id", user.id)
       .maybeSingle();
 
@@ -4470,16 +4469,13 @@ async function loadAccountDetails() {
       "LearnLoop Member";
 
     const email = access?.email || user.email || "";
-    const initials = name.split(/\s+/)
+
+    const initials = name
+      .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
       .map(part => part[0].toUpperCase())
       .join("");
-
-    const setText = (id, value) => {
-      const element = $(id);
-      if (element) element.textContent = value || "—";
-    };
 
     setText("committeeAccountName", name);
     setText("committeeAccountEmail", email);
@@ -4492,11 +4488,14 @@ async function loadAccountDetails() {
 
     setText("profileFullName", name);
     setText("profileEmail", email);
-    setText("profilePhone", metadata.phone || metadata.phone_number || "Not provided");
+    setText(
+      "profilePhone",
+      metadata.phone || metadata.phone_number || "Not provided"
+    );
     setText("profileUserId", user.id);
     setText("profileAccessRole", access?.access_role || "Not assigned");
-    setText("profileLegacyRole", access?.legacy_role || "Not assigned");
-    setText("profileResponsibilities", access?.legacy_responsibilities || "Not specified");
+    setText("profileLegacyRole", "Not assigned");
+    setText("profileResponsibilities", "Not specified");
     setText("profileMembershipStatus", access?.status || "Not available");
     setText(
       "profileEmailVerification",
@@ -4515,23 +4514,17 @@ async function loadAccountDetails() {
         : new Date(user.created_at).toLocaleDateString()
     );
 
-    setText(
-      "committeeProfileName",
-      name
-    );
-    setText(
-      "committeeProfileEmail",
-      email
-    );
+    setText("committeeProfileName", name);
+    setText("committeeProfileEmail", email);
+    setText("committeeProfileStatus", access?.status || "Unknown");
 
-    const status = $("committeeProfileStatus");
-    if (status) {
-      status.textContent = access?.status || "Unknown";
-    }
   } catch (error) {
     console.error("Account details could not load:", error);
+    setText("committeeAccountEmail", "Account details unavailable");
+    setText("committeeProfileDisplayName", "Account unavailable");
   }
 }
+
   loadAccountDetails();
 }
 
