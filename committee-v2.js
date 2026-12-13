@@ -5382,10 +5382,12 @@ async function startCommitteeV2() {
     installGovernanceWorkspace();
   installCommitteeMembersWorkspace();
     installAppointmentsWorkspace();
+  await installOfficeHolderWorkspaces();
     installRecruitmentWorkspace();
   await installTeacherSupportInbox();
   renderHostAccessDirectory();
 await loadHostAuditActivity();
+  
   // Refresh after returning to the tab.
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) loadCommitteeAnalytics();
