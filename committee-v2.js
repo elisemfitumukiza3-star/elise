@@ -4368,8 +4368,8 @@ installUnifiedRecruitmentRegister();
   loadRecruitmentWorkspace();
 }
 
-function installCommitteeAccountMenu() {
-  const trigger = $("committeeAccountTrigger");
+async function installCommitteeAccountMenu() {
+const trigger = $("committeeAccountTrigger");
   const dropdown = $("committeeAccountDropdown");
   const menu = $("committeeAccountMenu");
   const darkButton = $("committeeDarkModeButton");
@@ -4524,8 +4524,7 @@ async function loadAccountDetails() {
     setText("committeeProfileDisplayName", "Account unavailable");
   }
 }
-
-  loadAccountDetails();
+await loadAccountDetails();
 }
 
 // ============================================
