@@ -6557,36 +6557,107 @@ async function installSpecialistOfficeWorkspace() {
   }
 }
 
+
 async function startCommitteeV2() {
-  installChartStyles();
-  await loadCommitteeAnalytics();
-  installCommitteeAccountMenu();
-  installHostCommandCentre();
-    installGovernanceWorkspace();
-  installCommitteeMembersWorkspace();
-    installAppointmentsWorkspace();
-  await installOfficeHolderWorkspaces();
-    installRecruitmentWorkspace();
-  await installTeacherSupportInbox();
-  renderHostAccessDirectory();
-try {
-  await loadHostAuditActivity();
-} catch (error) {
-  console.error("Host audit activity failed:", error);
-
-  const auditList = $("hostAuditList");
-  if (auditList) {
-    auditList.textContent =
-      "Audit activity is temporarily unavailable.";
+  // Run each startup operation independently.
+  // One failure must not prevent the other workspace features from loading.
+  async function safeStartup(name, task) {
+    try {
+      await task();
+    } catch (error) {
+      console.error(`${name} failed:`, error);
+    }
   }
-}  
-  // Refresh after returning to the tab.
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) loadCommitteeAnalytics();
-  });
 
-  // Periodic refresh without requiring a page reload.
-  window.setInterval(loadCommitteeAnalytics, 60000);
+  // 1. Install essential interface elements first.
+  installChartStyles();
+
+  await safeStartup(
+    "Committee account menu",
+    () => installCommitteeAccountMenu()
+  );
+
+  await safeStartup(
+    "Host command centre",
+    () => installHostCommandCentre()
+  );
+
+  await safeStartup(
+    "Governance workspace",
+    () => installGovernanceWorkspace()
+  );
+
+  await safeStartup(
+    "Committee members workspace",
+    () => installCommitteeMembersWorkspace()
+  );
+
+  await safeStartup(
+    "Appointments workspace",
+    () => installAppointmentsWorkspace()
+  );
+
+  await safeStartup(
+    "Office holder workspaces",
+    () => installOfficeHolderWorkspaces()
+  );
+
+  await safeStartup(
+    "Recruitment workspace",
+    () => installRecruitmentWorkspace()
+  );
+
+  await safeStartup(
+    "Teacher support inbox",
+    () => installTeacherSupportInbox()
+  );
+
+  await safeStartup(
+    "Host access directory",
+    () => renderHostAccessDirectory()
+  );
+
+  // 2. Load dashboard data separately.
+  await safeStartup(
+    "Committee analytics",
+    () => loadCommitteeAnalytics()
+  );
+
+  // 3. Load audit activity independently.
+  await safeStartup(
+    "Host audit activity",
+    async () => {
+      await loadHostAuditActivity();
+    }
+  );
+
+  // 4. Refresh dashboard data when the user returns to the tab.
+  if (!window.__llCommitteeVisibilityHandlerInstalled) {
+    window.__llCommitteeVisibilityHandlerInstalled = true;
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        safeStartup(
+          "Committee analytics refresh",
+          () => loadCommitteeAnalytics()
+        );
+      }
+    });
+  }
+
+  // 5. Periodic dashboard refresh.
+  if (!window.__llCommitteeRefreshInstalled) {
+    window.__llCommitteeRefreshInstalled = true;
+
+    window.setInterval(() => {
+      safeStartup(
+        "Periodic committee analytics refresh",
+        () => loadCommitteeAnalytics()
+      );
+    }, 60000);
+  }
+
+  console.info("LearnLoop Committee workspace startup completed.");
 }
 
 startCommitteeV2();
