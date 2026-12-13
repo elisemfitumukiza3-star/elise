@@ -6233,8 +6233,17 @@ async function startCommitteeV2() {
     installRecruitmentWorkspace();
   await installTeacherSupportInbox();
   renderHostAccessDirectory();
-await loadHostAuditActivity();
-  
+try {
+  await loadHostAuditActivity();
+} catch (error) {
+  console.error("Host audit activity failed:", error);
+
+  const auditList = $("hostAuditList");
+  if (auditList) {
+    auditList.textContent =
+      "Audit activity is temporarily unavailable.";
+  }
+}  
   // Refresh after returning to the tab.
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) loadCommitteeAnalytics();
