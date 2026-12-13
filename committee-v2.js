@@ -5487,7 +5487,7 @@ async function installOfficeHolderWorkspaces() {
     portal.innerHTML = roleViews;
     document.body.appendChild(portal);
     document.body.classList.add("ll-role-portal-mode");
-
+document.getElementById("llRolePortalStyles")?.remove();
     const style = document.createElement("style");
     style.id = "llRolePortalStyles";
     style.textContent = `
