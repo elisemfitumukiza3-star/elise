@@ -5754,7 +5754,7 @@ async function installOfficeHolderWorkspaces() {
   ".office-live-modules > .office-live-module"
 );
       modules.forEach((module, index) => {
-        module.id = `role-module-${index}`;
+        module.id = `${view.dataset.roleView}-module-${index}`;
         module.dataset.roleAnchor = `module-${index}`;
       });
 
