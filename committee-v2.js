@@ -1339,9 +1339,13 @@ const OFFICE_TESTING_ROLES = [
 ];
 
 
+
 async function renderOfficeTestingPreview(office) {
   if (!hostCurrentUserId) {
-    showStatus("Host authority must be verified before testing.", "error");
+    showStatus(
+      "Host authority must be verified before testing.",
+      "error"
+    );
     return;
   }
 
@@ -1351,245 +1355,244 @@ async function renderOfficeTestingPreview(office) {
 
   if (!preview || !title || !body) return;
 
-  title.textContent = `${office.title} Workspace`;
-  body.innerHTML = `<p>Loading office workspace...</p>`;
+  title.textContent = office.title;
   preview.hidden = false;
-  preview.scrollIntoView({ behavior: "smooth", block: "start" });
+  body.innerHTML = `
+    <p>Loading ${escapeHTML(office.title)} workspace...</p>
+  `;
 
-  const modules = {
-    "vice-chairperson": [
-      "Governance oversight", "Department coordination",
-      "Team supervision", "Recruitment oversight",
-      "Reports and decisions", "Responsibilities"
-    ],
-    "secretary-general": [
-      "Institutional records", "Meeting administration",
-      "Decisions and resolutions", "Official announcements",
-      "Reports", "Responsibilities"
-    ],
-    treasurer: [
-      "Financial oversight", "Financial reporting",
-      "Budget monitoring", "Financial responsibilities"
-    ],
-    education: [
-      "Education programmes", "Learning initiatives",
-      "Education teams", "Education recruitment",
-      "Reports", "Responsibilities"
-    ],
-    partnerships: [
-      "Partnership development", "Partner coordination",
-      "Relationship management", "Reports",
-      "Responsibilities"
-    ],
-    technology: [
-      "Technology operations", "Platform coordination",
-      "Technical teams", "Technology reports",
-      "Responsibilities"
-    ],
-    communications: [
-      "Communications strategy", "Announcements",
-      "Publications", "Media coordination",
-      "Reports", "Responsibilities"
-    ],
-    welfare: [
-      "Member welfare oversight", "Safeguarding governance",
-      "Welfare coordination", "Confidentiality controls",
-      "Reports", "Responsibilities"
-    ]
-  };
+  preview.scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
+  });
 
   try {
-    const { data: position, error: positionError } = await supabase
-      .from("committee_v2_positions")
-      .select("id,title,description,status")
-      .ilike("title", office.title)
-      .maybeSingle();
+    // Find the official position record.
+    const { data: positions, error: positionError } =
+      await supabase
+        .from("committee_v2_positions")
+        .select("id,title,status")
+        .eq("title", office.title)
+        .limit(2);
 
     if (positionError) throw positionError;
 
-    if (!position) {
+    if (!positions?.length) {
       body.innerHTML = `
         <div class="placeholder">
-          <strong>Office workspace ready for configuration.</strong>
-          <p>No matching position exists in Committee Positions yet.</p>
-          <p>Create or confirm this position before connecting its records.</p>
-          <p>${escapeHTML(office.mandate)}</p>
-        </div>
-        <div class="host-safeguard">
-          Host testing mode: your identity and database permissions remain unchanged.
+          <h3>Office not registered</h3>
+          <p>
+            Create the official position in Governance & Leadership
+            before loading its workspace.
+          </p>
         </div>
       `;
       return;
     }
 
-    const loadOfficeRecords = async table => {
-      const { data, error } = await supabase
-        .from(table)
+    if (positions.length > 1) {
+      throw new Error(
+        "More than one position has this exact title. Resolve the duplicate position records first."
+      );
+    }
+
+    const position = positions[0];
+
+    // Load records assigned to this office.
+    const [
+      responsibilitiesResult,
+      reportsResult,
+      decisionsResult
+    ] = await Promise.all([
+      supabase
+        .from("committee_v2_responsibilities")
         .select("*")
         .eq("office_position_id", position.id)
         .order("created_at", { ascending: false })
-        .limit(50);
+        .limit(10),
 
-      if (error) throw error;
-      return data || [];
-    };
+      supabase
+        .from("committee_v2_reports")
+        .select("*")
+        .eq("office_position_id", position.id)
+        .order("created_at", { ascending: false })
+        .limit(10),
 
-    const [responsibilities, reports, decisions] = await Promise.all([
-      loadOfficeRecords("committee_v2_responsibilities"),
-      loadOfficeRecords("committee_v2_reports"),
-      loadOfficeRecords("committee_v2_decisions")
+      supabase
+        .from("committee_v2_decisions")
+        .select("*")
+        .eq("office_position_id", position.id)
+        .order("created_at", { ascending: false })
+        .limit(10)
     ]);
 
-    const countStatus = (rows, status) =>
-      rows.filter(row =>
-        String(row.status || "").toLowerCase() === status
-      ).length;
+    if (responsibilitiesResult.error) {
+      throw responsibilitiesResult.error;
+    }
 
-    const safeDate = value => {
-      if (!value) return "Not specified";
-      const date = new Date(value);
-      return Number.isNaN(date.getTime())
-        ? "Not specified"
-        : date.toLocaleDateString();
-    };
+    if (reportsResult.error) throw reportsResult.error;
+    if (decisionsResult.error) throw decisionsResult.error;
 
-    const recordList = (rows, emptyText, render) =>
-      rows.length
-        ? rows.map(render).join("")
-        : `<div class="placeholder">${emptyText}</div>`;
+    const responsibilities = responsibilitiesResult.data || [];
+    const reports = reportsResult.data || [];
+    const decisions = decisionsResult.data || [];
 
-    body.innerHTML = `
-      <div class="host-safeguard">
-        <strong>Platform Host testing mode</strong>
-        <p>
-          This is the complete office dashboard preview.
-          Your authenticated identity remains Platform Host.
-          No office member is impersonated and no records are changed.
-        </p>
-      </div>
+    const activeResponsibilities = responsibilities.filter(item =>
+      ["pending", "ongoing"].includes(
+        String(item.status || "").toLowerCase()
+      )
+    ).length;
 
-      <section class="panel" style="margin:16px 0">
-        <span class="eyebrow">Office mandate</span>
-        <h2>${escapeHTML(office.title)}</h2>
-        <p>${escapeHTML(office.mandate)}</p>
-        <p class="muted">
-          Position status: ${escapeHTML(position.status || "Not specified")}
-        </p>
-      </section>
+    const implementedDecisions = decisions.filter(item =>
+      String(item.status || "").toLowerCase() === "implemented"
+    ).length;
 
-      <div class="host-stat-grid">
-        <article class="host-stat-card">
-          <span>Total responsibilities</span>
-          <strong>${responsibilities.length}</strong>
-        </article>
-        <article class="host-stat-card">
-          <span>Active responsibilities</span>
-          <strong>${countStatus(responsibilities, "ongoing") +
-                    countStatus(responsibilities, "pending")}</strong>
-        </article>
-        <article class="host-stat-card">
-          <span>Office reports</span>
-          <strong>${reports.length}</strong>
-        </article>
-        <article class="host-stat-card">
-          <span>Office decisions</span>
-          <strong>${decisions.length}</strong>
-        </article>
-      </div>
+    const restrictedOffice = [
+      "treasurer",
+      "welfare"
+    ].includes(office.key);
 
-      <section class="panel" style="margin:16px 0">
-        <h3>Office modules</h3>
-        <div class="module-grid">
-          ${(modules[office.key] || []).map((module, index) => `
-            <article class="module-card">
-              <span class="module-number">
-                MODULE ${String(index + 1).padStart(2, "0")}
-              </span>
-              <h3>${escapeHTML(module)}</h3>
-              <p>Dedicated ${escapeHTML(office.title)} workspace area.</p>
+    const recordTitle = item =>
+      item.title ||
+      item.name ||
+      item.subject ||
+      item.summary ||
+      item.description ||
+      "Untitled record";
+
+    const recordList = (records, label) => {
+      if (!records.length) {
+        return `
+          <div class="v2-empty">
+            No ${label.toLowerCase()} have been recorded for this office yet.
+          </div>
+        `;
+      }
+
+      return `
+        <div style="display:grid;gap:10px">
+          ${records.map(item => `
+            <article style="
+              padding:13px;
+              border:1px solid #455675;
+              border-radius:10px;
+              background:#22344f;
+            ">
+              <strong>${escapeHTML(recordTitle(item))}</strong>
+              <p style="margin:7px 0">
+                Status:
+                ${escapeHTML(item.status || "Not specified")}
+              </p>
+              <small>
+                ${item.created_at
+                  ? escapeHTML(new Date(item.created_at).toLocaleDateString())
+                  : "Date not available"}
+              </small>
             </article>
           `).join("")}
         </div>
-      </section>
+      `;
+    };
 
-      <section class="panel" style="margin:16px 0">
-        <h3>Office responsibilities</h3>
-        ${recordList(
-          responsibilities,
-          "No responsibilities have been assigned to this office.",
-          item => `
-            <div class="activity">
-              <div>
-                <strong>${escapeHTML(item.title || "Untitled responsibility")}</strong>
-                <small>
-                  ${escapeHTML(item.status || "pending")}
-                  · Due: ${safeDate(item.due_date)}
-                </small>
-                <p class="muted">${escapeHTML(item.description || "")}</p>
-              </div>
-            </div>
-          `
-        )}
-      </section>
+    body.innerHTML = `
+      <div class="host-safeguard" style="
+        padding:14px;
+        margin-bottom:18px;
+        border:1px solid #526889;
+        border-radius:10px;
+        background:#172943;
+      ">
+        <strong>Host testing mode</strong>
+        <p>
+          Your authenticated identity remains Platform Host.
+          This is a read-only office preview, not impersonation
+          of an appointed office holder.
+        </p>
+      </div>
 
-      <section class="panel" style="margin:16px 0">
-        <h3>Office reports</h3>
-        ${recordList(
-          reports,
-          "No reports have been submitted to this office.",
-          item => `
-            <div class="activity">
-              <div>
-                <strong>${escapeHTML(item.title || "Untitled report")}</strong>
-                <small>
-                  ${escapeHTML(item.report_type || "Report")}
-                  · ${safeDate(item.created_at)}
-                  · ${escapeHTML(item.status || "submitted")}
-                </small>
-                <p class="muted">${escapeHTML(item.summary || "")}</p>
-              </div>
-            </div>
-          `
-        )}
-      </section>
+      <p>${escapeHTML(office.mandate)}</p>
 
-      <section class="panel" style="margin:16px 0">
-        <h3>Office decisions and resolutions</h3>
-        ${recordList(
-          decisions,
-          "No decisions have been recorded for this office.",
-          item => `
-            <div class="activity">
-              <div>
-                <strong>${escapeHTML(item.title || "Untitled decision")}</strong>
-                <small>
-                  ${escapeHTML(item.status || "pending")}
-                  · ${safeDate(item.created_at)}
-                </small>
-                <p class="muted">
-                  ${escapeHTML(item.resolution_text || item.description || "")}
-                </p>
-              </div>
-            </div>
-          `
-        )}
-      </section>
+      <div class="host-stat-grid">
+        <article class="host-stat-card">
+          <span>Office status</span>
+          <strong>${escapeHTML(position.status || "Unspecified")}</strong>
+        </article>
 
-      <section class="panel" style="margin:16px 0">
+        <article class="host-stat-card">
+          <span>Responsibilities</span>
+          <strong>${responsibilities.length}</strong>
+        </article>
+
+        <article class="host-stat-card">
+          <span>Active responsibilities</span>
+          <strong>${activeResponsibilities}</strong>
+        </article>
+
+        <article class="host-stat-card">
+          <span>Reports</span>
+          <strong>${reports.length}</strong>
+        </article>
+
+        <article class="host-stat-card">
+          <span>Decisions</span>
+          <strong>${decisions.length}</strong>
+        </article>
+
+        <article class="host-stat-card">
+          <span>Implemented decisions</span>
+          <strong>${implementedDecisions}</strong>
+        </article>
+      </div>
+
+      ${restrictedOffice ? `
+        <div class="placeholder">
+          <h3>Restricted office modules</h3>
+          <p>
+            Dedicated finance and safeguarding records must be
+            implemented with separate access controls before
+            their contents can appear here.
+          </p>
+          <p>
+            No confidential finance or safeguarding record
+            details are displayed in this preview.
+          </p>
+        </div>
+      ` : `
+        <section style="margin-top:22px">
+          <h3>Office responsibilities</h3>
+          ${recordList(responsibilities, "Responsibilities")}
+        </section>
+
+        <section style="margin-top:22px">
+          <h3>Office reports</h3>
+          ${recordList(reports, "Reports")}
+        </section>
+
+        <section style="margin-top:22px">
+          <h3>Office decisions</h3>
+          ${recordList(decisions, "Decisions")}
+        </section>
+      `}
+
+      <section style="margin-top:22px">
         <h3>Office permission structure</h3>
         <ul>
-          ${office.permissions.map(permission =>
-            `<li>${escapeHTML(permission)}</li>`
-          ).join("")}
+          ${office.permissions.map(permission => `
+            <li>${escapeHTML(permission)}</li>
+          `).join("")}
         </ul>
       </section>
     `;
   } catch (error) {
-    console.error("Office workspace loading failed:", error);
+    console.error("Office testing workspace error:", error);
+
     body.innerHTML = `
       <div class="placeholder">
-        <strong>Workspace data could not be loaded.</strong>
+        <h3>Workspace could not load</h3>
         <p>${escapeHTML(error.message)}</p>
+        <p>
+          Check the database schema and office-specific access policies.
+        </p>
       </div>
     `;
   }
