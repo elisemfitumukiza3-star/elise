@@ -1436,7 +1436,28 @@ async function renderOfficeTestingPreview(office) {
     const responsibilities = responsibilitiesResult.data || [];
     const reports = reportsResult.data || [];
     const decisions = decisionsResult.data || [];
+    let financeRecordCount = 0;
+    let safeguardingCaseCount = 0;
 
+    if (office.key === "treasurer") {
+      const { count, error } = await supabase
+        .from("committee_v2_finance_records")
+        .select("id", { count: "exact", head: true })
+        .eq("office_position_id", position.id);
+
+      if (error) throw error;
+      financeRecordCount = count || 0;
+    }
+
+    if (office.key === "welfare") {
+      const { count, error } = await supabase
+        .from("committee_v2_safeguarding_cases")
+        .select("id", { count: "exact", head: true })
+        .eq("office_position_id", position.id);
+
+      if (error) throw error;
+      safeguardingCaseCount = count || 0;
+    }
     const activeResponsibilities = responsibilities.filter(item =>
       ["pending", "ongoing"].includes(
         String(item.status || "").toLowerCase()
