@@ -5473,7 +5473,14 @@ async function installOfficeHolderWorkspaces() {
                 <small>LEARNLOOP RWANDA / ${escapeHTML(view.config.key.toUpperCase())}</small>
                 <strong>${escapeHTML(view.position.title)}</strong>
               </div>
-              <div class="ll-role-user">${escapeHTML(user.email || "Office holder")}</div>
+              <div class="ll-role-user">
+  ${escapeHTML(user.email || "Office holder")}
+</div>
+
+<button type="button" class="ll-role-logout"
+  data-role-logout>
+  Sign out
+</button>
             </header>
 
             <div class="ll-role-content" data-role-content>
