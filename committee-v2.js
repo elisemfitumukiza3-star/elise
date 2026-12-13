@@ -3255,20 +3255,31 @@ async function handleAppointmentNotificationRetry(appointmentId, button) {
   }
 }
 
+
 async function handleOfficeAssistantSubmit(event) {
   event.preventDefault();
 
   const officeId = $("officeAssistantLeaderAppointment").value;
   const assistantId = $("officeAssistantMember").value;
+
   const responsibilities =
     $("officeAssistantResponsibilities").value.trim();
+
+  const permissionKeys = [
+    ...document.querySelectorAll(
+      'input[name="assistantPermission"]:checked'
+    )
+  ].map(input => input.value);
 
   const ownOffice = appointmentsOwnOffices.find(
     item => item.id === officeId
   );
 
   if (!ownOffice || ownOffice.status !== "active") {
-    showStatus("You can only appoint assistants to your own active senior office.", "error");
+    showStatus(
+      "You can only appoint assistants to your own active office.",
+      "error"
+    );
     return;
   }
 
@@ -3277,11 +3288,31 @@ async function handleOfficeAssistantSubmit(event) {
     return;
   }
 
+  if (!permissionKeys.length) {
+    showStatus(
+      "Select at least one delegated permission.",
+      "error"
+    );
+    return;
+  }
+
+  const allowedPermissions = [
+    "responsibilities.manage",
+    "reports.manage",
+    "decisions.manage"
+  ];
+
+  if (!permissionKeys.every(key => allowedPermissions.includes(key))) {
+    showStatus("Invalid delegated permission selected.", "error");
+    return;
+  }
+
   const button = $("officeAssistantSubmit");
   button.disabled = true;
   button.textContent = "Recording appointment...";
 
   try {
+    // Existing secure appointment workflow
     const { error } = await supabase.rpc(
       "committee_v2_appoint_office_assistant_v1",
       {
@@ -3293,12 +3324,46 @@ async function handleOfficeAssistantSubmit(event) {
 
     if (error) throw error;
 
+    // Retrieve the assistant record created for this office.
+    const { data: assistant, error: lookupError } = await supabase
+      .from("committee_v2_office_assistants")
+      .select("id")
+      .eq("leader_appointment_id", officeId)
+      .eq("assistant_user_id", assistantId)
+      .eq("status", "active")
+      .is("ended_at", null)
+      .order("created_at", { ascending:false })
+      .limit(1)
+      .maybeSingle();
+
+    if (lookupError) throw lookupError;
+    if (!assistant) {
+      throw new Error(
+        "Appointment recorded, but the assistant record could not be retrieved."
+      );
+    }
+
+    // Grant only the selected permissions.
+    const { data: permissionSaved, error: permissionError } =
+      await supabase.rpc(
+        "committee_v2_set_assistant_permissions_v1",
+        {
+          p_assistant_record_id: assistant.id,
+          p_permission_keys: permissionKeys
+        }
+      );
+
+    if (permissionError) throw permissionError;
+    if (permissionSaved !== true) {
+      throw new Error("Delegated permissions were not confirmed.");
+    }
+
     $("officeAssistantForm").reset();
 
     await loadAppointmentsWorkspace();
 
     showStatus(
-      "The assistant appointment has been recorded for your office.",
+      "Assistant appointed successfully. Selected permissions have been assigned.",
       "success"
     );
 
@@ -3306,7 +3371,8 @@ async function handleOfficeAssistantSubmit(event) {
     console.error("Office assistant appointment failed:", error);
 
     showStatus(
-      "Assistant appointment could not be completed: " + error.message,
+      "Assistant appointment or permission assignment failed: " +
+      error.message,
       "error"
     );
 
