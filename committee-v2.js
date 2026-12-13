@@ -5750,7 +5750,9 @@ async function installOfficeHolderWorkspaces() {
       if (sections[1]) sections[1].dataset.roleAnchor = "reports";
       if (sections[2]) sections[2].dataset.roleAnchor = "decisions";
 
-      const modules = card.querySelectorAll(".office-live-module");
+      const modules = card.querySelectorAll(
+  ".office-live-modules > .office-live-module"
+);
       modules.forEach((module, index) => {
         module.id = `role-module-${index}`;
         module.dataset.roleAnchor = `module-${index}`;
