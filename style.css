@@ -25520,3 +25520,81 @@ body :is(
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   LEARNLOOP — WORKSPACE CHOICE SCROLL FIX
+   ========================================= */
+
+#committeeModeDialog {
+  box-sizing: border-box;
+  max-height: 90vh !important;
+  max-height: 90dvh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.55) transparent;
+}
+
+#committeeModeDialog .committee-mode-content {
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+}
+
+#committeeModeDialog #hostOfficeWorkspaceChoices {
+  min-width: 0;
+  padding-bottom: 8px;
+}
+
+#committeeModeDialog .host-office-choice-grid {
+  min-width: 0;
+}
+
+@media (max-height: 760px) {
+  #committeeModeDialog {
+    max-height: 94vh !important;
+    max-height: 94dvh !important;
+  }
+
+  #committeeModeDialog .committee-mode-content {
+    padding-top: 25px;
+    padding-bottom: 24px;
+  }
+}
+
+/* =========================================
+   LEARNLOOP — COMMUNITY SIDEBAR SCROLL FIX
+   ========================================= */
+
+@media (min-width: 721px) {
+  .app-shell > #sidebar.sidebar {
+    position: sticky !important;
+    top: 18px !important;
+    align-self: start !important;
+
+    height: calc(100vh - 36px) !important;
+    height: calc(100dvh - 36px) !important;
+
+    min-height: 0 !important;
+    max-height: calc(100vh - 36px) !important;
+    max-height: calc(100dvh - 36px) !important;
+
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #8175ff transparent;
+  }
+
+  .app-shell > #sidebar.sidebar > * {
+    flex-shrink: 0;
+  }
+
+  .app-shell > #sidebar.sidebar .sidebar-section {
+    flex: 0 0 auto;
+  }
+}
