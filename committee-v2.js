@@ -1618,6 +1618,13 @@ async function renderOfficeTestingPreview(office) {
         </ul>
       </section>
     `;
+    `;
+
+    // Add editable responsibility controls only to offices that are not
+    // restricted to a read-only Host preview.
+    if (!restrictedOffice) {
+      installOfficeResponsibilityActions(body, office, position);
+    }
   } catch (error) {
     console.error("Office testing workspace error:", error);
 
@@ -1631,9 +1638,6 @@ async function renderOfficeTestingPreview(office) {
       </div>
     `;
   }
-}
-if (!restrictedOffice) {
-  installOfficeResponsibilityActions(body, office, position);
 }
 function installOfficeResponsibilityActions(body, office, position) {
   const section = [...body.querySelectorAll("section")]
@@ -6158,6 +6162,189 @@ async function installSpecialistOfficeWorkspace() {
   }
 }
 
+
+
+/**
+ * Installs the top-right Committee account menu.
+ * This function was missing in the uploaded file even though startCommitteeV2()
+ * already called it. Keep this definition above startCommitteeV2().
+ */
+async function installCommitteeAccountMenu() {
+  const menu = $("committeeAccountMenu");
+  const trigger = $("committeeAccountTrigger");
+  const dropdown = $("committeeAccountDropdown");
+  const darkButton = $("committeeDarkModeButton");
+  const profileButton = $("committeeProfileButton");
+  const logoutButton = $("committeeLogoutButton");
+  const profileDialog = $("committeeProfileDialog");
+
+  if (!menu || !trigger || !dropdown) {
+    console.warn("Committee account menu markup is incomplete.", {
+      menuFound: !!menu,
+      triggerFound: !!trigger,
+      dropdownFound: !!dropdown
+    });
+    return;
+  }
+
+  // Prevent duplicate listeners if startup is ever run more than once.
+  if (trigger.dataset.llAccountMenuBound !== "true") {
+    trigger.dataset.llAccountMenuBound = "true";
+
+    trigger.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const opening = dropdown.hidden;
+      dropdown.hidden = !opening;
+      trigger.setAttribute("aria-expanded", String(opening));
+    });
+
+    dropdown.addEventListener("click", event => {
+      event.stopPropagation();
+    });
+
+    document.addEventListener("click", event => {
+      if (!menu.contains(event.target)) {
+        dropdown.hidden = true;
+        trigger.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  // Restore the saved theme without allowing storage restrictions to break
+  // the account menu.
+  const applyTheme = dark => {
+    document.body.classList.toggle("committee-light-mode", !dark);
+    darkButton?.setAttribute("aria-pressed", String(dark));
+
+    try {
+      localStorage.setItem("committee-dark-mode", dark ? "on" : "off");
+    } catch (error) {
+      console.warn("Could not save Committee theme preference:", error);
+    }
+  };
+
+  let darkMode = true;
+  try {
+    darkMode = localStorage.getItem("committee-dark-mode") !== "off";
+  } catch (error) {
+    console.warn("Could not read Committee theme preference:", error);
+  }
+  document.body.classList.toggle("committee-light-mode", !darkMode);
+  darkButton?.setAttribute("aria-pressed", String(darkMode));
+
+  if (darkButton && darkButton.dataset.llThemeBound !== "true") {
+    darkButton.dataset.llThemeBound = "true";
+    darkButton.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      applyTheme(document.body.classList.contains("committee-light-mode"));
+    });
+  }
+
+  if (profileButton && profileButton.dataset.llProfileBound !== "true") {
+    profileButton.dataset.llProfileBound = "true";
+    profileButton.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      dropdown.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+
+      if (profileDialog?.showModal) {
+        if (!profileDialog.open) profileDialog.showModal();
+      } else if (profileDialog) {
+        profileDialog.hidden = false;
+      } else {
+        showStatus("The Committee profile dialog was not found.", "error");
+      }
+    });
+  }
+
+  for (const closeId of ["committeeProfileClose", "committeeProfileDone"]) {
+    const closeButton = $(closeId);
+    if (closeButton && closeButton.dataset.llProfileCloseBound !== "true") {
+      closeButton.dataset.llProfileCloseBound = "true";
+      closeButton.addEventListener("click", event => {
+        event.preventDefault();
+        if (profileDialog?.close) profileDialog.close();
+        else if (profileDialog) profileDialog.hidden = true;
+      });
+    }
+  }
+
+  if (profileDialog && profileDialog.dataset.llBackdropBound !== "true") {
+    profileDialog.dataset.llBackdropBound = "true";
+    profileDialog.addEventListener("click", event => {
+      if (event.target === profileDialog && profileDialog.open) {
+        profileDialog.close();
+      }
+    });
+  }
+
+  if (logoutButton && logoutButton.dataset.llLogoutBound !== "true") {
+    logoutButton.dataset.llLogoutBound = "true";
+    logoutButton.addEventListener("click", async event => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const label = logoutButton.querySelector("span:last-child");
+      const originalLabel = label?.textContent || logoutButton.textContent.trim();
+      logoutButton.disabled = true;
+      if (label) label.textContent = "Signing out...";
+      else logoutButton.textContent = "Signing out...";
+
+      try {
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
+        window.location.replace("./index.html");
+      } catch (error) {
+        console.error("Committee logout failed:", error);
+        logoutButton.disabled = false;
+        if (label) label.textContent = originalLabel;
+        else logoutButton.textContent = originalLabel;
+        showStatus("Logout failed: " + error.message, "error");
+      }
+    });
+  }
+
+  // Populate the account identity shown in the trigger and dropdown.
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error) throw error;
+
+    if (user) {
+      const metadata = user.user_metadata || {};
+      const name =
+        metadata.display_name ||
+        metadata.full_name ||
+        metadata.name ||
+        user.email?.split("@")[0] ||
+        "LearnLoop Member";
+
+      const nameElement = $("committeeAccountName");
+      const emailElement = $("committeeAccountEmail");
+      const avatarElement = $("committeeAccountAvatar");
+      const greetingElement = $("committeeAccountGreeting");
+
+      if (nameElement) nameElement.textContent = name;
+      if (emailElement) emailElement.textContent = user.email || "";
+      if (avatarElement) {
+        avatarElement.textContent = name
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map(part => part.charAt(0).toUpperCase())
+          .join("") || "LL";
+      }
+      if (greetingElement) greetingElement.textContent = `Hello, ${name}`;
+    }
+  } catch (error) {
+    console.warn("Committee account details could not be loaded:", error);
+  }
+
+  console.info("Committee account menu installed.");
+}
 
 async function startCommitteeV2() {
   // Run each startup operation independently.
