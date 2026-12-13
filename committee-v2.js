@@ -4746,6 +4746,634 @@ async function installTeacherSupportInbox() {
   }
 }
 
+/* =========================================
+   LEARNLOOP — EIGHT OFFICE WORKSPACES
+   Authenticated office-holder workspaces.
+   Supabase RLS remains the authority.
+========================================= */
+
+const OFFICE_WORKSPACE_CONFIG = {
+  "Vice Chairperson": {
+    key: "vice-chairperson",
+    description: "Governance oversight, institutional coordination and leadership performance.",
+    modules: ["Governance oversight", "Department coordination", "Leadership performance", "Institutional planning"]
+  },
+  "Secretary General": {
+    key: "secretary-general",
+    description: "Institutional records, meetings, formal decisions and announcements.",
+    modules: ["Official records", "Meeting coordination", "Resolutions register", "Announcements"]
+  },
+  "Treasurer / Finance Officer": {
+    key: "treasurer",
+    description: "Financial administration, accountability and financial reporting.",
+    modules: ["Financial planning", "Budget oversight", "Financial reporting", "Accountability"],
+    restricted: true
+  },
+  "Director of Education": {
+    key: "education",
+    description: "Education programmes, learning activities and academic coordination.",
+    modules: ["Education programmes", "Learning activities", "Academic partnerships", "Programme performance"]
+  },
+  "Director of Partnerships": {
+    key: "partnerships",
+    description: "Institutional partnerships, external relations and collaboration.",
+    modules: ["Partnership pipeline", "Partner coordination", "Collaboration planning", "Partnership performance"]
+  },
+  "Director of Technology": {
+    key: "technology",
+    description: "Technology operations, digital systems and technical coordination.",
+    modules: ["Technology operations", "Platform improvement", "Technical projects", "Digital security coordination"]
+  },
+  "Director of Communications": {
+    key: "communications",
+    description: "Institutional communications, publications and public information.",
+    modules: ["Communications planning", "Announcements", "Publications", "Media coordination"]
+  },
+  "Director of Welfare & Safeguarding": {
+    key: "welfare",
+    description: "Member welfare, wellbeing coordination and institutional safeguarding.",
+    modules: ["Member welfare", "Safeguarding governance", "Wellbeing programmes", "Policy compliance"],
+    restricted: true
+  }
+};
+
+let officeHolderWorkspaces = [];
+
+function officeWorkspaceStyles() {
+  if ($("officeHolderWorkspaceStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "officeHolderWorkspaceStyles";
+  style.textContent = `
+    #officeHolderWorkspaceArea {
+      display:grid;
+      gap:22px;
+      margin-bottom:25px;
+    }
+
+    .office-live-card {
+      background:#101d30;
+      color:#e9f0fb;
+      border:1px solid #293c57;
+      border-radius:16px;
+      padding:22px;
+      box-shadow:0 10px 30px #06172b20;
+    }
+
+    .office-live-card h2,
+    .office-live-card h3 {
+      color:#f3d38f;
+      margin:0 0 10px;
+    }
+
+    .office-live-card p,
+    .office-live-card small {
+      color:#b9c8dc;
+      line-height:1.65;
+    }
+
+    .office-live-grid {
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:12px;
+      margin:18px 0;
+    }
+
+    .office-live-stat {
+      background:#1a2c45;
+      border:1px solid #354a67;
+      border-radius:11px;
+      padding:14px;
+    }
+
+    .office-live-stat span {
+      display:block;
+      color:#aebfd4;
+      font-size:11px;
+    }
+
+    .office-live-stat strong {
+      display:block;
+      font-size:23px;
+      color:white;
+      margin-top:7px;
+    }
+
+    .office-live-modules {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+      margin:18px 0;
+    }
+
+    .office-live-module {
+      background:#192b43;
+      border:1px solid #354a67;
+      border-radius:10px;
+      padding:15px;
+    }
+
+    .office-live-form {
+      display:grid;
+      gap:11px;
+      margin-top:14px;
+    }
+
+    .office-live-form input,
+    .office-live-form textarea,
+    .office-live-form select {
+      width:100%;
+      padding:12px;
+      border:1px solid #435875;
+      border-radius:8px;
+      background:#0c192b;
+      color:white;
+      font:inherit;
+    }
+
+    .office-live-form textarea {
+      min-height:95px;
+      resize:vertical;
+    }
+
+    .office-live-form button {
+      padding:12px 17px;
+      border:0;
+      border-radius:8px;
+      background:#e9b957;
+      color:#14243a;
+      font-weight:800;
+    }
+
+    .office-live-list {
+      display:grid;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .office-live-record {
+      padding:13px;
+      border:1px solid #354a67;
+      border-radius:9px;
+      background:#192b43;
+    }
+
+    .office-live-message {
+      min-height:20px;
+      color:#f3d38f;
+      font-size:12px;
+    }
+
+    @media(max-width:850px) {
+      .office-live-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+    }
+
+    @media(max-width:520px) {
+      .office-live-modules,
+      .office-live-grid {
+        grid-template-columns:1fr 1fr;
+      }
+
+      .office-live-card {
+        padding:15px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+function officeWorkspaceRecordList(records) {
+  if (!records.length) {
+    return `<p class="muted">No records have been added yet.</p>`;
+  }
+
+  return `
+    <div class="office-live-list">
+      ${records.map(record => `
+        <article class="office-live-record">
+          <strong>${escapeHTML(record.title || "Untitled record")}</strong>
+          <p>${escapeHTML(record.description || record.summary || "")}</p>
+          <small>
+            ${escapeHTML(record.status || "Recorded")}
+            ·
+            ${record.created_at
+              ? escapeHTML(new Date(record.created_at).toLocaleDateString())
+              : ""}
+          </small>
+        </article>
+      `).join("")}
+    </div>
+  `;
+}
+
+async function officeWorkspacePermission(positionId, permission) {
+  const { data, error } = await supabase.rpc(
+    "committee_v2_can_manage_office",
+    {
+      p_position_id: positionId,
+      p_permission_key: permission
+    }
+  );
+
+  if (error) throw error;
+  return data === true;
+}
+
+async function loadOfficeWorkspaceRecords(appointment) {
+  const positionId = appointment.position_id;
+
+  const [duties, reports, decisions] = await Promise.all([
+    supabase
+      .from("committee_v2_responsibilities")
+      .select("*")
+      .eq("office_position_id", positionId)
+      .order("created_at", { ascending:false }),
+
+    supabase
+      .from("committee_v2_reports")
+      .select("*")
+      .eq("office_position_id", positionId)
+      .order("created_at", { ascending:false }),
+
+    supabase
+      .from("committee_v2_decisions")
+      .select("*")
+      .eq("office_position_id", positionId)
+      .order("created_at", { ascending:false })
+  ]);
+
+  if (duties.error) throw duties.error;
+  if (reports.error) throw reports.error;
+  if (decisions.error) throw decisions.error;
+
+  return {
+    duties:duties.data || [],
+    reports:reports.data || [],
+    decisions:decisions.data || []
+  };
+}
+
+async function renderOfficeHolderCard(appointment, position) {
+  const config = OFFICE_WORKSPACE_CONFIG[position.title];
+  if (!config) return "";
+
+  const records = await loadOfficeWorkspaceRecords(appointment);
+
+  const canManageDuties = await officeWorkspacePermission(
+    position.id,
+    "responsibilities.manage"
+  );
+
+  const canManageReports = await officeWorkspacePermission(
+    position.id,
+    "reports.manage"
+  );
+
+  const canManageDecisions = await officeWorkspacePermission(
+    position.id,
+    "decisions.manage"
+  );
+
+  const restrictedNotice = config.restricted
+    ? `
+      <div class="office-live-module">
+        <h3>Protected office area</h3>
+        <p>
+          Dedicated ${config.key === "treasurer" ? "finance" : "safeguarding"}
+          records require their own restricted database tables and
+          access policies. This workspace does not expose confidential records.
+        </p>
+      </div>
+    `
+    : "";
+
+  return `
+    <article class="office-live-card"
+      data-office-appointment="${escapeHTML(appointment.id)}">
+
+      <div>
+        <small>LEARNLOOP COMMITTEE · OFFICIAL OFFICE WORKSPACE</small>
+        <h2>${escapeHTML(position.title)}</h2>
+        <p>${escapeHTML(config.description)}</p>
+        <small>
+          Appointment: ${escapeHTML(appointment.appointee_name)}
+          · Active appointment
+        </small>
+      </div>
+
+      <div class="office-live-grid">
+        <div class="office-live-stat">
+          <span>Responsibilities</span>
+          <strong>${records.duties.length}</strong>
+        </div>
+        <div class="office-live-stat">
+          <span>Reports</span>
+          <strong>${records.reports.length}</strong>
+        </div>
+        <div class="office-live-stat">
+          <span>Decisions</span>
+          <strong>${records.decisions.length}</strong>
+        </div>
+        <div class="office-live-stat">
+          <span>Pending duties</span>
+          <strong>${records.duties.filter(
+            item => ["pending","ongoing"].includes(item.status)
+          ).length}</strong>
+        </div>
+      </div>
+
+      <h3>Office departments and modules</h3>
+      <div class="office-live-modules">
+        ${config.modules.map((module, index) => `
+          <div class="office-live-module">
+            <small>MODULE ${String(index + 1).padStart(2,"0")}</small>
+            <strong>${escapeHTML(module)}</strong>
+          </div>
+        `).join("")}
+      </div>
+
+      ${restrictedNotice}
+
+      <section>
+        <h3>Responsibilities and work plans</h3>
+        ${canManageDuties ? `
+          <form class="office-live-form" data-office-form="duty">
+            <input name="title" required maxlength="180"
+              placeholder="Responsibility title">
+            <textarea name="description"
+              placeholder="Describe the expected work and outcome"></textarea>
+            <select name="priority">
+              <option value="normal">Normal priority</option>
+              <option value="high">High priority</option>
+              <option value="urgent">Urgent</option>
+            </select>
+            <input type="date" name="due_date">
+            <button type="submit">Create responsibility</button>
+          </form>
+        ` : `<p>You have read-only responsibility access.</p>`}
+        <div class="office-live-records">
+          ${officeWorkspaceRecordList(records.duties)}
+        </div>
+      </section>
+
+      <section style="margin-top:22px">
+        <h3>Office reports</h3>
+        ${canManageReports ? `
+          <form class="office-live-form" data-office-form="report">
+            <input name="title" required maxlength="180"
+              placeholder="Report title">
+            <select name="report_type">
+              <option value="progress">Progress report</option>
+              <option value="monthly">Monthly report</option>
+              <option value="activity">Activity report</option>
+              <option value="general">General report</option>
+            </select>
+            <textarea name="summary" required
+              placeholder="Write a non-confidential office summary"></textarea>
+            <button type="submit">Submit office report</button>
+          </form>
+        ` : `<p>You do not have office report submission permission.</p>`}
+        <div class="office-live-records">
+          ${officeWorkspaceRecordList(records.reports)}
+        </div>
+      </section>
+
+      <section style="margin-top:22px">
+        <h3>Decisions and resolutions</h3>
+        ${canManageDecisions ? `
+          <form class="office-live-form" data-office-form="decision">
+            <input name="title" required maxlength="180"
+              placeholder="Decision title">
+            <textarea name="description"
+              placeholder="Background and purpose"></textarea>
+            <textarea name="resolution_text"
+              placeholder="Proposed resolution"></textarea>
+            <input type="date" name="implementation_due">
+            <button type="submit">Propose decision</button>
+          </form>
+        ` : `<p>You do not have decision submission permission.</p>`}
+        <div class="office-live-records">
+          ${officeWorkspaceRecordList(records.decisions)}
+        </div>
+      </section>
+
+      <p class="office-live-message" aria-live="polite"></p>
+    </article>
+  `;
+}
+
+async function saveOfficeWorkspaceForm(form, appointment) {
+  const card = form.closest("[data-office-appointment]");
+  const message = card?.querySelector(".office-live-message");
+  const button = form.querySelector("button[type='submit']");
+
+  const type = form.dataset.officeForm;
+  const values = Object.fromEntries(new FormData(form).entries());
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const { data:{user}, error:authError } =
+      await supabase.auth.getUser();
+
+    if (authError) throw authError;
+    if (!user) throw new Error("Your session has expired.");
+
+    let table;
+    let payload;
+
+    if (type === "duty") {
+      table = "committee_v2_responsibilities";
+      payload = {
+        office_position_id:appointment.position_id,
+        created_by:user.id,
+        title:values.title.trim(),
+        description:values.description.trim() || null,
+        priority:values.priority,
+        due_date:values.due_date || null,
+        status:"pending"
+      };
+    } else if (type === "report") {
+      table = "committee_v2_reports";
+      payload = {
+        office_position_id:appointment.position_id,
+        submitted_by:user.id,
+        title:values.title.trim(),
+        report_type:values.report_type,
+        summary:values.summary.trim(),
+        report_data:{}
+      };
+    } else if (type === "decision") {
+      table = "committee_v2_decisions";
+      payload = {
+        office_position_id:appointment.position_id,
+        proposed_by:user.id,
+        title:values.title.trim(),
+        description:values.description.trim() || null,
+        resolution_text:values.resolution_text.trim() || null,
+        implementation_due:values.implementation_due || null,
+        status:"pending"
+      };
+    } else {
+      throw new Error("Unknown office form.");
+    }
+
+    const { error } = await supabase
+      .from(table)
+      .insert(payload);
+
+    if (error) throw error;
+
+    message.textContent = "Saved successfully.";
+    await installOfficeHolderWorkspaces();
+  } catch (error) {
+    console.error("Office workspace save failed:", error);
+    message.textContent = "Could not save: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent =
+      type === "duty" ? "Create responsibility" :
+      type === "report" ? "Submit office report" :
+      "Propose decision";
+  }
+}
+
+async function installOfficeHolderWorkspaces() {
+  const content = document.querySelector(".content");
+  if (!content) return;
+
+  officeWorkspaceStyles();
+
+  let area = $("officeHolderWorkspaceArea");
+
+  if (!area) {
+    area = document.createElement("div");
+    area.id = "officeHolderWorkspaceArea";
+    content.prepend(area);
+  }
+
+  area.innerHTML = `
+    <article class="office-live-card">
+      <h2>My Committee Office</h2>
+      <p>Checking your active office appointments...</p>
+    </article>
+  `;
+
+  try {
+    const { data:{user}, error:authError } =
+      await supabase.auth.getUser();
+
+    if (authError) throw authError;
+
+    if (!user) {
+      area.innerHTML = "";
+      return;
+    }
+
+    const { data:appointments, error } = await supabase
+      .from("committee_v2_appointments")
+      .select(`
+        id,
+        position_id,
+        user_id,
+        appointee_name,
+        start_date,
+        end_date,
+        status,
+        approval_status
+      `)
+      .eq("user_id", user.id)
+      .eq("status", "active");
+
+    if (error) throw error;
+
+    const today = new Date().toISOString().slice(0,10);
+
+    const activeAppointments = (appointments || []).filter(item =>
+      (!item.start_date || item.start_date <= today) &&
+      (!item.end_date || item.end_date >= today) &&
+      (!item.approval_status ||
+        ["approved","active"].includes(
+          String(item.approval_status).toLowerCase()
+        ))
+    );
+
+    if (!activeAppointments.length) {
+      area.innerHTML = "";
+      return;
+    }
+
+    const workspaces = [];
+
+    for (const appointment of activeAppointments) {
+      const { data:position, error:positionError } = await supabase
+        .from("committee_v2_positions")
+        .select("id,title,description,status")
+        .eq("id", appointment.position_id)
+        .maybeSingle();
+
+      if (positionError) throw positionError;
+      if (!position) continue;
+
+      const markup = await renderOfficeHolderCard(
+        appointment,
+        position
+      );
+
+      if (markup) workspaces.push(markup);
+    }
+
+    area.innerHTML = workspaces.length
+      ? workspaces.join("")
+      : `
+        <article class="office-live-card">
+          <h2>Committee Office</h2>
+          <p>
+            Your appointment exists, but its position title
+            does not match one of the eight configured offices.
+          </p>
+        </article>
+      `;
+
+    area.querySelectorAll("form[data-office-form]").forEach(form => {
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+
+        const appointmentId =
+          form.closest("[data-office-appointment]")
+            ?.dataset.officeAppointment;
+
+        const appointment = activeAppointments.find(
+          item => item.id === appointmentId
+        );
+
+        if (appointment) {
+          saveOfficeWorkspaceForm(form, appointment);
+        }
+      });
+    });
+
+    officeHolderWorkspaces = activeAppointments;
+
+  } catch (error) {
+    console.error("Office workspace loading failed:", error);
+
+    area.innerHTML = `
+      <article class="office-live-card">
+        <h2>Office workspace unavailable</h2>
+        <p>${escapeHTML(error.message)}</p>
+        <small>
+          Check appointment access and office-specific database policies.
+        </small>
+      </article>
+    `;
+  }
+}
+
 async function startCommitteeV2() {
   installChartStyles();
   await loadCommitteeAnalytics();
