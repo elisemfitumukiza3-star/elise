@@ -6230,7 +6230,6 @@ async function startCommitteeV2() {
   installCommitteeMembersWorkspace();
     installAppointmentsWorkspace();
   await installOfficeHolderWorkspaces();
-  await installSpecialistOfficeWorkspace();
     installRecruitmentWorkspace();
   await installTeacherSupportInbox();
   renderHostAccessDirectory();
