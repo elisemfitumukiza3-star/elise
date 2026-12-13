@@ -4393,14 +4393,8 @@ async function loadSafeguardingOfficeWorkspace() {
   }
 }
 
-function installSpecialistOfficeWorkspace() {
-  $("specialistOfficeRefresh")?.addEventListener(
-    "click",
-    loadSpecialistOfficeWorkspace
-  );
-
-  loadSpecialistOfficeWorkspace();
-}
+async function installTeacherSupportInbox() {
+  const nav = $("teacherSupportNav");
   if (!nav) return;
 
   nav.hidden = true;
@@ -4452,7 +4446,6 @@ function installSpecialistOfficeWorkspace() {
     );
   }
 }
-
 /* =========================================
    LEARNLOOP — EIGHT OFFICE WORKSPACES
    Authenticated office-holder workspaces.
