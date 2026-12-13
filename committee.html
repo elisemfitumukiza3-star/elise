@@ -3486,6 +3486,53 @@ body.committee-light-mode #teacher-support
 }
 
 </style>
+  
+<style>
+/* =========================================
+   LEARNLOOP COMMITTEE — SIDEBAR SCROLL FIX
+   ========================================= */
+
+.app > .sidebar,
+#sidebar.sidebar {
+  box-sizing: border-box;
+
+  height: 100vh !important;
+  height: 100dvh !important;
+
+  min-height: 0 !important;
+  max-height: 100vh !important;
+  max-height: 100dvh !important;
+
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color: #526481 transparent;
+}
+
+.app > .sidebar > *,
+#sidebar.sidebar > * {
+  flex-shrink: 0;
+}
+
+/* Keep the mobile sidebar independently scrollable. */
+@media (max-width: 760px) {
+  .app > .sidebar,
+  #sidebar.sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100vh !important;
+    max-height: 100dvh !important;
+  }
+}
+</style>
+
 </head>
 
 <body>
