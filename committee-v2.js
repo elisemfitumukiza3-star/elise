@@ -5766,6 +5766,26 @@ document.getElementById("llRolePortalStyles")?.remove();
         .ll-role-user {
           display:none;
         }
+        .ll-role-logout {
+  padding:11px 17px;
+  border:1px solid #e9b957;
+  border-radius:8px;
+  background:#263753;
+  color:#fff;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.ll-role-logout:hover {
+  background:#e9b957;
+  color:#14243a;
+}
+
+.ll-role-logout:disabled {
+  opacity:.6;
+  cursor:wait;
+}
       }
     `;
 
