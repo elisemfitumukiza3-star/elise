@@ -5342,104 +5342,444 @@ async function saveOfficeWorkspaceForm(form, appointment) {
   }
 }
 
-async function installOfficeHolderWorkspaces() {
-  const content = document.querySelector(".content");
-  if (!content) return;
 
+async function installOfficeHolderWorkspaces() {
   officeWorkspaceStyles();
 
-  let area = $("officeHolderWorkspaceArea");
-
-  if (!area) {
-    area = document.createElement("div");
-    area.id = "officeHolderWorkspaceArea";
-    content.prepend(area);
-  }
-
-  area.innerHTML = `
-    <article class="office-live-card">
-      <h2>My Committee Office</h2>
-      <p>Checking your active office appointments...</p>
-    </article>
-  `;
+  const oldPortal = $("llRoleOfficePortal");
+  if (oldPortal) oldPortal.remove();
 
   try {
-    const { data:{user}, error:authError } =
+    const { data: host, error: hostError } =
+      await supabase.rpc("committee_v2_is_host");
+
+    if (hostError) throw hostError;
+
+    // Hosts retain their central governance workspace.
+    if (host === true) return;
+
+    const { data: { user }, error: authError } =
       await supabase.auth.getUser();
 
     if (authError) throw authError;
+    if (!user) return;
 
-    if (!user) {
-      area.innerHTML = "";
-      return;
-    }
-
-    const { data:appointments, error } = await supabase
+    const { data: appointments, error } = await supabase
       .from("committee_v2_appointments")
       .select(`
-        id,
-        position_id,
-        user_id,
-        appointee_name,
-        start_date,
-        end_date,
-        status,
-        approval_status
+        id, position_id, user_id, appointee_name,
+        start_date, end_date, status, approval_status
       `)
       .eq("user_id", user.id)
       .eq("status", "active");
 
     if (error) throw error;
 
-    const today = new Date().toISOString().slice(0,10);
+    const today = new Date().toISOString().slice(0, 10);
 
-    const activeAppointments = (appointments || []).filter(item =>
+    const active = (appointments || []).filter(item =>
       (!item.start_date || item.start_date <= today) &&
       (!item.end_date || item.end_date >= today) &&
       (!item.approval_status ||
-        ["approved","active"].includes(
+        ["approved", "active"].includes(
           String(item.approval_status).toLowerCase()
         ))
     );
 
-    if (!activeAppointments.length) {
-      area.innerHTML = "";
-      return;
-    }
+    const views = [];
 
-    const workspaces = [];
-
-    for (const appointment of activeAppointments) {
-      const { data:position, error:positionError } = await supabase
-        .from("committee_v2_positions")
-        .select("id,title,description,status")
-        .eq("id", appointment.position_id)
-        .maybeSingle();
+    for (const appointment of active) {
+      const { data: position, error: positionError } =
+        await supabase
+          .from("committee_v2_positions")
+          .select("id,title,description,status")
+          .eq("id", appointment.position_id)
+          .maybeSingle();
 
       if (positionError) throw positionError;
       if (!position) continue;
+
+      const config = OFFICE_WORKSPACE_CONFIG[position.title];
+      if (!config) continue;
 
       const markup = await renderOfficeHolderCard(
         appointment,
         position
       );
 
-      if (markup) workspaces.push(markup);
+      if (!markup) continue;
+
+      views.push({
+        appointment,
+        position,
+        config,
+        markup
+      });
     }
 
-    area.innerHTML = workspaces.length
-      ? workspaces.join("")
-      : `
-        <article class="office-live-card">
-          <h2>Committee Office</h2>
-          <p>
-            Your appointment exists, but its position title
-            does not match one of the eight configured offices.
-          </p>
-        </article>
-      `;
+    if (!views.length) return;
 
-    area.querySelectorAll("form[data-office-form]").forEach(form => {
+    const portal = document.createElement("div");
+    portal.id = "llRoleOfficePortal";
+
+    const roleViews = views.map((view, index) => {
+      const key = `${configKey(view.config.key)}-${index}`;
+
+      return `
+        <section class="ll-role-view ${index === 0 ? "active" : ""}"
+          data-role-view="${key}">
+          <aside class="ll-role-sidebar">
+            <div class="ll-role-brand">
+              <strong>Learn<span>Loop</span></strong>
+              <small>OFFICE WORKSPACE</small>
+            </div>
+
+            <div class="ll-role-identity">
+              <small>YOUR APPOINTMENT</small>
+              <strong>${escapeHTML(view.position.title)}</strong>
+              <span>${escapeHTML(view.appointment.appointee_name || user.email)}</span>
+            </div>
+
+            <nav class="ll-role-nav">
+              <button class="active" data-role-target="overview">
+                <span>01</span> Overview
+              </button>
+              ${view.config.modules.map((module, i) => `
+                <button data-role-target="module-${i}">
+                  <span>${String(i + 2).padStart(2, "0")}</span>
+                  ${escapeHTML(module)}
+                </button>
+              `).join("")}
+              <button data-role-target="responsibilities">
+                <span>06</span> Responsibilities
+              </button>
+              <button data-role-target="reports">
+                <span>07</span> Reports
+              </button>
+              <button data-role-target="decisions">
+                <span>08</span> Decisions
+              </button>
+            </nav>
+
+            <div class="ll-role-sidebar-footer">
+              LearnLoop Rwanda<br>
+              LEARN · SHARE · GROW
+            </div>
+          </aside>
+
+          <main class="ll-role-main">
+            <header class="ll-role-topbar">
+              <div>
+                <small>LEARNLOOP RWANDA / ${escapeHTML(view.config.key.toUpperCase())}</small>
+                <strong>${escapeHTML(view.position.title)}</strong>
+              </div>
+              <div class="ll-role-user">${escapeHTML(user.email || "Office holder")}</div>
+            </header>
+
+            <div class="ll-role-content" data-role-content>
+              ${view.markup}
+            </div>
+          </main>
+        </section>
+      `;
+    }).join("");
+
+    portal.innerHTML = roleViews;
+    document.body.appendChild(portal);
+    document.body.classList.add("ll-role-portal-mode");
+
+    const style = document.createElement("style");
+    style.id = "llRolePortalStyles";
+    style.textContent = `
+      body.ll-role-portal-mode .app {
+        display:none !important;
+      }
+
+      #llRoleOfficePortal {
+        position:fixed;
+        inset:0;
+        z-index:99999;
+        background:#0b1423;
+        color:#edf2fa;
+        overflow:hidden;
+        font-family:Inter,"Segoe UI",Arial,sans-serif;
+      }
+
+      .ll-role-view {
+        display:none;
+        width:100%;
+        height:100%;
+      }
+
+      .ll-role-view.active {
+        display:flex;
+      }
+
+      .ll-role-sidebar {
+        width:275px;
+        flex:0 0 275px;
+        height:100%;
+        display:flex;
+        flex-direction:column;
+        padding:25px 17px;
+        background:linear-gradient(180deg,#101d35,#081426);
+        border-right:1px solid #293952;
+        overflow-y:auto;
+      }
+
+      .ll-role-brand {
+        padding:5px 12px 27px;
+        border-bottom:1px solid #293952;
+      }
+
+      .ll-role-brand strong {
+        font-size:25px;
+        color:#fff;
+        letter-spacing:-1px;
+      }
+
+      .ll-role-brand strong span {
+        color:#e9b957;
+      }
+
+      .ll-role-brand small {
+        display:block;
+        margin-top:7px;
+        font-size:9px;
+        letter-spacing:2px;
+        color:#9fb0c9;
+      }
+
+      .ll-role-identity {
+        display:grid;
+        gap:8px;
+        padding:22px 12px;
+        border-bottom:1px solid #293952;
+      }
+
+      .ll-role-identity small,
+      .ll-role-topbar small {
+        color:#e9b957;
+        font-size:9px;
+        letter-spacing:1.5px;
+      }
+
+      .ll-role-identity strong {
+        color:#fff;
+        font-size:14px;
+        line-height:1.5;
+      }
+
+      .ll-role-identity span {
+        color:#9fb0c9;
+        font-size:11px;
+        overflow-wrap:anywhere;
+      }
+
+      .ll-role-nav {
+        display:grid;
+        gap:5px;
+        padding-top:20px;
+      }
+
+      .ll-role-nav button {
+        display:flex;
+        align-items:center;
+        gap:11px;
+        padding:12px;
+        border:0;
+        border-radius:8px;
+        background:transparent;
+        color:#c5d1e2;
+        text-align:left;
+        font-size:11px;
+        cursor:pointer;
+      }
+
+      .ll-role-nav button span {
+        color:#e9b957;
+        font-size:9px;
+        font-weight:800;
+      }
+
+      .ll-role-nav button.active,
+      .ll-role-nav button:hover {
+        background:#253753;
+        color:#fff;
+      }
+
+      .ll-role-sidebar-footer {
+        margin-top:auto;
+        padding:18px 10px 5px;
+        border-top:1px solid #293952;
+        color:#91a3bd;
+        font-size:10px;
+        line-height:1.8;
+      }
+
+      .ll-role-main {
+        min-width:0;
+        flex:1;
+        height:100%;
+        overflow-y:auto;
+      }
+
+      .ll-role-topbar {
+        min-height:78px;
+        padding:15px 28px;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:15px;
+        background:#111e31;
+        border-bottom:1px solid #293952;
+      }
+
+      .ll-role-topbar strong {
+        display:block;
+        margin-top:5px;
+        color:#fff;
+        font-size:15px;
+      }
+
+      .ll-role-user {
+        color:#b7c5d8;
+        font-size:11px;
+        overflow-wrap:anywhere;
+      }
+
+      .ll-role-content {
+        max-width:1500px;
+        margin:auto;
+        padding:27px;
+      }
+
+      .ll-role-content .office-live-card {
+        margin:0;
+        background:transparent;
+        border:0;
+        box-shadow:none;
+        padding:5px;
+      }
+
+      .ll-role-content .office-live-module {
+        min-height:100px;
+      }
+
+      .ll-role-content [data-role-anchor] {
+        scroll-margin-top:25px;
+      }
+
+      @media(max-width:760px) {
+        .ll-role-sidebar {
+          width:215px;
+          flex-basis:215px;
+          padding:15px 10px;
+        }
+
+        .ll-role-content {
+          padding:15px;
+        }
+
+        .ll-role-topbar {
+          padding:13px;
+          flex-wrap:wrap;
+        }
+      }
+
+      @media(max-width:560px) {
+        .ll-role-sidebar {
+          width:75px;
+          flex-basis:75px;
+          padding:12px 6px;
+        }
+
+        .ll-role-brand {
+          padding:5px 3px 15px;
+        }
+
+        .ll-role-brand strong {
+          font-size:16px;
+        }
+
+        .ll-role-brand small {
+          font-size:7px;
+          letter-spacing:.5px;
+        }
+
+        .ll-role-identity {
+          padding:14px 3px;
+        }
+
+        .ll-role-identity strong {
+          font-size:9px;
+          overflow-wrap:anywhere;
+        }
+
+        .ll-role-identity span,
+        .ll-role-identity small,
+        .ll-role-sidebar-footer {
+          display:none;
+        }
+
+        .ll-role-nav button {
+          justify-content:center;
+          padding:12px 3px;
+          font-size:0;
+        }
+
+        .ll-role-nav button span {
+          font-size:10px;
+        }
+
+        .ll-role-user {
+          display:none;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+
+    // Add navigation targets to each role's own content.
+    portal.querySelectorAll(".ll-role-view").forEach(view => {
+      const card = view.querySelector("[data-office-appointment]");
+      if (!card) return;
+
+      const sections = card.querySelectorAll(":scope > section");
+      if (sections[0]) sections[0].dataset.roleAnchor = "responsibilities";
+      if (sections[1]) sections[1].dataset.roleAnchor = "reports";
+      if (sections[2]) sections[2].dataset.roleAnchor = "decisions";
+
+      const modules = card.querySelectorAll(".office-live-module");
+      modules.forEach((module, index) => {
+        module.id = `role-module-${index}`;
+        module.dataset.roleAnchor = `module-${index}`;
+      });
+
+      view.querySelectorAll("[data-role-target]").forEach(button => {
+        button.addEventListener("click", () => {
+          const target = button.dataset.roleTarget;
+          const destination = target === "overview"
+            ? card
+            : view.querySelector(`[data-role-anchor="${target}"]`);
+
+          if (destination) {
+            destination.scrollIntoView({
+              behavior:"smooth",
+              block:"start"
+            });
+          }
+
+          view.querySelectorAll(".ll-role-nav button")
+            .forEach(item => item.classList.remove("active"));
+
+          button.classList.add("active");
+        });
+      });
+    });
+
+    // Keep existing permission-checked forms working.
+    portal.querySelectorAll("form[data-office-form]").forEach(form => {
       form.addEventListener("submit", event => {
         event.preventDefault();
 
@@ -5447,9 +5787,9 @@ async function installOfficeHolderWorkspaces() {
           form.closest("[data-office-appointment]")
             ?.dataset.officeAppointment;
 
-        const appointment = activeAppointments.find(
-          item => item.id === appointmentId
-        );
+        const appointment = views.find(
+          item => item.appointment.id === appointmentId
+        )?.appointment;
 
         if (appointment) {
           saveOfficeWorkspaceForm(form, appointment);
@@ -5457,21 +5797,22 @@ async function installOfficeHolderWorkspaces() {
       });
     });
 
-    officeHolderWorkspaces = activeAppointments;
+    officeHolderWorkspaces = views.map(item => item.appointment);
 
   } catch (error) {
-    console.error("Office workspace loading failed:", error);
-
-    area.innerHTML = `
-      <article class="office-live-card">
-        <h2>Office workspace unavailable</h2>
-        <p>${escapeHTML(error.message)}</p>
-        <small>
-          Check appointment access and office-specific database policies.
-        </small>
-      </article>
-    `;
+    console.error("Role-specific office portal failed:", error);
+    document.body.classList.remove("ll-role-portal-mode");
+    showStatus(
+      "Office portal could not be opened: " + error.message,
+      "error"
+    );
   }
+}
+
+function configKey(value) {
+  return String(value || "office")
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "-");
 }
 
 // ============================================
