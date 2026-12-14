@@ -2600,6 +2600,24 @@ textarea:focus-visible {
   border-radius: 12px;
 }
 
+#officeTestingCards > .host-testing-home-card {
+  border: 1px solid #d7b66f;
+  background: linear-gradient(110deg, #263b59, #172943);
+  color: #f5d58f;
+  font-weight: 800;
+  min-height: 54px;
+}
+
+#officeTestingCards > .host-testing-home-card:hover {
+  filter: brightness(1.12);
+}
+
+body.committee-light-mode #officeTestingCards > .host-testing-home-card {
+  background: linear-gradient(110deg, #f7edda, #fff);
+  color: #62491d;
+  border-color: #d7b66f;
+}
+
 /* APPLICATION DETAIL DRAWERS */
 
 .ll-app-drawer {
@@ -4096,6 +4114,10 @@ body.committee-light-mode #teacher-support
       <div id="officeTestingCards"
         style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
 
+        <button type="button" data-office-test="host"
+          class="host-testing-home-card">
+          Platform Host · Command Centre
+        </button>
         <button type="button" data-office-test="vice-chairperson">
           Vice Chairperson
         </button>
@@ -4121,6 +4143,10 @@ body.committee-light-mode #teacher-support
           Director of Welfare & Safeguarding
         </button>
       </div>
+      <p class="muted" style="margin:14px 2px 0">
+        Host testing is available only after LearnLoop verifies your active Platform Host account.
+        Previewing an office does not appoint you to that position or change your account permissions.
+      </p>
 
       <div id="officeTestingPreview" hidden
         style="margin-top:20px;padding:20px;border:1px solid #dce5ef;border-radius:12px;background:#f7faff">
