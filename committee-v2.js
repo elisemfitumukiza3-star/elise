@@ -1438,6 +1438,49 @@ async function renderOfficeTestingPreview(office) {
     const decisions = decisionsResult.data || [];
     let financeRecordCount = 0;
     let safeguardingCaseCount = 0;
+    let viceChairpersonOverview = null;
+
+    if (office.key === "vice-chairperson") {
+      const [departmentsResult, positionsResult, appointmentsResult] =
+        await Promise.all([
+          supabase
+            .from("committee_v2_departments")
+            .select("id,name,status")
+            .order("name"),
+          supabase
+            .from("committee_v2_positions")
+            .select("id,title,status,department_id,recruitment_open")
+            .order("title"),
+          supabase
+            .from("committee_v2_appointments")
+            .select("id,position_id,status")
+            .eq("status", "active")
+        ]);
+
+      if (departmentsResult.error) throw departmentsResult.error;
+      if (positionsResult.error) throw positionsResult.error;
+      if (appointmentsResult.error) throw appointmentsResult.error;
+
+      const departments = departmentsResult.data || [];
+      const positions = positionsResult.data || [];
+      const activeAppointments = appointmentsResult.data || [];
+      const departmentById = new Map(
+        departments.map(item => [item.id, item.name])
+      );
+
+      viceChairpersonOverview = {
+        departments,
+        positions,
+        activeAppointments: activeAppointments.length,
+        vacantPositions: positions.filter(item =>
+          String(item.status || "").toLowerCase() === "vacant"
+        ).length,
+        openRecruitment: positions.filter(item =>
+          item.recruitment_open === true
+        ).length,
+        departmentById
+      };
+    }
 
     if (office.key === "treasurer") {
       const { count, error } = await supabase
@@ -1567,6 +1610,59 @@ async function renderOfficeTestingPreview(office) {
           <strong>${implementedDecisions}</strong>
         </article>
       </div>
+
+     ${office.key === "vice-chairperson" && viceChairpersonOverview ? `
+  <section style="margin-top:22px">
+    <h3>Governance & institutional oversight</h3>
+    <div class="host-stat-grid">
+      <article class="host-stat-card">
+        <span>Departments</span>
+        <strong>${viceChairpersonOverview.departments.length}</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Leadership positions</span>
+        <strong>${viceChairpersonOverview.positions.length}</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Active appointments</span>
+        <strong>${viceChairpersonOverview.activeAppointments}</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Vacant positions</span>
+        <strong>${viceChairpersonOverview.vacantPositions}</strong>
+      </article>
+      <article class="host-stat-card">
+        <span>Recruitment-open positions</span>
+        <strong>${viceChairpersonOverview.openRecruitment}</strong>
+      </article>
+    </div>
+    <h4 style="margin:20px 0 10px">Department directory</h4>
+    ${viceChairpersonOverview.departments.length ? `
+      <div style="display:grid;gap:8px">
+        ${viceChairpersonOverview.departments.map(department => `
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 13px;border:1px solid #455675;border-radius:9px;background:#22344f">
+            <strong>${escapeHTML(department.name || "Unnamed department")}</strong>
+            <span>${escapeHTML(department.status || "Status not set")}</span>
+          </div>
+        `).join("")}
+      </div>
+    ` : `<p class="v2-empty">No departments have been registered yet.</p>`}
+    <h4 style="margin:20px 0 10px">Leadership position directory</h4>
+    ${viceChairpersonOverview.positions.length ? `
+      <div style="display:grid;gap:8px">
+        ${viceChairpersonOverview.positions.map(item => `
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 13px;border:1px solid #455675;border-radius:9px;background:#22344f">
+            <span>
+              <strong>${escapeHTML(item.title || "Untitled position")}</strong>
+              <small style="display:block;margin-top:4px">${escapeHTML(viceChairpersonOverview.departmentById.get(item.department_id) || "No department assigned")}</small>
+            </span>
+            <span>${escapeHTML(item.status || "Status not set")}</span>
+          </div>
+        `).join("")}
+      </div>
+    ` : `<p class="v2-empty">No leadership positions have been registered yet.</p>`}
+  </section>
+` : ""}
 
      ${office.key === "treasurer" ? `
   <section style="margin-top:22px">
@@ -1826,6 +1922,22 @@ function installOfficeTestingAccess() {
     const button = event.target.closest("[data-office-test]");
 
     if (!button || !cards.contains(button)) return;
+
+    if (button.dataset.officeTest === "host") {
+      const preview = $("officeTestingPreview");
+      if (preview) preview.hidden = true;
+
+      $("hostCommandWorkspace")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+      showStatus(
+        "Platform Host Command Centre selected. Your Host identity and permissions remain unchanged.",
+        "success"
+      );
+      return;
+    }
 
     const office = OFFICE_TESTING_ROLES.find(
       item => item.key === button.dataset.officeTest
