@@ -4148,6 +4148,40 @@ html{background:#080c16}body{background:#080c16!important;color:#eef3ff!importan
 #academicManagementWindow .assessment-model-actions{display:flex;gap:7px;flex-wrap:wrap}
 @media(max-width:760px){#examinationManagementWindow .academic-card.span-12{grid-column:span 1}#examinationManagementWindow .academic-bento{grid-template-columns:1fr!important}}
 </style>
+
+<style>
+/* Central School Portal Settings */
+#portalSettingsWorkspace .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#portalSettingsWorkspace .settings-card{background:#fff;border:1px solid #e5ebf3;border-radius:15px;padding:20px;min-width:0}
+#portalSettingsWorkspace .settings-card h3{margin:0 0 7px;color:#142c4c;font-size:16px}
+#portalSettingsWorkspace .settings-card>p{color:#75849a;font-size:12px;line-height:1.55;margin:0 0 16px}
+#portalSettingsWorkspace .settings-field{display:grid;gap:6px;margin:12px 0}
+#portalSettingsWorkspace .settings-field label,#portalSettingsWorkspace .settings-label{font-size:12px;font-weight:750;color:#243b59}
+#portalSettingsWorkspace .settings-field input,#portalSettingsWorkspace .settings-field select{width:100%;padding:11px 12px;border:1px solid #dce5f0;border-radius:9px;background:#fff;color:#142c4c}
+#portalSettingsWorkspace .settings-switches{display:grid;gap:10px}
+#portalSettingsWorkspace .settings-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #edf1f6}
+#portalSettingsWorkspace .settings-switch:last-child{border-bottom:0}
+#portalSettingsWorkspace .settings-switch strong{display:block;font-size:12px;color:#243b59}
+#portalSettingsWorkspace .settings-switch small{display:block;color:#75849a;font-size:11px;margin-top:3px;line-height:1.4}
+#portalSettingsWorkspace input[type=checkbox]{width:18px;height:18px;accent-color:#5548e8;flex-shrink:0}
+#portalSettingsWorkspace .settings-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#portalSettingsWorkspace .settings-note{padding:12px;border:1px solid #e4e8f2;background:#f6f7fb;border-radius:10px;color:#56657b;font-size:12px;line-height:1.55}
+#portalSettingsWorkspace .settings-status{font-size:12px;min-height:20px;margin-top:12px;color:#36516f}
+#portalSettingsWorkspace .settings-full{grid-column:1/-1}
+body.school-portal-reduced-motion *,body.school-portal-reduced-motion *::before,body.school-portal-reduced-motion *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+body.school-portal-compact .content{padding:14px}
+body.school-portal-compact .panel,body.school-portal-compact .settings-card{padding:15px}
+body.school-portal-dark{background:#101827;color:#e6edf7}
+body.school-portal-dark .topbar{background:#172235;border-color:#29384d}
+body.school-portal-dark .content{color:#e6edf7}
+body.school-portal-dark .panel,body.school-portal-dark .metric,body.school-portal-dark .class-card,body.school-portal-dark .profile-stat,body.school-portal-dark .profile-module,body.school-portal-dark .profile-editor,body.school-portal-dark #portalSettingsWorkspace .settings-card{background:#182438;border-color:#2b3b52;color:#e6edf7}
+body.school-portal-dark .panel h2,body.school-portal-dark .workspace-heading h1,body.school-portal-dark #portalSettingsWorkspace .settings-card h3,body.school-portal-dark #portalSettingsWorkspace .settings-switch strong,body.school-portal-dark #portalSettingsWorkspace .settings-field label,body.school-portal-dark #portalSettingsWorkspace .settings-label{color:#e6edf7}
+body.school-portal-dark #portalSettingsWorkspace .settings-field input,body.school-portal-dark #portalSettingsWorkspace .settings-field select{background:#101a2a;border-color:#394b64;color:#e6edf7}
+body.school-portal-dark #portalSettingsWorkspace .settings-note{background:#202e43;border-color:#394b64;color:#d1dbea}
+body.school-portal-dark .search input{background:#101a2a;border-color:#394b64;color:#e6edf7}
+@media(max-width:800px){#portalSettingsWorkspace .settings-grid{grid-template-columns:1fr}#portalSettingsWorkspace .settings-full{grid-column:auto}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -5302,6 +5336,93 @@ html{background:#080c16}body{background:#080c16!important;color:#eef3ff!importan
     </form>
     <p class="muted" style="font-size:12px;margin-top:10px">File uploads are limited to 20 MB. Only authorised school accounts should be given upload permission by the database policies.</p>
   </section>
+</section>
+
+
+<section id="portalSettingsWorkspace" class="workspace-section" aria-labelledby="portalSettingsTitle">
+ <div class="workspace-heading">
+  <div><div class="eyebrow" style="color:#5548e8;font-size:11px;font-weight:800;letter-spacing:.13em">CENTRAL PORTAL CONTROL</div><h1 id="portalSettingsTitle">School Portal Settings</h1><p>Manage institution-wide preferences and the overall school portal experience.</p></div>
+  <button type="button" class="primary-btn" id="portalSettingsRefresh">↻ Reload settings</button>
+ </div>
+ <div class="settings-note" style="margin-bottom:16px"><strong>Central settings:</strong> These preferences belong to the whole school portal. They do not replace the dedicated settings inside academic, examination or other operational workspaces. Access to the future School Committee workspaces will be configured separately.</div>
+ <div class="settings-note" id="psAccessSummary" style="margin-bottom:16px"><strong>Access model:</strong> Checking your school role…</div>
+ <section class="settings-card" id="psHeadteacherAccessCard" style="margin-bottom:16px" hidden>
+  <h3>School administrator · Headteacher access</h3>
+  <p>Only the school administrator can grant or revoke central Settings access. Add the headteacher using the user ID of their authenticated LearnLoop account.</p>
+  <div class="settings-field"><label for="psHeadteacherUserId">Headteacher account user ID (UUID)</label><input id="psHeadteacherUserId" type="text" autocomplete="off" placeholder="Paste the authenticated user UUID"></div>
+  <div class="settings-actions"><button type="button" class="primary-btn" id="psGrantHeadteacher">Grant headteacher view access</button><button type="button" class="secondary-btn" id="psRevokeHeadteacher">Revoke headteacher access</button></div>
+  <div class="settings-status" id="psAccessStatus" role="status" aria-live="polite"></div>
+  <div class="settings-note">For this initial release, the headteacher can view central settings but cannot change school-wide configuration. Scoped academic permissions will be added when academic settings are separated into independently protected controls.</div>
+ </section>
+ <form id="portalSettingsForm">
+  <div class="settings-grid">
+   <section class="settings-card">
+    <h3>01 · General portal preferences</h3><p>Set the preferred language, regional time zone and starting workspace for administrators.</p>
+    <div class="settings-field"><label for="psLanguage">Preferred interface language</label><select id="psLanguage"><option value="en">English</option><option value="fr">Français</option><option value="rw">Kinyarwanda</option></select></div>
+    <div class="settings-field"><label for="psTimezone">School time zone</label><select id="psTimezone"><option value="Africa/Kigali">Africa/Kigali (Rwanda)</option><option value="UTC">UTC</option><option value="Africa/Nairobi">Africa/Nairobi</option></select></div>
+    <div class="settings-field"><label for="psDateFormat">Preferred date format</label><select id="psDateFormat"><option value="DD/MM/YYYY">DD/MM/YYYY</option><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="MM/DD/YYYY">MM/DD/YYYY</option></select></div>
+    <div class="settings-field"><label for="psLanding">Preferred starting workspace</label><select id="psLanding"><option value="dashboardWorkspace">Dashboard</option><option value="schoolProfileWorkspace">School Profile</option><option value="staffWorkspace">Staff & Teachers</option><option value="studentsWorkspace">Students</option><option value="classesWorkspace">Classes & Streams</option><option value="analyticsWorkspace">Reports & Analytics</option><option value="communicationWorkspace">Communication</option></select><small class="muted">Saved as a portal preference. Applying it automatically at sign-in will be connected in a later integration step.</small></div>
+   </section>
+   <section class="settings-card">
+    <h3>02 · Appearance & accessibility</h3><p>Choose how the overall portal is displayed on this device.</p>
+    <div class="settings-field"><label for="psTheme">Portal appearance</label><select id="psTheme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
+    <div class="settings-field"><label for="psDensity">Workspace spacing</label><select id="psDensity"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></div>
+    <div class="settings-switches">
+     <label class="settings-switch"><span><strong>Reduce interface motion</strong><small>Prefer reduced motion where supported.</small></span><input id="psReducedMotion" type="checkbox"></label>
+    </div>
+   </section>
+   <section class="settings-card">
+    <h3>03 · Portal navigation</h3><p>Choose which operational workspaces appear in the main sidebar. Hiding a link does not delete or disable its data.</p>
+    <div class="settings-switches" id="psNavigationOptions">
+     <label class="settings-switch"><span><strong>School Profile</strong><small>Institution information and profile modules.</small></span><input type="checkbox" data-nav="School Profile" checked></label>
+     <label class="settings-switch"><span><strong>Staff & Teachers</strong><small>Staff records and recruitment.</small></span><input type="checkbox" data-nav="Staff & Teachers" checked></label>
+     <label class="settings-switch"><span><strong>Students</strong><small>Learner registration and records.</small></span><input type="checkbox" data-nav="Students" checked></label>
+     <label class="settings-switch"><span><strong>Classes & Streams</strong><small>Class organisation and learner groups.</small></span><input type="checkbox" data-nav="Classes & Streams" checked></label>
+     <label class="settings-switch"><span><strong>Academic Management</strong><small>Academic planning and timetables.</small></span><input type="checkbox" data-nav="Academic Management" checked></label>
+     <label class="settings-switch"><span><strong>Examinations & Assessments</strong><small>Assessment models and examination records.</small></span><input type="checkbox" data-nav="Examinations & Assessments" checked></label>
+     <label class="settings-switch"><span><strong>Learning Resources</strong><small>School learning resource library.</small></span><input type="checkbox" data-nav="Learning Resources" checked></label>
+     <label class="settings-switch"><span><strong>Reports & Analytics</strong><small>Institutional reports and indicators.</small></span><input type="checkbox" data-nav="Reports & Analytics" checked></label>
+     <label class="settings-switch"><span><strong>Upgrade & Services</strong><small>Service requests and upgrade enquiries.</small></span><input type="checkbox" data-nav="Upgrade & Services" checked></label>
+     <label class="settings-switch"><span><strong>Communication</strong><small>School announcements and communication records.</small></span><input type="checkbox" data-nav="Communication" checked></label>
+    </div>
+   </section>
+   <section class="settings-card">
+    <h3>04 · Notifications preferences</h3><p>These are communication preferences for future notification integrations. Enabling a preference does not itself send email or SMS.</p>
+    <div class="settings-switches">
+     <label class="settings-switch"><span><strong>In-portal notifications</strong><small>Show supported portal alerts.</small></span><input id="psNotifyPortal" type="checkbox" checked></label>
+     <label class="settings-switch"><span><strong>Email notifications</strong><small>Preference for future email integration.</small></span><input id="psNotifyEmail" type="checkbox"></label>
+     <label class="settings-switch"><span><strong>SMS notifications</strong><small>Preference for future SMS integration.</small></span><input id="psNotifySms" type="checkbox"></label>
+    </div>
+   </section>
+   <section class="settings-card">
+    <h3>05 · Security & administration</h3><p>Set administrative preferences. Authentication and database access remain enforced by Supabase policies.</p>
+    <div class="settings-field"><label for="psSessionPreference">Preferred inactivity reminder</label><select id="psSessionPreference"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">60 minutes</option><option value="120">120 minutes</option></select><small class="muted">Preference only; automatic sign-out enforcement is not connected yet.</small></div>
+    <div class="settings-switches">
+     <label class="settings-switch"><span><strong>Confirm important changes</strong><small>Request confirmation in supported future actions.</small></span><input id="psConfirmChanges" type="checkbox" checked></label>
+     <label class="settings-switch"><span><strong>Show security guidance</strong><small>Keep security reminders visible in administration screens.</small></span><input id="psSecurityGuidance" type="checkbox" checked></label>
+    </div>
+   </section>
+   <section class="settings-card">
+    <h3>06 · Data governance</h3><p>Review the school's data-management expectations before enabling exports, retention rules or automated backups.</p>
+    <div class="settings-switches">
+     <label class="settings-switch"><span><strong>Require approval before bulk export</strong><small>Administrative policy preference for future export workflows.</small></span><input id="psExportApproval" type="checkbox" checked></label>
+     <label class="settings-switch"><span><strong>Restrict sensitive data in reports</strong><small>Preference to guide future report-level privacy controls.</small></span><input id="psSensitiveReports" type="checkbox" checked></label>
+    </div>
+    <div class="settings-note" style="margin-top:14px">No records are deleted by this settings page. Backup scheduling, retention enforcement, audit exports and data deletion workflows require separate implementation and permissions.</div>
+   </section>
+   <section class="settings-card settings-full">
+    <h3>07 · School-wide configuration status</h3><p>These areas will be connected to dedicated controls as their underlying systems are completed.</p>
+    <div class="settings-grid">
+     <div class="settings-note"><strong>Academic configuration</strong><br>Academic years, terms, grading and timetable rules remain managed in Academic Management and Examinations.</div>
+     <div class="settings-note"><strong>Accounts & roles</strong><br>Staff, student, parent and administrator permissions will be managed through verified account relationships and database policies.</div>
+     <div class="settings-note"><strong>School Committee</strong><br>Future committee offices will receive separate workspaces and permissions. They will not inherit school-owner privileges automatically.</div>
+     <div class="settings-note"><strong>Integrations</strong><br>Email, SMS, storage and external services will show connection health only after real integrations are configured.</div>
+    </div>
+   </section>
+  </div>
+  <div class="settings-actions"><button class="primary-btn" type="submit" id="psSaveButton">Save portal settings</button><button class="secondary-btn" type="button" id="psResetButton">Reset unsaved changes</button></div>
+  <div class="settings-status" id="psStatus" role="status" aria-live="polite"></div>
+ </form>
 </section>
 
 <footer class="footer"><span>© 2026 LearnLoop School Management Portal</span><span>Quality Education · Stronger Communities · A Brighter Future</span></footer>
@@ -8928,7 +9049,8 @@ document.addEventListener("click", event => {
     "Reports & Analytics": "analyticsWorkspace",
     "Upgrade & Services": "upgradeWorkspace",
     "Learning Resources": "learningResourcesWorkspace",
-    "Communication": "communicationWorkspace"
+    "Communication": "communicationWorkspace",
+    "Settings": "portalSettingsWorkspace"
   };
 
   const content = document.querySelector(".content");
@@ -8991,6 +9113,7 @@ document.addEventListener("click", event => {
   if (page === "Classes & Streams") run(() => loadSchoolClasses());
   if (page === "Reports & Analytics") run(() => loadSchoolAnalytics());
   if (page === "Upgrade & Services") run(() => renderUpgradeRequests());
+  if (page === "Settings") run(() => window.loadSchoolPortalSettings?.());
 });
 
 function updateSchoolDashboardIdentity() {
@@ -9562,6 +9685,35 @@ renderUpgradeRequests();
  window.addEventListener("portal:authorized",e=>{if(e.detail?.portal==="school"){loaded=false;if(root.classList.contains("active"))load(true);}});
  const observer=new MutationObserver(()=>{if(root.classList.contains("active"))load();});
  observer.observe(root,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
+
+
+<script>
+/* LEARNLOOP CENTRAL SCHOOL PORTAL SETTINGS — ADMIN / HEADTEACHER ACCESS */
+(()=>{
+ const root=document.getElementById('portalSettingsWorkspace');if(!root)return;
+ const $=id=>document.getElementById(id);
+ const defaults={language:'en',timezone:'Africa/Kigali',dateFormat:'DD/MM/YYYY',landing:'dashboardWorkspace',theme:'light',density:'comfortable',reducedMotion:false,nav:{'School Profile':true,'Staff & Teachers':true,'Students':true,'Classes & Streams':true,'Academic Management':true,'Examinations & Assessments':true,'Learning Resources':true,'Reports & Analytics':true,'Upgrade & Services':true,'Communication':true},notifications:{portal:true,email:false,sms:false},security:{sessionReminder:'30',confirmChanges:true,securityGuidance:true},governance:{exportApproval:true,sensitiveReports:true}};
+ let saved=structuredClone(defaults),loaded=false,loading=false,accessLevel='none';
+ const status=m=>{$('psStatus').textContent=m||'';};
+ const accessStatus=m=>{$('psAccessStatus').textContent=m||'';};
+ const db=()=>schoolPortalSupabase,sid=()=>schoolPortalRecord?.id,uid=()=>schoolPortalUser?.id;
+ function readForm(){const nav={};root.querySelectorAll('[data-nav]').forEach(x=>nav[x.dataset.nav]=x.checked);return {language:$('psLanguage').value,timezone:$('psTimezone').value,dateFormat:$('psDateFormat').value,landing:$('psLanding').value,theme:$('psTheme').value,density:$('psDensity').value,reducedMotion:$('psReducedMotion').checked,nav,notifications:{portal:$('psNotifyPortal').checked,email:$('psNotifyEmail').checked,sms:$('psNotifySms').checked},security:{sessionReminder:$('psSessionPreference').value,confirmChanges:$('psConfirmChanges').checked,securityGuidance:$('psSecurityGuidance').checked},governance:{exportApproval:$('psExportApproval').checked,sensitiveReports:$('psSensitiveReports').checked}};}
+ function merge(a,b){return {...a,...(b||{}),nav:{...a.nav,...(b?.nav||{})},notifications:{...a.notifications,...(b?.notifications||{})},security:{...a.security,...(b?.security||{})},governance:{...a.governance,...(b?.governance||{})}};}
+ function fill(v){$('psLanguage').value=v.language;$('psTimezone').value=v.timezone;$('psDateFormat').value=v.dateFormat;$('psLanding').value=v.landing;$('psTheme').value=v.theme;$('psDensity').value=v.density;$('psReducedMotion').checked=!!v.reducedMotion;root.querySelectorAll('[data-nav]').forEach(x=>x.checked=v.nav?.[x.dataset.nav]!==false);$('psNotifyPortal').checked=!!v.notifications?.portal;$('psNotifyEmail').checked=!!v.notifications?.email;$('psNotifySms').checked=!!v.notifications?.sms;$('psSessionPreference').value=v.security?.sessionReminder||'30';$('psConfirmChanges').checked=v.security?.confirmChanges!==false;$('psSecurityGuidance').checked=v.security?.securityGuidance!==false;$('psExportApproval').checked=v.governance?.exportApproval!==false;$('psSensitiveReports').checked=v.governance?.sensitiveReports!==false;apply(v);}
+ function apply(v){document.body.classList.toggle('school-portal-dark',v.theme==='dark');document.body.classList.toggle('school-portal-compact',v.density==='compact');document.body.classList.toggle('school-portal-reduced-motion',!!v.reducedMotion);document.querySelectorAll('.nav button[data-page]').forEach(b=>{const page=b.dataset.page;b.hidden=page!=='Dashboard'&&page!=='Settings'&&v.nav?.[page]===false;});}
+ function setAccessUI(){const admin=accessLevel==='administrator';const head=accessLevel==='headteacher';$('psAccessSummary').innerHTML=admin?'<strong>Signed in as School Administrator.</strong> You have full control of central portal settings and headteacher access.':head?'<strong>Signed in with Headteacher access.</strong> You can view central settings. Changes are reserved for the School Administrator.':'<strong>Central Settings access is not confirmed.</strong> Contact the School Administrator.';$('psHeadteacherAccessCard').hidden=!admin;root.querySelectorAll('#portalSettingsForm input,#portalSettingsForm select,#portalSettingsForm button[type="submit"]').forEach(el=>{el.disabled=!admin;});$('psResetButton').disabled=!admin;$('portalSettingsRefresh').disabled=!(admin||head);}
+ async function identifyAccess(){if(!db()||!sid()||!uid()){accessLevel='none';setAccessUI();return;}try{const {data,error}=await db().rpc('school_portal_settings_access_level',{p_school_id:sid()});if(error)throw error;accessLevel=data==='administrator'||data==='headteacher'?data:'none';}catch(e){console.error('Settings access check:',e);accessLevel='none';$('psAccessSummary').textContent='Could not verify your Settings permissions. Run the updated Settings SQL migration before using this workspace.';}setAccessUI();}
+ async function load(force=false){if((loaded&&!force)||loading)return;if(!db()||!sid()){status('Sign in to your school account to load central settings.');return;}loading=true;status('Loading school-wide settings…');try{await identifyAccess();if(accessLevel==='none')throw Error('Your account has not been granted central Settings access.');const {data,error}=await db().from('school_portal_settings').select('settings').eq('school_id',sid()).maybeSingle();if(error)throw error;saved=merge(defaults,data?.settings||{});fill(saved);loaded=true;status(data?'School-wide settings loaded.':'No saved settings yet. Default preferences are shown.');}catch(e){console.error('Portal settings load:',e);status('Could not load settings: '+(e.message||String(e)));}finally{loading=false;}}
+ async function save(e){e.preventDefault();if(accessLevel!=='administrator'){status('Only the School Administrator can change central settings.');return;}if(!db()||!sid()||!uid()){status('Your school session is not ready. Sign in again.');return;}const button=$('psSaveButton');button.disabled=true;status('Saving school-wide settings…');const next=readForm();try{const {error}=await db().from('school_portal_settings').upsert({school_id:sid(),settings:next,updated_by:uid()},{onConflict:'school_id'});if(error)throw error;saved=next;loaded=true;apply(saved);status('School-wide portal settings saved successfully.');}catch(e){console.error('Portal settings save:',e);status('Could not save settings: '+(e.message||String(e)));}finally{button.disabled=false;}}
+ function validUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);}
+ async function grantHeadteacher(){const target=$('psHeadteacherUserId').value.trim();if(accessLevel!=='administrator'){accessStatus('Only the School Administrator can manage access.');return;}if(!validUuid(target)){accessStatus('Enter a valid authenticated user UUID.');return;}if(target===uid()){accessStatus('The administrator account cannot be added as the headteacher account.');return;}accessStatus('Granting headteacher view access…');try{const {error}=await db().from('school_portal_settings_access').upsert({school_id:sid(),user_id:target,access_role:'headteacher',granted_by:uid()},{onConflict:'school_id,user_id'});if(error)throw error;accessStatus('Headteacher view access granted.');$('psHeadteacherUserId').value='';}catch(e){console.error(e);accessStatus('Could not grant access: '+(e.message||String(e)));}}
+ async function revokeHeadteacher(){const target=$('psHeadteacherUserId').value.trim();if(accessLevel!=='administrator'){accessStatus('Only the School Administrator can manage access.');return;}if(!validUuid(target)){accessStatus('Enter the headteacher account UUID to revoke.');return;}if(!confirm('Revoke this account’s headteacher access to central Settings?'))return;accessStatus('Revoking headteacher access…');try{const {error}=await db().from('school_portal_settings_access').delete().eq('school_id',sid()).eq('user_id',target).eq('access_role','headteacher');if(error)throw error;accessStatus('Headteacher Settings access revoked.');$('psHeadteacherUserId').value='';}catch(e){console.error(e);accessStatus('Could not revoke access: '+(e.message||String(e)));}}
+ $('portalSettingsForm').addEventListener('submit',save);$('psResetButton').addEventListener('click',()=>{if(accessLevel!=='administrator')return;fill(saved);status('Unsaved changes have been reset.');});$('portalSettingsRefresh').addEventListener('click',()=>load(true));$('psGrantHeadteacher').addEventListener('click',grantHeadteacher);$('psRevokeHeadteacher').addEventListener('click',revokeHeadteacher);
+ window.loadSchoolPortalSettings=load;
+ window.addEventListener('portal:authorized',e=>{if(e.detail?.portal==='school'){loaded=false;accessLevel='none';if(root.classList.contains('active'))load(true);}});
+ const observer=new MutationObserver(()=>{if(root.classList.contains('active')&&!loaded)load();});observer.observe(root,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 
