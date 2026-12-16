@@ -4925,104 +4925,36 @@ html{background:#080c16}body{background:#080c16!important;color:#eef3ff!importan
 
 </section>
    
-<section id="analyticsWorkspace" class="workspace-section">
-  <div class="workspace-heading">
-    <div>
-      <h1>Reports & Analytics</h1>
-      <p>Understand your institution through its recorded information.</p>
-    </div>
-    <button class="primary-btn" id="refreshSchoolAnalytics">↻ Refresh</button>
-  </div>
 
-  <div class="metrics">
-    <div class="metric">
-      <div class="metric-icon">♧</div>
-      <div><strong id="analyticsLearners">—</strong>
-        <small>Enrolled learners</small>
-        <div class="value">Database records</div>
-      </div>
-    </div>
-    <div class="metric">
-      <div class="metric-icon">▦</div>
-      <div><strong id="analyticsClasses">—</strong>
-        <small>Registered classes</small>
-        <div class="value">Database records</div>
-      </div>
-    </div>
-    <div class="metric">
-      <div class="metric-icon">♙</div>
-      <div><strong id="analyticsTeachers">—</strong>
-        <small>Reported teachers</small>
-        <div class="value">School profile</div>
-      </div>
-    </div>
-    <div class="metric">
-      <div class="metric-icon">✓</div>
-      <div><strong id="analyticsProfile">0%</strong>
-        <small>Profile completion</small>
-        <div class="value">Information provided</div>
-      </div>
-    </div>
+<section id="analyticsWorkspace" class="workspace-section" aria-labelledby="analyticsWorkspaceTitle">
+ <div class="workspace-heading" style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+  <div><div class="eyebrow">INSTITUTIONAL INSIGHTS</div><h1 id="analyticsWorkspaceTitle">Reports & Analytics</h1><p>Explore recorded attendance, assessment outcomes, staffing and teaching assignments.</p></div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap"><button class="secondary-btn" id="exportSchoolAnalytics" type="button">↓ Export CSV</button><button class="primary-btn" id="refreshSchoolAnalytics" type="button">↻ Refresh reports</button></div>
+ </div>
+ <div class="panel" style="margin:18px 0">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2 style="margin:0">Reporting period</h2><p class="muted" style="margin:5px 0 0">Choose the period used for attendance and examination analysis.</p></div><span id="analyticsLastUpdated" class="muted">Not refreshed yet</span></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:15px">
+   <label class="form-group">From<input type="date" id="analyticsDateFrom"></label>
+   <label class="form-group">To<input type="date" id="analyticsDateTo"></label>
+   <div style="display:flex;align-items:end"><button type="button" class="secondary-btn" id="applyAnalyticsPeriod">Apply period</button></div>
   </div>
-
-  <div class="panel">
-    <div class="panel-head">
-      <h2>Institutional Data Availability</h2>
-      <div class="panel" style="margin-bottom:18px">
-  <div class="panel-head">
-    <div>
-      <h2>Staff Distribution</h2>
-      <p style="color:#91a2bb;font-size:12px">
-        Workforce composition by role
-      </p>
-    </div>
-    <span id="staffChartTotal">0 employees</span>
-  </div>
-
-  <div class="staff-chart-layout">
-    <div class="staff-donut-wrap">
-      <svg id="staffDistributionChart"
-           viewBox="0 0 220 220"
-           role="img"
-           aria-label="Staff distribution pie chart">
-        <circle cx="110" cy="110" r="78"
-                fill="none" stroke="#263750"
-                stroke-width="25"/>
-        <g id="staffDonutSegments"
-           transform="rotate(-90 110 110)"></g>
-        <text x="110" y="105" text-anchor="middle"
-              fill="#ffffff" font-size="29"
-              font-weight="800" id="staffDonutNumber">0</text>
-        <text x="110" y="126" text-anchor="middle"
-              fill="#9aabc3" font-size="11">STAFF</text>
-      </svg>
-    </div>
-
-    <div id="staffDistributionLegend"
-         class="staff-chart-legend">
-      <p>No staff records available yet.</p>
-    </div>
-  </div>
-
-  <p id="staffChartMessage" class="workspace-message">
-    Staff distribution will appear as employees are registered.
-  </p>
-</div>
-      <span>Live connection status</span>
-    </div>
-    <div id="dashboardDataStatus"
-     class="workspace-message"
-     role="status">
-  Waiting for school records...
-</div>
-    <div id="analyticsAvailability" class="quick-grid"></div>
-    <p class="workspace-message">
-      Attendance, examination performance and teacher activity will appear
-      here when their operational records are connected. Profile-reported
-      figures are not independently verified.
-    </p>
-  </div>
+ </div>
+ <div class="metrics" style="grid-template-columns:repeat(auto-fit,minmax(165px,1fr));margin-bottom:18px">
+  <div class="metric"><div class="metric-icon">♧</div><div class="metric-label">Enrolled learners</div><div class="metric-value" id="analyticsLearners">—</div><small>Enrollment records</small></div>
+  <div class="metric"><div class="metric-icon">▦</div><div class="metric-label">Classes</div><div class="metric-value" id="analyticsClasses">—</div><small>Registered classes</small></div>
+  <div class="metric"><div class="metric-icon">♙</div><div class="metric-label">Staff members</div><div class="metric-value" id="analyticsTeachers">—</div><small>Staff directory records</small></div>
+  <div class="metric"><div class="metric-icon">✓</div><div class="metric-label">Assessment results</div><div class="metric-value" id="analyticsResultCount">—</div><small>Scores in selected period</small></div>
+ </div>
+ <div class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h2>Data connection status</h2><p class="muted">Each report uses records currently available to this school account.</p></div></div><div id="analyticsConnectionStatus" class="quick-grid"></div><div id="dashboardDataStatus" class="workspace-message" role="status" aria-live="polite">Waiting for school records…</div></div>
+ <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-bottom:18px">
+  <section class="panel"><div class="panel-head"><div><h2>Attendance overview</h2><p class="muted">Recorded attendance statuses in the selected period.</p></div></div><div class="metrics" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="metric"><div class="metric-value" id="analyticsAttendanceTotal">—</div><small>Total records</small></div><div class="metric"><div class="metric-value" id="analyticsAttendancePresent">—</div><small>Present records</small></div></div><div id="analyticsAttendanceBars" style="display:grid;gap:13px;margin-top:18px"><p class="muted">Attendance data will appear here when available.</p></div><p id="analyticsAttendanceNote" class="muted" style="font-size:12px;margin-top:14px">Attendance rates require a reliable expected-attendance denominator.</p></section>
+  <section class="panel"><div class="panel-head"><div><h2>Examination performance</h2><p class="muted">Average recorded score as a percentage of the assessment maximum.</p></div></div><div class="metrics" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="metric"><div class="metric-value" id="analyticsAverageScore">—</div><small>Average score</small></div><div class="metric"><div class="metric-value" id="analyticsAssessmentCount">—</div><small>Assessments</small></div></div><div id="analyticsSubjectBars" style="display:grid;gap:13px;margin-top:18px"><p class="muted">Assessment results will appear here when available.</p></div><p id="analyticsExamNote" class="muted" style="font-size:12px;margin-top:14px">Only assessments with recorded scores are included.</p></section>
+ </div>
+ <section class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h2>Teacher activity & teaching assignments</h2><p class="muted">Shows staff records and assigned weekly teaching loads. It does not imply that a lesson was delivered.</p></div><span id="analyticsTeacherSummary" class="muted">—</span></div><div class="table-wrap"><table style="width:100%;text-align:left"><thead><tr><th>Teacher / staff member</th><th>Teaching assignments</th><th>Planned lessons / week</th><th>Assigned classes</th></tr></thead><tbody id="analyticsTeacherRows"><tr><td colspan="4">Loading staff assignments…</td></tr></tbody></table></div><p id="analyticsTeacherNote" class="muted" style="font-size:12px;margin-top:12px">Teaching activity will be reported only from verifiable operational records.</p></section>
+ <section class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h2>Class assessment summary</h2><p class="muted">Comparison based on saved student scores.</p></div></div><div class="table-wrap"><table style="width:100%;text-align:left"><thead><tr><th>Class</th><th>Assessments</th><th>Recorded scores</th><th>Average score</th></tr></thead><tbody id="analyticsClassRows"><tr><td colspan="4">Loading class performance…</td></tr></tbody></table></div></section>
+ <div class="panel"><strong>Data quality & interpretation</strong><p class="muted" style="margin:8px 0 0">Reports are calculated from records saved in LearnLoop. Missing records do not mean zero performance. Attendance counts show recorded statuses, not a verified attendance rate. Teacher assignment counts show planned allocations, not confirmed lesson delivery. Profile-reported figures are displayed separately and are not independently verified.</p></div>
 </section>
+
 
 <section id="upgradeWorkspace" class="workspace-section">
   <div class="workspace-heading">
@@ -7216,89 +7148,91 @@ document.getElementById("candidateInbox")
     );
   });
 
+
 async function loadSchoolAnalytics() {
-  const status = document.getElementById("dashboardDataStatus");
-  const setStatus = message => {
-    if (status) status.textContent = message;
-  };
-
-  if (!schoolPortalSupabase || !schoolPortalRecord?.id ||
-      schoolPortalRecord.owner_access) {
-    setStatus("Connect an approved school account");
-    return;
-  }
-
-  setStatus("Updating live records...");
-
-  try {
-    const [classesResult, learnersResult, staffResult] =
-      await Promise.all([
-        schoolPortalSupabase
-          .from("school_classes")
-          .select("id", { count: "exact", head: true })
-          .eq("school_id", schoolPortalRecord.id),
-
-        schoolPortalSupabase
-          .from("school_enrollments")
-          .select("id", { count: "exact", head: true })
-          .eq("school_id", schoolPortalRecord.id),
-
-        schoolPortalSupabase
-          .from("school_staff")
-          .select("id,full_name,position,account_status,status")
-          .eq("school_id", schoolPortalRecord.id)
-      ]);
-
-    const classes = classesResult.error ? null : classesResult.count;
-    const learners = learnersResult.error ? null : learnersResult.count;
-    const staff = staffResult.error ? null : (staffResult.data || []);
-
-    if (staff !== null) {
-      renderStaffDistribution(staff);
-    }
-
-    const setText = (id, value) => {
-      const element = document.getElementById(id);
-      if (element) element.textContent = value ?? "—";
-    };
-
-    setText("dashboardStudents", learners);
-    setText("dashboardTeachers", staff?.length ?? null);
-    setText("dashboardClasses", classes);
-    setText("analyticsLearners", learners);
-    setText("analyticsClasses", classes);
-    setText("analyticsTeachers", staff?.length ?? null);
-
-    const availability = document.getElementById("analyticsAvailability");
-    if (availability) {
-      availability.innerHTML = [
-        ["Enrollment records", learners, "enrolled records"],
-        ["Class records", classes, "registered classes"],
-        ["Staff records", staff?.length ?? null, "registered employees"]
-      ].map(([label, count, description]) => `
-        <div class="analytics-status">
-          <strong>${count === null ? "Unavailable" : "Connected"} · ${label}</strong>
-          ${count === null ? "Could not load records" : `${count} ${description}`}
-        </div>
-      `).join("");
-    }
-
-    const profileValue =
-      document.getElementById("profileCompletion")?.textContent || "0%";
-
-    setText("dashboardProfile", profileValue);
-    setText("analyticsProfile", profileValue);
-
-    setStatus(
-      classesResult.error || learnersResult.error || staffResult.error
-        ? "Some records could not be loaded. Check database permissions."
-        : "Live records updated successfully"
-    );
-  } catch (error) {
-    console.error("School analytics error:", error);
-    setStatus("Analytics could not load: " + error.message);
-  }
+ const status=document.getElementById("dashboardDataStatus");
+ const say=t=>{if(status)status.textContent=t;};
+ const db=schoolPortalSupabase, schoolId=schoolPortalRecord?.id;
+ if(!db||!schoolId||schoolPortalRecord.owner_access){say("Connect an approved school account to view verified operational reports.");return;}
+ const from=document.getElementById("analyticsDateFrom")?.value||"";
+ const to=document.getElementById("analyticsDateTo")?.value||"";
+ if(from&&to&&from>to){say("The start date must be earlier than the end date.");return;}
+ say("Loading institutional reports…");
+ const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v??"—";};
+ const period=(q,column)=>{if(from)q=q.gte(column,from);if(to)q=q.lte(column,to);return q;};
+ const safe=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const bar=(label,value,total,display)=>{const pct=total>0?Math.max(0,Math.min(100,value/total*100)):0;return `<div><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:13px"><span>${safe(label)}</span><strong>${safe(display)}</strong></div><div style="height:9px;border-radius:20px;background:#26364d;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#7668ed,#a69aff);border-radius:20px"></div></div></div>`;};
+ try{
+  const [classesRes,learnersRes,staffRes,attendanceRes,assessmentsRes,resultsRes,assignmentsRes]=await Promise.all([
+   db.from("school_classes").select("id,class_name,academic_year",{count:"exact"}).eq("school_id",schoolId),
+   db.from("school_enrollments").select("id",{count:"exact",head:true}).eq("school_id",schoolId),
+   db.from("school_staff").select("id,full_name,position,account_status,status").eq("school_id",schoolId),
+   period(db.from("school_student_attendance").select("attendance_date,status,student_id").eq("school_id",schoolId),"attendance_date").order("attendance_date",{ascending:false}).limit(10000),
+   period(db.from("school_class_assessments").select("id,class_id,subject,assessment_name,max_score,status,assessment_date").eq("school_id",schoolId),"assessment_date").order("assessment_date",{ascending:false}).limit(3000),
+   db.from("school_class_assessment_results").select("assessment_id,score,class_id").eq("school_id",schoolId).limit(20000),
+   db.from("school_class_subject_assignments").select("id,class_id,teacher_staff_id,weekly_lessons,status").eq("school_id",schoolId).limit(5000)
+  ]);
+  const setConnection=(id,label,res,count)=>{const el=document.getElementById(id);if(el)el.innerHTML=`<div class="analytics-status"><strong>${res.error?"Unavailable":"Connected"} · ${safe(label)}</strong><span>${res.error?safe(res.error.message):safe(count+" records")}</span></div>`;};
+  setConnection("analyticsConnectionStatus","Classes",classesRes,classesRes.data?.length??classesRes.count??0);
+  const connection=document.getElementById("analyticsConnectionStatus");
+  if(connection)connection.innerHTML=[
+   ["Classes",classesRes,classesRes.data?.length??classesRes.count??0],
+   ["Enrollments",learnersRes,learnersRes.count??0],
+   ["Staff",staffRes,staffRes.data?.length??0],
+   ["Attendance",attendanceRes,attendanceRes.data?.length??0],
+   ["Assessments",assessmentsRes,assessmentsRes.data?.length??0],
+   ["Assessment scores",resultsRes,resultsRes.data?.length??0],
+   ["Teaching assignments",assignmentsRes,assignmentsRes.data?.length??0]
+  ].map(([label,res,n])=>`<div class="analytics-status"><strong>${res.error?"Unavailable":"Connected"} · ${safe(label)}</strong><span>${res.error?safe(res.error.message):safe(n+" records")}</span></div>`).join("");
+  const classes=classesRes.data||[],staff=staffRes.data||[],attendance=attendanceRes.data||[],assessments=assessmentsRes.data||[],results=resultsRes.data||[],assignments=assignmentsRes.data||[];
+  set("analyticsLearners",learnersRes.error?"Unavailable":learnersRes.count);
+  set("analyticsClasses",classesRes.error?"Unavailable":classesRes.count??classes.length);
+  set("analyticsTeachers",staffRes.error?"Unavailable":staff.length);
+  const assessmentIds=new Set(assessments.map(a=>a.id));
+  const currentResults=results.filter(r=>assessmentIds.has(r.assessment_id));
+  set("analyticsResultCount",resultsRes.error?"Unavailable":currentResults.length);
+  const counts={present:0,absent:0,late:0,excused:0,other:0};
+  attendance.forEach(r=>{const k=String(r.status||"").toLowerCase();if(Object.prototype.hasOwnProperty.call(counts,k))counts[k]++;else counts.other++;});
+  set("analyticsAttendanceTotal",attendanceRes.error?"Unavailable":attendance.length);
+  set("analyticsAttendancePresent",attendanceRes.error?"Unavailable":counts.present);
+  const attendanceBars=document.getElementById("analyticsAttendanceBars");
+  if(attendanceBars)attendanceBars.innerHTML=attendanceRes.error?`<p class="muted">Attendance records unavailable: ${safe(attendanceRes.error.message)}</p>`:attendance.length?Object.entries(counts).filter(([k,v])=>v>0).map(([k,v])=>bar(k[0].toUpperCase()+k.slice(1),v,attendance.length,v)).join(""):'<p class="muted">No attendance records were found in this period.</p>';
+  const maxById=new Map(assessments.map(a=>[a.id,Number(a.max_score)||0]));
+  const validScores=currentResults.map(r=>({score:Number(r.score),max:maxById.get(r.assessment_id)||0,assessment:assessments.find(a=>a.id===r.assessment_id)})).filter(x=>Number.isFinite(x.score)&&x.max>0&&x.assessment);
+  const pctRows=validScores.map(x=>({...x,pct:x.score/x.max*100}));
+  const average=pctRows.length?pctRows.reduce((a,x)=>a+x.pct,0)/pctRows.length:null;
+  set("analyticsAverageScore",assessmentsRes.error||resultsRes.error?"Unavailable":average===null?"—":average.toFixed(1)+"%");
+  set("analyticsAssessmentCount",assessmentsRes.error?"Unavailable":assessments.length);
+  const subjectMap={};pctRows.forEach(x=>{const k=x.assessment.subject||"Unspecified";(subjectMap[k]??=[]).push(x.pct);});
+  const subjectBars=document.getElementById("analyticsSubjectBars");
+  if(subjectBars)subjectBars.innerHTML=assessmentsRes.error||resultsRes.error?'<p class="muted">Examination data could not be fully loaded.</p>':Object.entries(subjectMap).length?Object.entries(subjectMap).map(([k,vals])=>{const avg=vals.reduce((a,b)=>a+b,0)/vals.length;return bar(k,avg,100,avg.toFixed(1)+"% · "+vals.length+" scores");}).join(""):'<p class="muted">No scored assessments were found in this period.</p>';
+  const classMap=new Map(classes.map(c=>[c.id,c.class_name]));
+  const classAgg={};pctRows.forEach(x=>{const id=x.assessment.class_id||"unknown";(classAgg[id]??=[]).push(x.pct);});
+  const classRows=document.getElementById("analyticsClassRows");
+  if(classRows)classRows.innerHTML=classesRes.error||assessmentsRes.error||resultsRes.error?'<tr><td colspan="4">Class performance data unavailable.</td></tr>':Object.entries(classAgg).length?Object.entries(classAgg).map(([id,vals])=>`<tr><td>${safe(classMap.get(id)||"Unmatched class")}</td><td>${new Set(pctRows.filter(x=>(x.assessment.class_id||"unknown")===id).map(x=>x.assessment.id)).size}</td><td>${vals.length}</td><td>${(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)}%</td></tr>`).join(""):'<tr><td colspan="4">No class assessment scores in this period.</td></tr>';
+  const staffMap=new Map(staff.map(x=>[x.id,x])),teacherAgg={};
+  assignments.filter(a=>!a.status||String(a.status).toLowerCase()==="active").forEach(a=>{if(!a.teacher_staff_id)return;(teacherAgg[a.teacher_staff_id]??={assignments:0,lessons:0,classes:new Set()});teacherAgg[a.teacher_staff_id].assignments++;teacherAgg[a.teacher_staff_id].lessons+=Number(a.weekly_lessons)||0;if(a.class_id)teacherAgg[a.teacher_staff_id].classes.add(a.class_id);});
+  const teacherRows=document.getElementById("analyticsTeacherRows");
+  if(teacherRows)teacherRows.innerHTML=staffRes.error||assignmentsRes.error?'<tr><td colspan="4">Teacher assignment records unavailable.</td></tr>':staff.length?staff.map(t=>{const a=teacherAgg[t.id]||{assignments:0,lessons:0,classes:new Set()};return `<tr><td>${safe(t.full_name)}<div class="muted" style="font-size:11px">${safe(t.position||"Staff")}</div></td><td>${a.assignments}</td><td>${a.lessons}</td><td>${a.classes.size}</td></tr>`;}).join(""):'<tr><td colspan="4">No staff records are available.</td></tr>';
+  set("analyticsTeacherSummary",staffRes.error||assignmentsRes.error?"Some data unavailable":Object.keys(teacherAgg).length+" staff with teaching assignments");
+  set("analyticsLastUpdated","Updated "+new Date().toLocaleString());
+  say([classesRes,learnersRes,staffRes,attendanceRes,assessmentsRes,resultsRes,assignmentsRes].some(x=>x.error)?"Reports loaded with some unavailable data. Review connection statuses above.":"Reports refreshed successfully from school records.");
+  const profile=document.getElementById("profileCompletion")?.textContent||"—";set("dashboardProfile",profile);set("analyticsProfile",profile);
+ }catch(error){console.error("School analytics error:",error);say("Reports could not load: "+(error.message||String(error)));}
 }
+
+(function initialiseSchoolAnalyticsControls(){
+ const from=document.getElementById("analyticsDateFrom"),to=document.getElementById("analyticsDateTo");
+ if(from&&!from.value){const d=new Date();d.setDate(d.getDate()-30);from.value=d.toISOString().slice(0,10);}
+ if(to&&!to.value)to.value=new Date().toISOString().slice(0,10);
+ document.getElementById("applyAnalyticsPeriod")?.addEventListener("click",loadSchoolAnalytics);
+ document.getElementById("exportSchoolAnalytics")?.addEventListener("click",()=>{
+  const rows=[["Report","Value"],["Enrolled learners",document.getElementById("analyticsLearners")?.textContent],["Classes",document.getElementById("analyticsClasses")?.textContent],["Staff members",document.getElementById("analyticsTeachers")?.textContent],["Attendance records",document.getElementById("analyticsAttendanceTotal")?.textContent],["Present records",document.getElementById("analyticsAttendancePresent")?.textContent],["Average recorded assessment score",document.getElementById("analyticsAverageScore")?.textContent],["Assessments",document.getElementById("analyticsAssessmentCount")?.textContent],["Assessment results",document.getElementById("analyticsResultCount")?.textContent]];
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learnloop-school-report.csv";a.click();URL.revokeObjectURL(url);
+ });
+})();
+
 
 
 
