@@ -3996,6 +3996,15 @@ const OFFICE_WORKSPACE_CONFIG = {
     key: "vice-chairperson",
     title: "Vice Chairperson",
     description: "Governance oversight, institutional structure and coordination.",
+    modules: [
+      "Governance oversight",
+      "Department directory",
+      "Teams and coordination",
+      "Reports and performance",
+      "Decisions and resolutions",
+      "Recruitment oversight",
+      "Responsibilities and work plans"
+    ],
     sections: [
       "governance",
       "departments",
@@ -4010,6 +4019,14 @@ const OFFICE_WORKSPACE_CONFIG = {
     key: "secretary-general",
     title: "Secretary General",
     description: "Institutional records, meetings, decisions and announcements.",
+    modules: [
+      "Institutional records",
+      "Meetings and minutes",
+      "Decisions and resolutions",
+      "Reports and correspondence",
+      "Announcements",
+      "Responsibilities and work plans"
+    ],
     sections: [
       "records",
       "meetings",
@@ -4023,6 +4040,13 @@ const OFFICE_WORKSPACE_CONFIG = {
     key: "treasurer",
     title: "Treasurer / Finance Officer",
     description: "Financial administration and financial reporting.",
+    restricted: true,
+    modules: [
+      "Finance register",
+      "Budget and expenditure oversight",
+      "Financial reports",
+      "Responsibilities and work plans"
+    ],
     sections: [
       "finance",
       "reports",
@@ -4033,6 +4057,13 @@ const OFFICE_WORKSPACE_CONFIG = {
     key: "education",
     title: "Director of Education",
     description: "Education programmes, teams and recruitment.",
+    modules: [
+      "Education programmes",
+      "Teams and coordinators",
+      "Recruitment and vacancies",
+      "Reports and performance",
+      "Responsibilities and work plans"
+    ],
     sections: [
       "education",
       "teams",
@@ -4045,6 +4076,12 @@ const OFFICE_WORKSPACE_CONFIG = {
     key: "partnerships",
     title: "Director of Partnerships",
     description: "Partnership development and coordination.",
+    modules: [
+      "Partnership pipeline",
+      "Teams and coordination",
+      "Reports and performance",
+      "Responsibilities and work plans"
+    ],
     sections: [
       "partnerships",
       "teams",
@@ -4056,6 +4093,12 @@ const OFFICE_WORKSPACE_CONFIG = {
     key: "technology",
     title: "Director of Technology",
     description: "Technology operations and technical coordination.",
+    modules: [
+      "Technology operations",
+      "Systems and technical teams",
+      "Reports and performance",
+      "Responsibilities and work plans"
+    ],
     sections: [
       "technology",
       "teams",
@@ -4067,6 +4110,13 @@ const OFFICE_WORKSPACE_CONFIG = {
     key: "communications",
     title: "Director of Communications",
     description: "Communications, announcements and publications.",
+    modules: [
+      "Communications strategy",
+      "Announcements",
+      "Publications and media",
+      "Reports and performance",
+      "Responsibilities and work plans"
+    ],
     sections: [
       "communications",
       "announcements",
@@ -4079,6 +4129,13 @@ const OFFICE_WORKSPACE_CONFIG = {
     key: "welfare",
     title: "Director of Welfare & Safeguarding",
     description: "Member welfare and institutional safeguarding.",
+    restricted: true,
+    modules: [
+      "Member welfare",
+      "Safeguarding register",
+      "Reports and follow-up",
+      "Responsibilities and work plans"
+    ],
     sections: [
       "welfare",
       "safeguarding",
@@ -4088,10 +4145,18 @@ const OFFICE_WORKSPACE_CONFIG = {
   }
 };
 
-function getOfficeWorkspaceConfig(position) {
-  const title = String(position?.title || "")
+function normalizeOfficeTitle(value) {
+  return String(value || "")
+    .normalize("NFKC")
     .trim()
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+function getOfficeWorkspaceConfig(position) {
+  const title = normalizeOfficeTitle(
+    typeof position === "string" ? position : position?.title
+  );
 
   return OFFICE_WORKSPACE_CONFIG[title] || null;
 }
@@ -4782,7 +4847,7 @@ async function loadOfficeWorkspaceRecords(appointment) {
 }
 
 async function renderOfficeHolderCard(appointment, position) {
-  const config = OFFICE_WORKSPACE_CONFIG[position.title];
+  const config = getOfficeWorkspaceConfig(position);
   if (!config) return "";
 
   const records = await loadOfficeWorkspaceRecords(appointment);
@@ -5015,19 +5080,28 @@ async function installOfficeHolderWorkspaces() {
   if (oldPortal) oldPortal.remove();
 
   try {
-    const { data: host, error: hostError } =
-      await supabase.rpc("committee_v2_is_host");
-
-    if (hostError) throw hostError;
-
-    // Hosts retain their central governance workspace.
-    if (host === true) return;
-
     const { data: { user }, error: authError } =
       await supabase.auth.getUser();
 
     if (authError) throw authError;
     if (!user) return;
+
+    // A position appointment alone is not enough: the account must also
+    // have active Committee access. Hosts keep their separate Host workspace.
+    const { data: access, error: accessError } = await supabase
+      .from("committee_v2_access")
+      .select("access_role,status")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (accessError) throw accessError;
+
+    if (!access || access.status !== "active") {
+      console.info("Office portal withheld: Committee access is not active.");
+      return;
+    }
+
+    if (access.access_role === "host") return;
 
     const { data: appointments, error } = await supabase
       .from("committee_v2_appointments")
@@ -5064,7 +5138,7 @@ async function installOfficeHolderWorkspaces() {
       if (positionError) throw positionError;
       if (!position) continue;
 
-      const config = OFFICE_WORKSPACE_CONFIG[position.title];
+      const config = getOfficeWorkspaceConfig(position);
       if (!config) continue;
 
       const markup = await renderOfficeHolderCard(
@@ -5082,7 +5156,10 @@ async function installOfficeHolderWorkspaces() {
       });
     }
 
-    if (!views.length) return;
+    if (!views.length) {
+      console.info("No active senior office appointment was found for this account.");
+      return;
+    }
 
     const portal = document.createElement("div");
     portal.id = "llRoleOfficePortal";
