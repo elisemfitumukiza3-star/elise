@@ -1,12 +1,5 @@
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./src/config.js";
-
-/* =========================================================
-   LEARNLOOP PORTAL AUTHENTICATION
-   Supports both Teacher Portal and School Portal.
-   Restores existing sessions after page refresh.
-========================================================= */
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
@@ -21,10 +14,6 @@ window.learnLoopPortalSupabase = supabase;
 const portal = location.pathname.endsWith("school.html")
   ? "school"
   : "teacher";
-
-/* =========================================================
-   AUTHENTICATION SCREEN STYLING
-========================================================= */
 
 const style = document.createElement("style");
 
@@ -138,11 +127,6 @@ style.textContent = `
     font-size: 15px;
   }
 
-  .portal-auth-card button:disabled {
-    opacity: .65;
-    cursor: not-allowed;
-  }
-
   .portal-auth-message {
     min-height: 22px;
     font-size: 13px;
@@ -184,12 +168,6 @@ style.textContent = `
 `;
 
 document.head.appendChild(style);
-
-/* =========================================================
-   INITIAL LOCK
-   Keep portal content hidden until access is verified.
-========================================================= */
-
 document.body.classList.add("portal-locked");
 
 const overlay = document.createElement("div");
@@ -224,24 +202,14 @@ overlay.innerHTML = `
 
     <form id="portalLoginForm">
       <label for="portalEmail">Email address</label>
-
-      <input
-        id="portalEmail"
-        type="email"
+      <input id="portalEmail" type="email"
         placeholder="Enter your email address"
-        required
-        autocomplete="username"
-      >
+        required autocomplete="username">
 
       <label for="portalPassword">Password</label>
-
-      <input
-        id="portalPassword"
-        type="password"
+      <input id="portalPassword" type="password"
         placeholder="Enter your password"
-        required
-        autocomplete="current-password"
-      >
+        required autocomplete="current-password">
 
       <button
         type="button"
@@ -268,45 +236,13 @@ overlay.innerHTML = `
 
 document.body.appendChild(overlay);
 
-/* =========================================================
-   ELEMENT REFERENCES
-========================================================= */
-
 const form = document.getElementById("portalLoginForm");
 const message = document.getElementById("portalAuthMessage");
 const loginButton = document.getElementById("portalLoginButton");
 
 function showMessage(text) {
-  message.textContent = text || "";
+  message.textContent = text;
 }
-
-/* =========================================================
-   AUTHENTICATION STATE
-========================================================= */
-
-let authRevision = 0;
-let authorizedUserId = null;
-let pendingAuthorizationUserId = null;
-let pendingAuthorizationPromise = null;
-
-function lockPortal(messageText = "") {
-  authRevision++;
-  authorizedUserId = null;
-
-  document.documentElement.dataset.portalAuthorized = "false";
-  document.body.dataset.portalAuthorized = "false";
-
-  document.body.classList.add("portal-locked");
-  overlay.hidden = false;
-
-  if (messageText) {
-    showMessage(messageText);
-  }
-}
-
-/* =========================================================
-   PASSWORD RESET
-========================================================= */
 
 async function sendPortalPasswordReset() {
   const email = document.getElementById("portalEmail").value.trim();
@@ -343,253 +279,238 @@ document
   .getElementById("portalForgotPasswordButton")
   .addEventListener("click", sendPortalPasswordReset);
 
-/* =========================================================
-   VERIFY SCHOOL OR TEACHER AUTHORIZATION
-
-   IMPORTANT:
-   Existing database approval checks are preserved.
-========================================================= */
+let authorizationAttempt = 0;
 
 async function authorize(user) {
   if (!user) {
-    lockPortal();
+    authorizationAttempt++;
+
+    document.documentElement.dataset.portalAuthorized = "false";
+    document.body.dataset.portalAuthorized = "false";
+    document.body.dataset.portalUserId = "";
+
+    document.body.classList.add("portal-locked");
+    overlay.hidden = false;
+
     return;
   }
 
-  const revision = ++authRevision;
+  if (
+    document.body.dataset.portalAuthorized === "true" &&
+    document.body.dataset.portalUserId === user.id
+  ) {
+    return;
+  }
 
-  lockPortalForVerification();
+  const attempt = ++authorizationAttempt;
+
+  document.body.classList.add("portal-locked");
+  overlay.hidden = false;
+
+  showMessage("Restoring your session and checking portal access...");
 
   let access = null;
   let displayName = "";
 
-  if (portal === "school") {
-
-    const { data, error } = await supabase
-      .from("schools")
-      .select("id, school_name, email, location, logo_url, status, profile_data")
-      .eq("owner_id", user.id)
-      .eq("status", "active")
-      .maybeSingle();
-
-    if (revision !== authRevision) return;
-
-    if (error) {
-      showMessage("Unable to verify this school account. Please try again.");
-      return;
-    }
-
-    access = data;
-    displayName = data?.school_name || "";
-
-  } else {
-
-    const { data: registeredTeacher, error: teacherError } = await supabase
-      .from("teachers")
-      .select("id, user_id, full_name, subject, school_id, status")
-      .eq("user_id", user.id)
-      .eq("status", "active")
-      .maybeSingle();
-
-    if (revision !== authRevision) return;
-
-    if (teacherError) {
-      showMessage("Unable to verify this teacher account. Please try again.");
-      return;
-    }
-
-    if (registeredTeacher) {
-
-      access = registeredTeacher;
-      displayName = registeredTeacher.full_name || "";
-
-    } else {
-
-      const { data: schoolTeacher, error: staffError } = await supabase
-        .from("school_staff")
-        .select("id, school_id, full_name, position, access_role, account_status, status")
-        .eq("user_id", user.id)
-        .eq("account_status", "active")
+  try {
+    if (portal === "school") {
+      const { data, error } = await supabase
+        .from("schools")
+        .select("id, school_name, email, location, logo_url, status, profile_data")
+        .eq("owner_id", user.id)
         .eq("status", "active")
         .maybeSingle();
 
-      if (revision !== authRevision) return;
+      if (attempt !== authorizationAttempt) return;
 
-      if (staffError) {
+      if (error) {
+        showMessage("Unable to verify this school account. Please try again.");
+        return;
+      }
+
+      access = data;
+      displayName = data?.school_name || "";
+
+    } else {
+      const { data: registeredTeacher, error: teacherError } = await supabase
+        .from("teachers")
+        .select("id, user_id, full_name, subject, school_id, status")
+        .eq("user_id", user.id)
+        .eq("status", "active")
+        .maybeSingle();
+
+      if (attempt !== authorizationAttempt) return;
+
+      if (teacherError) {
         showMessage("Unable to verify this teacher account. Please try again.");
         return;
       }
 
-      access = schoolTeacher;
-      displayName = schoolTeacher?.full_name || "";
+      if (registeredTeacher) {
+        access = registeredTeacher;
+        displayName = registeredTeacher.full_name || "";
+
+      } else {
+        const { data: schoolTeacher, error: staffError } = await supabase
+          .from("school_staff")
+          .select("id, school_id, full_name, email, position, access_role, account_status, status, user_id")
+          .eq("user_id", user.id)
+          .eq("account_status", "active")
+          .eq("status", "active")
+          .maybeSingle();
+
+        if (attempt !== authorizationAttempt) return;
+
+        if (staffError) {
+          showMessage("Unable to verify this staff account. Please try again.");
+          return;
+        }
+
+        if (schoolTeacher) {
+          const today = new Date().toISOString().slice(0, 10);
+
+          const { data: appointment, error: appointmentError } = await supabase
+            .from("school_staff_appointments")
+            .select("id, school_id, staff_id, position_id, department_id, employment_type, start_date, end_date, status")
+            .eq("school_id", schoolTeacher.school_id)
+            .eq("staff_id", schoolTeacher.id)
+            .eq("status", "active")
+            .lte("start_date", today)
+            .or(`end_date.is.null,end_date.gte.${today}`)
+            .order("start_date", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          if (attempt !== authorizationAttempt) return;
+
+          if (appointmentError) {
+            showMessage(
+              "Unable to verify your staff appointment. Ask your school administrator to check the Staff Management migration and appointment record."
+            );
+            return;
+          }
+
+          if (appointment) {
+            const { data: position, error: positionError } = await supabase
+              .from("school_positions")
+              .select("id, title, category, workspace_template, is_active")
+              .eq("id", appointment.position_id)
+              .eq("school_id", schoolTeacher.school_id)
+              .eq("is_active", true)
+              .maybeSingle();
+
+            if (attempt !== authorizationAttempt) return;
+
+            if (positionError) {
+              showMessage(
+                "Unable to load your assigned staff position. Contact your school administrator."
+              );
+              return;
+            }
+
+            if (position) {
+              const { data: workspaceAccess, error: workspaceError } =
+                await supabase
+                  .from("school_position_workspace_access")
+                  .select("workspace_key, can_access, permissions")
+                  .eq("school_id", schoolTeacher.school_id)
+                  .eq("position_id", position.id)
+                  .eq("workspace_key", position.workspace_template)
+                  .maybeSingle();
+
+              if (attempt !== authorizationAttempt) return;
+
+              if (workspaceError) {
+                showMessage(
+                  "Unable to load your workspace permissions. Contact your school administrator."
+                );
+                return;
+              }
+
+              if (workspaceAccess?.can_access) {
+                access = {
+                  ...schoolTeacher,
+                  staff_member: true,
+                  appointment,
+                  position_record: position,
+                  workspace_access: workspaceAccess,
+                  workspace_template: position.workspace_template,
+                  staff_position_title: position.title
+                };
+
+                displayName = schoolTeacher.full_name || "";
+              }
+            }
+          }
+        }
+      }
     }
-  }
 
-  if (revision !== authRevision) return;
+    if (attempt !== authorizationAttempt) return;
 
-  if (!access) {
-    showMessage(
-      "This account is not approved for this portal. Contact the relevant school or administrator."
-    );
-    return;
-  }
+    if (!access) {
+      document.documentElement.dataset.portalAuthorized = "false";
+      document.body.dataset.portalAuthorized = "false";
+      document.body.dataset.portalUserId = "";
 
-  /* Authorization successful */
+      showMessage(
+        "This account is not approved for this portal. Contact the relevant school or administrator."
+      );
 
-  authorizedUserId = user.id;
-
-  document.documentElement.dataset.portalAuthorized = "true";
-  document.body.dataset.portalAuthorized = "true";
-
-  overlay.hidden = true;
-  document.body.classList.remove("portal-locked");
-
-  showMessage("");
-
-  window.dispatchEvent(new CustomEvent("portal:authorized", {
-    detail: {
-      portal,
-      user,
-      access,
-      displayName
-    }
-  }));
-}
-
-/* Lock while checking database authorization. */
-function lockPortalForVerification() {
-  document.body.classList.add("portal-locked");
-  overlay.hidden = false;
-  showMessage("Restoring your session and checking portal access...");
-}
-
-/* =========================================================
-   HANDLE EXISTING OR NEW SUPABASE SESSIONS
-========================================================= */
-
-async function handleSession(session) {
-  const user = session?.user;
-
-  if (!user) {
-    pendingAuthorizationUserId = null;
-    pendingAuthorizationPromise = null;
-    lockPortal();
-    return;
-  }
-
-  /* Already authorized in this page session. */
-  if (
-    authorizedUserId === user.id &&
-    document.body.dataset.portalAuthorized === "true"
-  ) {
-    return;
-  }
-
-  /* Avoid duplicate authorization queries for the same user. */
-  if (
-    pendingAuthorizationUserId === user.id &&
-    pendingAuthorizationPromise
-  ) {
-    return pendingAuthorizationPromise;
-  }
-
-  pendingAuthorizationUserId = user.id;
-
-  const task = authorize(user);
-  pendingAuthorizationPromise = task;
-
-  try {
-    await task;
-  } finally {
-    if (pendingAuthorizationPromise === task) {
-      pendingAuthorizationUserId = null;
-      pendingAuthorizationPromise = null;
-    }
-  }
-}
-
-/* =========================================================
-   RESTORE SESSION AUTOMATICALLY AFTER PAGE RELOAD
-
-   This is the important correction.
-========================================================= */
-
-supabase.auth.onAuthStateChange((event, session) => {
-
-  if (event === "SIGNED_OUT" || !session?.user) {
-    pendingAuthorizationUserId = null;
-    pendingAuthorizationPromise = null;
-    lockPortal();
-    return;
-  }
-
-  if (
-    event === "SIGNED_IN" ||
-    event === "TOKEN_REFRESHED" ||
-    event === "USER_UPDATED"
-  ) {
-    /*
-      Do not perform Supabase database queries directly
-      inside the onAuthStateChange callback.
-    */
-    setTimeout(() => {
-      handleSession(session);
-    }, 0);
-  }
-});
-
-/* =========================================================
-   CHECK THE STORED SESSION WHEN THE PAGE LOADS
-========================================================= */
-
-async function restorePortalSession() {
-  try {
-    const { data, error } = await supabase.auth.getSession();
-
-    if (error) {
-      showMessage("Unable to restore your session. Please sign in again.");
       return;
     }
 
-    if (data?.session?.user) {
-      await handleSession(data.session);
-    } else {
-      lockPortal();
-    }
+    document.documentElement.dataset.portalAuthorized = "true";
+    document.body.dataset.portalAuthorized = "true";
+    document.body.dataset.portalUserId = user.id;
+
+    overlay.hidden = true;
+    document.body.classList.remove("portal-locked");
+
+    window.dispatchEvent(
+      new CustomEvent("portal:authorized", {
+        detail: {
+          portal,
+          user,
+          access,
+          displayName
+        }
+      })
+    );
 
   } catch (error) {
-    console.error("Portal session restoration error:", error);
-    showMessage("Unable to restore your session. Please sign in again.");
+    if (attempt !== authorizationAttempt) return;
+
+    console.error("LearnLoop portal authorization failed:", error);
+
+    showMessage(
+      "Unable to restore your portal session. Please refresh and try again."
+    );
   }
 }
-
-/* =========================================================
-   LOGIN FORM
-========================================================= */
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   loginButton.disabled = true;
   loginButton.textContent = "Signing in...";
+
   showMessage("");
 
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { error } = await supabase.auth.signInWithPassword({
       email: document.getElementById("portalEmail").value.trim(),
       password: document.getElementById("portalPassword").value
     });
 
-    if (error) {
-      showMessage(error.message);
-      return;
-    }
+    if (error) throw error;
 
-    await handleSession(data.session);
+    showMessage(
+      "Sign-in successful. Verifying your portal access..."
+    );
 
   } catch (error) {
-    console.error("Portal login error:", error);
-    showMessage(error.message || "Unable to sign in. Please try again.");
+    showMessage(error.message || "Unable to sign in.");
 
   } finally {
     loginButton.disabled = false;
@@ -597,9 +518,38 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-/* =========================================================
-   START SESSION RESTORATION
-========================================================= */
+// Lock the page until Supabase restores a session and portal access
+// has been verified.
+document.body.classList.add("portal-locked");
+overlay.hidden = false;
 
-lockPortal();
-restorePortalSession();
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (!session?.user) {
+    authorize(null);
+    return;
+  }
+
+  queueMicrotask(() => {
+    authorize(session.user);
+  });
+});
+
+// Restore the persisted session.
+supabase.auth.getSession()
+  .then(({ data, error }) => {
+    if (error) {
+      console.error("Unable to restore LearnLoop portal session:", error);
+      showMessage("Unable to restore your session. Please sign in again.");
+      return;
+    }
+
+    if (data.session?.user) {
+      authorize(data.session.user);
+    } else {
+      authorize(null);
+    }
+  })
+  .catch((error) => {
+    console.error("LearnLoop session restoration failed:", error);
+    showMessage("Unable to restore your session. Please sign in again.");
+  });
