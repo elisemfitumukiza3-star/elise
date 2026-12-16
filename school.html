@@ -4142,11 +4142,11 @@ body.academic-open{overflow:hidden}
 
 <style>
 #academicManagementWindow .academic-card.span-12{grid-column:span 12}
-#academicManagementWindow [data-academic-section="examinations"] .academic-field input,
-#academicManagementWindow [data-academic-section="examinations"] .academic-field select{width:100%;min-width:0}
-#academicManagementWindow #assessmentWeightPreview{border:1px solid #4d5680;background:#1b2540;color:#e7eaff;border-radius:10px;padding:12px}
+#examinationManagementWindow .academic-field input,
+#examinationManagementWindow .academic-field select{width:100%;min-width:0}
+#examinationManagementWindow #assessmentWeightPreview{border:1px solid #4d5680;background:#1b2540;color:#e7eaff;border-radius:10px;padding:12px}
 #academicManagementWindow .assessment-model-actions{display:flex;gap:7px;flex-wrap:wrap}
-@media(max-width:760px){#academicManagementWindow .academic-card.span-12{grid-column:span 1}#academicManagementWindow [data-academic-section="examinations"] .academic-bento{grid-template-columns:1fr!important}}
+@media(max-width:760px){#examinationManagementWindow .academic-card.span-12{grid-column:span 1}#examinationManagementWindow .academic-bento{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -5096,10 +5096,10 @@ body.academic-open{overflow:hidden}
 </div>
   <section id="academicManagementWindow" class="school-academic-window" role="dialog" aria-modal="true" aria-labelledby="academicMainTitle">
  <div class="school-academic-shell">
-  <header class="academic-top"><div><div class="academic-brand">LearnLoop Rwanda · Academic Office</div><h1 id="academicMainTitle">Academic Management</h1><p>Curriculum, school calendar and teaching quality — in one workspace.</p></div><button class="academic-close" id="closeAcademicManagement" type="button">✕ Close</button></header>
+  <header class="academic-top"><div><div class="academic-brand">LearnLoop Rwanda · Academic Office</div><h1 id="academicMainTitle">Academic Management</h1><p>Academic years, subjects, curriculum and teaching plans — in one workspace.</p></div><button class="academic-close" id="closeAcademicManagement" type="button">✕ Close</button></header>
   <div class="academic-layout">
    <nav class="academic-nav" aria-label="Academic workspace navigation">
-    <button class="active" data-academic-tab="overview">◈ <span>Overview</span></button><button data-academic-tab="years">◷ <span>Academic years</span></button><button data-academic-tab="subjects">▦ <span>Subjects</span></button><button data-academic-tab="curriculum">▤ <span>Curriculum</span></button><button data-academic-tab="calendar">▣ <span>Calendar</span></button><button data-academic-tab="lessonplans">✎ <span>Lesson plans</span></button><button data-academic-tab="assignments">♙ <span>Class assignments</span></button><button data-academic-tab="timetable">◷ <span>Timetable</span></button><button data-academic-tab="records">◫ <span>Academic records</span></button><button data-academic-tab="examinations">✎ <span>Exams & assessments</span></button>
+    <button class="active" data-academic-tab="overview">◈ <span>Overview</span></button><button data-academic-tab="years">◷ <span>Academic years</span></button><button data-academic-tab="subjects">▦ <span>Subjects</span></button><button data-academic-tab="curriculum">▤ <span>Curriculum</span></button><button data-academic-tab="calendar">▣ <span>Calendar</span></button><button data-academic-tab="lessonplans">✎ <span>Lesson plans</span></button><button data-academic-tab="assignments">♙ <span>Class assignments</span></button><button data-academic-tab="timetable">◷ <span>Timetable</span></button><button data-academic-tab="records">◫ <span>Academic records</span></button>
    </nav>
    <main class="academic-main">
     <section class="academic-section active" data-academic-section="overview"><div class="academic-bento">
@@ -5170,8 +5170,16 @@ body.academic-open{overflow:hidden}
      </div>
     </section>
     <section class="academic-section" data-academic-section="records"><div class="academic-bento"><article class="academic-card span-7"><div class="eyebrow">Academic records</div><h3>Existing assessment records</h3><p>Class assessments and results are already managed in Class Intelligence. Open that workspace to create assessments, record marks and review class-level results.</p><div class="academic-actions"><button class="academic-btn" id="academicOpenClasses" type="button">Go to Classes & Streams</button></div></article><article class="academic-card span-5"><div class="eyebrow">Next development layer</div><h3>Reports & progression</h3><p>Report cards, grading scales, promotion decisions and school-wide analytics should be connected only after the existing student academic-record schema is verified.</p><span class="academic-pill" style="margin-top:14px">No duplicate marks tables</span></article></div></section>
-    <section class="academic-section" data-academic-section="examinations">
-     <div class="academic-bento">
+
+   </main>
+  </div>
+ </div>
+</section>
+<section id="examinationManagementWindow" class="school-academic-window" role="dialog" aria-modal="true" aria-labelledby="examinationMainTitle">
+ <div class="school-academic-shell">
+  <header class="academic-top"><div><div class="academic-brand">LearnLoop Rwanda · Assessment Office</div><h1 id="examinationMainTitle">Examinations &amp; Assessments</h1><p>Configure assessment policies, organize examinations and manage the assessment register.</p></div><button class="academic-close" id="closeExaminationManagement" type="button">✕ Back to School Portal</button></header>
+  <div class="academic-main" style="padding-top:20px">
+   <div class="academic-bento">
       <article class="academic-card span-12">
        <div class="eyebrow">Examination & assessment command centre</div>
        <h2 style="font-size:25px;margin:8px 0">A calculation model that belongs to each school.</h2>
@@ -5216,8 +5224,6 @@ body.academic-open{overflow:hidden}
        </div>
       </article>
      </div>
-    </section>
-   </main>
   </div>
  </div>
 </section>
@@ -8812,6 +8818,15 @@ document.addEventListener("click", event => {
   event.preventDefault();
 
   const page = button.dataset.page;
+  if (page === "Examinations & Assessments") {
+    const content = document.querySelector(".content");
+    window.__schoolWorkspaceBeforeExaminations = content?.querySelector(":scope > .workspace-section.active")?.id || "dashboardWorkspace";
+    document.querySelectorAll(".nav button[data-page]").forEach(item => item.classList.toggle("active", item === button));
+    content?.querySelectorAll(":scope > .workspace-section").forEach(section => section.classList.remove("active"));
+    window.openExaminationManagement?.();
+    return;
+  }
+
   if (page === "Academic Management") {
     const content = document.querySelector(".content");
     window.__schoolWorkspaceBeforeAcademic = content?.querySelector(":scope > .workspace-section.active")?.id || "dashboardWorkspace";
@@ -9267,8 +9282,19 @@ renderUpgradeRequests();
 
 <script>
 (() => {
+ const root=document.getElementById("examinationManagementWindow");
+ if(!root)return;
+ const open=()=>{root.classList.add("is-open");document.body.classList.add("academic-open");window.dispatchEvent(new CustomEvent("learnloop:open-examinations"));};
+ const close=()=>{root.classList.remove("is-open");document.body.classList.remove("academic-open");const previous=window.__schoolWorkspaceBeforeExaminations||"dashboardWorkspace";document.getElementById(previous)?.classList.add("active");const labels={dashboardWorkspace:"Dashboard",schoolProfileWorkspace:"School Profile",staffWorkspace:"Staff & Teachers",studentsWorkspace:"Students",classesWorkspace:"Classes & Streams",analyticsWorkspace:"Reports & Analytics",upgradeWorkspace:"Upgrade & Services"};document.querySelectorAll('.nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===(labels[previous]||"Dashboard")));};
+ window.openExaminationManagement=open;
+ document.getElementById("closeExaminationManagement")?.addEventListener("click",close);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&root.classList.contains("is-open"))close();});
+})();
+</script>
+<script>
+(() => {
  "use strict";
- const root=document.getElementById("academicManagementWindow"); if(!root)return;
+ const root=document.getElementById("examinationManagementWindow"); if(!root)return;
  const $=id=>document.getElementById(id);
  const db=()=>((typeof schoolPortalSupabase!=="undefined"&&schoolPortalSupabase)||window.learnLoopPortalSupabase||null);
  const sid=()=>((typeof schoolPortalRecord!=="undefined"&&schoolPortalRecord?.id)||null);
@@ -9284,14 +9310,14 @@ renderUpgradeRequests();
  async function loadModels(){const rows=await fetchRows("school_assessment_models","id,model_name,scope_class_id,scope_subject_id,academic_year,term,continuous_weight,final_exam_weight,ca_aggregation,rounding_decimals,is_active","created_at");const cm=Object.fromEntries(classes.map(x=>[x.id,x.class_name])),sm=Object.fromEntries(subjects.map(x=>[x.id,x.subject_name]));renderRows("assessmentModelsTable",["Model","Scope","Year","Term","CA","Final exam","CA method","Status"],rows.map(x=>[x.model_name,(cm[x.scope_class_id]||"All classes")+" · "+(sm[x.scope_subject_id]||"All subjects"),x.academic_year,x.term,x.continuous_weight+"%",x.final_exam_weight+"%",x.ca_aggregation==="equal_average"?"Equal average":"Total points",x.is_active?"Active":"Inactive"]),"No calculation models have been saved yet. Create a school-wide default model first.");}
  async function loadAssessments(){const rows=await fetchRows("school_class_assessments","id,class_id,subject,assessment_name,assessment_type,component_category,assessment_date,max_score,status,term","assessment_date");const cm=Object.fromEntries(classes.map(x=>[x.id,x.class_name]));renderRows("schoolAssessmentsRegister",["Assessment","Class","Subject","Type","Component","Date","Max marks","Term","Status"],rows.map(x=>[x.assessment_name,cm[x.class_id]||"Unknown class",x.subject,x.assessment_type,x.component_category==="final_examination"?"Final examination":x.component_category==="continuous_assessment"?"Continuous assessment":"Needs classification",x.assessment_date,x.max_score,x.term,x.status]),"No assessments have been created for this school yet.");}
  async function loadAll(){if(loaded)return;loaded=true;try{await loadReferences();await Promise.all([loadModels(),loadAssessments()]);}catch(e){loaded=false;say("assessmentModelStatus","Could not load assessment workspace: "+(e.message||String(e)));}}
+ window.addEventListener("learnloop:open-examinations",loadAll);
  $("continuousAssessmentWeight")?.addEventListener("input",updatePreview);$("finalExaminationWeight")?.addEventListener("input",updatePreview);$("assessmentRounding")?.addEventListener("change",updatePreview);
  $("assessmentModelForm")?.addEventListener("submit",async e=>{e.preventDefault();const btn=$("saveAssessmentModelButton");btn.disabled=true;say("assessmentModelStatus","Saving calculation model…");try{if(!updatePreview())throw Error("Continuous assessment and final examination weights must total exactly 100%.");const v=Object.fromEntries(new FormData(e.currentTarget).entries());const rec={school_id:sid(),model_name:v.model_name.trim(),scope_class_id:v.class_id||null,scope_subject_id:v.subject_id||null,academic_year:v.academic_year.trim(),term:v.term,continuous_weight:Number(v.continuous_weight),final_exam_weight:Number(v.final_exam_weight),ca_aggregation:v.ca_aggregation,rounding_decimals:Number(v.rounding_decimals),is_active:true,created_by:uid()};const {error}=await db().from("school_assessment_models").upsert(rec,{onConflict:"school_id,academic_year,term,scope_class_id,scope_subject_id"});if(error)throw error;say("assessmentModelStatus","Calculation model saved for this school.");await loadModels();}catch(err){console.error(err);say("assessmentModelStatus","Could not save model: "+(err.message||String(err)));}finally{btn.disabled=false;}});
  $("refreshAssessmentModels")?.addEventListener("click",async()=>{try{await loadReferences();await loadModels();say("assessmentModelStatus","Models refreshed.");}catch(e){say("assessmentModelStatus",e.message);}});
  $("refreshSchoolAssessments")?.addEventListener("click",async()=>{try{await loadAssessments();say("assessmentModelStatus","Assessment register refreshed.");}catch(e){say("assessmentModelStatus",e.message);}});
- const openClasses=()=>{document.getElementById("closeAcademicManagement")?.click();document.querySelector('.nav button[data-page="Classes & Streams"]')?.click();};
+ const openClasses=()=>{document.getElementById("closeExaminationManagement")?.click();document.querySelector('.nav button[data-page="Classes & Streams"]')?.click();};
  $("assessmentOpenClasses")?.addEventListener("click",openClasses);$("academicOpenClasses")?.addEventListener("click",openClasses);
- root.querySelector('[data-academic-tab="examinations"]')?.addEventListener("click",loadAll);
- window.addEventListener("portal:authorized",e=>{if(e.detail?.portal==="school"){loaded=false;if(root.classList.contains("is-open")&&root.querySelector('[data-academic-section="examinations"].active'))loadAll();}});
+ window.addEventListener("portal:authorized",e=>{if(e.detail?.portal==="school"){loaded=false;if(root.classList.contains("is-open"))loadAll();}});
 })();
 </script>
 <script type="module" src="./portal-auth.js"></script>
