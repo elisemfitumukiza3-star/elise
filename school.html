@@ -4108,6 +4108,36 @@ body.academic-open{overflow:hidden}
 @media(max-width:900px){.academic-layout{grid-template-columns:1fr}.academic-nav{position:static;display:flex;overflow:auto;gap:5px}.academic-nav button{white-space:nowrap;width:auto;flex:0 0 auto}.academic-nav button span{display:none}.span-3,.span-4,.span-5,.span-6,.span-7,.span-8{grid-column:span 6}}
 @media(max-width:560px){.academic-top{align-items:flex-start}.academic-top p{max-width:230px}.academic-close{padding:9px 11px}.academic-bento{gap:10px}.span-3,.span-4,.span-5,.span-6,.span-7,.span-8{grid-column:span 12}.academic-form{grid-template-columns:1fr}.academic-field.full{grid-column:auto}.content{padding:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Class assignments and timetable workspace */
+.timetable-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:14px;background:#111f34;border:1px solid #344a66;border-radius:10px}
+.timetable-days label{display:flex;align-items:center;gap:8px;color:#dce8f8;font-size:12px;font-weight:600}
+.timetable-days input{width:16px;height:16px;accent-color:#35b8e8}
+.academic-field small{display:block;margin-top:6px;color:#9aabc3;font-size:10px;line-height:1.5}
+.academic-status{margin-top:13px;padding:11px 13px;border:1px solid #344a66;border-radius:9px;background:#111f34;color:#dce8f8;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.academic-status:empty{display:none}
+.academic-table-wrap{width:100%;overflow-x:auto}
+.academic-table{width:100%;border-collapse:collapse;min-width:520px}
+.academic-table th,.academic-table td{padding:11px 10px;text-align:left;border-bottom:1px solid #34445c;font-size:11px;vertical-align:top}
+.academic-table th{color:#8fcde0;font-weight:800;white-space:nowrap}
+.academic-table td{color:#dce6f5}
+@media(max-width:650px){.timetable-days{grid-template-columns:1fr}.academic-table{min-width:460px}}
+
+
+/* Class assignments and timetable workspace */
+.timetable-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:14px;background:#111f34;border:1px solid #344a66;border-radius:10px}
+.timetable-days label{display:flex;align-items:center;gap:8px;color:#dce8f8;font-size:12px;font-weight:600}
+.timetable-days input{width:16px;height:16px;accent-color:#35b8e8}
+.academic-field small{display:block;margin-top:6px;color:#9aabc3;font-size:10px;line-height:1.5}
+.academic-status{margin-top:13px;padding:11px 13px;border:1px solid #344a66;border-radius:9px;background:#111f34;color:#dce8f8;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.academic-status:empty{display:none}
+.academic-table-wrap{width:100%;overflow-x:auto}
+.academic-table{width:100%;border-collapse:collapse;min-width:520px}
+.academic-table th,.academic-table td{padding:11px 10px;text-align:left;border-bottom:1px solid #34445c;font-size:11px;vertical-align:top}
+.academic-table th{color:#8fcde0;font-weight:800;white-space:nowrap}
+.academic-table td{color:#dce6f5}
+@media(max-width:650px){.timetable-days{grid-template-columns:1fr}.academic-table{min-width:460px}}
+
 </style>
 </head>
 <body>
@@ -5060,7 +5090,7 @@ body.academic-open{overflow:hidden}
   <header class="academic-top"><div><div class="academic-brand">LearnLoop Rwanda · Academic Office</div><h1 id="academicMainTitle">Academic Management</h1><p>Curriculum, school calendar and teaching quality — in one workspace.</p></div><button class="academic-close" id="closeAcademicManagement" type="button">✕ Close</button></header>
   <div class="academic-layout">
    <nav class="academic-nav" aria-label="Academic workspace navigation">
-    <button class="active" data-academic-tab="overview">◈ <span>Overview</span></button><button data-academic-tab="years">◷ <span>Academic years</span></button><button data-academic-tab="subjects">▦ <span>Subjects</span></button><button data-academic-tab="curriculum">▤ <span>Curriculum</span></button><button data-academic-tab="calendar">▣ <span>Calendar</span></button><button data-academic-tab="lessonplans">✎ <span>Lesson plans</span></button><button data-academic-tab="records">◫ <span>Academic records</span></button>
+    <button class="active" data-academic-tab="overview">◈ <span>Overview</span></button><button data-academic-tab="years">◷ <span>Academic years</span></button><button data-academic-tab="subjects">▦ <span>Subjects</span></button><button data-academic-tab="curriculum">▤ <span>Curriculum</span></button><button data-academic-tab="calendar">▣ <span>Calendar</span></button><button data-academic-tab="lessonplans">✎ <span>Lesson plans</span></button><button data-academic-tab="assignments">♙ <span>Class assignments</span></button><button data-academic-tab="timetable">◷ <span>Timetable</span></button><button data-academic-tab="records">◫ <span>Academic records</span></button>
    </nav>
    <main class="academic-main">
     <section class="academic-section active" data-academic-section="overview"><div class="academic-bento">
@@ -5077,6 +5107,55 @@ body.academic-open{overflow:hidden}
     <section class="academic-section" data-academic-section="curriculum"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">Curriculum mapping</div><h3>Add a curriculum topic</h3><p>Link a topic to a subject and class. Add outcomes and planned coverage dates.</p><form id="academicTopicForm" class="academic-form"><div class="academic-field full"><label>Topic title</label><input name="topic_title" required maxlength="180" placeholder="Introduction to algebra"></div><div class="academic-field"><label>Subject</label><select name="subject_id" id="academicTopicSubject" required><option value="">Choose subject</option></select></div><div class="academic-field"><label>Class</label><select name="class_id" id="academicTopicClass" required><option value="">Choose class</option></select></div><div class="academic-field"><label>Term (optional)</label><input name="term" placeholder="Term 1"></div><div class="academic-field"><label>Planned completion</label><input name="planned_date" type="date"></div><div class="academic-field full"><label>Learning outcomes / notes</label><textarea name="learning_outcomes" rows="3" placeholder="What should learners understand or demonstrate?"></textarea></div><div class="academic-field full"><button class="academic-btn" type="submit">Save curriculum topic</button></div></form><div class="academic-status" id="academicTopicStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Coverage map</div><h3>Curriculum topics</h3><div id="academicTopicsTable" class="academic-empty">Loading curriculum topics…</div></article></div></section>
     <section class="academic-section" data-academic-section="calendar"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">School dates</div><h3>Add a calendar event</h3><form id="academicCalendarForm" class="academic-form"><div class="academic-field full"><label>Event title</label><input name="event_title" required maxlength="180" placeholder="Term 1 examinations"></div><div class="academic-field"><label>Event type</label><select name="event_type"><option value="term">Term</option><option value="exam">Examination</option><option value="holiday">Holiday</option><option value="meeting">Meeting</option><option value="deadline">Deadline</option><option value="other">Other</option></select></div><div class="academic-field"><label>Start date</label><input name="start_date" type="date" required></div><div class="academic-field"><label>End date (optional)</label><input name="end_date" type="date"></div><div class="academic-field full"><label>Notes</label><textarea name="notes" rows="2" placeholder="Additional information"></textarea></div><div class="academic-field full"><button class="academic-btn" type="submit">Save calendar event</button></div></form><div class="academic-status" id="academicCalendarStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Planning timeline</div><h3>Academic calendar</h3><div id="academicCalendarTable" class="academic-empty">Loading calendar…</div></article></div></section>
     <section class="academic-section" data-academic-section="lessonplans"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">Teaching & learning</div><h3>Record a lesson plan</h3><p>Capture intended learning and delivery plans. This is a planning record, not a teacher performance score.</p><form id="academicLessonForm" class="academic-form"><div class="academic-field full"><label>Lesson title</label><input name="lesson_title" required maxlength="180" placeholder="Fractions and decimals"></div><div class="academic-field"><label>Class</label><select name="class_id" id="academicLessonClass" required><option value="">Choose class</option></select></div><div class="academic-field"><label>Subject</label><select name="subject_id" id="academicLessonSubject"><option value="">Choose subject</option></select></div><div class="academic-field"><label>Lesson date</label><input name="lesson_date" type="date" required></div><div class="academic-field"><label>Duration (minutes)</label><input name="duration_minutes" type="number" min="1" max="600" placeholder="40"></div><div class="academic-field full"><label>Learning objectives</label><textarea name="learning_objectives" rows="3" placeholder="Expected learning outcomes"></textarea></div><div class="academic-field full"><label>Teaching notes / resources</label><textarea name="teaching_notes" rows="2" placeholder="Methods, resources and preparation"></textarea></div><div class="academic-field full"><button class="academic-btn" type="submit">Save lesson plan</button></div></form><div class="academic-status" id="academicLessonStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Planning register</div><h3>Lesson plans</h3><div id="academicLessonsTable" class="academic-empty">Loading lesson plans…</div></article></div></section>
+
+    <section class="academic-section" data-academic-section="assignments">
+     <div class="academic-bento">
+      <article class="academic-card span-5">
+       <div class="eyebrow">Teaching allocation</div><h3>Assign subjects to classes</h3>
+       <p>Set weekly lesson requirements and optionally allocate an active teacher. Teacher allocations can be completed later.</p>
+       <form id="classSubjectAssignmentForm" class="academic-form">
+        <div class="academic-field full"><label for="assignmentClass">Class</label><select id="assignmentClass" name="class_id" required><option value="">Loading classes…</option></select></div>
+        <div class="academic-field full"><label for="assignmentSubject">Subject</label><select id="assignmentSubject" name="subject_id" required><option value="">Loading subjects…</option></select></div>
+        <div class="academic-field full"><label for="assignmentTeacher">Teacher (optional)</label><select id="assignmentTeacher" name="teacher_staff_id"><option value="">Not assigned yet</option></select><small>Only active staff identified as teachers or educators are listed.</small></div>
+        <div class="academic-field"><label for="assignmentWeeklyLessons">Lessons per week</label><input id="assignmentWeeklyLessons" name="weekly_lessons" type="number" min="1" max="40" value="4" required></div>
+        <div class="academic-field"><label for="assignmentDuration">Lesson duration (minutes)</label><input id="assignmentDuration" name="lesson_duration_minutes" type="number" min="15" max="180" placeholder="Use school default"></div>
+        <div class="academic-field"><label for="assignmentYear">Academic year</label><input id="assignmentYear" name="academic_year" maxlength="30" placeholder="e.g. 2026-2027" required></div>
+        <div class="academic-field"><label for="assignmentRoom">Room (optional)</label><input id="assignmentRoom" name="room_name" maxlength="100" placeholder="e.g. Room 04"></div>
+        <div class="academic-field full"><label for="assignmentStatus">Status</label><select id="assignmentStatus" name="status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+        <div class="academic-field full"><button class="academic-btn" type="submit" id="saveAssignmentButton">Save class assignment</button></div>
+       </form><div class="academic-status" id="assignmentStatusMessage" role="status" aria-live="polite"></div>
+      </article>
+      <article class="academic-card span-7"><div class="eyebrow">School teaching plan</div><h3>Class subject assignments</h3><p>Assignments are school-scoped. Saving the same class and subject again updates its existing class-level allocation.</p><div class="academic-actions"><button class="academic-btn secondary" type="button" id="refreshAssignments">Refresh assignments</button></div><div id="classAssignmentsTable" class="academic-empty">Assignments will appear here.</div></article>
+     </div>
+    </section>
+    <section class="academic-section" data-academic-section="timetable">
+     <div class="academic-bento">
+      <article class="academic-card span-5">
+       <div class="eyebrow">School timetable rules</div><h3>Timetable settings</h3><p>Define teaching days, opening hours, standard lesson length and breaks.</p>
+       <form id="schoolTimetableSettingsForm" class="academic-form">
+        <div class="academic-field full"><label>School days</label><div class="timetable-days">
+         <label><input type="checkbox" name="school_days" value="1"> Monday</label><label><input type="checkbox" name="school_days" value="2"> Tuesday</label><label><input type="checkbox" name="school_days" value="3"> Wednesday</label><label><input type="checkbox" name="school_days" value="4"> Thursday</label><label><input type="checkbox" name="school_days" value="5"> Friday</label><label><input type="checkbox" name="school_days" value="6"> Saturday</label><label><input type="checkbox" name="school_days" value="7"> Sunday</label>
+        </div></div>
+        <div class="academic-field"><label for="schoolOpensAt">School starts</label><input id="schoolOpensAt" name="school_starts_at" type="time" value="08:00" required></div>
+        <div class="academic-field"><label for="schoolClosesAt">School ends</label><input id="schoolClosesAt" name="school_ends_at" type="time" value="16:00" required></div>
+        <div class="academic-field"><label for="defaultLessonDuration">Default lesson (minutes)</label><input id="defaultLessonDuration" name="default_lesson_minutes" type="number" min="15" max="180" value="40" required></div>
+        <div class="academic-field"><label for="lessonsPerDay">Maximum lessons per class/day</label><input id="lessonsPerDay" name="lessons_per_day" type="number" min="1" max="16" value="8" required></div>
+        <div class="academic-field full"><label for="schoolBreakPeriods">Break periods</label><textarea id="schoolBreakPeriods" name="break_periods" rows="4" placeholder="Morning break|10:00|10:30&#10;Lunch|12:30|13:30"></textarea><small>One break per line: Name|Start time|End time.</small></div>
+        <div class="academic-field full"><button class="academic-btn" type="submit" id="saveTimetableSettingsButton">Save timetable settings</button></div>
+       </form><div class="academic-status" id="timetableSettingsStatus" role="status" aria-live="polite"></div>
+      </article>
+      <article class="academic-card span-7">
+       <div class="eyebrow">Automatic timetable builder</div><h3>Generate a draft timetable</h3><p>The generator uses active class-subject assignments, teacher allocations and school settings. It creates a draft for review and does not publish it.</p>
+       <form id="generateTimetableForm" class="academic-form">
+        <div class="academic-field"><label for="generateAcademicYear">Academic year</label><input id="generateAcademicYear" name="academic_year" maxlength="30" placeholder="e.g. 2026-2027" required></div>
+        <div class="academic-field"><label for="generateTerm">Term</label><select id="generateTerm" name="term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+        <div class="academic-field full"><button class="academic-btn" type="submit" id="generateTimetableButton">Generate timetable draft</button></div>
+       </form><div class="academic-status" id="timetableGenerationStatus" role="status" aria-live="polite"></div>
+       <div id="timetableGenerationResults" class="academic-empty">Generation results will appear here.</div>
+       <div style="height:1px;background:#29364d;margin:22px 0"></div><div class="eyebrow">Generation history</div><h3>Timetable batches</h3><div class="academic-actions"><button class="academic-btn secondary" type="button" id="refreshTimetableBatches">Refresh history</button></div><div id="timetableBatchesTable" class="academic-empty">No generation history loaded yet.</div>
+      </article>
+     </div>
+    </section>
     <section class="academic-section" data-academic-section="records"><div class="academic-bento"><article class="academic-card span-7"><div class="eyebrow">Academic records</div><h3>Existing assessment records</h3><p>Class assessments and results are already managed in Class Intelligence. Open that workspace to create assessments, record marks and review class-level results.</p><div class="academic-actions"><button class="academic-btn" id="academicOpenClasses" type="button">Go to Classes & Streams</button></div></article><article class="academic-card span-5"><div class="eyebrow">Next development layer</div><h3>Reports & progression</h3><p>Report cards, grading scales, promotion decisions and school-wide analytics should be connected only after the existing student academic-record schema is verified.</p><span class="academic-pill" style="margin-top:14px">No duplicate marks tables</span></article></div></section>
    </main>
   </div>
@@ -8959,6 +9038,147 @@ renderUpgradeRequests();
  bindForm('academicTopicForm','school_curriculum_topics','academicTopicStatus',x=>({topic_title:x.topic_title,subject_id:x.subject_id,class_id:x.class_id,term:x.term||null,planned_date:x.planned_date||null,learning_outcomes:x.learning_outcomes||null,status:'planned'}),loadTopics);
  bindForm('academicCalendarForm','school_academic_calendar','academicCalendarStatus',x=>({event_title:x.event_title,event_type:x.event_type,start_date:x.start_date,end_date:x.end_date||null,notes:x.notes||null}),loadCalendar);
  bindForm('academicLessonForm','school_lesson_plans','academicLessonStatus',x=>({lesson_title:x.lesson_title,class_id:x.class_id,subject_id:x.subject_id||null,lesson_date:x.lesson_date,duration_minutes:x.duration_minutes?Number(x.duration_minutes):null,learning_objectives:x.learning_objectives||null,teaching_notes:x.teaching_notes||null,status:'planned'}),loadLessons);
+})();
+</script>
+
+
+<script>
+(() => {
+ "use strict";
+ const root=document.getElementById("academicManagementWindow");
+ if(!root)return;
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let initialized=false, classes=[], subjects=[], teachers=[], settings=null;
+ const db=()=>((typeof schoolPortalSupabase!=="undefined"&&schoolPortalSupabase)||window.learnLoopPortalSupabase||null);
+ const sid=()=>((typeof schoolPortalRecord!=="undefined"&&schoolPortalRecord?.id)||null);
+ const uid=()=>((typeof schoolPortalUser!=="undefined"&&schoolPortalUser?.id)||null);
+ const msg=(id,value)=>{if($(id))$(id).textContent=value||"";};
+ async function rows(table,columns,order){
+  if(!db()||!sid())throw Error("School session is not ready. Sign in again and reopen Academic Management.");
+  let q=db().from(table).select(columns).eq("school_id",sid());
+  if(order)q=q.order(order,{ascending:true});
+  const {data,error}=await q.limit(500);if(error)throw error;return data||[];
+ }
+ function options(id,data,label,placeholder){
+  const el=$(id);if(!el)return;const old=el.value;
+  el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+data.map(x=>'<option value="'+esc(x.id)+'">'+esc(x[label])+'</option>').join("");
+  if(data.some(x=>x.id===old))el.value=old;
+ }
+ function renderTable(id,headers,data,empty){
+  const el=$(id);if(!el)return;
+  if(!data.length){el.innerHTML='<div class="academic-empty">'+esc(empty)+'</div>';return;}
+  el.innerHTML='<div class="academic-table-wrap"><table class="academic-table"><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+
+   data.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x??"—")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+ }
+ async function loadReferences(){
+  const [c,s,t]=await Promise.all([
+   rows("school_classes","id,class_name,academic_year","class_name"),
+   rows("school_subjects","id,subject_name,subject_code","subject_name"),
+   rows("school_staff","id,full_name,position,subject,status","full_name")
+  ]);
+  classes=c;subjects=s;
+  teachers=t.filter(x=>String(x.status||"").toLowerCase()==="active"&&(/teacher|educator/i.test(x.position||"")||Boolean(String(x.subject||"").trim())));
+  options("assignmentClass",classes,"class_name","Choose class");
+  options("assignmentSubject",subjects,"subject_name","Choose subject");
+  options("assignmentTeacher",teachers,"full_name","Not assigned yet");
+  options("academicTopicClass",classes,"class_name","Choose class");
+  options("academicLessonClass",classes,"class_name","Choose class");
+  options("academicTopicSubject",subjects,"subject_name","Choose subject");
+  options("academicLessonSubject",subjects,"subject_name","Choose subject");
+  if(!teachers.length&&$("assignmentTeacher"))$("assignmentTeacher").innerHTML='<option value="">No active teachers registered</option>';
+ }
+ async function loadAssignments(){
+  const a=await rows("school_class_subject_assignments","id,class_id,subject_id,teacher_staff_id,weekly_lessons,lesson_duration_minutes,room_name,academic_year,status","created_at");
+  const staff=await rows("school_staff","id,full_name", "full_name").catch(()=>[]);
+  const cm=Object.fromEntries(classes.map(x=>[x.id,x.class_name])),sm=Object.fromEntries(subjects.map(x=>[x.id,x.subject_name])),tm=Object.fromEntries(staff.map(x=>[x.id,x.full_name]));
+  renderTable("classAssignmentsTable",["Class","Subject","Teacher","Lessons/week","Minutes","Year","Room","Status"],a.map(x=>[
+   cm[x.class_id]||"Unknown class",sm[x.subject_id]||"Unknown subject",tm[x.teacher_staff_id]||"Not assigned",
+   x.weekly_lessons,x.lesson_duration_minutes,x.academic_year,x.room_name||"—",x.status
+  ]),"No class-subject assignments yet. Add the first assignment using the form.");
+ }
+ function parseBreaks(raw){
+  const out=String(raw||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{
+   const p=line.split("|").map(x=>x.trim());
+   if(p.length!==3||!p[0]||!/^([01]\d|2[0-3]):[0-5]\d$/.test(p[1])||!/^([01]\d|2[0-3]):[0-5]\d$/.test(p[2])||p[1]>=p[2])
+    throw Error('Invalid break "'+line+'". Use Name|HH:MM|HH:MM.');
+   return {name:p[0],starts_at:p[1],ends_at:p[2]};
+  }).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
+  for(let i=1;i<out.length;i++)if(out[i].starts_at<out[i-1].ends_at)throw Error("Break periods cannot overlap.");
+  return out;
+ }
+ async function loadSettings(){
+  const {data,error}=await db().from("school_timetable_settings").select("school_days,school_starts_at,school_ends_at,default_lesson_minutes,break_periods,lessons_per_day").eq("school_id",sid()).maybeSingle();
+  if(error)throw error;settings=data||null;
+  const v=data||{school_days:[1,2,3,4,5],school_starts_at:"08:00",school_ends_at:"16:00",default_lesson_minutes:40,break_periods:[],lessons_per_day:8};
+  root.querySelectorAll('input[name="school_days"]').forEach(x=>x.checked=(v.school_days||[]).includes(Number(x.value)));
+  $("schoolOpensAt").value=String(v.school_starts_at||"08:00").slice(0,5);
+  $("schoolClosesAt").value=String(v.school_ends_at||"16:00").slice(0,5);
+  $("defaultLessonDuration").value=v.default_lesson_minutes||40;$("lessonsPerDay").value=v.lessons_per_day||8;
+  $("schoolBreakPeriods").value=(v.break_periods||[]).map(x=>[x.name,x.starts_at,x.ends_at].join("|")).join("\n");
+ }
+ async function saveAssignment(e){
+  e.preventDefault();const form=e.currentTarget,button=$("saveAssignmentButton");button.disabled=true;msg("assignmentStatusMessage","Saving assignment…");
+  try{
+   const v=Object.fromEntries(new FormData(form).entries()),school_id=sid();
+   const record={school_id,class_id:v.class_id,subject_id:v.subject_id,stream_id:null,teacher_staff_id:v.teacher_staff_id||null,
+    weekly_lessons:Number(v.weekly_lessons),lesson_duration_minutes:Number(v.lesson_duration_minutes||settings?.default_lesson_minutes||40),
+    room_name:v.room_name.trim()||null,academic_year:v.academic_year.trim(),status:v.status||"active",notes:null,created_by:uid()};
+   const {data:old,error:findError}=await db().from("school_class_subject_assignments").select("id").eq("school_id",school_id).eq("class_id",record.class_id).eq("subject_id",record.subject_id).is("stream_id",null).maybeSingle();
+   if(findError)throw findError;
+   if(old?.id){const update={...record};delete update.created_by;const {error}=await db().from("school_class_subject_assignments").update(update).eq("school_id",school_id).eq("id",old.id);if(error)throw error;}
+   else{const {error}=await db().from("school_class_subject_assignments").insert(record);if(error)throw error;}
+   form.reset();$("assignmentWeeklyLessons").value=4;msg("assignmentStatusMessage",old?.id?"Assignment updated.":"Assignment saved.");await loadAssignments();
+  }catch(err){console.error(err);msg("assignmentStatusMessage","Could not save assignment: "+(err.message||String(err)));}
+  finally{button.disabled=false;}
+ }
+ async function saveSettings(e){
+  e.preventDefault();const button=$("saveTimetableSettingsButton");button.disabled=true;msg("timetableSettingsStatus","Saving settings…");
+  try{
+   const days=[...root.querySelectorAll('input[name="school_days"]:checked')].map(x=>Number(x.value)).sort((a,b)=>a-b);
+   const start=$("schoolOpensAt").value,end=$("schoolClosesAt").value;
+   if(!days.length)throw Error("Select at least one school day.");
+   if(!start||!end||start>=end)throw Error("School closing time must be later than opening time.");
+   const breaks=parseBreaks($("schoolBreakPeriods").value);
+   if(breaks.some(x=>x.starts_at<start||x.ends_at>end))throw Error("Breaks must fall within school hours.");
+   const record={school_id:sid(),school_days:days,school_starts_at:start,school_ends_at:end,
+    default_lesson_minutes:Number($("defaultLessonDuration").value),lessons_per_day:Number($("lessonsPerDay").value),
+    break_periods:breaks,updated_at:new Date().toISOString()};
+   const {error}=await db().from("school_timetable_settings").upsert(record,{onConflict:"school_id"});if(error)throw error;
+   settings=record;msg("timetableSettingsStatus","Timetable settings saved successfully.");
+  }catch(err){console.error(err);msg("timetableSettingsStatus","Could not save settings: "+(err.message||String(err)));}
+  finally{button.disabled=false;}
+ }
+ async function loadBatches(){
+  const b=await rows("school_timetable_generation_batches","id,academic_year,term,status,generated_entries,conflict_count,created_at","created_at");
+  renderTable("timetableBatchesTable",["Academic year","Term","Status","Generated","Issues","Created"],b.map(x=>[
+   x.academic_year,x.term,x.status,x.generated_entries,x.conflict_count,x.created_at?new Date(x.created_at).toLocaleString():"—"
+  ]),"No timetable generation batches yet.");
+ }
+ async function generateDraft(e){
+  e.preventDefault();const v=Object.fromEntries(new FormData(e.currentTarget).entries()),button=$("generateTimetableButton");button.disabled=true;
+  msg("timetableGenerationStatus","Generating timetable draft…");$("timetableGenerationResults").textContent="";
+  try{
+   const {data,error}=await db().rpc("school_generate_timetable_draft",{p_school_id:sid(),p_academic_year:v.academic_year.trim(),p_term:v.term});
+   if(error)throw error;const result=Array.isArray(data)?data[0]:data;
+   const pre=document.createElement("pre");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;color:#dce8f8;background:#111f34;border:1px solid #344a66;border-radius:9px;padding:14px;font:12px/1.6 monospace";pre.textContent=JSON.stringify(result,null,2);
+   $("timetableGenerationResults").replaceChildren(pre);msg("timetableGenerationStatus","Draft generation completed. Review the result and generation history.");await loadBatches();
+  }catch(err){console.error(err);msg("timetableGenerationStatus","Could not generate timetable: "+(err.message||String(err)));}
+  finally{button.disabled=false;}
+ }
+ async function initialize(){
+  if(!sid()||!db())return;
+  try{await loadReferences();await Promise.all([loadAssignments(),loadSettings(),loadBatches()]);initialized=true;
+   msg("assignmentStatusMessage",teachers.length?"Loaded "+teachers.length+" active teacher(s).":"No active teachers are registered yet. Assignments can be saved, but timetable generation will flag unassigned lessons.");
+  }catch(err){initialized=false;console.error("Academic timetable setup:",err);msg("assignmentStatusMessage","Could not load setup: "+(err.message||String(err)));msg("timetableSettingsStatus","Could not load settings: "+(err.message||String(err)));}
+ }
+ $("classSubjectAssignmentForm")?.addEventListener("submit",saveAssignment);
+ $("schoolTimetableSettingsForm")?.addEventListener("submit",saveSettings);
+ $("generateTimetableForm")?.addEventListener("submit",generateDraft);
+ $("refreshAssignments")?.addEventListener("click",async()=>{try{await loadReferences();await loadAssignments();msg("assignmentStatusMessage","Assignments refreshed.");}catch(e){msg("assignmentStatusMessage",e.message);}});
+ $("refreshTimetableBatches")?.addEventListener("click",async()=>{try{await loadBatches();msg("timetableGenerationStatus","History refreshed.");}catch(e){msg("timetableGenerationStatus",e.message);}});
+ root.querySelectorAll('[data-academic-tab="assignments"],[data-academic-tab="timetable"]').forEach(b=>b.addEventListener("click",()=>{if(!initialized)initialize();}));
+ window.addEventListener("portal:authorized",e=>{if(e.detail?.portal==="school"){initialized=false;initialize();}});
 })();
 </script>
 
