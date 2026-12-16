@@ -5152,7 +5152,11 @@ body.academic-open{overflow:hidden}
         <div class="academic-field full"><button class="academic-btn" type="submit" id="generateTimetableButton">Generate timetable draft</button></div>
        </form><div class="academic-status" id="timetableGenerationStatus" role="status" aria-live="polite"></div>
        <div id="timetableGenerationResults" class="academic-empty">Generation results will appear here.</div>
-       <div style="height:1px;background:#29364d;margin:22px 0"></div><div class="eyebrow">Generation history</div><h3>Timetable batches</h3><div class="academic-actions"><button class="academic-btn secondary" type="button" id="refreshTimetableBatches">Refresh history</button></div><div id="timetableBatchesTable" class="academic-empty">No generation history loaded yet.</div>
+       <div style="height:1px;background:#29364d;margin:22px 0"></div><div class="eyebrow">Generation history</div><h3>Timetable batches</h3><p>Choose any batch to open its weekly timetable in a readable view.</p><div class="academic-actions"><button class="academic-btn secondary" type="button" id="refreshTimetableBatches">Refresh history</button></div><div id="timetableBatchesTable" class="academic-empty">No generation history loaded yet.</div>
+       <section id="timetableViewer" class="academic-card" style="display:none;margin-top:18px;background:#101b2d;border:1px solid #34445e">
+        <div class="eyebrow">Weekly timetable viewer</div><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 id="timetableViewerTitle">Timetable</h3><p id="timetableViewerMeta">Select a batch to view its lessons.</p></div><button class="academic-btn secondary" type="button" id="closeTimetableViewer">Close viewer</button></div>
+        <div id="timetableViewerContent" class="academic-empty">Select a timetable batch to view its lessons.</div>
+       </section>
       </article>
      </div>
     </section>
@@ -9151,9 +9155,26 @@ renderUpgradeRequests();
  }
  async function loadBatches(){
   const b=await rows("school_timetable_generation_batches","id,academic_year,term,status,generated_entries,conflict_count,created_at","created_at");
-  renderTable("timetableBatchesTable",["Academic year","Term","Status","Generated","Issues","Created"],b.map(x=>[
-   x.academic_year,x.term,x.status,x.generated_entries,x.conflict_count,x.created_at?new Date(x.created_at).toLocaleString():"—"
-  ]),"No timetable generation batches yet.");
+  const el=$("timetableBatchesTable");if(!el)return;
+  if(!b.length){el.innerHTML='<div class="academic-empty">No timetable generation batches yet.</div>';return;}
+  el.innerHTML='<div class="academic-table-wrap"><table class="academic-table"><thead><tr><th>Academic year</th><th>Term</th><th>Status</th><th>Lessons</th><th>Issues</th><th>Created</th><th>Action</th></tr></thead><tbody>'+b.map(x=>'<tr><td>'+esc(x.academic_year)+'</td><td>'+esc(x.term)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.generated_entries)+'</td><td>'+esc(x.conflict_count)+'</td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleString():"—")+'</td><td><button type="button" class="academic-btn secondary" data-view-timetable="'+esc(x.id)+'">View timetable</button></td></tr>').join('')+'</tbody></table></div>';
+ }
+ async function viewTimetable(batchId){
+  const panel=$("timetableViewer"),content=$("timetableViewerContent");panel.style.display="block";content.innerHTML='<div class="academic-empty">Loading timetable…</div>';
+  try{
+   const {data:batch,error:batchError}=await db().from("school_timetable_generation_batches").select("id,academic_year,term,status,generated_entries,conflict_count,created_at").eq("school_id",sid()).eq("id",batchId).single();
+   if(batchError)throw batchError;
+   const {data:lessons,error}=await db().from("school_class_timetable").select("class_id,subject,day_of_week,starts_at,ends_at,room_name,status,teacher_staff_id,generation_batch_id").eq("school_id",sid()).eq("generation_batch_id",batchId).order("day_of_week").order("starts_at");
+   if(error)throw error;
+   const [classRows,staffRows]=await Promise.all([rows("school_classes","id,class_name","class_name"),rows("school_staff","id,full_name","full_name").catch(()=>[])]);
+   const classMap=Object.fromEntries(classRows.map(x=>[x.id,x.class_name]));const staffMap=Object.fromEntries(staffRows.map(x=>[x.id,x.full_name]));
+   $("timetableViewerTitle").textContent="Weekly timetable · "+batch.academic_year+" · "+batch.term;
+   $("timetableViewerMeta").textContent="Status: "+batch.status+" · "+(lessons||[]).length+" lesson(s) · "+(batch.conflict_count||0)+" conflict(s)";
+   if(!lessons||!lessons.length){content.innerHTML='<div class="academic-empty"><strong>No lessons in this timetable yet.</strong><br>This batch was created, but no class periods were generated. Add eligible class-subject assignments with real teacher allocations, then generate a new draft.</div>';return;}
+   const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+   const grouped=days.map((day,index)=>({day,items:lessons.filter(x=>Number(x.day_of_week)===index+1)})).filter(x=>x.items.length);
+   content.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">'+grouped.map(group=>'<section style="background:#142239;border:1px solid #344a66;border-radius:12px;padding:12px;min-width:0"><h4 style="margin:0 0 12px;color:#dce8ff">'+group.day+'</h4>'+group.items.map(x=>'<article style="background:#1b2d48;border-left:4px solid #8175ff;border-radius:9px;padding:11px;margin:9px 0"><strong style="display:block;color:#fff">'+esc(String(x.starts_at||"").slice(0,5))+' – '+esc(String(x.ends_at||"").slice(0,5))+'</strong><div style="font-weight:700;margin:5px 0;color:#dce8ff">'+esc(x.subject||"Subject not specified")+'</div><div style="font-size:12px;color:#b8c7dc">Class: '+esc(classMap[x.class_id]||"Unknown class")+'</div><div style="font-size:12px;color:#b8c7dc">Teacher: '+esc(staffMap[x.teacher_staff_id]||"Not assigned")+'</div><div style="font-size:12px;color:#b8c7dc">Room: '+esc(x.room_name||"Not specified")+'</div><span class="academic-pill" style="margin-top:8px">'+esc(x.status||"draft")+'</span></article>').join('')+'</section>').join('')+'</div>';
+  }catch(err){console.error("Timetable viewer:",err);content.innerHTML='<div class="academic-empty">Could not open this timetable: '+esc(err.message||String(err))+'</div>';}
  }
  async function generateDraft(e){
   e.preventDefault();const v=Object.fromEntries(new FormData(e.currentTarget).entries()),button=$("generateTimetableButton");button.disabled=true;
@@ -9175,6 +9196,8 @@ renderUpgradeRequests();
  $("classSubjectAssignmentForm")?.addEventListener("submit",saveAssignment);
  $("schoolTimetableSettingsForm")?.addEventListener("submit",saveSettings);
  $("generateTimetableForm")?.addEventListener("submit",generateDraft);
+ $("timetableBatchesTable")?.addEventListener("click",e=>{const button=e.target.closest("[data-view-timetable]");if(button)viewTimetable(button.dataset.viewTimetable);});
+ $("closeTimetableViewer")?.addEventListener("click",()=>{$("timetableViewer").style.display="none";});
  $("refreshAssignments")?.addEventListener("click",async()=>{try{await loadReferences();await loadAssignments();msg("assignmentStatusMessage","Assignments refreshed.");}catch(e){msg("assignmentStatusMessage",e.message);}});
  $("refreshTimetableBatches")?.addEventListener("click",async()=>{try{await loadBatches();msg("timetableGenerationStatus","History refreshed.");}catch(e){msg("timetableGenerationStatus",e.message);}});
  root.querySelectorAll('[data-academic-tab="assignments"],[data-academic-tab="timetable"]').forEach(b=>b.addEventListener("click",()=>{if(!initialized)initialize();}));
