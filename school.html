@@ -4139,6 +4139,15 @@ body.academic-open{overflow:hidden}
 @media(max-width:650px){.timetable-days{grid-template-columns:1fr}.academic-table{min-width:460px}}
 
 </style>
+
+<style>
+#academicManagementWindow .academic-card.span-12{grid-column:span 12}
+#academicManagementWindow [data-academic-section="examinations"] .academic-field input,
+#academicManagementWindow [data-academic-section="examinations"] .academic-field select{width:100%;min-width:0}
+#academicManagementWindow #assessmentWeightPreview{border:1px solid #4d5680;background:#1b2540;color:#e7eaff;border-radius:10px;padding:12px}
+#academicManagementWindow .assessment-model-actions{display:flex;gap:7px;flex-wrap:wrap}
+@media(max-width:760px){#academicManagementWindow .academic-card.span-12{grid-column:span 1}#academicManagementWindow [data-academic-section="examinations"] .academic-bento{grid-template-columns:1fr!important}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -5090,7 +5099,7 @@ body.academic-open{overflow:hidden}
   <header class="academic-top"><div><div class="academic-brand">LearnLoop Rwanda · Academic Office</div><h1 id="academicMainTitle">Academic Management</h1><p>Curriculum, school calendar and teaching quality — in one workspace.</p></div><button class="academic-close" id="closeAcademicManagement" type="button">✕ Close</button></header>
   <div class="academic-layout">
    <nav class="academic-nav" aria-label="Academic workspace navigation">
-    <button class="active" data-academic-tab="overview">◈ <span>Overview</span></button><button data-academic-tab="years">◷ <span>Academic years</span></button><button data-academic-tab="subjects">▦ <span>Subjects</span></button><button data-academic-tab="curriculum">▤ <span>Curriculum</span></button><button data-academic-tab="calendar">▣ <span>Calendar</span></button><button data-academic-tab="lessonplans">✎ <span>Lesson plans</span></button><button data-academic-tab="assignments">♙ <span>Class assignments</span></button><button data-academic-tab="timetable">◷ <span>Timetable</span></button><button data-academic-tab="records">◫ <span>Academic records</span></button>
+    <button class="active" data-academic-tab="overview">◈ <span>Overview</span></button><button data-academic-tab="years">◷ <span>Academic years</span></button><button data-academic-tab="subjects">▦ <span>Subjects</span></button><button data-academic-tab="curriculum">▤ <span>Curriculum</span></button><button data-academic-tab="calendar">▣ <span>Calendar</span></button><button data-academic-tab="lessonplans">✎ <span>Lesson plans</span></button><button data-academic-tab="assignments">♙ <span>Class assignments</span></button><button data-academic-tab="timetable">◷ <span>Timetable</span></button><button data-academic-tab="records">◫ <span>Academic records</span></button><button data-academic-tab="examinations">✎ <span>Exams & assessments</span></button>
    </nav>
    <main class="academic-main">
     <section class="academic-section active" data-academic-section="overview"><div class="academic-bento">
@@ -5161,6 +5170,53 @@ body.academic-open{overflow:hidden}
      </div>
     </section>
     <section class="academic-section" data-academic-section="records"><div class="academic-bento"><article class="academic-card span-7"><div class="eyebrow">Academic records</div><h3>Existing assessment records</h3><p>Class assessments and results are already managed in Class Intelligence. Open that workspace to create assessments, record marks and review class-level results.</p><div class="academic-actions"><button class="academic-btn" id="academicOpenClasses" type="button">Go to Classes & Streams</button></div></article><article class="academic-card span-5"><div class="eyebrow">Next development layer</div><h3>Reports & progression</h3><p>Report cards, grading scales, promotion decisions and school-wide analytics should be connected only after the existing student academic-record schema is verified.</p><span class="academic-pill" style="margin-top:14px">No duplicate marks tables</span></article></div></section>
+    <section class="academic-section" data-academic-section="examinations">
+     <div class="academic-bento">
+      <article class="academic-card span-12">
+       <div class="eyebrow">Examination & assessment command centre</div>
+       <h2 style="font-size:25px;margin:8px 0">A calculation model that belongs to each school.</h2>
+       <p>Configure how continuous assessment and final examinations contribute to the term result. Your school's model is saved independently; class or subject-specific rules can override the school-wide default.</p>
+       <div class="academic-kpi-row" style="gap:16px;flex-wrap:wrap;margin-top:18px">
+        <span class="academic-pill">School-specific settings</span><span class="academic-pill">Weights must total 100%</span><span class="academic-pill">No marks published automatically</span>
+       </div>
+      </article>
+      <article class="academic-card span-5">
+       <div class="eyebrow">01 · Calculation policy</div><h3>Configure assessment weights</h3>
+       <form id="assessmentModelForm" class="academic-form">
+        <div class="academic-field full"><label for="assessmentModelName">Model name</label><input id="assessmentModelName" name="model_name" maxlength="100" required value="School assessment model" placeholder="e.g. Standard term model"></div>
+        <div class="academic-field"><label for="assessmentModelYear">Academic year</label><input id="assessmentModelYear" name="academic_year" maxlength="30" required placeholder="e.g. 2026-2027"></div>
+        <div class="academic-field"><label for="assessmentModelTerm">Term</label><select id="assessmentModelTerm" name="term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+        <div class="academic-field"><label for="assessmentModelClass">Class scope</label><select id="assessmentModelClass" name="class_id"><option value="">All classes (school default)</option></select></div>
+        <div class="academic-field"><label for="assessmentModelSubject">Subject scope</label><select id="assessmentModelSubject" name="subject_id"><option value="">All subjects</option></select></div>
+        <div class="academic-field"><label for="continuousAssessmentWeight">Continuous assessment (%)</label><input id="continuousAssessmentWeight" name="continuous_weight" type="number" min="0" max="100" step="0.01" value="40" required></div>
+        <div class="academic-field"><label for="finalExaminationWeight">Final examination (%)</label><input id="finalExaminationWeight" name="final_exam_weight" type="number" min="0" max="100" step="0.01" value="60" required></div>
+        <div class="academic-field full"><label for="caAggregationMethod">How should multiple CA activities be combined?</label><select id="caAggregationMethod" name="ca_aggregation"><option value="total_points">Total points earned ÷ total points available</option><option value="equal_average">Average of each CA activity percentage</option></select></div>
+        <div class="academic-field"><label for="assessmentRounding">Result decimal places</label><select id="assessmentRounding" name="rounding_decimals"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select></div>
+        <div class="academic-field full"><div id="assessmentWeightPreview" class="academic-status" role="status" aria-live="polite">CA 40% + Final examination 60% = 100%</div></div>
+        <div class="academic-field full"><button class="academic-btn" id="saveAssessmentModelButton" type="submit">Save this school's model</button></div>
+       </form><div class="academic-status" id="assessmentModelStatus" role="status" aria-live="polite"></div>
+      </article>
+      <article class="academic-card span-7">
+       <div class="eyebrow">02 · Saved calculation policies</div><h3>School assessment models</h3>
+       <p>Specific class and subject models take priority over the school-wide model. The school-wide model applies wherever no more specific rule exists.</p>
+       <div class="academic-actions"><button class="academic-btn secondary" type="button" id="refreshAssessmentModels">Refresh models</button></div>
+       <div id="assessmentModelsTable" class="academic-empty">Assessment models will appear here after the database migration is applied.</div>
+       <div style="height:1px;background:#29364d;margin:22px 0"></div>
+       <div class="eyebrow">03 · Existing assessments</div><h3>Assessment register</h3>
+       <p>These records use the School Portal's existing assessment and marks tables. Open the relevant class to enter or review marks.</p>
+       <div class="academic-actions"><button class="academic-btn secondary" type="button" id="refreshSchoolAssessments">Refresh assessment register</button><button class="academic-btn" type="button" id="assessmentOpenClasses">Open Classes & Streams</button></div>
+       <div id="schoolAssessmentsRegister" class="academic-empty">Existing school assessments will appear here.</div>
+      </article>
+      <article class="academic-card span-12">
+       <div class="eyebrow">Calculation example</div><h3>How the configured model calculates a result</h3>
+       <div class="academic-bento" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+        <div class="academic-card"><small>CA percentage × CA weight</small><div class="big-number" id="assessmentExampleCA">30.0</div><p>Example: 75% CA × 40%</p></div>
+        <div class="academic-card"><small>Final exam percentage × exam weight</small><div class="big-number" id="assessmentExampleExam">48.0</div><p>Example: 80% exam × 60%</p></div>
+        <div class="academic-card"><small>Weighted overall result</small><div class="big-number" id="assessmentExampleTotal">78.0%</div><p>Example only; actual results use recorded marks.</p></div>
+       </div>
+      </article>
+     </div>
+    </section>
    </main>
   </div>
  </div>
@@ -9209,6 +9265,35 @@ renderUpgradeRequests();
 })();
 </script>
 
+<script>
+(() => {
+ "use strict";
+ const root=document.getElementById("academicManagementWindow"); if(!root)return;
+ const $=id=>document.getElementById(id);
+ const db=()=>((typeof schoolPortalSupabase!=="undefined"&&schoolPortalSupabase)||window.learnLoopPortalSupabase||null);
+ const sid=()=>((typeof schoolPortalRecord!=="undefined"&&schoolPortalRecord?.id)||null);
+ const uid=()=>((typeof schoolPortalUser!=="undefined"&&schoolPortalUser?.id)||null);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let loaded=false, classes=[], subjects=[];
+ const say=(id,msg)=>{if($(id))$(id).textContent=msg||"";};
+ async function fetchRows(table,cols,order){if(!db()||!sid())throw Error("School session is not ready. Sign in again.");let q=db().from(table).select(cols).eq("school_id",sid());if(order)q=q.order(order,{ascending:false});const {data,error}=await q.limit(300);if(error)throw error;return data||[];}
+ function fillSelect(id,rows,label,first){const el=$(id);if(!el)return;const old=el.value;el.innerHTML='<option value="">'+esc(first)+'</option>'+rows.map(r=>'<option value="'+esc(r.id)+'">'+esc(r[label])+'</option>').join("");if(rows.some(r=>r.id===old))el.value=old;}
+ function renderRows(id,headers,rows,empty){const el=$(id);if(!el)return;if(!rows.length){el.innerHTML='<div class="academic-empty">'+esc(empty)+'</div>';return;}el.innerHTML='<div class="academic-table-wrap"><table class="academic-table"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v??"—")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';}
+ function updatePreview(){const ca=Number($("continuousAssessmentWeight")?.value),ex=Number($("finalExaminationWeight")?.value),valid=Number.isFinite(ca)&&Number.isFinite(ex)&&ca>=0&&ex>=0&&Math.abs(ca+ex-100)<0.0001;const p=$("assessmentWeightPreview");if(p)p.textContent=valid?`CA ${ca}% + Final examination ${ex}% = 100%`:`Weights currently total ${(Number.isFinite(ca)?ca:0)+(Number.isFinite(ex)?ex:0)}%. The total must equal 100%.`;const round=n=>Number(n.toFixed(Number($("assessmentRounding")?.value||1)));if($("assessmentExampleCA"))$("assessmentExampleCA").textContent=round(75*ca/100).toFixed(Number($("assessmentRounding")?.value||1));if($("assessmentExampleExam"))$("assessmentExampleExam").textContent=round(80*ex/100).toFixed(Number($("assessmentRounding")?.value||1));if($("assessmentExampleTotal"))$("assessmentExampleTotal").textContent=(round(75*ca/100)+round(80*ex/100)).toFixed(Number($("assessmentRounding")?.value||1))+"%";return valid;}
+ async function loadReferences(){const [c,s]=await Promise.all([fetchRows("school_classes","id,class_name,academic_year","class_name"),fetchRows("school_subjects","id,subject_name","subject_name")]);classes=c;subjects=s;fillSelect("assessmentModelClass",classes,"class_name","All classes (school default)");fillSelect("assessmentModelSubject",subjects,"subject_name","All subjects");}
+ async function loadModels(){const rows=await fetchRows("school_assessment_models","id,model_name,scope_class_id,scope_subject_id,academic_year,term,continuous_weight,final_exam_weight,ca_aggregation,rounding_decimals,is_active","created_at");const cm=Object.fromEntries(classes.map(x=>[x.id,x.class_name])),sm=Object.fromEntries(subjects.map(x=>[x.id,x.subject_name]));renderRows("assessmentModelsTable",["Model","Scope","Year","Term","CA","Final exam","CA method","Status"],rows.map(x=>[x.model_name,(cm[x.scope_class_id]||"All classes")+" · "+(sm[x.scope_subject_id]||"All subjects"),x.academic_year,x.term,x.continuous_weight+"%",x.final_exam_weight+"%",x.ca_aggregation==="equal_average"?"Equal average":"Total points",x.is_active?"Active":"Inactive"]),"No calculation models have been saved yet. Create a school-wide default model first.");}
+ async function loadAssessments(){const rows=await fetchRows("school_class_assessments","id,class_id,subject,assessment_name,assessment_type,component_category,assessment_date,max_score,status,term","assessment_date");const cm=Object.fromEntries(classes.map(x=>[x.id,x.class_name]));renderRows("schoolAssessmentsRegister",["Assessment","Class","Subject","Type","Component","Date","Max marks","Term","Status"],rows.map(x=>[x.assessment_name,cm[x.class_id]||"Unknown class",x.subject,x.assessment_type,x.component_category==="final_examination"?"Final examination":x.component_category==="continuous_assessment"?"Continuous assessment":"Needs classification",x.assessment_date,x.max_score,x.term,x.status]),"No assessments have been created for this school yet.");}
+ async function loadAll(){if(loaded)return;loaded=true;try{await loadReferences();await Promise.all([loadModels(),loadAssessments()]);}catch(e){loaded=false;say("assessmentModelStatus","Could not load assessment workspace: "+(e.message||String(e)));}}
+ $("continuousAssessmentWeight")?.addEventListener("input",updatePreview);$("finalExaminationWeight")?.addEventListener("input",updatePreview);$("assessmentRounding")?.addEventListener("change",updatePreview);
+ $("assessmentModelForm")?.addEventListener("submit",async e=>{e.preventDefault();const btn=$("saveAssessmentModelButton");btn.disabled=true;say("assessmentModelStatus","Saving calculation model…");try{if(!updatePreview())throw Error("Continuous assessment and final examination weights must total exactly 100%.");const v=Object.fromEntries(new FormData(e.currentTarget).entries());const rec={school_id:sid(),model_name:v.model_name.trim(),scope_class_id:v.class_id||null,scope_subject_id:v.subject_id||null,academic_year:v.academic_year.trim(),term:v.term,continuous_weight:Number(v.continuous_weight),final_exam_weight:Number(v.final_exam_weight),ca_aggregation:v.ca_aggregation,rounding_decimals:Number(v.rounding_decimals),is_active:true,created_by:uid()};const {error}=await db().from("school_assessment_models").upsert(rec,{onConflict:"school_id,academic_year,term,scope_class_id,scope_subject_id"});if(error)throw error;say("assessmentModelStatus","Calculation model saved for this school.");await loadModels();}catch(err){console.error(err);say("assessmentModelStatus","Could not save model: "+(err.message||String(err)));}finally{btn.disabled=false;}});
+ $("refreshAssessmentModels")?.addEventListener("click",async()=>{try{await loadReferences();await loadModels();say("assessmentModelStatus","Models refreshed.");}catch(e){say("assessmentModelStatus",e.message);}});
+ $("refreshSchoolAssessments")?.addEventListener("click",async()=>{try{await loadAssessments();say("assessmentModelStatus","Assessment register refreshed.");}catch(e){say("assessmentModelStatus",e.message);}});
+ const openClasses=()=>{document.getElementById("closeAcademicManagement")?.click();document.querySelector('.nav button[data-page="Classes & Streams"]')?.click();};
+ $("assessmentOpenClasses")?.addEventListener("click",openClasses);$("academicOpenClasses")?.addEventListener("click",openClasses);
+ root.querySelector('[data-academic-tab="examinations"]')?.addEventListener("click",loadAll);
+ window.addEventListener("portal:authorized",e=>{if(e.detail?.portal==="school"){loaded=false;if(root.classList.contains("is-open")&&root.querySelector('[data-academic-section="examinations"].active'))loadAll();}});
+})();
+</script>
 <script type="module" src="./portal-auth.js"></script>
 </body>
 </html>
