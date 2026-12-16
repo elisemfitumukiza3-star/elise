@@ -5225,6 +5225,48 @@ html{background:#080c16}body{background:#080c16!important;color:#eef3ff!importan
   </div>
  </div>
 </section>
+
+<section id="learningResourcesWorkspace" class="workspace-section" aria-labelledby="learningResourcesTitle">
+  <div class="workspace-heading" style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px">
+    <div><div class="eyebrow">TEACHING & LEARNING</div><h1 id="learningResourcesTitle">Learning Resources</h1><p class="muted">A shared space for school notes, books, worksheets, videos and trusted learning links.</p></div>
+    <button class="primary-btn" type="button" id="lrOpenUpload">＋ Add resource</button>
+  </div>
+  <div class="metrics" style="grid-template-columns:repeat(auto-fit,minmax(155px,1fr));margin-bottom:20px">
+    <div class="metric"><div class="metric-icon">▤</div><div class="metric-label">All resources</div><div class="metric-value" id="lrCountAll">—</div></div>
+    <div class="metric"><div class="metric-icon">▧</div><div class="metric-label">Documents</div><div class="metric-value" id="lrCountFiles">—</div></div>
+    <div class="metric"><div class="metric-icon">▶</div><div class="metric-label">Videos</div><div class="metric-value" id="lrCountVideos">—</div></div>
+    <div class="metric"><div class="metric-icon">↗</div><div class="metric-label">Learning links</div><div class="metric-value" id="lrCountLinks">—</div></div>
+  </div>
+  <div class="panel" style="margin-bottom:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div><h2 style="margin:0">Resource library</h2><p class="muted" style="margin:5px 0 0">Search and filter the materials available to this school.</p></div><button class="secondary-btn" id="lrRefresh" type="button">↻ Refresh</button></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px">
+      <input id="lrSearch" type="search" placeholder="Search title, topic or description" aria-label="Search resources">
+      <select id="lrTypeFilter" aria-label="Filter resource type"><option value="">All types</option><option value="document">Documents</option><option value="video">Videos</option><option value="link">External links</option></select>
+      <select id="lrSubjectFilter" aria-label="Filter subject"><option value="">All subjects</option></select>
+      <select id="lrClassFilter" aria-label="Filter class"><option value="">All classes</option></select>
+    </div>
+    <div id="lrStatus" class="workspace-message" role="status" aria-live="polite">Preparing the resource library…</div>
+    <div id="lrResourceList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:13px"></div>
+  </div>
+  <section class="panel" id="lrUploadPanel" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">Add learning resource</h2><p class="muted">Add a document, video or trusted external learning link.</p></div><button class="secondary-btn" id="lrCloseUpload" type="button">Close</button></div>
+    <form id="lrResourceForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin-top:15px">
+      <label class="form-group">Resource title<input name="title" required maxlength="180" placeholder="e.g. Introduction to Biology"></label>
+      <label class="form-group">Resource type<select name="resource_type" id="lrResourceType" required><option value="document">Document / PDF</option><option value="video">Video</option><option value="link">External learning link</option></select></label>
+      <label class="form-group">Subject<select name="subject_id" id="lrSubject" ><option value="">General / all subjects</option></select></label>
+      <label class="form-group">Class<select name="class_id" id="lrClass"><option value="">All classes</option></select></label>
+      <label class="form-group">Academic year<input name="academic_year" maxlength="30" placeholder="e.g. 2026"></label>
+      <label class="form-group">Topic<input name="topic" maxlength="140" placeholder="e.g. Cell structure"></label>
+      <label class="form-group" id="lrFileField">Choose file<input name="resource_file" id="lrFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png"></label>
+      <label class="form-group" id="lrUrlField" hidden>Video or website URL<input name="resource_url" id="lrUrl" type="url" placeholder="https://…"></label>
+      <label class="form-group" style="grid-column:1/-1">Description<textarea name="description" rows="3" maxlength="1500" placeholder="What will learners find in this resource?"></textarea></label>
+      <label class="form-group">Availability<select name="visibility"><option value="school">School-wide shared resource</option><option value="class">Selected class only</option></select></label>
+      <div style="display:flex;align-items:end"><button class="primary-btn" id="lrSave" type="submit">Save resource</button></div>
+    </form>
+    <p class="muted" style="font-size:12px;margin-top:10px">File uploads are limited to 20 MB. Only authorised school accounts should be given upload permission by the database policies.</p>
+  </section>
+</section>
+
 <footer class="footer"><span>© 2026 LearnLoop School Management Portal</span><span>Quality Education · Stronger Communities · A Brighter Future</span></footer>
 
 <section id="classIntelligencePanel" class="class-intelligence-window" role="dialog" aria-modal="true" aria-labelledby="classIntelligenceTitle" aria-describedby="classIntelligenceSubtitle" hidden>
@@ -8843,7 +8885,8 @@ document.addEventListener("click", event => {
     "Students": "studentsWorkspace",
     "Classes & Streams": "classesWorkspace",
     "Reports & Analytics": "analyticsWorkspace",
-    "Upgrade & Services": "upgradeWorkspace"
+    "Upgrade & Services": "upgradeWorkspace",
+    "Learning Resources": "learningResourcesWorkspace"
   };
 
   const content = document.querySelector(".content");
@@ -9320,6 +9363,92 @@ renderUpgradeRequests();
  window.addEventListener("portal:authorized",e=>{if(e.detail?.portal==="school"){loaded=false;if(root.classList.contains("active"))loadAll();}});
 })();
 </script>
+
+<script>
+(() => {
+ "use strict";
+ const root=document.getElementById("learningResourcesWorkspace"); if(!root)return;
+ const $=id=>document.getElementById(id);
+ const db=()=>((typeof schoolPortalSupabase!=="undefined"&&schoolPortalSupabase)||window.learnLoopPortalSupabase||null);
+ const sid=()=>((typeof schoolPortalRecord!=="undefined"&&schoolPortalRecord?.id)||null);
+ const uid=()=>((typeof schoolPortalUser!=="undefined"&&schoolPortalUser?.id)||null);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let resources=[],classes=[],subjects=[],loaded=false;
+ const say=t=>{$("lrStatus").textContent=t||"";};
+ const showUpload=show=>{$("lrUploadPanel").hidden=!show;if(show)$("lrUploadPanel").scrollIntoView({behavior:"smooth",block:"start"});};
+ function fill(id,rows,label,first){const el=$(id);if(!el)return;const old=el.value;el.innerHTML='<option value="">'+esc(first)+'</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x[label])+'</option>').join("");if(rows.some(x=>x.id===old))el.value=old;}
+ async function load(){
+  if(loaded)return;loaded=true;
+  if(!db()||!sid()){say("Sign in to your school account to load resources.");return;}
+  say("Loading school resources…");
+  try{
+   const [r,c,s]=await Promise.all([
+    db().from("school_learning_resources").select("id,title,description,resource_type,subject_id,class_id,academic_year,topic,visibility,resource_url,storage_path,created_at").eq("school_id",sid()).eq("status","active").order("created_at",{ascending:false}).limit(300),
+    db().from("school_classes").select("id,class_name").eq("school_id",sid()).order("class_name"),
+    db().from("school_subjects").select("id,subject_name").eq("school_id",sid()).order("subject_name")
+   ]);
+   if(r.error)throw r.error;if(c.error)throw c.error;if(s.error)throw s.error;
+   resources=r.data||[];classes=c.data||[];subjects=s.data||[];
+   fill("lrSubjectFilter",subjects,"subject_name","All subjects");fill("lrClassFilter",classes,"class_name","All classes");
+   fill("lrSubject",subjects,"subject_name","General / all subjects");fill("lrClass",classes,"class_name","All classes");
+   render();say(resources.length+" active resource(s) loaded.");
+  }catch(e){loaded=false;console.error("Learning resources:",e);say("Could not load resources. Check that the Learning Resources SQL migration has been run and your account has permission. "+(e.message||""));}
+ }
+ function render(){
+  $("lrCountAll").textContent=resources.length;
+  $("lrCountFiles").textContent=resources.filter(x=>x.resource_type==="document").length;
+  $("lrCountVideos").textContent=resources.filter(x=>x.resource_type==="video").length;
+  $("lrCountLinks").textContent=resources.filter(x=>x.resource_type==="link").length;
+  const q=$("lrSearch").value.trim().toLowerCase(),type=$("lrTypeFilter").value,sub=$("lrSubjectFilter").value,cl=$("lrClassFilter").value;
+  const sm=Object.fromEntries(subjects.map(x=>[x.id,x.subject_name])),cm=Object.fromEntries(classes.map(x=>[x.id,x.class_name]));
+  const rows=resources.filter(x=>(!type||x.resource_type===type)&&(!sub||x.subject_id===sub)&&(!cl||x.class_id===cl)&&(!q||[x.title,x.description,x.topic,x.academic_year].some(v=>String(v||"").toLowerCase().includes(q))));
+  const list=$("lrResourceList");
+  if(!rows.length){list.innerHTML='<div class="academic-empty" style="grid-column:1/-1">No matching resources yet. Add a resource or adjust your filters.</div>';return;}
+  list.innerHTML=rows.map(x=>{
+   const icon=x.resource_type==="video"?"▶":x.resource_type==="link"?"↗":"▤";
+   const href=x.resource_type==="link"||x.resource_type==="video"?x.resource_url:"";
+   const meta=[sm[x.subject_id]||"General",cm[x.class_id]||"All classes",x.academic_year||""].filter(Boolean).join(" · ");
+   return '<article style="background:#111b2b;border:1px solid #2b3953;border-radius:15px;padding:16px;display:flex;flex-direction:column;gap:9px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:22px;color:#bcb5ff">'+icon+'</span><span class="badge">'+esc(x.resource_type.toUpperCase())+'</span></div><h3 style="margin:0;color:#f3f5ff;font-size:16px">'+esc(x.title)+'</h3><p style="margin:0;color:#aab8cd;font-size:13px;line-height:1.5">'+esc(x.description||"No description provided.")+'</p><div style="font-size:11px;color:#8fa1bb">'+esc(meta)+(x.topic?" · "+esc(x.topic):"")+'</div><div style="margin-top:auto;padding-top:8px">'+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer" class="primary-btn" style="display:inline-block;text-decoration:none">Open resource ↗</a>':x.storage_path?'<button type="button" class="secondary-btn" data-lr-download="'+esc(x.id)+'">Get document ↓</button>':'<span class="muted">File location unavailable</span>')+'</div></article>';
+  }).join("");
+ }
+ async function download(id){
+  const row=resources.find(x=>x.id===id);if(!row?.storage_path)return;
+  try{const {data,error}=await db().storage.from("school-learning-resources").createSignedUrl(row.storage_path,120);if(error)throw error;window.open(data.signedUrl,"_blank","noopener");}
+  catch(e){say("Could not open this document: "+(e.message||String(e)));}
+ }
+ $("lrOpenUpload").addEventListener("click",()=>showUpload(true));$("lrCloseUpload").addEventListener("click",()=>showUpload(false));
+ $("lrResourceType").addEventListener("change",()=>{const t=$("lrResourceType").value;const link=t==="link"||t==="video";$("lrFileField").hidden=link;$("lrUrlField").hidden=!link;$("lrFile").required=!link;$("lrUrl").required=link;});
+ ["lrSearch","lrTypeFilter","lrSubjectFilter","lrClassFilter"].forEach(id=>$(id).addEventListener(id==="lrSearch"?"input":"change",render));
+ $("lrRefresh").addEventListener("click",load);
+ $("lrResourceList").addEventListener("click",e=>{const b=e.target.closest("[data-lr-download]");if(b)download(b.dataset.lrDownload);});
+ $("lrResourceForm").addEventListener("submit",async e=>{
+  e.preventDefault();const btn=$("lrSave");btn.disabled=true;
+  try{
+   if(!db()||!sid()||!uid())throw Error("Your school session is not ready. Sign in again.");
+   const f=new FormData(e.currentTarget),type=f.get("resource_type"),file=$("lrFile").files[0],url=String(f.get("resource_url")||"").trim();
+   if(type==="document"&&!file)throw Error("Choose a document to upload.");
+   if((type==="video"||type==="link")&&!url)throw Error("Enter the video or website URL.");
+   if(file&&file.size>20*1024*1024)throw Error("The selected file is larger than 20 MB.");
+   let storage_path=null;
+   if(file){
+    const safe=file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-120);
+    storage_path=sid()+"/"+Date.now()+"_"+safe;
+    const {error}=await db().storage.from("school-learning-resources").upload(storage_path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+    if(error)throw error;
+   }
+   const record={school_id:sid(),title:String(f.get("title")).trim(),description:String(f.get("description")||"").trim(),resource_type:type,subject_id:f.get("subject_id")||null,class_id:f.get("class_id")||null,academic_year:String(f.get("academic_year")||"").trim()||null,topic:String(f.get("topic")||"").trim()||null,visibility:f.get("visibility"),resource_url:url||null,storage_path,created_by:uid(),status:"active"};
+   const {error}=await db().from("school_learning_resources").insert(record);
+   if(error){if(storage_path)await db().storage.from("school-learning-resources").remove([storage_path]);throw error;}
+   e.currentTarget.reset();$("lrResourceType").dispatchEvent(new Event("change"));showUpload(false);say("Resource saved successfully.");await load();
+  }catch(err){console.error(err);say("Could not save resource: "+(err.message||String(err)));}
+  finally{btn.disabled=false;}
+ });
+ window.addEventListener("portal:authorized",e=>{if(e.detail?.portal==="school"){loaded=false;if(root.classList.contains("active"))load();}});
+ const observer=new MutationObserver(()=>{if(root.classList.contains("active")&&!loaded){loaded=true;load();}});
+ observer.observe(root,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
+
 <script type="module" src="./portal-auth.js"></script>
 </body>
 </html>
