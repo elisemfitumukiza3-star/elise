@@ -5033,6 +5033,78 @@ html{background:#080c16}body{background:#080c16!important;color:#eef3ff!importan
  <div class="upgrade-note"><strong>Billing and approvals:</strong> Prices, quotations, invoices, subscription activation and payment processing are not enabled in this workspace yet. LearnLoop must review a request and provide confirmed terms before a school makes any payment. A request status shown here is not proof that a service has been delivered.</div>
 </section>
 
+
+<section id="communicationWorkspace" class="workspace-section" aria-labelledby="communicationTitle">
+ <style>
+  #communicationWorkspace .comm-hero{padding:26px;border:1px solid #2c3b56;border-radius:22px;background:radial-gradient(circle at 90% 0%,#39336e 0,transparent 38%),linear-gradient(120deg,#17233b,#101827);margin-bottom:18px}
+  #communicationWorkspace .comm-hero h1{font-size:clamp(26px,3vw,38px);margin:8px 0;color:#f5f6ff}
+  #communicationWorkspace .comm-hero p{max-width:780px;color:#b8c4d8;line-height:1.6;margin:0}
+  #communicationWorkspace .comm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  #communicationWorkspace .comm-card{background:#101827;border:1px solid #293852;border-radius:17px;padding:18px;display:flex;flex-direction:column;gap:9px}
+  #communicationWorkspace .comm-card h3{margin:0;color:#f0f3ff;font-size:16px}
+  #communicationWorkspace .comm-card p{margin:0;color:#9eacc2;font-size:13px;line-height:1.55}
+  #communicationWorkspace .comm-stat{padding:15px;border:1px solid #2a3851;border-radius:14px;background:#111b2b}
+  #communicationWorkspace .comm-stat strong{display:block;font-size:23px;color:#f4f5ff}
+  #communicationWorkspace .comm-stat span{font-size:12px;color:#9eacc2}
+  #communicationWorkspace .comm-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  #communicationWorkspace .comm-form label{display:flex;flex-direction:column;gap:7px;color:#cbd5e5;font-size:13px;font-weight:650}
+  #communicationWorkspace .comm-form .full{grid-column:1/-1}
+  #communicationWorkspace .comm-form input,#communicationWorkspace .comm-form select,#communicationWorkspace .comm-form textarea{width:100%;min-height:44px;padding:11px 12px;border-radius:10px;border:1px solid #34435e;background:#0c1524;color:#eef3ff;box-sizing:border-box}
+  #communicationWorkspace .comm-form textarea{min-height:135px;resize:vertical}
+  #communicationWorkspace .comm-notice{padding:14px;border:1px solid #33415b;background:#131e31;border-radius:13px;color:#b8c4d8;font-size:12px;line-height:1.6}
+  #communicationWorkspace .comm-item{padding:15px;border:1px solid #2b3a54;background:#111c2d;border-radius:14px;margin-top:10px}
+  #communicationWorkspace .comm-item h3{margin:0 0 6px;color:#f0f3ff;font-size:15px}
+  #communicationWorkspace .comm-item p{color:#aebbd0;white-space:pre-wrap;line-height:1.55}
+  @media(max-width:650px){#communicationWorkspace .comm-form{grid-template-columns:1fr}#communicationWorkspace .comm-form .full{grid-column:auto}}
+ </style>
+ <div class="comm-hero">
+  <div class="upgrade-eyebrow">LEARNLOOP SCHOOL COMMUNICATION</div>
+  <h1 id="communicationTitle">Communication Centre</h1>
+  <p>Prepare official school announcements, organise communication by audience, and keep a record of messages. External email and SMS delivery require a separately configured service.</p>
+ </div>
+ <div class="metrics" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px">
+  <div class="comm-stat"><strong id="commTotal">—</strong><span>Saved communications</span></div>
+  <div class="comm-stat"><strong id="commDrafts">—</strong><span>Drafts</span></div>
+  <div class="comm-stat"><strong id="commScheduled">—</strong><span>Scheduled notices</span></div>
+  <div class="comm-stat"><strong id="commPublished">—</strong><span>Published in portal</span></div>
+ </div>
+ <div class="comm-grid" style="margin-bottom:18px">
+  <article class="comm-card"><div class="metric-icon">📢</div><h3>School Announcements</h3><p>Prepare official notices about school activities, meetings, events and important updates.</p><button type="button" class="secondary-btn" data-comm-kind="announcement">Create announcement</button></article>
+  <article class="comm-card"><div class="metric-icon">✉</div><h3>Direct Messages</h3><p>Prepare an internal communication record for a staff or school contact follow-up.</p><button type="button" class="secondary-btn" data-comm-kind="message">Prepare message</button></article>
+  <article class="comm-card"><div class="metric-icon">👨‍👩‍👧</div><h3>Parent & Guardian Notices</h3><p>Prepare notices intended for parents and guardians. Recipient delivery becomes available after account mapping is connected.</p><button type="button" class="secondary-btn" data-comm-kind="parent_notice">Create parent notice</button></article>
+  <article class="comm-card"><div class="metric-icon">🗓</div><h3>Events & Reminders</h3><p>Prepare reminders for meetings, school events, deadlines and academic activities.</p><button type="button" class="secondary-btn" data-comm-kind="reminder">Create reminder</button></article>
+ </div>
+ <div class="panel" id="commComposerPanel" style="margin-bottom:18px">
+  <div class="panel-head"><div><h2 id="commComposerHeading">Compose communication</h2><p class="muted">Save a draft or publish an announcement to the school communication register.</p></div><span class="badge">School workspace</span></div>
+  <form id="commComposerForm">
+   <div class="comm-form">
+    <label>Communication type<select id="commType" required><option value="announcement">School announcement</option><option value="message">Direct message</option><option value="parent_notice">Parent / guardian notice</option><option value="reminder">Event / reminder</option></select></label>
+    <label>Intended audience<select id="commAudience" required><option value="everyone">Entire school community</option><option value="staff">Staff and teachers</option><option value="students">Students</option><option value="parents">Parents and guardians</option><option value="specific_class">Specific class (recipient targeting pending)</option></select></label>
+    <label class="full">Subject / title<input id="commTitle" maxlength="180" required placeholder="Enter a clear communication title"></label>
+    <label class="full">Message<textarea id="commBody" maxlength="12000" required placeholder="Write the official message here…"></textarea></label>
+    <label>Preferred channel<select id="commChannel"><option value="in_portal">In-portal notice</option><option value="email">Email (integration required)</option><option value="sms">SMS (integration required)</option><option value="multi_channel">Multiple channels (integration required)</option></select></label>
+    <label>Publish / reminder date<input id="commSchedule" type="datetime-local"></label>
+    <label class="full">Internal note (optional)<textarea id="commInternalNote" maxlength="2000" placeholder="Internal context for the school administrator; not part of the message."></textarea></label>
+   </div>
+   <div class="comm-notice" style="margin-top:14px">Publishing currently records the notice in this school's communication register. It does not automatically send email or SMS, and it does not yet display notices in student or parent accounts. Those capabilities require recipient-account mapping and delivery integrations.</div>
+   <div style="display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:15px">
+    <button class="secondary-btn" type="button" id="commSaveDraft">Save draft</button>
+    <button class="primary-btn" type="submit" id="commPublishButton">Publish to school register</button>
+   </div>
+   <div id="commFormStatus" class="workspace-message" role="status" aria-live="polite" style="margin-top:12px"></div>
+  </form>
+ </div>
+ <div class="panel" style="margin-bottom:18px">
+  <div class="panel-head"><div><h2>Communication history</h2><p class="muted">Review saved drafts, scheduled records and published notices.</p></div><button type="button" class="secondary-btn" id="commRefresh">Refresh</button></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:13px">
+   <input id="commSearch" placeholder="Search title or message…" style="flex:1;min-width:180px;padding:11px;border:1px solid #34435e;border-radius:10px;background:#0c1524;color:#eef3ff">
+   <select id="commStatusFilter" style="padding:11px;border:1px solid #34435e;border-radius:10px;background:#0c1524;color:#eef3ff"><option value="">All statuses</option><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="published">Published</option></select>
+  </div>
+  <div id="commHistory"><p class="muted">Sign in to load communication records.</p></div>
+ </div>
+ <div class="comm-notice"><strong>Delivery and privacy:</strong> Only school owners can currently create and view these communication records. Staff, student and parent recipient access will be enabled after their account relationships are verified. No delivery receipt or read receipt is claimed until the relevant integration exists.</div>
+</section>
+
 <section id="examinationManagementWindow" class="workspace-section examination-workspace" aria-labelledby="examinationMainTitle">
  <div class="school-academic-shell">
   <header class="academic-top"><div><div class="academic-brand">LearnLoop Rwanda · Assessment Office</div><h1 id="examinationMainTitle">Examinations &amp; Assessments</h1><p>Configure assessment policies, organize examinations and manage the assessment register.</p></div><button class="academic-close" id="closeExaminationManagement" type="button">← Back to School Dashboard</button></header>
@@ -8855,7 +8927,8 @@ document.addEventListener("click", event => {
     "Classes & Streams": "classesWorkspace",
     "Reports & Analytics": "analyticsWorkspace",
     "Upgrade & Services": "upgradeWorkspace",
-    "Learning Resources": "learningResourcesWorkspace"
+    "Learning Resources": "learningResourcesWorkspace",
+    "Communication": "communicationWorkspace"
   };
 
   const content = document.querySelector(".content");
@@ -9419,5 +9492,78 @@ renderUpgradeRequests();
 </script>
 
 <script type="module" src="./portal-auth.js"></script>
+
+<script>
+(() => {
+ "use strict";
+ const root=document.getElementById("communicationWorkspace"); if(!root)return;
+ const $=id=>document.getElementById(id);
+ const db=()=>((typeof schoolPortalSupabase!=="undefined"&&schoolPortalSupabase)||window.learnLoopPortalSupabase||null);
+ const sid=()=>((typeof schoolPortalRecord!=="undefined"&&schoolPortalRecord?.id)||null);
+ const uid=()=>((typeof schoolPortalUser!=="undefined"&&schoolPortalUser?.id)||null);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let rows=[],loaded=false;
+ const say=t=>{$("commFormStatus").textContent=t||"";};
+ function counts(){
+  $("commTotal").textContent=rows.length;
+  $("commDrafts").textContent=rows.filter(x=>x.status==="draft").length;
+  $("commScheduled").textContent=rows.filter(x=>x.status==="scheduled").length;
+  $("commPublished").textContent=rows.filter(x=>x.status==="published").length;
+ }
+ function render(){
+  counts();
+  const q=$("commSearch").value.trim().toLowerCase(),st=$("commStatusFilter").value;
+  const filtered=rows.filter(x=>(!st||x.status===st)&&(!q||[x.title,x.body,x.communication_type,x.audience].some(v=>String(v||"").toLowerCase().includes(q))));
+  const box=$("commHistory");
+  if(!filtered.length){box.innerHTML='<p class="muted">No matching communication records.</p>';return;}
+  box.innerHTML=filtered.map(x=>{
+   const date=x.scheduled_for?new Date(x.scheduled_for).toLocaleString():"Not scheduled";
+   return '<article class="comm-item"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="badge">'+esc(String(x.status||"draft").toUpperCase())+'</span><small class="muted">'+esc(new Date(x.created_at).toLocaleString())+'</small></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p><div class="muted" style="font-size:12px">'+esc((x.communication_type||"").replaceAll("_"," "))+' · '+esc((x.audience||"").replaceAll("_"," "))+' · '+esc(x.channel||"in_portal")+' · '+esc(date)+'</div></article>';
+  }).join("");
+ }
+ async function load(force=false){
+  if(loaded&&!force)return;
+  if(!db()||!sid()){ $("commHistory").innerHTML='<p class="muted">Sign in to your school account to load communication records.</p>';return; }
+  loaded=true;$("commHistory").innerHTML='<p class="muted">Loading communication records…</p>';
+  try{
+   const {data,error}=await db().from("school_communications").select("id,communication_type,audience,title,body,channel,status,scheduled_for,created_at").eq("school_id",sid()).order("created_at",{ascending:false}).limit(200);
+   if(error)throw error;rows=data||[];render();
+  }catch(e){loaded=false;console.error("Communication load:",e);$("commHistory").innerHTML='<p class="muted">Could not load communication records. Run the Communication SQL migration and confirm school-owner access. '+esc(e.message||String(e))+'</p>';counts();}
+ }
+ function prepare(kind){
+  $("commType").value=kind;
+  $("commComposerHeading").textContent=kind==="parent_notice"?"Prepare parent / guardian notice":kind==="reminder"?"Prepare event reminder":kind==="message"?"Prepare direct message":"Compose school announcement";
+  $("commComposerPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  $("commTitle").focus();
+ }
+ async function save(status){
+  if(!db()||!sid()||!uid()){say("Your school session is not ready. Sign in again.");return;}
+  const title=$("commTitle").value.trim(),body=$("commBody").value.trim();
+  if(!title||!body){say("Enter both a title and a message.");return;}
+  const channel=$("commChannel").value,scheduleRaw=$("commSchedule").value;
+  const scheduled=scheduleRaw?new Date(scheduleRaw):null;
+  if(scheduled&&Number.isNaN(scheduled.getTime())){say("Choose a valid publish date.");return;}
+  if(status==="published"&&channel!=="in_portal"){say("External email and SMS are not connected yet. Choose In-portal notice or save this as a draft.");return;}
+  if(status==="published"&&scheduled&&scheduled.getTime()>Date.now()){say("This date is in the future. Save it as a draft for now; scheduled publishing is not enabled yet.");return;}
+  const payload={school_id:sid(),communication_type:$("commType").value,audience:$("commAudience").value,title,body,channel,status,scheduled_for:scheduled?scheduled.toISOString():null,internal_note:$("commInternalNote").value.trim()||null,created_by:uid()};
+  const btn=status==="draft"?$("commSaveDraft"):$("commPublishButton");btn.disabled=true;say(status==="draft"?"Saving draft…":"Publishing to school register…");
+  try{
+   const {error}=await db().from("school_communications").insert(payload);if(error)throw error;
+   say(status==="draft"?"Draft saved. No message has been delivered.":"Announcement published to the school communication register. Recipients have not been notified.");
+   $("commComposerForm").reset();await load(true);
+  }catch(e){console.error("Communication save:",e);say("Could not save communication: "+(e.message||String(e)));}
+  finally{btn.disabled=false;}
+ }
+ root.querySelectorAll("[data-comm-kind]").forEach(b=>b.addEventListener("click",()=>prepare(b.dataset.commKind)));
+ $("commSaveDraft").addEventListener("click",()=>save("draft"));
+ $("commComposerForm").addEventListener("submit",e=>{e.preventDefault();save("published");});
+ $("commRefresh").addEventListener("click",()=>load(true));
+ $("commSearch").addEventListener("input",render);$("commStatusFilter").addEventListener("change",render);
+ window.addEventListener("portal:authorized",e=>{if(e.detail?.portal==="school"){loaded=false;if(root.classList.contains("active"))load(true);}});
+ const observer=new MutationObserver(()=>{if(root.classList.contains("active"))load();});
+ observer.observe(root,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
+
 </body>
 </html>
