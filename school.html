@@ -6610,7 +6610,7 @@ async function loadRecruitmentWorkspace() {
   const [jobsResult, applicationsResult] = await Promise.all([
     schoolPortalSupabase
       .from("school_job_postings")
-      .select("id,title,department,employment_type,location,description,requirements,application_deadline,status,created_at")
+      .select("id,title,department,employment_type,location,description,requirements,application_deadline,status,created_at,closed_at")
       .eq("school_id", schoolPortalRecord.id)
       .order("created_at", { ascending: false }),
 
@@ -6709,9 +6709,15 @@ document.getElementById("schoolVacancyList")
     const button = event.target.closest("[data-job-action]");
     if (!button) return;
 
+    const nextStatus = button.dataset.jobAction;
+    const updatePayload = {
+      status: nextStatus,
+      closed_at: nextStatus === "closed" ? new Date().toISOString() : null
+    };
+
     const { error } = await schoolPortalSupabase
       .from("school_job_postings")
-      .update({ status: button.dataset.jobAction })
+      .update(updatePayload)
       .eq("id", button.dataset.jobId)
       .eq("school_id", schoolPortalRecord.id);
 
@@ -8494,6 +8500,157 @@ document.addEventListener("click", event => {
   if (page === "Upgrade & Services") run(() => renderUpgradeRequests());
 });
 
+
+/* ==========================================================
+   LEARNLOOP SCHOOL ACCOUNT MENU
+   Accessible account menu, theme preference, profile and logout.
+   ========================================================== */
+(() => {
+  const menu = document.getElementById("schoolAccountMenu");
+  const trigger = document.getElementById("schoolAccountTrigger");
+  const dropdown = document.getElementById("schoolAccountDropdown");
+  const darkModeButton = document.getElementById("schoolDarkModeButton");
+  const profileButton = document.getElementById("schoolProfileButton");
+  const logoutButton = document.getElementById("schoolLogoutButton");
+  const profileDialog = document.getElementById("schoolProfileDialog");
+  const profileClose = document.getElementById("schoolProfileClose");
+  const themeKey = "learnloop_school_theme";
+
+  if (!menu || !trigger || !dropdown) {
+    console.error("LearnLoop School: account menu markup is incomplete.");
+    return;
+  }
+
+  const setMenuOpen = open => {
+    dropdown.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+    menu.classList.toggle("open", open);
+  };
+
+  const applyTheme = theme => {
+    const light = theme === "light";
+    document.body.classList.toggle("school-light-mode", light);
+    if (darkModeButton) {
+      darkModeButton.setAttribute("aria-pressed", String(!light));
+      const label = darkModeButton.querySelectorAll("span")[1];
+      if (label) label.textContent = light ? "Light Mode" : "Dark Mode";
+      darkModeButton.setAttribute(
+        "aria-label",
+        light ? "Switch to dark mode" : "Switch to light mode"
+      );
+    }
+  };
+
+  let savedTheme = "dark";
+  try {
+    savedTheme = localStorage.getItem(themeKey) || "dark";
+  } catch (_) {}
+  applyTheme(savedTheme);
+
+  trigger.addEventListener("click", event => {
+    event.stopPropagation();
+    setMenuOpen(dropdown.hidden);
+  });
+
+  document.addEventListener("click", event => {
+    if (!menu.contains(event.target)) setMenuOpen(false);
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      setMenuOpen(false);
+      if (profileDialog?.open) profileDialog.close();
+    }
+  });
+
+  darkModeButton?.addEventListener("click", () => {
+    const nextTheme = document.body.classList.contains("school-light-mode")
+      ? "dark"
+      : "light";
+    applyTheme(nextTheme);
+    try { localStorage.setItem(themeKey, nextTheme); } catch (_) {}
+  });
+
+  const initials = value => {
+    const parts = String(value || "").trim().split(/\s+/).filter(Boolean);
+    return (parts.slice(0, 2).map(part => part[0]).join("") || "SA").toUpperCase();
+  };
+
+  window.updateSchoolAccountProfile = function () {
+    const user = schoolPortalUser || null;
+    const school = schoolPortalRecord || null;
+    const displayName =
+      school?.contact_person ||
+      school?.administrator_name ||
+      user?.user_metadata?.full_name ||
+      user?.user_metadata?.name ||
+      "School Administrator";
+    const email = user?.email || school?.email || "Account email unavailable";
+    const institution = school?.school_name || "Institution not linked";
+    const verified = user?.email_confirmed_at
+      ? "Verified"
+      : "Not yet verified";
+
+    const put = (id, value) => {
+      const node = document.getElementById(id);
+      if (node) node.textContent = value || "Not provided";
+    };
+
+    put("schoolAccountName", displayName);
+    put("schoolAccountEmail", email);
+    put("schoolAccountGreeting", `Welcome, ${displayName}`);
+    put("schoolProfileName", displayName);
+    put("schoolProfileEmail", email);
+    put("schoolProfileInstitution", institution);
+    put("schoolProfileEmailDetail", email);
+    put("schoolProfileUserId", user?.id || "Unavailable");
+    put("schoolProfileVerification", verified);
+    put("schoolProfileStatus", school?.status || "Authenticated account");
+
+    const avatar = initials(displayName);
+    put("schoolAccountAvatar", avatar);
+    put("schoolProfileAvatar", avatar);
+  };
+
+  profileButton?.addEventListener("click", () => {
+    setMenuOpen(false);
+    window.updateSchoolAccountProfile?.();
+    if (profileDialog?.showModal) profileDialog.showModal();
+    else if (profileDialog) profileDialog.setAttribute("open", "");
+  });
+
+  profileClose?.addEventListener("click", () => profileDialog?.close());
+  profileDialog?.addEventListener("click", event => {
+    if (event.target === profileDialog) profileDialog.close();
+  });
+
+  logoutButton?.addEventListener("click", async () => {
+    setMenuOpen(false);
+    if (!confirm("Log out of your LearnLoop School Portal?")) return;
+
+    logoutButton.disabled = true;
+    logoutButton.querySelectorAll("span")[1].textContent = "Signing out...";
+
+    try {
+      const client = window.learnLoopPortalSupabase;
+      if (!client?.auth?.signOut) {
+        throw new Error("The school authentication session is not available.");
+      }
+
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+
+      // The main LearnLoop welcome page is the site root.
+      window.location.assign("/");
+    } catch (error) {
+      console.error("LearnLoop School logout failed:", error);
+      alert("Logout could not be completed: " + error.message);
+      logoutButton.disabled = false;
+      logoutButton.querySelectorAll("span")[1].textContent = "Logout";
+    }
+  });
+})();
+
 function updateSchoolDashboardIdentity() {
   const school = schoolPortalRecord;
 
@@ -8527,8 +8684,8 @@ window.addEventListener("portal:authorized", ({ detail }) => {
   schoolPortalUser = detail.user;
 schoolPortalRecord = detail.access;
 
-if (typeof updateSchoolAccountProfile === "function") {
-  updateSchoolAccountProfile();
+if (typeof window.updateSchoolAccountProfile === "function") {
+  window.updateSchoolAccountProfile();
 }
 
 loadSchoolProfile();
