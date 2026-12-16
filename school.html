@@ -4495,6 +4495,68 @@ body.school-portal-dark .search input{background:#101a2a;border-color:#394b64;co
       <small>Other support roles</small>
     </div>
   </div>
+
+  <style>
+  #staffWorkspace .staff-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+  #staffWorkspace .staff-admin-panel{background:#101827;border:1px solid #25334b;border-radius:18px;padding:20px;color:#eef3ff}
+  #staffWorkspace .staff-admin-panel h2{margin:0 0 6px;font-size:18px}
+  #staffWorkspace .staff-admin-panel p{color:#99a8bf;font-size:13px;margin:0 0 16px}
+  #staffWorkspace .staff-admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #staffWorkspace .staff-admin-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#b9c6d9}
+  #staffWorkspace .staff-admin-form input,#staffWorkspace .staff-admin-form select,#staffWorkspace .staff-admin-form textarea{width:100%;padding:10px 12px;border:1px solid #2b3953;border-radius:10px;background:#111b2b;color:#eef3ff;min-width:0}
+  #staffWorkspace .staff-admin-form textarea{min-height:76px;resize:vertical}
+  #staffWorkspace .staff-admin-wide{grid-column:1/-1}
+  #staffWorkspace .staff-admin-list{display:grid;gap:9px;margin-top:14px}
+  #staffWorkspace .staff-admin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #26344c;border-radius:12px;background:#121d2e}
+  #staffWorkspace .staff-admin-row small{display:block;color:#99a8bf;margin-top:4px}
+  #staffWorkspace .staff-admin-row button{padding:7px 10px;border-radius:8px;border:1px solid #40516d;background:#1b2940;color:#eef3ff;cursor:pointer}
+  #staffWorkspace .staff-admin-message{font-size:12px;color:#9fb0c8;margin-top:10px;min-height:18px}
+  @media(max-width:850px){#staffWorkspace .staff-admin-grid{grid-template-columns:1fr}}
+  @media(max-width:560px){#staffWorkspace .staff-admin-form{grid-template-columns:1fr}#staffWorkspace .staff-admin-wide{grid-column:auto}.staff-admin-row{align-items:flex-start;flex-direction:column}}
+  </style>
+  <div class="staff-admin-grid" id="staffAdministrationCentre">
+    <section class="staff-admin-panel">
+      <h2>Positions & Departments</h2>
+      <p>Create standard or school-specific positions and organise them by department.</p>
+      <form id="staffDepartmentForm" class="staff-admin-form">
+        <label class="staff-admin-wide">New department name<input id="staffDepartmentName" maxlength="120" required placeholder="e.g. Languages Department"></label>
+        <label class="staff-admin-wide">Description<textarea id="staffDepartmentDescription" maxlength="1000" placeholder="Department purpose and scope"></textarea></label>
+        <button class="primary-btn staff-admin-wide" type="submit" id="saveStaffDepartment">Add Department</button>
+      </form>
+      <div id="staffDepartmentList" class="staff-admin-list"><p class="staff-admin-message">Departments will load when the school portal is connected.</p></div>
+      <hr style="border:0;border-top:1px solid #26344c;margin:18px 0">
+      <form id="staffPositionForm" class="staff-admin-form">
+        <label>Position title<input id="staffPositionTitle" maxlength="140" required placeholder="e.g. Transport Manager"></label>
+        <label>Department<select id="staffPositionDepartment"><option value="">General / unassigned</option></select></label>
+        <label>Staff category<select id="staffPositionCategory"><option value="teaching">Teaching</option><option value="administrative">Administrative</option><option value="support">Support</option><option value="other">Other</option></select></label>
+        <label>Employment type<select id="staffPositionEmployment"><option value="full_time">Full-time</option><option value="part_time">Part-time</option><option value="contract">Contract</option></select></label>
+        <label class="staff-admin-wide">Workspace template<select id="staffPositionWorkspace"><option value="teacher">Teaching workspace</option><option value="academic_admin">Academic administration</option><option value="school_leadership">School leadership</option><option value="finance">Finance workspace</option><option value="library">Library workspace</option><option value="discipline">Discipline workspace</option><option value="welfare">Welfare workspace</option><option value="ict">ICT workspace</option><option value="operations">Operations workspace</option><option value="custom">Custom workspace (configure later)</option></select></label>
+        <label class="staff-admin-wide">Responsibilities<textarea id="staffPositionResponsibilities" maxlength="5000" placeholder="Describe the duties and responsibilities"></textarea></label>
+        <label class="staff-admin-wide">Required qualifications<textarea id="staffPositionQualifications" maxlength="3000" placeholder="Qualifications and experience required"></textarea></label>
+        <button class="primary-btn staff-admin-wide" type="submit" id="saveStaffPosition">Create Position</button>
+      </form>
+      <div id="staffPositionMessage" class="staff-admin-message" role="status"></div>
+      <div id="staffPositionList" class="staff-admin-list"></div>
+    </section>
+    <section class="staff-admin-panel">
+      <h2>Appointments & Workspace Assignment</h2>
+      <p>Assign an existing staff account to an approved position. Appointments are school-specific and can be ended without deleting the employee record.</p>
+      <form id="staffAppointmentForm" class="staff-admin-form">
+        <label class="staff-admin-wide">Staff member<select id="staffAppointmentPerson" required><option value="">Load staff directory first</option></select></label>
+        <label class="staff-admin-wide">Position<select id="staffAppointmentPosition" required><option value="">Create or load a position first</option></select></label>
+        <label>Department<select id="staffAppointmentDepartment"><option value="">Use position department</option></select></label>
+        <label>Employment type<select id="staffAppointmentEmployment"><option value="full_time">Full-time</option><option value="part_time">Part-time</option><option value="contract">Contract</option></select></label>
+        <label>Start date<input id="staffAppointmentStart" type="date" required></label>
+        <label>End date (optional)<input id="staffAppointmentEnd" type="date"></label>
+        <label class="staff-admin-wide">Reports to<select id="staffAppointmentReportsTo"><option value="">No reporting officer selected</option></select></label>
+        <button class="primary-btn staff-admin-wide" type="submit" id="saveStaffAppointment">Create Appointment & Assign Workspace</button>
+      </form>
+      <div id="staffAppointmentMessage" class="staff-admin-message" role="status"></div>
+      <div id="staffAppointmentList" class="staff-admin-list"></div>
+      <div class="staff-admin-message">Workspace templates define the intended role workspace. Each workspace's individual features and database permissions will be connected in the following implementation phases.</div>
+    </section>
+  </div>
+
 <div class="staff-chart-grid">
   <div class="panel">
     <div class="panel-head">
@@ -6681,6 +6743,7 @@ employment_type,joined_on,account_status,user_id
 
   renderStaffDirectory();
 renderStaffCharts(schoolStaffCache);
+  window.dispatchEvent(new CustomEvent("school:staff-loaded"));
 }
 
 document.getElementById("staffSearch")
@@ -9714,6 +9777,111 @@ renderUpgradeRequests();
  window.loadSchoolPortalSettings=load;
  window.addEventListener('portal:authorized',e=>{if(e.detail?.portal==='school'){loaded=false;accessLevel='none';if(root.classList.contains('active'))load(true);}});
  const observer=new MutationObserver(()=>{if(root.classList.contains('active')&&!loaded)load();});observer.observe(root,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+
+<script>
+(() => {
+  const root = document.getElementById('staffAdministrationCentre');
+  if (!root || root.dataset.initialized === 'true') return;
+  root.dataset.initialized = 'true';
+  let departments = [], positions = [], appointments = [];
+  const $ = id => document.getElementById(id);
+  const schoolId = () => (typeof schoolPortalRecord !== 'undefined' ? schoolPortalRecord?.id : null) || null;
+  const db = () => (typeof schoolPortalSupabase !== 'undefined' ? schoolPortalSupabase : null);
+  const safe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const msg = (id, value) => { if ($(id)) $(id).textContent = value; };
+  const connected = () => !!(db() && schoolId() && !(typeof schoolPortalRecord !== 'undefined' && schoolPortalRecord?.owner_access));
+  const fill = (id, rows, label, first) => {
+    const el = $(id); if (!el) return;
+    const previous = el.value;
+    el.innerHTML = `<option value="">${first}</option>` + rows.map(r => `<option value="${safe(r.id)}">${safe(label(r))}</option>`).join('');
+    if (rows.some(r => r.id === previous)) el.value = previous;
+  };
+  async function load() {
+    if (!connected()) { msg('staffPositionMessage','Connect an authorised school account to manage positions and appointments.'); return; }
+    const [d,p,a] = await Promise.all([
+      db().from('school_departments').select('id,department_name,description,is_active').eq('school_id',schoolId()).order('department_name'),
+      db().from('school_positions').select('id,title,department_id,category,employment_type,workspace_template,responsibilities,required_qualifications,is_active').eq('school_id',schoolId()).order('title'),
+      db().from('school_staff_appointments').select('id,staff_id,position_id,department_id,employment_type,start_date,end_date,status,reporting_to_staff_id').eq('school_id',schoolId()).order('created_at',{ascending:false}).limit(100)
+    ]);
+    const error = d.error || p.error || a.error;
+    if (error) { msg('staffPositionMessage','Staff administration tables are not ready: '+error.message+'. Run the Staff Management SQL migration first.'); return; }
+    departments=d.data||[]; positions=p.data||[]; appointments=a.data||[];
+    render();
+  }
+  function render() {
+    fill('staffPositionDepartment',departments,d=>d.department_name,'General / unassigned');
+    fill('staffAppointmentDepartment',departments,d=>d.department_name,'Use position department');
+    fill('staffAppointmentPosition',positions,p=>`${p.title}${p.is_active===false?' (inactive)':''}`,'Select position');
+    const people=(typeof schoolStaffCache !== 'undefined' ? schoolStaffCache : []);
+    fill('staffAppointmentPerson',people,p=>`${p.full_name} · ${p.position||'No current position'}`,'Select staff member');
+    fill('staffAppointmentReportsTo',people,p=>p.full_name,'No reporting officer selected');
+    $('staffDepartmentList').innerHTML=departments.length?departments.map(d=>`<div class="staff-admin-row"><div><strong>${safe(d.department_name)}</strong><small>${safe(d.description||'No description')}</small></div><button type="button" data-department-toggle="${safe(d.id)}">${d.is_active?'Deactivate':'Activate'}</button></div>`).join(''):'<p class="staff-admin-message">No departments created yet.</p>';
+    $('staffPositionList').innerHTML=positions.length?positions.map(p=>`<div class="staff-admin-row"><div><strong>${safe(p.title)}</strong><small>${safe(p.category)} · ${safe(p.workspace_template)} · ${safe(departments.find(d=>d.id===p.department_id)?.department_name||'General')}</small></div><button type="button" data-position-toggle="${safe(p.id)}">${p.is_active?'Deactivate':'Activate'}</button></div>`).join(''):'<p class="staff-admin-message">No positions created yet.</p>';
+    $('staffAppointmentList').innerHTML=appointments.length?appointments.map(a=>{const person=people.find(p=>p.id===a.staff_id);const pos=positions.find(p=>p.id===a.position_id);return `<div class="staff-admin-row"><div><strong>${safe(person?.full_name||'Staff record')}</strong><small>${safe(pos?.title||'Position')} · ${safe(a.start_date||'Start date not set')} · ${safe(a.status)}</small></div>${a.status==='active'?`<button type="button" data-appointment-end="${safe(a.id)}">End appointment</button>`:`<span>${safe(a.status)}</span>`}</div>`;}).join(''):'<p class="staff-admin-message">No appointments recorded yet.</p>';
+  }
+  root.addEventListener('click',async e=>{
+    const dep=e.target.closest('[data-department-toggle]');
+    const pos=e.target.closest('[data-position-toggle]');
+    const ap=e.target.closest('[data-appointment-end]');
+    if(!dep&&!pos&&!ap)return;
+    if(!connected())return;
+    const button=dep||pos||ap;button.disabled=true;
+    let result;
+    if(dep){const row=departments.find(x=>x.id===dep.dataset.departmentToggle);result=await db().from('school_departments').update({is_active:!row?.is_active}).eq('id',dep.dataset.departmentToggle).eq('school_id',schoolId());}
+    if(pos){const row=positions.find(x=>x.id===pos.dataset.positionToggle);result=await db().from('school_positions').update({is_active:!row?.is_active}).eq('id',pos.dataset.positionToggle).eq('school_id',schoolId());}
+    if(ap){if(!confirm('End this staff appointment? The staff directory record will remain.')){button.disabled=false;return;}result=await db().from('school_staff_appointments').update({status:'completed',end_date:new Date().toISOString().slice(0,10)}).eq('id',ap.dataset.appointmentEnd).eq('school_id',schoolId());}
+    if(result?.error){msg('staffAppointmentMessage','Could not update record: '+result.error.message);button.disabled=false;return;}
+    await load();
+  });
+  $('staffDepartmentForm')?.addEventListener('submit',async e=>{
+    e.preventDefault(); if(!connected()) return;
+    const button=$('saveStaffDepartment');button.disabled=true;
+    const {error}=await db().from('school_departments').insert({school_id:schoolId(),department_name:$('staffDepartmentName').value.trim(),description:$('staffDepartmentDescription').value.trim()||null,created_by:(typeof schoolPortalUser !== 'undefined' ? schoolPortalUser?.id : null)||null});
+    button.disabled=false;
+    if(error){msg('staffPositionMessage','Could not create department: '+error.message);return;}
+    e.target.reset();msg('staffPositionMessage','Department created.');await load();
+  });
+  $('staffPositionForm')?.addEventListener('submit',async e=>{
+    e.preventDefault();if(!connected())return;
+    const button=$('saveStaffPosition');button.disabled=true;
+    const payload={school_id:schoolId(),title:$('staffPositionTitle').value.trim(),department_id:$('staffPositionDepartment').value||null,category:$('staffPositionCategory').value,employment_type:$('staffPositionEmployment').value,workspace_template:$('staffPositionWorkspace').value,responsibilities:$('staffPositionResponsibilities').value.trim()||null,required_qualifications:$('staffPositionQualifications').value.trim()||null,created_by:(typeof schoolPortalUser !== 'undefined' ? schoolPortalUser?.id : null)||null};
+    const {error}=await db().from('school_positions').insert(payload);button.disabled=false;
+    if(error){msg('staffPositionMessage','Could not create position: '+error.message);return;}
+    e.target.reset();msg('staffPositionMessage','Position created. You can now assign it to a staff member or use it when recruiting.');await load();
+  });
+  $('staffAppointmentForm')?.addEventListener('submit',async e=>{
+    e.preventDefault();if(!connected())return;
+    const staffId=$('staffAppointmentPerson').value,positionId=$('staffAppointmentPosition').value;
+    const person=((typeof schoolStaffCache !== 'undefined' ? schoolStaffCache : [])).find(x=>x.id===staffId),position=positions.find(x=>x.id===positionId);
+    if(!person||!position){msg('staffAppointmentMessage','Select a valid staff member and position.');return;}
+    const start=$('staffAppointmentStart').value,end=$('staffAppointmentEnd').value;
+    if(end&&end<start){msg('staffAppointmentMessage','The appointment end date cannot be before its start date.');return;}
+    const button=$('saveStaffAppointment');button.disabled=true;
+    const departmentId=$('staffAppointmentDepartment').value||position.department_id||null;
+    const employment=$('staffAppointmentEmployment').value;
+    const {data:appointment,error}=await db().from('school_staff_appointments').insert({school_id:schoolId(),staff_id:staffId,position_id:positionId,department_id:departmentId,employment_type:employment,start_date:start,end_date:end||null,status:'active',reporting_to_staff_id:$('staffAppointmentReportsTo').value||null,created_by:(typeof schoolPortalUser !== 'undefined' ? schoolPortalUser?.id : null)||null}).select('id').single();
+    if(error){button.disabled=false;msg('staffAppointmentMessage','Could not create appointment: '+error.message);return;}
+    const {error:staffError}=await db().from('school_staff').update({position:position.title,employment_type:employment}).eq('id',staffId).eq('school_id',schoolId());
+    button.disabled=false;
+    if(staffError){msg('staffAppointmentMessage','Appointment saved, but staff directory update failed: '+staffError.message);await load();return;}
+    msg('staffAppointmentMessage','Appointment saved and position linked.');e.target.reset();
+    if(!person.user_id && person.email){
+      msg('staffAppointmentMessage','Appointment saved. Sending the existing LearnLoop staff activation invitation…');
+      const {data,error:inviteError}=await db().functions.invoke('invite-school-staff',{body:{staff_id:staffId}});
+      if(inviteError||data?.error){msg('staffAppointmentMessage','Appointment saved, but activation invitation failed. Use “Send Login Invitation” in the staff directory to retry. '+(inviteError?.message||data?.error||''));}
+      else msg('staffAppointmentMessage',data?.message||'Appointment saved and activation invitation request completed.');
+    }
+    await load(); if(typeof window.loadStaffWorkspace==='function') await window.loadStaffWorkspace();
+  });
+  window.addEventListener('portal:authorized',e=>{if(e.detail?.portal==='school')setTimeout(load,0);});
+  window.addEventListener('school:staff-loaded',()=>{if($('staffWorkspace')?.classList.contains('active'))load();});
+  $('refreshStaffDirectory')?.addEventListener('click',()=>setTimeout(load,250));
+  const observer=new MutationObserver(()=>{if($('staffWorkspace')?.classList.contains('active'))load();});
+  const workspace=$('staffWorkspace');if(workspace)observer.observe(workspace,{attributes:true,attributeFilter:['class']});
+  if($('staffWorkspace')?.classList.contains('active'))load();
 })();
 </script>
 
