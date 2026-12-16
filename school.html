@@ -4956,70 +4956,81 @@ html{background:#080c16}body{background:#080c16!important;color:#eef3ff!importan
 </section>
 
 
-<section id="upgradeWorkspace" class="workspace-section">
-  <div class="workspace-heading">
-    <div>
-      <h1>Upgrade & Services</h1>
-      <p>Discover additional services and submit an institutional request.</p>
-    </div>
+<section id="upgradeWorkspace" class="workspace-section" aria-labelledby="upgradeWorkspaceTitle">
+ <style>
+  #upgradeWorkspace .upgrade-hero{padding:26px;border:1px solid #2c3b56;border-radius:22px;background:radial-gradient(circle at 90% 0%,#39336e 0,transparent 38%),linear-gradient(120deg,#17233b,#101827);margin-bottom:18px}
+  #upgradeWorkspace .upgrade-eyebrow{font-size:11px;letter-spacing:.14em;font-weight:800;color:#b9b2ff}
+  #upgradeWorkspace .upgrade-hero h1{font-size:clamp(26px,3vw,38px);margin:8px 0;color:#f5f6ff}
+  #upgradeWorkspace .upgrade-hero p{max-width:760px;color:#b8c4d8;line-height:1.65;margin:0}
+  #upgradeWorkspace .upgrade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}
+  #upgradeWorkspace .upgrade-card{background:#101827;border:1px solid #293852;border-radius:17px;padding:19px;display:flex;flex-direction:column;gap:10px;min-height:190px}
+  #upgradeWorkspace .upgrade-card .upgrade-icon{width:42px;height:42px;border-radius:13px;background:#252448;color:#d0caff;display:grid;place-items:center;font-size:21px}
+  #upgradeWorkspace .upgrade-card h3{margin:0;color:#f0f3ff;font-size:16px}
+  #upgradeWorkspace .upgrade-card p{margin:0;color:#9eacc2;font-size:13px;line-height:1.55;flex:1}
+  #upgradeWorkspace .upgrade-card button{align-self:flex-start}
+  #upgradeWorkspace .upgrade-plan{border-top:3px solid #7068d9}
+  #upgradeWorkspace .upgrade-note{padding:13px 15px;border:1px solid #33415b;background:#131e31;border-radius:13px;color:#b8c4d8;font-size:12px;line-height:1.6}
+  #upgradeWorkspace .upgrade-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  #upgradeWorkspace .upgrade-form-grid .full{grid-column:1/-1}
+  #upgradeWorkspace .upgrade-form-grid label{display:flex;flex-direction:column;gap:7px;color:#cbd5e5;font-size:13px;font-weight:650}
+  #upgradeWorkspace .upgrade-form-grid input,#upgradeWorkspace .upgrade-form-grid select,#upgradeWorkspace .upgrade-form-grid textarea{width:100%;min-height:44px;padding:11px 12px;border-radius:10px;border:1px solid #34435e;background:#0c1524;color:#eef3ff;box-sizing:border-box}
+  #upgradeWorkspace .upgrade-form-grid textarea{min-height:112px;resize:vertical}
+  #upgradeWorkspace .upgrade-request-item{background:#111c2d;border-color:#2b3a54;color:#e8eefb}
+  #upgradeWorkspace .upgrade-request-item p{color:#aebbd0;line-height:1.5}
+  #upgradeWorkspace .upgrade-mini-stat{padding:15px;border:1px solid #2a3851;border-radius:14px;background:#111b2b}
+  #upgradeWorkspace .upgrade-mini-stat strong{display:block;font-size:23px;color:#f4f5ff}
+  #upgradeWorkspace .upgrade-mini-stat span{font-size:12px;color:#9eacc2}
+  @media(max-width:650px){#upgradeWorkspace .upgrade-form-grid{grid-template-columns:1fr}#upgradeWorkspace .upgrade-form-grid .full{grid-column:auto}}
+ </style>
+ <div class="upgrade-hero">
+  <div class="upgrade-eyebrow">LEARNLOOP SCHOOL SERVICES</div>
+  <h1 id="upgradeWorkspaceTitle">Upgrades &amp; Services</h1>
+  <p>Explore optional services that can help your institution grow. Browse freely, request a quotation or ask the LearnLoop team for support. No paid service is activated by submitting a request.</p>
+ </div>
+ <div class="metrics" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px">
+  <div class="upgrade-mini-stat"><strong>8</strong><span>Service areas</span></div>
+  <div class="upgrade-mini-stat"><strong id="upgradeRequestCount">0</strong><span>Your submitted requests</span></div>
+  <div class="upgrade-mini-stat"><strong>Free</strong><span>Service catalogue access</span></div>
+  <div class="upgrade-mini-stat"><strong>Optional</strong><span>Quotes and paid upgrades</span></div>
+ </div>
+ <div class="panel" style="margin-bottom:18px">
+  <div class="panel-head"><div><h2>Upgrade plans</h2><p class="muted">Compare possible service levels. Availability and pricing are confirmed by LearnLoop after a request.</p></div></div>
+  <div class="upgrade-grid">
+   <article class="upgrade-card upgrade-plan"><div class="upgrade-icon">◈</div><h3>Starter</h3><p>Core school-management capabilities and standard platform support.</p><button type="button" class="secondary-btn" data-upgrade-choice="Starter plan enquiry">Enquire about Starter</button></article>
+   <article class="upgrade-card upgrade-plan"><div class="upgrade-icon">✦</div><h3>Growth</h3><p>Potential additions such as expanded reporting, additional storage and staff training.</p><button type="button" class="secondary-btn" data-upgrade-choice="Growth plan enquiry">Enquire about Growth</button></article>
+   <article class="upgrade-card upgrade-plan"><div class="upgrade-icon">▣</div><h3>Professional</h3><p>Potential advanced analytics, workflow support and tailored institutional services.</p><button type="button" class="secondary-btn" data-upgrade-choice="Professional plan enquiry">Enquire about Professional</button></article>
+   <article class="upgrade-card upgrade-plan"><div class="upgrade-icon">⌂</div><h3>Enterprise</h3><p>Discuss multi-campus needs, integrations and a tailored institutional arrangement.</p><button type="button" class="secondary-btn" data-upgrade-choice="Enterprise plan enquiry">Discuss Enterprise</button></article>
   </div>
-
-  <div class="profile-module-grid">
-    <article class="profile-module">
-      <span class="module-icon">🏫</span>
-      <strong>Advanced School Management</strong>
-      <small>Expanded institutional administration tools.</small>
-    </article>
-    <article class="profile-module">
-      <span class="module-icon">📊</span>
-      <strong>Advanced Analytics</strong>
-      <small>Additional reporting and performance insights.</small>
-    </article>
-    <article class="profile-module">
-      <span class="module-icon">🌍</span>
-      <strong>Institution Visibility</strong>
-      <small>Enhanced public school presentation.</small>
-    </article>
-    <article class="profile-module">
-      <span class="module-icon">🎓</span>
-      <strong>Digital Learning Services</strong>
-      <small>Additional digital teaching and learning capabilities.</small>
-    </article>
+ </div>
+ <div class="panel" style="margin-bottom:18px">
+  <div class="panel-head"><div><h2>Professional services catalogue</h2><p class="muted">Choose a service to request information or a quotation.</p></div></div>
+  <div class="upgrade-grid">
+   <article class="upgrade-card"><div class="upgrade-icon">⚙</div><h3>School setup &amp; onboarding</h3><p>Initial configuration, data organisation and guided onboarding for school teams.</p><button type="button" class="secondary-btn" data-upgrade-choice="School setup & onboarding">Request details</button></article>
+   <article class="upgrade-card"><div class="upgrade-icon">▤</div><h3>Training &amp; certification</h3><p>Digital literacy, school leadership, computer skills and staff development programmes.</p><button type="button" class="secondary-btn" data-upgrade-choice="Training & certification">Request details</button></article>
+   <article class="upgrade-card"><div class="upgrade-icon">◎</div><h3>Website &amp; branding</h3><p>School website, digital identity, newsletters and branded communication materials.</p><button type="button" class="secondary-btn" data-upgrade-choice="Website & branding">Request details</button></article>
+   <article class="upgrade-card"><div class="upgrade-icon">⇄</div><h3>Data migration &amp; backup</h3><p>Discuss importing existing school records, data cleanup and backup arrangements.</p><button type="button" class="secondary-btn" data-upgrade-choice="Data migration & backup">Request details</button></article>
+   <article class="upgrade-card"><div class="upgrade-icon">⌘</div><h3>Integrations</h3><p>Discuss supported email, SMS, payment or learning-platform integrations. Availability must be confirmed.</p><button type="button" class="secondary-btn" data-upgrade-choice="Technology integrations">Request details</button></article>
+   <article class="upgrade-card"><div class="upgrade-icon">◷</div><h3>Technical support</h3><p>Report a problem, request assistance or ask for help using existing portal features.</p><button type="button" class="secondary-btn" data-upgrade-choice="Technical support">Open support request</button></article>
+   <article class="upgrade-card"><div class="upgrade-icon">♧</div><h3>Institutional review</h3><p>Request a discussion about school workflows, reporting needs and digital readiness.</p><button type="button" class="secondary-btn" data-upgrade-choice="Institutional review">Request details</button></article>
+   <article class="upgrade-card"><div class="upgrade-icon">♧</div><h3>Partnership enquiry</h3><p>Propose an educational partnership or ask about approved partner opportunities.</p><button type="button" class="secondary-btn" data-upgrade-choice="Partnership enquiry">Request details</button></article>
   </div>
-
-  <div class="panel" style="margin-top:18px">
-    <h2>Request an upgrade</h2>
-    <p style="font-size:13px;color:#75849a">
-      Submit a request to the LearnLoop team. No payment or upgrade is
-      activated by submitting this request.
-    </p>
-
-    <form id="upgradeRequestForm" class="class-form">
-      <div>
-        <label for="upgradeService">Service requested</label>
-        <select id="upgradeService" required>
-          <option value="">Choose a service</option>
-          <option>Advanced School Management</option>
-          <option>Advanced Analytics</option>
-          <option>Institution Visibility</option>
-          <option>Digital Learning Services</option>
-        </select>
-      </div>
-      <div>
-        <label for="upgradeMessage">Additional information</label>
-        <input id="upgradeMessage"
-          placeholder="Tell us what your school needs">
-      </div>
-      <button class="primary-btn" type="submit" id="submitUpgradeRequest">
-        Submit Request
-      </button>
-    </form>
-
-    <div id="upgradeRequestMessage" class="workspace-message" role="status">
-      Your upgrade requests will appear here.
-    </div>
-    <div id="upgradeRequestHistory"></div>
-  </div>
+ </div>
+ <div class="panel" style="margin-bottom:18px" id="upgradeRequestPanel">
+  <div class="panel-head"><div><h2>Submit a service request</h2><p class="muted">Your request is saved to this school's profile for review. It does not trigger payment or activate a subscription.</p></div></div>
+  <form id="upgradeRequestForm">
+   <div class="upgrade-form-grid">
+    <label>Request category<select id="upgradeRequestType" required><option value="Service enquiry">Service enquiry</option><option value="Upgrade plan enquiry">Upgrade plan enquiry</option><option value="Technical support">Technical support</option><option value="Feature request">Feature request</option><option value="Partnership enquiry">Partnership enquiry</option></select></label>
+    <label>Service or plan<select id="upgradeService" required><option value="">Choose a service</option><option>Starter plan enquiry</option><option>Growth plan enquiry</option><option>Professional plan enquiry</option><option>Enterprise plan enquiry</option><option>School setup &amp; onboarding</option><option>Training &amp; certification</option><option>Website &amp; branding</option><option>Data migration &amp; backup</option><option>Technology integrations</option><option>Technical support</option><option>Institutional review</option><option>Partnership enquiry</option></select></label>
+    <label>Priority<select id="upgradePriority"><option value="Normal">Normal</option><option value="High">High</option><option value="Urgent">Urgent</option></select></label>
+    <label>Preferred contact method<select id="upgradeContactMethod"><option value="Email">Email</option><option value="Phone">Phone</option><option value="Portal response">Portal response</option></select></label>
+    <label class="full">Describe what your school needs<textarea id="upgradeMessage" placeholder="Explain the service, problem or upgrade you would like to discuss…" required></textarea></label>
+   </div>
+   <div style="display:flex;justify-content:flex-end;margin-top:15px"><button class="primary-btn" type="submit" id="submitUpgradeRequest">Submit request</button></div>
+  </form>
+  <div id="upgradeRequestMessage" class="workspace-message" role="status" aria-live="polite" style="margin-top:12px">Your requests will appear below after submission.</div>
+ </div>
+ <div class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h2>Request history</h2><p class="muted">Track the requests submitted by this school.</p></div></div><div id="upgradeRequestHistory"><p class="muted">Loading requests…</p></div></div>
+ <div class="upgrade-note"><strong>Billing and approvals:</strong> Prices, quotations, invoices, subscription activation and payment processing are not enabled in this workspace yet. LearnLoop must review a request and provide confirmed terms before a school makes any payment. A request status shown here is not proof that a service has been delivered.</div>
 </section>
 
 <section id="examinationManagementWindow" class="workspace-section examination-workspace" aria-labelledby="examinationMainTitle">
@@ -6193,25 +6204,18 @@ function escapeClassText(value) {
 function renderUpgradeRequests() {
   const container = document.getElementById("upgradeRequestHistory");
   if (!container) return;
-
-  const requests = schoolProfileData._upgradeRequests || [];
-
+  const requests = Array.isArray(schoolProfileData?._upgradeRequests) ? schoolProfileData._upgradeRequests : [];
+  const count = document.getElementById("upgradeRequestCount");
+  if (count) count.textContent = String(requests.length);
   container.innerHTML = requests.length
     ? requests.slice().reverse().map(request => `
         <div class="upgrade-request-item">
-          <strong>${escapeClassText(request.service)}</strong>
-          <small>
-            Submitted: ${escapeClassText(
-              new Date(request.createdAt).toLocaleString()
-            )}
-            · Status: ${escapeClassText(request.status)}
-          </small>
-          ${request.message
-            ? `<p>${escapeClassText(request.message)}</p>`
-            : ""}
-        </div>
-      `).join("")
-    : '<p class="workspace-message">No upgrade requests submitted yet.</p>';
+          <strong>${escapeClassText(request.service || "Service request")}</strong>
+          <small>Submitted: ${escapeClassText(request.createdAt ? new Date(request.createdAt).toLocaleString() : "Date unavailable")} · Status: ${escapeClassText(request.status || "Pending review")} · Priority: ${escapeClassText(request.priority || "Normal")}</small>
+          ${request.requestType ? `<small>Category: ${escapeClassText(request.requestType)}</small>` : ""}
+          ${request.message ? `<p>${escapeClassText(request.message)}</p>` : ""}
+        </div>`).join("")
+    : '<p class="workspace-message">No requests have been submitted by this school yet.</p>';
 }
 function renderStaffDistribution(staff) {
   const colors = [
@@ -7242,57 +7246,66 @@ document.getElementById("refreshSchoolAnalytics")
 document.getElementById("upgradeRequestForm")
   ?.addEventListener("submit", async event => {
     event.preventDefault();
-
+    const form = event.currentTarget;
     const message = document.getElementById("upgradeRequestMessage");
     const service = document.getElementById("upgradeService").value;
     const details = document.getElementById("upgradeMessage").value.trim();
     const button = document.getElementById("submitUpgradeRequest");
-
-    if (!schoolPortalSupabase || !schoolPortalRecord?.id ||
-        schoolPortalRecord.owner_access) {
-      message.textContent =
-        "A real approved school account is required to submit an upgrade request.";
+    if (!schoolPortalSupabase || !schoolPortalRecord?.id || schoolPortalRecord.owner_access) {
+      message.textContent = "An approved school account is required to submit a service request.";
       return;
     }
-
-    const requests = [...(schoolProfileData._upgradeRequests || [])];
-
-    requests.push({
+    if (!service || !details) {
+      message.textContent = "Choose a service and describe what your school needs.";
+      return;
+    }
+    const requests = Array.isArray(schoolProfileData?._upgradeRequests) ? [...schoolProfileData._upgradeRequests] : [];
+    const request = {
+      id: (window.crypto?.randomUUID ? window.crypto.randomUUID() : `REQ-${Date.now()}`),
+      requestType: document.getElementById("upgradeRequestType").value,
       service,
+      priority: document.getElementById("upgradePriority").value,
+      contactMethod: document.getElementById("upgradeContactMethod").value,
       message: details,
       status: "Pending review",
       createdAt: new Date().toISOString()
-    });
-
-    button.disabled = true;
-    button.textContent = "Submitting...";
-
-    const nextData = {
-      ...schoolProfileData,
-      _upgradeRequests: requests
     };
-
-    const { error } = await schoolPortalSupabase
-      .from("schools")
-      .update({ profile_data: nextData })
-      .eq("id", schoolPortalRecord.id);
-
-    button.disabled = false;
-    button.textContent = "Submit Request";
-
-    if (error) {
-      message.textContent = "Could not submit request: " + error.message;
-      return;
+    requests.push(request);
+    button.disabled = true;
+    button.textContent = "Submitting…";
+    message.textContent = "Saving your request…";
+    try {
+      const nextData = { ...schoolProfileData, _upgradeRequests: requests };
+      const { error } = await schoolPortalSupabase.from("schools").update({ profile_data: nextData }).eq("id", schoolPortalRecord.id);
+      if (error) throw error;
+      schoolProfileData = nextData;
+      form.reset();
+      message.textContent = `Request ${request.id} submitted successfully. It is awaiting LearnLoop review; no payment or upgrade has been activated.`;
+      renderUpgradeRequests();
+    } catch (error) {
+      console.error("Upgrade/service request failed:", error);
+      message.textContent = "Could not submit your request: " + (error?.message || "Please try again.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Submit request";
     }
-
-    schoolProfileData = nextData;
-    event.target.reset();
-
-    message.textContent =
-      "Your request has been submitted and is awaiting LearnLoop review.";
-
-    renderUpgradeRequests();
   });
+
+document.querySelectorAll("#upgradeWorkspace [data-upgrade-choice]").forEach(button => {
+  button.addEventListener("click", () => {
+    const service = button.getAttribute("data-upgrade-choice") || "";
+    const select = document.getElementById("upgradeService");
+    const option = Array.from(select.options).find(item => item.value === service || item.textContent.trim() === service);
+    if (option) select.value = option.value;
+    const type = document.getElementById("upgradeRequestType");
+    if (/plan enquiry/i.test(service)) type.value = "Upgrade plan enquiry";
+    else if (/support/i.test(service)) type.value = "Technical support";
+    else if (/partnership/i.test(service)) type.value = "Partnership enquiry";
+    else type.value = "Service enquiry";
+    document.getElementById("upgradeRequestPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+    document.getElementById("upgradeMessage")?.focus({preventScroll:true});
+  });
+});
 
 async function loadEnrollmentGrowthChart() {
   const status = document.getElementById("enrollmentChartStatus");
