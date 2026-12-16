@@ -4083,6 +4083,10 @@ body.school-light-mode .footer {
   }
 }
 
+#classIntelligencePanel[hidden]{display:none!important}
+#classIntelligencePanel .profile-module{width:100%;min-height:112px;text-align:left;cursor:pointer}
+#classIntelligencePanel .profile-module strong{display:block;margin-bottom:7px}
+#classIntelligencePanel .profile-module p{margin:0;font-size:12px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -4762,6 +4766,45 @@ body.school-light-mode .footer {
     </div>
     <div id="classesList" class="class-grid"></div>
   </div>
+
+  <section id="classIntelligencePanel" class="panel" hidden style="margin-top:20px">
+    <div class="workspace-heading">
+      <div>
+        <p style="color:#8175ff;font-weight:800;font-size:11px;letter-spacing:.12em">LEARNLOOP CLASS INTELLIGENCE</p>
+        <h2 id="classIntelligenceTitle">Class overview</h2>
+        <p id="classIntelligenceSubtitle">Academic performance, learners and class operations.</p>
+      </div>
+      <button type="button" class="secondary-btn" id="closeClassIntelligence">← Back to classes</button>
+    </div>
+
+    <div class="profile-overview">
+      <div class="profile-stat"><strong id="classLearnerCount">—</strong><small>Registered learners</small></div>
+      <div class="profile-stat"><strong id="classActiveLearners">—</strong><small>Active learners</small></div>
+      <div class="profile-stat"><strong id="classAcademicYear">—</strong><small>Academic year</small></div>
+      <div class="profile-stat"><strong id="classStreamCount">Not configured</strong><small>Streams</small></div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h3>Class intelligence modules</h3>
+      <div class="profile-module-grid" id="classIntelligenceTabs">
+        <button type="button" class="profile-module" data-class-tab="performance"><strong>01 · Performance</strong><p>Results, subject averages and academic progress.</p></button>
+        <button type="button" class="profile-module" data-class-tab="timetable"><strong>02 · Timetable</strong><p>Weekly lessons, rooms and teacher allocations.</p></button>
+        <button type="button" class="profile-module" data-class-tab="teachers"><strong>03 · Teacher activities</strong><p>Lessons, attendance, marking and completed duties.</p></button>
+        <button type="button" class="profile-module" data-class-tab="attendance"><strong>04 · Attendance</strong><p>Daily attendance and learner participation.</p></button>
+        <button type="button" class="profile-module" data-class-tab="assessments"><strong>05 · Assessments</strong><p>Exams, marks and assessment history.</p></button>
+        <button type="button" class="profile-module" data-class-tab="support"><strong>06 · Learner support</strong><p>Academic interventions and follow-up records.</p></button>
+      </div>
+    </div>
+
+    <div class="panel" id="classIntelligenceContent" style="margin-top:16px">
+      <h3>Class overview</h3><p>Select a module to explore this class.</p>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h3>Registered learners</h3>
+      <div id="classIntelligenceLearners" class="workspace-message">Learner records will appear here.</div>
+    </div>
+  </section>
 </section>
 <section id="schoolProfileWorkspace" class="workspace-section">
 
@@ -6709,15 +6752,12 @@ document.getElementById("schoolVacancyList")
     const button = event.target.closest("[data-job-action]");
     if (!button) return;
 
-    const nextStatus = button.dataset.jobAction;
-    const updatePayload = {
-      status: nextStatus,
-      closed_at: nextStatus === "closed" ? new Date().toISOString() : null
-    };
-
     const { error } = await schoolPortalSupabase
       .from("school_job_postings")
-      .update(updatePayload)
+      .update({
+        status: button.dataset.jobAction,
+        closed_at: button.dataset.jobAction === "closed" ? new Date().toISOString() : null
+      })
       .eq("id", button.dataset.jobId)
       .eq("school_id", schoolPortalRecord.id);
 
@@ -7189,6 +7229,7 @@ async function loadSchoolClasses() {
       <div class="class-count">${item.learnerCount ?? "—"}</div>
       <p>Enrolled learners</p>
       <div class="class-actions">
+        <button type="button" data-open-class="${item.id}">Open Class Intelligence →</button>
         <button data-edit-class="${item.id}">Edit</button>
         <button class="delete" data-delete-class="${item.id}">Delete</button>
       </div>
@@ -7198,6 +7239,92 @@ async function loadSchoolClasses() {
   setClassMessage("Classes and learner counts loaded successfully.");
   loadEnrollmentGrowthChart();
 }
+
+let activeSchoolClass = null;
+
+async function openClassIntelligence(classId) {
+  if (!schoolPortalSupabase || !schoolPortalRecord?.id || schoolPortalRecord.owner_access) {
+    setClassMessage("An approved school account is required to open class records.");
+    return;
+  }
+
+  const panel = document.getElementById("classIntelligencePanel");
+  const content = document.getElementById("classIntelligenceContent");
+  const learnerBox = document.getElementById("classIntelligenceLearners");
+  content.innerHTML = "<p>Loading class information...</p>";
+  learnerBox.textContent = "Loading learners...";
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const { data: schoolClass, error } = await schoolPortalSupabase
+    .from("school_classes")
+    .select("id,class_name,academic_year,created_at")
+    .eq("id", classId)
+    .eq("school_id", schoolPortalRecord.id)
+    .single();
+
+  if (error || !schoolClass) {
+    content.textContent = "Unable to open this class: " + (error?.message || "Class not found.");
+    return;
+  }
+  activeSchoolClass = schoolClass;
+
+  const { data: learners, error: learnerError } = await schoolPortalSupabase
+    .from("school_students")
+    .select("id,admission_number,first_name,last_name,enrollment_status")
+    .eq("school_id", schoolPortalRecord.id)
+    .eq("class_id", classId)
+    .order("first_name", { ascending: true });
+
+  if (learnerError) {
+    learnerBox.textContent = "Unable to load learners: " + learnerError.message;
+    return;
+  }
+
+  const records = learners || [];
+  const activeCount = records.filter(x => String(x.enrollment_status || "").toLowerCase() === "active").length;
+  document.getElementById("classIntelligenceTitle").textContent = schoolClass.class_name;
+  document.getElementById("classIntelligenceSubtitle").textContent = "Class operations and academic overview";
+  document.getElementById("classLearnerCount").textContent = records.length;
+  document.getElementById("classActiveLearners").textContent = activeCount;
+  document.getElementById("classAcademicYear").textContent = schoolClass.academic_year || "Not specified";
+  document.getElementById("classStreamCount").textContent = "Not configured";
+
+  learnerBox.innerHTML = records.length ? records.map(student => `
+    <div class="student-row" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line,#263246)">
+      <strong>${escapeClassText((student.first_name || "") + " " + (student.last_name || ""))}</strong>
+      <span>${escapeClassText(student.admission_number || "No admission number")}</span>
+      <span>${escapeClassText(student.enrollment_status || "Status not recorded")}</span>
+    </div>`).join("") : "No learners are currently assigned to this class.";
+
+  content.innerHTML = `<h3>Class overview</h3><p>This class is connected to ${records.length} learner record(s). Choose a module above to view its workspace.</p><p><strong>Data integrity:</strong> Performance, timetable and teacher activity figures will appear here after their dedicated records and permissions are configured. No sample figures are presented as real school data.</p>`;
+}
+
+classesList.addEventListener("click", event => {
+  const button = event.target.closest("[data-open-class]");
+  if (button) openClassIntelligence(button.dataset.openClass);
+});
+
+document.getElementById("closeClassIntelligence")?.addEventListener("click", () => {
+  document.getElementById("classIntelligencePanel").hidden = true;
+  activeSchoolClass = null;
+  classesWorkspace.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+document.getElementById("classIntelligenceTabs")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-class-tab]");
+  if (!button || !activeSchoolClass) return;
+  const labels = {
+    performance: ["Performance intelligence", "Subject averages, learner progress and term comparisons require assessment and results records."],
+    timetable: ["Class timetable", "Weekly periods, rooms and teacher assignments will be displayed after timetable records are configured."],
+    teachers: ["Teacher activity timeline", "This area will show lesson records, attendance submissions, marking and other auditable teacher actions."],
+    attendance: ["Attendance intelligence", "Daily attendance trends and absence patterns require class attendance records."],
+    assessments: ["Assessment centre", "Assessment schedules, marks and class results require assessment records."],
+    support: ["Learner support", "Intervention plans and follow-ups require authorized learner-support records."]
+  };
+  const [heading, description] = labels[button.dataset.classTab] || ["Class module", "Module information unavailable."];
+  document.getElementById("classIntelligenceContent").innerHTML = `<h3>${heading}</h3><p>${description}</p><p><strong>Selected class:</strong> ${escapeClassText(activeSchoolClass.class_name)}</p>`;
+});
 
 classForm.addEventListener("submit", async event => {
   event.preventDefault();
@@ -8500,157 +8627,6 @@ document.addEventListener("click", event => {
   if (page === "Upgrade & Services") run(() => renderUpgradeRequests());
 });
 
-
-/* ==========================================================
-   LEARNLOOP SCHOOL ACCOUNT MENU
-   Accessible account menu, theme preference, profile and logout.
-   ========================================================== */
-(() => {
-  const menu = document.getElementById("schoolAccountMenu");
-  const trigger = document.getElementById("schoolAccountTrigger");
-  const dropdown = document.getElementById("schoolAccountDropdown");
-  const darkModeButton = document.getElementById("schoolDarkModeButton");
-  const profileButton = document.getElementById("schoolProfileButton");
-  const logoutButton = document.getElementById("schoolLogoutButton");
-  const profileDialog = document.getElementById("schoolProfileDialog");
-  const profileClose = document.getElementById("schoolProfileClose");
-  const themeKey = "learnloop_school_theme";
-
-  if (!menu || !trigger || !dropdown) {
-    console.error("LearnLoop School: account menu markup is incomplete.");
-    return;
-  }
-
-  const setMenuOpen = open => {
-    dropdown.hidden = !open;
-    trigger.setAttribute("aria-expanded", String(open));
-    menu.classList.toggle("open", open);
-  };
-
-  const applyTheme = theme => {
-    const light = theme === "light";
-    document.body.classList.toggle("school-light-mode", light);
-    if (darkModeButton) {
-      darkModeButton.setAttribute("aria-pressed", String(!light));
-      const label = darkModeButton.querySelectorAll("span")[1];
-      if (label) label.textContent = light ? "Light Mode" : "Dark Mode";
-      darkModeButton.setAttribute(
-        "aria-label",
-        light ? "Switch to dark mode" : "Switch to light mode"
-      );
-    }
-  };
-
-  let savedTheme = "dark";
-  try {
-    savedTheme = localStorage.getItem(themeKey) || "dark";
-  } catch (_) {}
-  applyTheme(savedTheme);
-
-  trigger.addEventListener("click", event => {
-    event.stopPropagation();
-    setMenuOpen(dropdown.hidden);
-  });
-
-  document.addEventListener("click", event => {
-    if (!menu.contains(event.target)) setMenuOpen(false);
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-      setMenuOpen(false);
-      if (profileDialog?.open) profileDialog.close();
-    }
-  });
-
-  darkModeButton?.addEventListener("click", () => {
-    const nextTheme = document.body.classList.contains("school-light-mode")
-      ? "dark"
-      : "light";
-    applyTheme(nextTheme);
-    try { localStorage.setItem(themeKey, nextTheme); } catch (_) {}
-  });
-
-  const initials = value => {
-    const parts = String(value || "").trim().split(/\s+/).filter(Boolean);
-    return (parts.slice(0, 2).map(part => part[0]).join("") || "SA").toUpperCase();
-  };
-
-  window.updateSchoolAccountProfile = function () {
-    const user = schoolPortalUser || null;
-    const school = schoolPortalRecord || null;
-    const displayName =
-      school?.contact_person ||
-      school?.administrator_name ||
-      user?.user_metadata?.full_name ||
-      user?.user_metadata?.name ||
-      "School Administrator";
-    const email = user?.email || school?.email || "Account email unavailable";
-    const institution = school?.school_name || "Institution not linked";
-    const verified = user?.email_confirmed_at
-      ? "Verified"
-      : "Not yet verified";
-
-    const put = (id, value) => {
-      const node = document.getElementById(id);
-      if (node) node.textContent = value || "Not provided";
-    };
-
-    put("schoolAccountName", displayName);
-    put("schoolAccountEmail", email);
-    put("schoolAccountGreeting", `Welcome, ${displayName}`);
-    put("schoolProfileName", displayName);
-    put("schoolProfileEmail", email);
-    put("schoolProfileInstitution", institution);
-    put("schoolProfileEmailDetail", email);
-    put("schoolProfileUserId", user?.id || "Unavailable");
-    put("schoolProfileVerification", verified);
-    put("schoolProfileStatus", school?.status || "Authenticated account");
-
-    const avatar = initials(displayName);
-    put("schoolAccountAvatar", avatar);
-    put("schoolProfileAvatar", avatar);
-  };
-
-  profileButton?.addEventListener("click", () => {
-    setMenuOpen(false);
-    window.updateSchoolAccountProfile?.();
-    if (profileDialog?.showModal) profileDialog.showModal();
-    else if (profileDialog) profileDialog.setAttribute("open", "");
-  });
-
-  profileClose?.addEventListener("click", () => profileDialog?.close());
-  profileDialog?.addEventListener("click", event => {
-    if (event.target === profileDialog) profileDialog.close();
-  });
-
-  logoutButton?.addEventListener("click", async () => {
-    setMenuOpen(false);
-    if (!confirm("Log out of your LearnLoop School Portal?")) return;
-
-    logoutButton.disabled = true;
-    logoutButton.querySelectorAll("span")[1].textContent = "Signing out...";
-
-    try {
-      const client = window.learnLoopPortalSupabase;
-      if (!client?.auth?.signOut) {
-        throw new Error("The school authentication session is not available.");
-      }
-
-      const { error } = await client.auth.signOut();
-      if (error) throw error;
-
-      // The main LearnLoop welcome page is the site root.
-      window.location.assign("/");
-    } catch (error) {
-      console.error("LearnLoop School logout failed:", error);
-      alert("Logout could not be completed: " + error.message);
-      logoutButton.disabled = false;
-      logoutButton.querySelectorAll("span")[1].textContent = "Logout";
-    }
-  });
-})();
-
 function updateSchoolDashboardIdentity() {
   const school = schoolPortalRecord;
 
@@ -8684,8 +8660,8 @@ window.addEventListener("portal:authorized", ({ detail }) => {
   schoolPortalUser = detail.user;
 schoolPortalRecord = detail.access;
 
-if (typeof window.updateSchoolAccountProfile === "function") {
-  window.updateSchoolAccountProfile();
+if (typeof updateSchoolAccountProfile === "function") {
+  updateSchoolAccountProfile();
 }
 
 loadSchoolProfile();
@@ -8700,6 +8676,83 @@ renderUpgradeRequests();
   
 </script>
   
+
+<script>
+(() => {
+  const menu = document.getElementById("schoolAccountMenu");
+  const trigger = document.getElementById("schoolAccountTrigger");
+  const dropdown = document.getElementById("schoolAccountDropdown");
+  const profileDialog = document.getElementById("schoolProfileDialog");
+  if (!menu || !trigger || !dropdown) return;
+
+  const closeMenu = () => { dropdown.hidden = true; trigger.setAttribute("aria-expanded", "false"); };
+  trigger.addEventListener("click", event => {
+    event.stopPropagation();
+    const opening = dropdown.hidden;
+    dropdown.hidden = !opening;
+    trigger.setAttribute("aria-expanded", String(opening));
+  });
+  document.addEventListener("click", event => { if (!menu.contains(event.target)) closeMenu(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") { closeMenu(); if (profileDialog?.open) profileDialog.close(); } });
+
+  const themeButton = document.getElementById("schoolDarkModeButton");
+  const applyTheme = mode => {
+    document.body.classList.toggle("school-light-mode", mode === "light");
+    if (themeButton) {
+      themeButton.setAttribute("aria-pressed", String(mode === "dark"));
+      const label = themeButton.querySelectorAll("span")[1];
+      if (label) label.textContent = mode === "dark" ? "Dark Mode" : "Light Mode";
+    }
+  };
+  let savedTheme = "dark";
+  try { savedTheme = localStorage.getItem("learnloop_school_theme") || "dark"; } catch (_) {}
+  applyTheme(savedTheme);
+  themeButton?.addEventListener("click", () => {
+    const next = document.body.classList.contains("school-light-mode") ? "dark" : "light";
+    applyTheme(next);
+    try { localStorage.setItem("learnloop_school_theme", next); } catch (_) {}
+  });
+
+  window.updateSchoolAccountProfile = function() {
+    const user = typeof schoolPortalUser !== "undefined" ? schoolPortalUser : null;
+    const school = typeof schoolPortalRecord !== "undefined" ? schoolPortalRecord : null;
+    const email = user?.email || "Account email unavailable";
+    const name = user?.user_metadata?.full_name || user?.user_metadata?.name || school?.contact_name || "School Administrator";
+    const initials = name.split(/\s+/).filter(Boolean).slice(0,2).map(part => part[0]).join("").toUpperCase() || "SA";
+    const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value || "Not provided"; };
+    put("schoolAccountName", name); put("schoolAccountEmail", email); put("schoolAccountGreeting", "Welcome, " + name); put("schoolAccountAvatar", initials);
+    put("schoolProfileName", name); put("schoolProfileEmail", email); put("schoolProfileEmailDetail", email); put("schoolProfileAvatar", initials);
+    put("schoolProfileInstitution", school?.school_name || school?.name || "Institution not available");
+    put("schoolProfileUserId", user?.id || "Not available");
+    put("schoolProfileVerification", user?.email_confirmed_at ? "Verified" : "Not confirmed");
+    put("schoolProfileLastSignIn", user?.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString() : "Not available");
+    put("schoolProfileCreated", user?.created_at ? new Date(user.created_at).toLocaleDateString() : "Not available");
+    put("schoolProfileStatus", school?.status || "Authenticated account");
+  };
+
+  document.getElementById("schoolProfileButton")?.addEventListener("click", () => {
+    closeMenu();
+    if (typeof window.updateSchoolAccountProfile === "function") window.updateSchoolAccountProfile();
+    if (profileDialog?.showModal) profileDialog.showModal();
+  });
+  const closeProfile = () => { if (profileDialog?.open) profileDialog.close(); };
+  document.getElementById("schoolProfileClose")?.addEventListener("click", closeProfile);
+  document.getElementById("schoolProfileDone")?.addEventListener("click", closeProfile);
+  profileDialog?.addEventListener("click", event => { if (event.target === profileDialog) closeProfile(); });
+
+  document.getElementById("schoolLogoutButton")?.addEventListener("click", async () => {
+    closeMenu();
+    if (!confirm("Log out of your LearnLoop school account?")) return;
+    const client = window.learnLoopPortalSupabase;
+    if (!client?.auth) { alert("Your account session is not available. Please refresh and try again."); return; }
+    const button = document.getElementById("schoolLogoutButton");
+    if (button) button.disabled = true;
+    const { error } = await client.auth.signOut();
+    if (error) { if (button) button.disabled = false; alert("Could not log out: " + error.message); return; }
+    window.location.href = "/";
+  });
+})();
+</script>
 
   <script type="module" src="./portal-auth.js"></script>
 </body>
