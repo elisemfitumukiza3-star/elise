@@ -8913,7 +8913,47 @@ renderUpgradeRequests();
  async function loadTopics(){const rows=await query('school_curriculum_topics','topic_title,term,planned_date,subject_id,class_id','planned_date');const subjectMap={};try{(await query('school_subjects','id,subject_name','subject_name')).forEach(x=>subjectMap[x.id]=x.subject_name);}catch(_){}const classMap={};classes.forEach(x=>classMap[x.id]=x.class_name);table('academicTopicsTable',['Topic','Subject','Class','Term','Planned'],rows.map(x=>[x.topic_title,subjectMap[x.subject_id]||'—',classMap[x.class_id]||'—',x.term,x.planned_date]),'No curriculum topics recorded yet.');}
  async function loadCalendar(){const rows=await query('school_academic_calendar','event_title,event_type,start_date,end_date','start_date');table('academicCalendarTable',['Event','Type','Start','End'],rows.map(x=>[x.event_title,x.event_type,x.start_date,x.end_date]),'No calendar events recorded yet.');$('academicCalendarCount').textContent=rows.filter(x=>x.start_date>=new Date().toISOString().slice(0,10)).length;const upcoming=rows.filter(x=>x.start_date>=new Date().toISOString().slice(0,10)).slice(0,4);$('academicOverviewCalendar').innerHTML=upcoming.length?upcoming.map(x=>'<div class="academic-kpi-row" style="padding:10px 0;border-bottom:1px solid #26344d"><strong>'+esc(x.event_title)+'</strong><span style="color:#a69eff;font-size:11px">'+esc(x.start_date)+'</span></div>').join(''):'<div class="academic-empty">No upcoming dates have been added.</div>';}
  async function loadLessons(){const rows=await query('school_lesson_plans','lesson_title,lesson_date,duration_minutes,class_id,subject_id','lesson_date');const sub={};try{(await query('school_subjects','id,subject_name','subject_name')).forEach(x=>sub[x.id]=x.subject_name);}catch(_){}const cls={};classes.forEach(x=>cls[x.id]=x.class_name);table('academicLessonsTable',['Lesson','Class','Subject','Date','Minutes'],rows.map(x=>[x.lesson_title,cls[x.class_id]||'—',sub[x.subject_id]||'—',x.lesson_date,x.duration_minutes]),'No lesson plans recorded yet.');}
- function bindForm(id,tableName,statusId,mapper,reload){$(id)?.addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter; if(btn)btn.disabled=true;status(statusId,'Saving…');try{const f=new FormData(e.currentTarget);const data=mapper(Object.fromEntries(f.entries()));await insert(tableName,data);e.currentTarget.reset();status(statusId,'Saved successfully.');await reload();}catch(err){status(statusId,'Could not save: '+(err.message||String(err)));}finally{if(btn)btn.disabled=false;}});}
+  function bindForm(id, tableName, statusId, mapper, reload) {
+  const form = $(id);
+  if (!form) {
+    console.warn("Academic form not found:", id);
+    return;
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const submitButton = event.submitter;
+    if (submitButton) submitButton.disabled = true;
+
+    status(statusId, "Saving...");
+
+    try {
+      // Capture the form before awaiting the database operation.
+      const formData = new FormData(form);
+      const values = Object.fromEntries(formData.entries());
+      const record = mapper(values);
+
+      await insert(tableName, record);
+
+      // Reset the captured form, not event.currentTarget.
+      form.reset();
+
+      status(statusId, "Saved successfully.");
+      await reload();
+
+    } catch (error) {
+      console.error("Academic form save failed:", error);
+      status(
+        statusId,
+        "Could not save: " + (error.message || String(error))
+      );
+
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+}
  bindForm('academicYearForm','school_academic_years','academicYearStatus',x=>({year_name:x.year_name,start_date:x.start_date,end_date:x.end_date,status:x.status}),loadYears);
  bindForm('academicSubjectForm','school_subjects','academicSubjectStatus',x=>({subject_name:x.subject_name,subject_code:x.subject_code||null,level_name:x.level_name||null,description:x.description||null}),loadSubjects);
  bindForm('academicTopicForm','school_curriculum_topics','academicTopicStatus',x=>({topic_title:x.topic_title,subject_id:x.subject_id,class_id:x.class_id,term:x.term||null,planned_date:x.planned_date||null,learning_outcomes:x.learning_outcomes||null,status:'planned'}),loadTopics);
