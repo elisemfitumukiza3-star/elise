@@ -1673,6 +1673,145 @@ body {
   .teacher-session a { margin-left:108px; }
 }
 
+
+/* ==========================================================
+   LEARNLOOP TEACHER WORKSPACE — CONSISTENT STUDIO FINISH
+   Preserves the existing dark studio layout and green/gold identity.
+========================================================== */
+:root {
+  color-scheme: dark;
+  --studio-bg: #151b20;
+  --studio-sidebar: #10171c;
+  --studio-panel: #202a31;
+  --studio-panel-2: #26333b;
+  --studio-border: #35444d;
+  --studio-text: #edf5f2;
+  --studio-muted: #a2b2b8;
+  --studio-accent: #35c49a;
+  --studio-gold: #e4bd69;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--studio-bg) !important; color: var(--studio-text); }
+button, input, select, textarea { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+.sidebar { background: var(--studio-sidebar) !important; border-right: 1px solid var(--studio-border); }
+.brand { color: #f1f6f4; }
+.brand span { color: var(--studio-gold); }
+.nav-label { color: #81949c; }
+.nav button { color: #c5d1d5; }
+.nav button.active { color: #10241e !important; background: var(--studio-accent) !important; }
+.nav button:focus-visible, .topbar button:focus-visible,
+.workspace-content button:focus-visible, .workspace-module-tile:focus-visible {
+  outline: 2px solid var(--studio-gold);
+  outline-offset: 3px;
+}
+.topbar { background: #192229 !important; border-color: var(--studio-border); }
+.search input {
+  background: #10181d !important; border: 1px solid #3b4b53 !important;
+  color: var(--studio-text) !important;
+}
+.search input::placeholder { color: #82949b; }
+.profile { color: var(--studio-text); }
+.profile-name small { color: var(--studio-muted) !important; }
+.hero { border: 1px solid #397e6b; box-shadow: 0 12px 32px #0004; }
+.metric, .panel {
+  background: var(--studio-panel) !important;
+  color: var(--studio-text) !important;
+  border: 1px solid var(--studio-border) !important;
+  box-shadow: 0 6px 20px #0003 !important;
+}
+.metric strong, .panel h2 { color: #f0f6f3 !important; }
+.metric small, .panel p, .lesson small { color: var(--studio-muted); }
+.metric-icon { background: #29443e !important; color: var(--studio-accent); }
+.action {
+  background: #26343b !important; border: 1px solid #3a4b54 !important;
+  color: var(--studio-accent) !important;
+}
+.action:nth-child(3n) { background: #343126 !important; color: var(--studio-gold) !important; }
+.action:hover { background: #30443f !important; border-color: var(--studio-accent) !important; }
+.lesson { border-color: var(--studio-border) !important; }
+.lesson-icon { background: #29443e !important; color: var(--studio-accent); }
+.workspace-panel { background: #1a2228 !important; border: 1px solid var(--studio-border) !important; }
+.workspace-header { background: #202b32 !important; border-bottom: 1px solid var(--studio-border); }
+.workspace-header h2 { color: #f2f7f5 !important; }
+.workspace-header button { background: #303d44; border-color: #52616a; }
+.workspace-tabs-bar, .workspace-module-nav { background: #111a20 !important; border-color: var(--studio-border) !important; }
+.workspace-tab { background: #202b32 !important; color: #a9bac0 !important; }
+.workspace-tab.active { background: #30443f !important; color: #43d4a8 !important; }
+.workspace-module-tile {
+  background: #202a31 !important; border: 1px solid #35444d !important;
+  color: #dce8e4 !important; border-radius: 8px !important;
+}
+.workspace-module-tile.active {
+  background: #244b40 !important; color: #50dcb0 !important;
+  border-color: var(--studio-accent) !important;
+}
+#workspaceContent, .workspace-content {
+  background: #171f25 !important; color: var(--studio-text) !important;
+}
+#workspaceContent .panel, #workspaceContent article,
+#workspaceContent .workspace-feature, #workspaceContent .workspace-placeholder,
+#workspaceContent .card, .workspace-content .panel {
+  background: var(--studio-panel) !important; color: var(--studio-text) !important;
+  border: 1px solid var(--studio-border) !important; border-radius: 10px !important;
+  box-shadow: none !important;
+}
+#workspaceContent h2, #workspaceContent h3, #workspaceContent h4,
+#workspaceContent strong, .workspace-content h2 { color: #edf5f2 !important; }
+#workspaceContent p, #workspaceContent small, #workspaceContent label,
+.workspace-content p, .workspace-content label { color: var(--studio-muted) !important; }
+#workspaceContent input, #workspaceContent select, #workspaceContent textarea,
+.workspace-content input, .workspace-content select, .workspace-content textarea {
+  width: 100%; max-width: 100%; background: #10181d !important;
+  color: #f0f5f3 !important; border: 1px solid #52636b !important;
+  border-radius: 7px !important; padding: 12px 13px;
+}
+#workspaceContent input:focus, #workspaceContent select:focus,
+#workspaceContent textarea:focus, .workspace-content input:focus,
+.workspace-content select:focus, .workspace-content textarea:focus {
+  border-color: var(--studio-accent) !important; outline: 2px solid #35c49a22 !important;
+}
+#workspaceContent button:not(.workspace-module-tile),
+.workspace-content button {
+  border-radius: 7px; transition: transform .18s ease, filter .18s ease;
+}
+#workspaceContent button:hover, .workspace-content button:hover {
+  filter: brightness(1.12); transform: translateY(-1px);
+}
+#workspaceContent table, .workspace-content table { color: var(--studio-text) !important; }
+#workspaceContent th, .workspace-content th {
+  background: #26343b !important; color: var(--studio-accent) !important;
+}
+#workspaceContent td, .workspace-content td {
+  color: #d5e0e2 !important; border-color: var(--studio-border) !important;
+}
+.teacher-search-results {
+  background: #202a31 !important; border-color: var(--studio-border) !important;
+}
+.teacher-search-results button {
+  background: transparent !important; color: var(--studio-text) !important;
+}
+.teacher-search-results button:hover { background: #30443f !important; }
+.status { white-space: nowrap; }
+.workspace-content [role="status"], #workspaceContent [role="status"] { color: var(--studio-accent); }
+@media (max-width: 760px) {
+  .sidebar { box-shadow: 12px 0 35px #0008; }
+  .topbar { background: #192229 !important; }
+  .content { padding: 12px !important; }
+  .hero { padding: 22px !important; }
+  .hero h1 { font-size: 23px !important; }
+  .metrics { grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 10px !important; }
+  .metric { padding: 13px !important; }
+  .metric strong { font-size: 21px !important; }
+  .workspace-module-nav { padding: 10px !important; }
+  .workspace-module-tile { flex-basis: 78px !important; width: 78px !important; height: 78px !important; min-height: 78px !important; }
+  #workspaceContent { padding: 12px !important; }
+}
+@media (max-width: 390px) {
+  .metrics { grid-template-columns: 1fr !important; }
+  .search input { font-size: 12px; }
+}
+
 </style>
 </head>
 <body>
@@ -1873,7 +2012,7 @@ body {
   <div id="teacherWorkspaceTabs" class="workspace-tabs"></div>
 </div>
  <div id="workspaceModuleNav" class="workspace-module-nav"></div>
-<div class="workspace-content" id="workspaceContent"></div>
+<div class="workspace-content" id="workspaceContent" aria-live="polite" aria-busy="false"></div>
 </aside>
 
 </div>
@@ -6388,31 +6527,58 @@ teacherLogoutButton.addEventListener("click", async () => {
     return;
   }
 
-  const confirmed = window.confirm(
+  if (!window.confirm(
     "Are you sure you want to log out of your Teacher Workspace?"
-  );
-
-  if (!confirmed) return;
+  )) return;
 
   teacherLogoutButton.disabled = true;
   teacherLogoutButton.textContent = "Logging out...";
 
-  const { error } = await supabase.auth.signOut();
+  try {
+    const { error } = await supabase.auth.signOut();
 
-  if (error) {
-    alert("Logout failed: " + error.message);
+    if (error) throw error;
+
+    teacherPortalUser = null;
+    teacherPortalAccess = null;
+
+    document.body.classList.add("portal-locked");
+
+    const authMessage = document.getElementById("portalAuthMessage");
+    if (authMessage) {
+      authMessage.textContent = "You have successfully logged out.";
+    }
+  } catch (error) {
+    console.error("Teacher portal logout error:", error);
+    alert("Logout failed: " + (error?.message || "Please try again."));
     teacherLogoutButton.disabled = false;
     teacherLogoutButton.textContent = "↪ Log out";
-    return;
+  }
+});
+// Keyboard accessibility: Escape closes an open workspace or mobile sidebar.
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+
+  if (workspacePanel && !workspacePanel.hidden) {
+    closeTeacherWorkspace();
   }
 
-  teacherPortalUser = null;
-  teacherPortalAccess = null;
+  if (sidebar?.classList.contains("open")) {
+    sidebar.classList.remove("open");
+    workspaceMenuButton?.setAttribute("aria-expanded", "false");
+  }
 
-  document.body.classList.add("portal-locked");
-  document.getElementById("portalAuthMessage").textContent =
-    "You have successfully logged out.";
+  closeWorkspaceSearch();
 });
+
+// Keep the workspace's active navigation state synchronized after tab changes.
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 760 && sidebar?.classList.contains("open")) {
+    sidebar.classList.remove("open");
+    workspaceMenuButton?.setAttribute("aria-expanded", "false");
+  }
+});
+
 </script>
 
 <script type="module" src="./portal-auth.js"></script>
