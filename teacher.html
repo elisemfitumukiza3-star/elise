@@ -4935,5 +4935,113 @@ teacherLogoutButton.addEventListener("click", async () => {
 });
 </script>
 <script type="module" src="./portal-auth.js"></script>
+
+<style id="learnloop-unified-dark-bento">
+/* Unified LearnLoop dark interface: interactive minimalism + bento layout */
+:root{
+  color-scheme:dark;
+  --ink:#edf2ff;--muted:#9aa8c0;--line:#293750;--canvas:#080f1c;
+  --surface:#101a2b;--nav:#080e1b;--nav2:#14213a;
+  --accent:#9187ff;--accent2:#aaa2ff;--teal:#54d9b8;--gold:#edc477;
+  --shadow:0 12px 30px rgba(0,0,0,.24);
+  --bento-border:1px solid #293750;
+}
+html,body,.app,.main,.portal-layout,.content{background:#080f1c!important;color:#edf2ff!important}
+body{color-scheme:dark}
+/* Consistent dark surfaces across every workspace, including legacy modules */
+.topbar,.workspace-panel,.workspace-tabs-bar,.workspace-module-nav,
+.workspace-content,.panel,.metric,.action,.teacher-drawer,.teacher-drawer-head,
+.teacher-drawer-body,.teacher-drawer-foot,.teacher-search-results,
+.teacher-search-results button,.account-banner,.account-banner .banner-mark,
+.workspace-content>.panel,.workspace-feature,.school-workspace-card,
+.school-workspace-note,.class-create,.class-room-head,.class-room-invite,
+.room-learner-row,.learner-drawer,.neo-setting-card,.drawer-form-note,
+.workspace-card,.module-card,.module-tile,.feature-card,.stat-card,
+.settings-card,.settings-panel,.message-card,.conversation-card,
+.assessment-card,.live-class-card,.profile-card,.table-wrap,.empty-state,
+.notice,.notice-card,.form-card,.form-section,.dropdown-menu,.account-menu,
+.popover,.modal-content,.dialog-content,.toast,.notification-item{
+  background-color:#101a2b!important;color:#edf2ff!important;border-color:#293750!important;
+}
+.topbar{background:#0c1525f5!important;border-color:#26334b!important}
+.workspace-content{background:#0a1220!important}
+.workspace-content>.panel,.panel{box-shadow:none!important}
+.panel h1,.panel h2,.panel h3,.panel h4,.workspace-content h1,
+.workspace-content h2,.workspace-content h3,.workspace-content h4,
+.workspace-panel h1,.workspace-panel h2,.workspace-panel h3,
+.teacher-drawer h1,.teacher-drawer h2,.teacher-drawer h3,
+.teacher-drawer strong,.metric strong,.profile-name{color:#f1f4ff!important}
+.panel p,.workspace-content p,.workspace-content small,.workspace-content label,
+.drawer-form-note p,.drawer-form-note strong,.account-banner p,
+.workspace-description,.workspace-feature p,.school-workspace-card p,
+.neo-setting-card p,.class-centre-head p{color:#a5b2c8!important}
+/* Neutralise leftover white/light inline panels from older feature screens */
+[style*="background:#fff"],[style*="background: #fff"],
+[style*="background-color:#fff"],[style*="background-color: #fff"],
+[style*="background:white"],[style*="background: white"],
+[style*="background-color:white"],[style*="background-color: white"],
+[style*="background:#ffffff"],[style*="background: #ffffff"],
+[style*="background-color:#ffffff"],[style*="background-color: #ffffff"],
+[style*="background: rgb(255"],[style*="background-color: rgb(255"]{
+  background-color:#101a2b!important;color:#edf2ff!important;border-color:#293750!important;
+}
+/* All form controls stay dark, including forms outside drawers */
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{
+  color:#edf2ff!important;background:#0b1423!important;border:1px solid #34445e!important;
+  border-radius:9px!important;box-shadow:none!important;
+}
+input::placeholder,textarea::placeholder{color:#71819c!important;opacity:1}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:#9187ff!important;box-shadow:0 0 0 3px #9187ff22!important}
+select option{background:#101a2b!important;color:#edf2ff!important}
+label{color:#c4cee0!important}
+/* Buttons: quiet secondary controls, clear primary action */
+button:not(.nav button):not(.teacher-logout):not(.workspace-module-nav button):not(.workspace-tabs button){
+  transition:background-color .16s ease,border-color .16s ease,transform .16s ease;
+}
+.workspace-content button,.panel button,.teacher-drawer button,.workspace-panel button{
+  border-color:#3a4963!important;
+}
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible{
+  outline:2px solid #aaa2ff!important;outline-offset:3px!important;
+}
+/* Interactive minimalism: less decoration, clear hover and selected states */
+.panel,.metric,.workspace-feature,.school-workspace-card,.neo-setting-card,
+.action,.module-card-grid>*,.workspace-content article,.workspace-content .card{
+  border:1px solid #293750!important;border-radius:13px!important;box-shadow:none!important;
+}
+.panel:hover,.metric:hover,.workspace-feature:hover,.school-workspace-card:hover,
+.neo-setting-card:hover,.action:hover,.module-card-grid>*:hover{
+  border-color:#665fd0!important;background-color:#142039!important;
+}
+.action{min-height:84px;background:#111d30!important;color:#dce5f5!important}
+.action span,.metric-icon{background:#25254a!important;color:#bdb6ff!important}
+.hero,.workspace-header,.workspace-welcome{box-shadow:none!important}
+/* Bento grid: balanced cards that reflow cleanly */
+.metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+.grid,.lower{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:13px!important}
+.grid>* ,.lower>*{grid-column:span 6;min-width:0}
+.action-grid,.module-card-grid,.neo-setting-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important;gap:11px!important}
+.workspace-content{scrollbar-color:#35435d #0a1220}
+.workspace-content table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid #293750;border-radius:10px;background:#101a2b!important}
+.workspace-content table th{background:#1a2740!important;color:#d8d5ff!important}
+.workspace-content table td{background:#101a2b!important;color:#d5deed!important}
+.workspace-content table th,.workspace-content table td{border-color:#293750!important}
+/* Keep drawer surfaces dark from header through footer */
+.teacher-drawer{background:#0c1422!important;border-left:1px solid #34445e!important}
+.teacher-drawer-head,.teacher-drawer-foot{background:#111b2b!important;border-color:#293750!important}
+.teacher-drawer-body{background:#0a1220!important}
+.drawer-form-note{background:#17213a!important;border-color:#3b3c70!important}
+/* Menus, notification lists and floating surfaces */
+.dropdown-menu,.account-menu,.popover,.teacher-search-results,.modal-content,.dialog-content{
+  background:#101a2b!important;color:#edf2ff!important;border:1px solid #34445e!important;box-shadow:0 18px 45px #0008!important;
+}
+.dropdown-menu a,.account-menu a,.dropdown-menu button,.account-menu button{color:#dce5f5!important;background:transparent!important}
+.dropdown-menu a:hover,.account-menu a:hover,.dropdown-menu button:hover,.account-menu button:hover{background:#1b2942!important}
+hr,.divider{border-color:#293750!important}
+@media(max-width:1050px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){.grid,.lower{grid-template-columns:minmax(0,1fr)!important}.grid>*,.lower>*{grid-column:1/-1}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.action-grid,.module-card-grid,.neo-setting-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:430px){.action-grid,.module-card-grid,.neo-setting-grid{grid-template-columns:1fr!important}}
+</style>
+
 </body>
 </html>
