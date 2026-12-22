@@ -108,34 +108,85 @@ html,body{background:#0a1020;color:#edf1fb}
 .class-empty strong{color:#edf1fb;font-size:13px}.class-empty p{max-width:420px;margin:7px auto 13px;color:#9aa8c0;font-size:10px}
 @media(max-width:760px){.class-centre-head,.class-list-head{align-items:flex-start;flex-direction:column}.class-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.class-stats article{padding:10px}.class-stats strong{font-size:19px}.class-card-grid{grid-template-columns:1fr}.class-list-tools{width:100%;flex-wrap:wrap}.class-list-tools input{flex:1;max-width:none}.class-form{grid-template-columns:1fr}.class-description-field,.class-form-footer{grid-column:1}.class-code-row strong{font-size:12px}}
 
+
+/* LearnLoop Teacher Workspace — professional interface layer */
+:root{--ink:#172238;--muted:#71809a;--line:#e5e9f2;--canvas:#f3f5fa;--surface:#fff;--nav:#101a2d;--accent:#5548e8;--accent2:#766cf1;--sidebar:286px;--shadow:0 18px 50px rgba(17,27,48,.10)}
+body{background:#f3f5fa;color:#172238}.sidebar{background:linear-gradient(180deg,#101a2d,#111d33);padding:25px 15px 18px}
+.nav-label{padding:18px 12px 8px;color:#8392ad;font-size:9px;letter-spacing:1.5px}.nav{gap:3px}.nav button{min-height:41px;border-radius:9px;font-size:11.5px;color:#c4cee0}
+.nav button.active{background:linear-gradient(100deg,#5548e8,#7469ee);box-shadow:0 8px 20px #5548e83a}
+.topbar{height:72px;padding:0 28px;background:rgba(255,255,255,.94)}.portal-layout{padding:28px 30px 38px}
+.hero{border-radius:19px;background:radial-gradient(circle at 85% 18%,#aaa4ff42,transparent 27%),linear-gradient(112deg,#20244d,#4843a1 62%,#665be0)}
+.metric,.panel,.workspace-panel{border-color:#e7eaf2;box-shadow:0 8px 24px rgba(20,32,55,.045)}.panel,.workspace-panel{border-radius:15px}
+.workspace-header{background:linear-gradient(110deg,#20244d,#4e48ae)}.workspace-content{background:#f5f6fb}
+.account-menu-wrap{position:relative}.account-trigger{display:flex;align-items:center;gap:10px;padding:0;border:0;background:transparent;text-align:left}
+.account-trigger .avatar{flex:0 0 39px}.account-chevron{color:#7b8498;font-size:16px}
+.account-menu{position:absolute;right:0;top:calc(100% + 13px);z-index:500;width:230px;padding:7px;border:1px solid #e5e9f2;border-radius:13px;background:#fff;box-shadow:0 18px 45px #18243a20}
+.account-menu[hidden]{display:none!important}.account-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#344158;text-align:left;font-size:11px;font-weight:650}
+.account-menu button:hover{background:#f2f1ff;color:#5548e8}
+.module-intro-card{display:flex;gap:16px;padding:23px;border:1px solid #e5e8f3;border-radius:15px;background:linear-gradient(115deg,#fff,#f2f1ff);margin-bottom:16px}
+.module-intro-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:13px;background:#e9e7ff;color:#5548e8;font-size:21px}
+.module-kicker{color:#7068c9;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.module-intro-card h2{margin:6px 0;color:#202b43;font:800 20px Manrope,sans-serif}
+.module-intro-card p,.module-card p,.module-readiness p{color:#71809a;font-size:11px;line-height:1.75}
+.module-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.module-card{min-height:142px;padding:18px;border:1px solid #e5e9f2;border-radius:13px;background:#fff}
+.module-card-number{color:#8d87dc;font-size:9px;font-weight:900;letter-spacing:1px}
+.module-card h3{margin:12px 0 5px;color:#28344c;font:800 13px Manrope,sans-serif}.module-card p{margin:0}
+.module-readiness{margin-top:15px;padding:19px;border:1px solid #e4e7f0;border-radius:13px;background:#fff}
+.module-readiness strong{font:800 13px Manrope,sans-serif;color:#29344b}.module-readiness p{margin:7px 0 12px}
+.readiness-label{display:inline-flex;padding:6px 9px;border-radius:7px;background:#fff4df;color:#986d20;font-size:9px;font-weight:800}
+.teacher-drawer-backdrop{position:fixed;inset:0;z-index:900;background:rgba(12,20,37,.42);backdrop-filter:blur(2px)}
+.teacher-drawer{position:fixed;z-index:901;inset:0 0 0 auto;width:min(720px,58vw);display:flex;flex-direction:column;background:#fff;box-shadow:-18px 0 55px #101a2d25;transform:translateX(102%);transition:transform .25s ease}
+.teacher-drawer.open{transform:translateX(0)}.teacher-drawer[hidden],.teacher-drawer-backdrop[hidden]{display:none!important}
+.teacher-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:21px 24px;border-bottom:1px solid #e7eaf1}
+.teacher-drawer-head small{color:#756ed0;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.teacher-drawer-head h2{margin:6px 0 0;color:#1d2940;font:800 19px Manrope,sans-serif}
+.teacher-drawer-close{width:36px;height:36px;border:1px solid #e4e8f0;border-radius:9px;background:#fff;color:#344158;font-size:20px}
+.teacher-drawer-body{flex:1;overflow:auto;padding:24px;background:#f7f8fc}
+.teacher-drawer-foot{display:flex;justify-content:flex-end;gap:9px;padding:15px 22px;border-top:1px solid #e7eaf1;background:#fff}
+.teacher-drawer-foot button{padding:10px 15px;border:1px solid #e1e5ee;border-radius:9px;background:#fff;color:#46516a;font-size:11px;font-weight:800}
+.teacher-drawer-foot button.primary{border-color:#5548e8;background:#5548e8;color:#fff}
+body.drawer-open{overflow:hidden}
+@media(max-width:900px){.module-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-drawer{width:min(650px,78vw)}}
+@media(max-width:760px){.portal-layout{padding:18px 14px 28px}.topbar{padding:0 13px}.profile-name{display:none}.module-card-grid{grid-template-columns:1fr}.teacher-drawer{width:100vw}.teacher-drawer-body{padding:17px}.hero{padding:27px 23px}}
 </style>
 </head>
 <body>
 <div class="app" id="teacherApp">
 <aside class="sidebar" id="sidebar">
   <div class="brand">LearnLoop<span>®</span><small>TEACHER WORKSPACE</small></div>
-  <div class="nav-label">TEACHING CENTRE</div>
+  <div class="nav-label">TEACHING & CLASSROOMS</div>
   <nav class="nav">
     <button class="active" data-page="Dashboard"><span class="ico">⌂</span>Dashboard</button>
+    <button data-page="My Profile"><span class="ico">♙</span>My Profile</button>
     <button data-page="My Classes"><span class="ico">▦</span>My Classes</button>
     <button data-page="My Students"><span class="ico">♧</span>My Students</button>
-    <button data-page="Lessons & Courses"><span class="ico">▤</span>Lessons & Courses</button>
+    <button data-page="Lesson Planning"><span class="ico">▤</span>Lesson Planning</button>
+    <button data-page="Lesson Library"><span class="ico">▧</span>Lesson Library</button>
+    <div class="nav-label">ACADEMIC DELIVERY</div>
+    <button data-page="Timetable & Scheduling"><span class="ico">◷</span>Timetable & Scheduling</button>
+    <button data-page="Attendance Management"><span class="ico">☑</span>Attendance Management</button>
     <button data-page="Assignments"><span class="ico">✎</span>Assignments</button>
-    <button data-page="Quizzes & Tests"><span class="ico">☑</span>Quizzes & Tests</button>
-    <button data-page="Examinations"><span class="ico">▣</span>Examinations</button>
+    <button data-page="Submissions & Marking"><span class="ico">✓</span>Submissions & Marking</button>
+    <button data-page="Assessments & Examinations"><span class="ico">▣</span>Assessments & Examinations</button>
+    <button data-page="Results & Student Performance"><span class="ico">▥</span>Results & Student Performance</button>
+    <button data-page="Teaching Materials"><span class="ico">▤</span>Teaching Materials</button>
     <button data-page="Live Classes"><span class="ico">◉</span>Live Classes</button>
-    <button data-page="Learning Materials"><span class="ico">▧</span>Learning Materials</button>
-    <button data-page="Student Progress"><span class="ico">▥</span>Student Progress</button>
-    <div class="nav-label">ACADEMIC OPERATIONS</div>
-    <button data-page="Analytics & Performance"><span class="ico">◫</span>Analytics & Performance</button>
-    <button data-page="Academic Timetable"><span class="ico">▦</span>Academic Timetable</button>
-    <button data-page="Reports & Exports"><span class="ico">⇩</span>Reports & Exports</button>
-    <div class="nav-label">LEARNER SUPPORT</div>
-    <button data-page="Certificates & Achievements"><span class="ico">◇</span>Certificates & Achievements</button>
-    <button data-page="Parent & Guardian Engagement"><span class="ico">♧</span>Parent & Guardian Engagement</button>
-    <button data-page="Messages"><span class="ico">✉</span>Messages</button>
-    <button data-page="My Profile"><span class="ico">⚙</span>My Profile</button>
-    <button data-page="Settings"><span class="ico">☷</span>Workspace Settings</button>
+    <button data-page="Curriculum Tracker"><span class="ico">▦</span>Curriculum Tracker</button>
+    <div class="nav-label">LEARNER SUPPORT & DEVELOPMENT</div>
+    <button data-page="AI Teaching Assistant"><span class="ico">✧</span>AI Teaching Assistant</button>
+    <button data-page="Student Progress & Support"><span class="ico">♡</span>Student Progress & Support</button>
+    <button data-page="Communication Centre"><span class="ico">✉</span>Communication Centre</button>
+    <button data-page="Professional Development"><span class="ico">♢</span>Professional Development</button>
+    <button data-page="Student Certification"><span class="ico">◇</span>Student Certification</button>
+    <button data-page="My Teaching Portfolio"><span class="ico">▤</span>My Teaching Portfolio</button>
+    <button data-page="Certificates & Recognition"><span class="ico">★</span>Certificates & Recognition</button>
+    <div class="nav-label">MANAGEMENT & ACCOUNT</div>
+    <button data-page="Fees & Financial Records"><span class="ico">¤</span>Fees & Financial Records</button>
+    <button data-page="Reports & Analytics"><span class="ico">◫</span>Reports & Analytics</button>
+    <button data-page="Notifications"><span class="ico">♧</span>Notifications</button>
+    <button data-page="Requests & Approvals"><span class="ico">⇄</span>Requests & Approvals</button>
+    <button data-page="Settings"><span class="ico">⚙</span>Settings</button>
   </nav>
   <div class="sidebar-foot">One teaching space. Every learner. More possibilities.
     <button type="button" id="teacherLogoutButton" class="teacher-logout">↪ &nbsp; Log out</button>
@@ -144,11 +195,24 @@ html,body{background:#0a1020;color:#edf1fb}
 <main class="main">
   <header class="topbar">
     <button class="menu" id="menuButton" type="button" aria-label="Toggle navigation" aria-expanded="false" title="Toggle navigation">☰</button>
-    <div class="search"><input id="teacherWorkspaceSearch" type="search" autocomplete="off" placeholder="⌕  Search your teaching workspace..." aria-label="Search teacher workspace"><div id="teacherSearchResults" class="teacher-search-results" role="listbox" hidden></div></div>
+    <div class="search"><input id="teacherWorkspaceSearch" type="search" autocomplete="off" placeholder="Search people, classes and workspaces..." aria-label="Search teacher workspace"><div id="teacherSearchResults" class="teacher-search-results" role="listbox" hidden></div></div>
     <div class="top-right">
-      <button type="button" data-page="Student Progress" aria-label="Student progress" title="Student progress">▥</button>
-      <button type="button" data-page="Messages" aria-label="Messages" title="Messages">✉</button>
-      <div class="profile"><div class="avatar">♙</div><div class="profile-name"><span id="teacherAccountName">Teacher account</span><small id="teacherAccountRole">Checking account access...</small></div></div>
+      <button type="button" data-page="Notifications" aria-label="Notifications" title="Notifications">♧</button>
+      <button type="button" data-page="Communication Centre" aria-label="Communication centre" title="Communication centre">✉</button>
+      <div class="account-menu-wrap">
+        <button type="button" class="account-trigger" id="teacherAccountMenuButton" aria-expanded="false" aria-controls="teacherAccountMenu">
+          <span class="avatar">♙</span><span class="profile-name"><span id="teacherAccountName">Teacher account</span><small id="teacherAccountRole">Checking account access...</small></span><span class="account-chevron">⌄</span>
+        </button>
+        <div class="account-menu" id="teacherAccountMenu" hidden>
+          <button type="button" data-page="My Profile">My Account & Profile</button>
+          <button type="button" data-page="Requests & Approvals">My Requests</button>
+          <button type="button" data-page="Notifications">Notifications</button>
+          <button type="button" data-page="Settings">Subscription & Access</button>
+          <button type="button" data-page="Settings">Appearance & Privacy</button>
+          <button type="button" data-page="Settings">Help & Support</button>
+          <button type="button" id="teacherMenuLogout">Log Out</button>
+        </div>
+      </div>
     </div>
   </header>
   <div class="portal-layout" id="portalLayout">
@@ -1397,58 +1461,44 @@ const schoolRoleWorkspaces = {
   }
 };
 const teacherWorkspaces = {
-  "My Classes": {
-    description: "Create and manage your independent teaching classrooms."
-  },
-  "My Students": {
-    description: "Manage learners who have joined your independent classes."
-  },
-  "Lessons & Courses": {
-    description: "Create, organize and publish lessons for your learners."
-  },
-  "Assignments": {
-    description: "Create assignments and manage learner submissions."
-  },
-  "Quizzes & Tests": {
-    description: "Manage your assessment activities."
-  },
-  "Examinations": {
-    description: "Organize examinations and assessment records."
-  },
-  "Live Classes": {
-    description: "Organize online teaching sessions."
-  },
-  "Learning Materials": {
-    description: "Manage and organize teaching resources."
-  },
-  "Student Progress": {
-    description: "Monitor learner activity and progress."
-  },
-  "Analytics & Performance": {
-    description: "Review live teaching activity and performance indicators from your teacher records."
-  },
-  "Academic Timetable": {
-    description: "Review scheduled live teaching sessions and upcoming class commitments."
-  },
-  "Reports & Exports": {
-    description: "Generate a downloadable snapshot of your current teaching records."
-  },
-  "Certificates & Achievements": {
-    description: "Review certificate workflow readiness and learner achievement records."
-  },
-  "Parent & Guardian Engagement": {
-    description: "Review the parent communication workspace setup and the data connection required."
-  },
-  "Messages": {
-    description: "Manage communication with learners."
-  },
-  "My Profile": {
-    description: "Manage your professional teaching identity."
-  },
-  "Settings": {
-    description: "Review your teacher workspace account and access settings."
-  }
-};
+  "My Profile": { description: "Maintain your professional identity, teaching biography, qualifications and contact details." },
+  "My Classes": { description: "Create classrooms, share secure join links and manage your enrolled learners." },
+  "My Students": { description: "Explore your learner directory, review learner records and open individual student profiles." },
+  "Lesson Planning": { description: "Design lesson plans, organize learning objectives and prepare teaching sequences." },
+  "Lesson Library": { description: "Organize reusable lessons, courses and learning content for your classes." },
+  "Timetable & Scheduling": { description: "Plan teaching sessions, review your schedule and coordinate class commitments." },
+  "Attendance Management": { description: "Record attendance, review class registers and follow up on learner participation." },
+  "Assignments": { description: "Create assignments, distribute tasks and manage learner submissions." },
+  "Submissions & Marking": { description: "Review submitted work, provide feedback and track marking progress." },
+  "Assessments & Examinations": { description: "Prepare quizzes, tests and examinations and manage assessment activity." },
+  "Results & Student Performance": { description: "Review learner results, assessment outcomes and performance trends." },
+  "Teaching Materials": { description: "Organize teaching resources, documents and materials shared with learners." },
+  "Communication Centre": { description: "Manage learner conversations, classroom announcements and teaching communication." },
+  "Live Classes": { description: "Schedule online teaching sessions and manage session information." },
+  "Curriculum Tracker": { description: "Map topics and learning objectives against your teaching plan and curriculum." },
+  "AI Teaching Assistant": { description: "A guided workspace for lesson ideas, explanations and teaching preparation." },
+  "Student Progress & Support": { description: "Monitor learner engagement, identify support needs and record follow-up actions." },
+  "Professional Development": { description: "Explore professional learning programmes, activities and your development record." },
+  "Student Certification": { description: "Manage teacher-led learning programmes, learner completion reviews and certificate requests." },
+  "My Teaching Portfolio": { description: "Collect teaching plans, evidence, reflections and examples of professional practice." },
+  "Certificates & Recognition": { description: "Review certificates, achievements and recognition records." },
+  "Fees & Financial Records": { description: "Review teaching-related fee records and financial activity when enabled for your account." },
+  "Reports & Analytics": { description: "Review teaching activity, learner performance indicators and available reports." },
+  "Notifications": { description: "Review important account, classroom and teaching-workspace updates." },
+  "Requests & Approvals": { description: "Track requests, submitted approvals and decisions relevant to your teaching account." },
+  "Settings": { description: "Manage workspace preferences, account access and available settings." },
+  "Lessons & Courses": { description: "Create, organize and publish lessons for your learners." },
+  "Quizzes & Tests": { description: "Manage quizzes, tests and learner assessment activity." },
+  "Examinations": { description: "Organize examinations, candidate lists, grading and result reports." },
+  "Learning Materials": { description: "Manage and organize teaching resources." },
+  "Student Progress": { description: "Monitor learner activity and progress." },
+  "Analytics & Performance": { description: "Review teaching activity and performance indicators." },
+  "Academic Timetable": { description: "Review scheduled live teaching sessions and upcoming class commitments." },
+  "Reports & Exports": { description: "Generate reports from available teaching records." },
+  "Certificates & Achievements": { description: "Review certificate workflow readiness and learner achievement records." },
+  "Parent & Guardian Engagement": { description: "Review parent communication workspace readiness." },
+  "Messages": { description: "Manage communication with learners." }
+};;
 
 function teacherEscape(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -4431,27 +4481,26 @@ function renderTeacherSetupPage(page) {
 }
 
 function renderTeacherModuleNotice(page) {
-  const descriptions = {
-    "Quizzes & Tests": "Question banks, timed quizzes, answer keys, learner attempts and results.",
-    "Examinations": "Examination setup, schedules, candidate lists, grading and result reports.",
-    "Live Classes": "Session scheduling, meeting links, access details and session records.",
-    "Learning Materials": "Teaching resource uploads, categories, document organization and sharing.",
-    "Student Progress": "Lesson completion, assignment performance and learner progress reports.",
-    "Messages": "Learner conversations, class communication and announcements.",
-    "My Profile": "Teaching biography, subjects, qualifications and professional details."
+  const details = {
+    "Attendance Management": ["Class registers", "Daily attendance records", "Absence follow-up"],
+    "Submissions & Marking": ["Submission inbox", "Marking queue", "Feedback and return"],
+    "Assessments & Examinations": ["Assessment setup", "Question and grading tools", "Results workflow"],
+    "Curriculum Tracker": ["Curriculum areas", "Topic coverage", "Learning objective progress"],
+    "AI Teaching Assistant": ["Lesson preparation support", "Question and activity ideas", "Draft review before sharing"],
+    "Fees & Financial Records": ["Fee records", "Payment status", "Financial summaries"],
+    "Notifications": ["Account updates", "Classroom alerts", "Teaching reminders"],
+    "Requests & Approvals": ["Requests submitted", "Pending decisions", "Approval history"]
   };
-
-  teacherWorkspaceLayout(
-    page,
-    descriptions[page] || "Teacher management workspace",
-    `
-      <section class="panel">
-        <h2>${teacherEscape(page)}</h2>
-        <p>${teacherEscape(descriptions[page] || "")}</p>
-        <p>This module requires its dedicated database structure and access policies before it can safely save records.</p>
-      </section>
-    `
-  );
+  const items = details[page] || ["Workspace overview", "Records and activity", "Settings and access"];
+  teacherWorkspaceLayout(page, teacherWorkspaces[page]?.description || "Your professional teaching workspace.", `
+    <section class="module-intro-card"><div class="module-intro-icon">✦</div><div>
+      <span class="module-kicker">LEARNLOOP TEACHER CENTRE</span><h2>${teacherEscape(page)}</h2>
+      <p>${teacherEscape(teacherWorkspaces[page]?.description || "")}</p></div></section>
+    <div class="module-card-grid">${items.map((item,index)=>`<article class="module-card"><span class="module-card-number">0${index+1}</span><h3>${teacherEscape(item)}</h3><p>Dedicated tools and records for this part of your teaching workflow.</p></article>`).join("")}</div>
+    <section class="module-readiness"><strong>Workspace readiness</strong>
+      <p>This section is included in the Teacher Workspace structure. Its save, review and reporting workflow must be connected to the relevant database tables and access policies before it can manage live records.</p>
+      <span class="readiness-label">Backend connection required for live records</span></section>
+  `);
 }
 // LEARNLOOP STUDIO — RECENT WORKSPACE WINDOWS
 const teacherWorkspaceTabs =
@@ -4539,33 +4588,37 @@ document.querySelectorAll(".nav button").forEach(item => {
     renderPrivateClasses();
   } else if (page === "My Students") {
     renderPrivateStudents();
-  } else if (page === "Lessons & Courses") {
+  } else if (page === "Lessons & Courses" || page === "Lesson Planning" || page === "Lesson Library") {
     renderPrivateLessons();
-    } else if (page === "Assignments") {
+    } else if (page === "Assignments" || page === "Submissions & Marking") {
     renderAssignmentCentre();
    } else if (
     page === "Quizzes & Tests" ||
-    page === "Examinations"
+    page === "Examinations" ||
+    page === "Assessments & Examinations"
   ) {
     renderPrivateAssessmentCentre(page);
   } else if (page === "Live Classes") {
     renderPrivateLiveClasses();
-  } else if (page === "Learning Materials") {
+  } else if (page === "Learning Materials" || page === "Teaching Materials") {
     renderPrivateLearningMaterials();
-   } else if (page === "Student Progress") {
+   } else if (page === "Student Progress" || page === "Student Progress & Support" || page === "Results & Student Performance") {
     renderPrivateStudentProgress();
-  } else if (page === "Messages") {
+  } else if (page === "Messages" || page === "Communication Centre") {
   renderPrivateTeacherMessages();
-} else if (page === "My Profile") {
+} else if (page === "My Profile" || page === "My Teaching Portfolio") {
   renderPrivateTeacherProfile();
-} else if (page === "Analytics & Performance") {
+} else if (page === "Analytics & Performance" || page === "Reports & Analytics") {
   renderTeacherAnalytics();
-} else if (page === "Academic Timetable") {
+} else if (page === "Academic Timetable" || page === "Timetable & Scheduling") {
   renderTeacherTimetable();
 } else if (page === "Reports & Exports") {
   renderTeacherReports();
 } else if (
   page === "Certificates & Achievements" ||
+  page === "Certificates & Recognition" ||
+  page === "Student Certification" ||
+  page === "Professional Development" ||
   page === "Parent & Guardian Engagement" ||
   page === "Settings"
 ) {
@@ -4585,6 +4638,26 @@ renderTeacherWorkspaceTabs();
   });
 }
 
+
+
+// Account menu and reusable right-side form/detail drawer.
+const accountMenuButton=document.getElementById("teacherAccountMenuButton");
+const accountMenu=document.getElementById("teacherAccountMenu");
+if(accountMenuButton&&accountMenu){
+ accountMenuButton.addEventListener("click",()=>{const open=accountMenu.hidden;accountMenu.hidden=!open;accountMenuButton.setAttribute("aria-expanded",String(open));});
+ document.addEventListener("click",event=>{if(!event.target.closest(".account-menu-wrap")){accountMenu.hidden=true;accountMenuButton.setAttribute("aria-expanded","false");}});
+ accountMenu.addEventListener("click",event=>{if(event.target.closest("[data-page]")){accountMenu.hidden=true;accountMenuButton.setAttribute("aria-expanded","false");}});
+}
+document.getElementById("teacherMenuLogout")?.addEventListener("click",()=>document.getElementById("teacherLogoutButton")?.click());
+const teacherDrawer=document.getElementById("teacherDrawer"),teacherDrawerBackdrop=document.getElementById("teacherDrawerBackdrop"),teacherDrawerBody=document.getElementById("teacherDrawerBody"),teacherDrawerTitle=document.getElementById("teacherDrawerTitle");
+function closeTeacherDrawer(){if(!teacherDrawer||teacherDrawer.hidden)return;teacherDrawer.classList.remove("open");document.body.classList.remove("drawer-open");window.setTimeout(()=>{teacherDrawer.hidden=true;teacherDrawerBackdrop.hidden=true;teacherDrawerBody.replaceChildren();},250);}
+function openTeacherDrawer(title,content){teacherDrawerTitle.textContent=String(title||"Workspace form");teacherDrawerBody.replaceChildren();if(content instanceof Node)teacherDrawerBody.appendChild(content);else teacherDrawerBody.innerHTML=String(content||"");teacherDrawer.hidden=false;teacherDrawerBackdrop.hidden=false;requestAnimationFrame(()=>teacherDrawer.classList.add("open"));document.body.classList.add("drawer-open");}
+document.getElementById("teacherDrawerClose")?.addEventListener("click",closeTeacherDrawer);
+document.getElementById("teacherDrawerCancel")?.addEventListener("click",closeTeacherDrawer);
+document.getElementById("teacherDrawerDone")?.addEventListener("click",closeTeacherDrawer);
+teacherDrawerBackdrop?.addEventListener("click",closeTeacherDrawer);
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeTeacherDrawer();});
+document.addEventListener("click",event=>{const trigger=event.target.closest("[data-open-drawer]");if(!trigger)return;const selector=trigger.getAttribute("data-drawer-target");const source=selector?document.querySelector(selector):null;if(source){const clone=source.cloneNode(true);clone.hidden=false;openTeacherDrawer(trigger.getAttribute("data-drawer-title")||trigger.textContent.trim(),clone);}});
 
 // RESPONSIVE SIDEBAR CONTROL
 const appShell = document.querySelector(".app");
