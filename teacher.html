@@ -149,6 +149,20 @@ body{background:#f3f5fa;color:#172238}.sidebar{background:linear-gradient(180deg
 body.drawer-open{overflow:hidden}
 @media(max-width:900px){.module-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-drawer{width:min(650px,78vw)}}
 @media(max-width:760px){.portal-layout{padding:18px 14px 28px}.topbar{padding:0 13px}.profile-name{display:none}.module-card-grid{grid-template-columns:1fr}.teacher-drawer{width:100vw}.teacher-drawer-body{padding:17px}.hero{padding:27px 23px}}
+
+/* Teacher workspace module actions and drawer forms */
+.module-action-strip{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:15px 0;padding:18px 20px;border:1px solid #e5e8f1;border-radius:14px;background:#fff}
+.module-action-strip h3,.module-section-heading h3{margin:5px 0 0;color:#26324a;font:800 15px Manrope,sans-serif}
+.module-action-buttons{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.teacher-primary-button{padding:10px 13px;border:1px solid #5548e8;border-radius:9px;background:#5548e8;color:#fff;font-size:10px;font-weight:800}
+.teacher-primary-button:hover{background:#4438ce}
+.module-open-button{margin-top:14px;padding:8px 10px;border:1px solid #e0defd;border-radius:8px;background:#f5f4ff;color:#5548e8;font-size:10px;font-weight:800}
+.module-section-heading{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px}
+.drawer-form-note{margin-bottom:17px;padding:14px;border:1px solid #dedbff;border-radius:11px;background:#f5f4ff}
+.drawer-form-note strong{color:#2a3150;font-size:13px}.drawer-form-note p{margin:6px 0 0;color:#68738a;font-size:11px;line-height:1.6}
+.teacher-module-form{display:grid;gap:14px}.teacher-form-field{display:grid;gap:7px}.teacher-form-field span{color:#3a465d;font-size:11px;font-weight:800}.teacher-form-field input,.teacher-form-field textarea,.teacher-form-field select{width:100%;padding:11px 12px;border:1px solid #dfe4ed;border-radius:9px;background:#fff;color:#27334a;font-size:12px;outline:none}.teacher-form-field input:focus,.teacher-form-field textarea:focus{border-color:#766bea;box-shadow:0 0 0 3px #6558e815}.teacher-form-status{padding:10px;border-radius:8px;background:#fff5e5;color:#8b6727;font-size:11px;line-height:1.5}.teacher-form-status:empty{display:none}.teacher-form-status.is-ready{background:#eaf8f2;color:#16785f}
+@media(max-width:760px){.module-action-strip{align-items:stretch;flex-direction:column}.module-action-buttons{justify-content:flex-start}.teacher-drawer{width:100vw}}
+
 </style>
 </head>
 <body>
@@ -204,12 +218,16 @@ body.drawer-open{overflow:hidden}
           <span class="avatar">♙</span><span class="profile-name"><span id="teacherAccountName">Teacher account</span><small id="teacherAccountRole">Checking account access...</small></span><span class="account-chevron">⌄</span>
         </button>
         <div class="account-menu" id="teacherAccountMenu" hidden>
-          <button type="button" data-page="My Profile">My Account & Profile</button>
-          <button type="button" data-page="Requests & Approvals">My Requests</button>
+          <button type="button" data-page="My Account">My Account</button>
+          <button type="button" data-page="My Profile">My Profile</button>
+          <button type="button" data-page="My Requests">My Requests</button>
           <button type="button" data-page="Notifications">Notifications</button>
-          <button type="button" data-page="Settings">Subscription & Access</button>
-          <button type="button" data-page="Settings">Appearance & Privacy</button>
-          <button type="button" data-page="Settings">Help & Support</button>
+          <button type="button" data-page="Subscription & Access">Upgrades & Subscription</button>
+          <button type="button" data-page="Help & Support">Help & Support</button>
+          <button type="button" data-page="Feedback">Feedback</button>
+          <button type="button" data-page="Privacy & Security">Privacy & Security</button>
+          <button type="button" data-page="Appearance">Appearance</button>
+          <button type="button" data-page="Switch Workspace">Switch Workspace</button>
           <button type="button" id="teacherMenuLogout">Log Out</button>
         </div>
       </div>
@@ -1241,6 +1259,14 @@ async function renderAssignmentCentre() {
   const lessonSelect = document.getElementById("assignmentLesson");
   const message = document.getElementById("assignmentMessage");
   const form = document.getElementById("assignmentForm");
+  const assignmentPanel = form.closest(".panel");
+  const assignmentLaunch = document.createElement("button");
+  assignmentLaunch.type = "button";
+  assignmentLaunch.className = "teacher-primary-button";
+  assignmentLaunch.textContent = "＋ Create assignment";
+  form.hidden = true;
+  assignmentPanel.insertBefore(assignmentLaunch, form);
+  assignmentLaunch.addEventListener("click", () => { form.hidden = false; openTeacherDrawer("Create an assignment", form, true); });
 
   const { data: lessons, error: lessonError } = await supabase
     .from("school_lessons")
@@ -1497,8 +1523,16 @@ const teacherWorkspaces = {
   "Reports & Exports": { description: "Generate reports from available teaching records." },
   "Certificates & Achievements": { description: "Review certificate workflow readiness and learner achievement records." },
   "Parent & Guardian Engagement": { description: "Review parent communication workspace readiness." },
-  "Messages": { description: "Manage communication with learners." }
-};;
+  "Messages": { description: "Manage communication with learners." },
+  "My Account": { description: "Review the identity and access information for your signed-in teacher account." },
+  "My Requests": { description: "Track requests you have submitted and review their current status." },
+  "Subscription & Access": { description: "Review available workspace access, plan information and upgrade guidance." },
+  "Help & Support": { description: "Find help topics and prepare a support request." },
+  "Feedback": { description: "Share feedback about the LearnLoop Teacher Workspace." },
+  "Privacy & Security": { description: "Review account security guidance and privacy controls." },
+  "Appearance": { description: "Choose workspace appearance preferences." },
+  "Switch Workspace": { description: "Review other workspaces available to your account." }
+};
 
 function teacherEscape(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -1570,8 +1604,8 @@ async function renderPrivateClasses() {
   const list = $("privateClassList"), roomView = $("classRoomView"), createPanel = $("classCreatePanel"), message = $("privateClassMessage");
   let classRows = [], activeClass = null, memberOffset = 0, memberSearchTimer = null, memberRows = [];
   const pageSize = 50;
-  $("showCreateClass").addEventListener("click", () => { createPanel.hidden = false; $("privateClassName").focus(); });
-  $("hideCreateClass").addEventListener("click", () => { createPanel.hidden = true; });
+  $("showCreateClass").addEventListener("click", () => { createPanel.hidden = false; openTeacherDrawer("Create a classroom", createPanel, true); setTimeout(() => $("privateClassName").focus(), 80); });
+  $("hideCreateClass").addEventListener("click", () => closeTeacherDrawer());
 
   function invitationUrl(item) {
     const base = window.location.origin;
@@ -1828,6 +1862,14 @@ async function renderPrivateLessons() {
   const classSelect = document.getElementById("privateLessonClass");
   const message = document.getElementById("privateLessonMessage");
   const form = document.getElementById("privateLessonForm");
+  const lessonPanel = form.closest(".panel");
+  const lessonLaunch = document.createElement("button");
+  lessonLaunch.type = "button";
+  lessonLaunch.className = "teacher-primary-button";
+  lessonLaunch.textContent = "＋ Create lesson";
+  form.hidden = true;
+  lessonPanel.insertBefore(lessonLaunch, form);
+  lessonLaunch.addEventListener("click", () => { form.hidden = false; openTeacherDrawer("Create a lesson", form, true); });
   const list = document.getElementById("privateLessonList");
 
   const { data: classes, error: classError } = await supabase
@@ -4449,59 +4491,81 @@ async function renderTeacherReports() {
   });
 }
 
-function renderTeacherSetupPage(page) {
-  const content = {
-    "Certificates & Achievements": {
-      intro: "Certificate issuing is not connected to a teacher-owned certificate table in the supplied portal schema.",
-      items: ["Certificate templates and signatories", "Learner eligibility and achievement verification", "Certificate issue history and verification codes"],
-      note: "This screen is visible as part of the teacher workspace, but issuing certificates is intentionally disabled until the certificate database tables, storage rules and RLS policies are provided."
-    },
-    "Parent & Guardian Engagement": {
-      intro: "The supplied teacher schema does not include a parent/guardian relationship or messaging table.",
-      items: ["Verified guardian-to-learner links", "Teacher-to-guardian communication", "Meeting requests and follow-up records"],
-      note: "No guardian records are fabricated or exposed. This module needs a verified guardian data model and row-level security before communication can be enabled."
-    },
-    "Settings": {
-      intro: "Your workspace uses the existing authorized Teacher Portal account.",
-      items: ["Account identity is controlled by portal authentication", "Classroom and learner access follows Supabase row-level security", "Use Log out to end this teacher portal session"],
-      note: "Security-sensitive account permissions cannot be changed from this page."
-    }
-  }[page];
-  teacherWorkspaceLayout(page, content.intro, `
-    <section class="panel">
-      <h2>${teacherEscape(page)} workspace</h2>
-      <p>${teacherEscape(content.intro)}</p>
-      <div class="workspace-feature-grid">
-        ${content.items.map((item, i) => `<article class="workspace-feature">
-          <strong>${String(i + 1).padStart(2, "0")}</strong><p>${teacherEscape(item)}</p>
-        </article>`).join("")}
-      </div>
-      <div class="teacher-setup-note"><strong>Connection status</strong><p>${teacherEscape(content.note)}</p></div>
-    </section>`);
+const teacherModuleBlueprints = {
+  "Attendance Management": { icon:"☑", intro:"Maintain class registers, record daily participation and review attendance patterns.", actions:["Take class attendance","Review attendance register","Follow up an absence"], fields:["Class","Attendance date","Attendance status","Teacher notes"], areas:["Today’s register","Class attendance history","Learners needing follow-up"] },
+  "Submissions & Marking": { icon:"✓", intro:"Organize incoming work, mark submissions and prepare feedback for learners.", actions:["Open marking workspace","Record a mark","Prepare learner feedback"], fields:["Assignment","Learner","Mark / score","Feedback"], areas:["Awaiting review","Marked work","Returned to learners"] },
+  "Curriculum Tracker": { icon:"▦", intro:"Plan curriculum coverage and track the topics and learning objectives taught in each class.", actions:["Add curriculum topic","Update topic coverage","Record a teaching reflection"], fields:["Class or course","Subject","Topic / learning objective","Coverage status","Teaching notes"], areas:["Curriculum map","Coverage by subject","Topics requiring attention"] },
+  "AI Teaching Assistant": { icon:"✧", intro:"Prepare teaching ideas and draft classroom resources. Review every suggestion before using it with learners.", actions:["Generate lesson outline","Create practice questions","Draft an explanation"], fields:["Subject","Learner level","Topic","What should the assistant help prepare?"], areas:["Lesson preparation","Question ideas","Differentiated explanations"], ai:true },
+  "Professional Development": { icon:"♢", intro:"Explore professional learning, monitor your development pathway and maintain evidence of completed training.", actions:["Explore programmes","Record a learning activity","Review my development plan"], fields:["Programme or activity","Provider","Completion date","Evidence / reflection"], areas:["Available programmes","My enrolments","Professional learning record"] },
+  "Student Certification": { icon:"◇", intro:"Create teacher-led learning programmes, manage enrolments and review learner completion before certificate approval.", actions:["Create a learning programme","Review learner enrolments","Review certificate eligibility"], fields:["Programme title","Subject area","Learning outcomes","Completion requirements","Target class"], areas:["My programmes","Learner enrolments","Assessment and completion reviews","Certificate requests"], certification:true },
+  "My Teaching Portfolio": { icon:"▤", intro:"Build a professional record of your teaching practice, lesson plans, learner support and achievements.", actions:["Add portfolio evidence","Write a reflection","Organize portfolio section"], fields:["Evidence title","Evidence category","Date","Description / reflection","Evidence link"], areas:["Teaching philosophy","Lesson and assessment evidence","Professional reflections","Achievements"] },
+  "Certificates & Recognition": { icon:"★", intro:"Review your professional certificates and recognition records, and track certificate requests.", actions:["View my certificates","Submit a certificate record","Request certificate review"], fields:["Certificate title","Issuing organization","Issue date","Certificate reference","Verification link"], areas:["My certificates","Recognition history","Pending reviews"] },
+  "Fees & Financial Records": { icon:"¤", intro:"Review teaching-related financial records where your institution has enabled and authorised access.", actions:["Review fee statement","Record a permitted expense","Prepare financial summary"], fields:["Record category","Description","Amount","Date","Reference / notes"], areas:["Financial overview","Fee records","Payment and expense history"], restricted:true },
+  "Notifications": { icon:"♧", intro:"Keep track of account notices, classroom activity, learner submissions and important teaching reminders.", actions:["Mark visible notices as read","Manage notification preferences","Review notification history"], fields:["Notification category","Delivery preference","Quiet hours"], areas:["Unread notifications","Classroom activity","System notices","Notification preferences"] },
+  "Requests & Approvals": { icon:"⇄", intro:"Submit and follow requests relating to classes, learner support, resources and workspace access.", actions:["Create a request","Review my requests","Prepare an approval response"], fields:["Request type","Related class or learner","Reason / details","Priority","Supporting reference"], areas:["New request","Pending requests","Decision history"] },
+  "Parent & Guardian Engagement": { icon:"♧", intro:"Prepare a safe communication workflow for verified guardians and learner-related follow-up.", actions:["Prepare a meeting request","Draft a guardian update","Review contact workflow"], fields:["Learner","Verified guardian contact","Message subject","Message content"], areas:["Verified guardian links","Meeting requests","Communication history"], restricted:true },
+  "Settings": { icon:"⚙", intro:"Manage available workspace preferences and review how your teacher account is protected.", actions:["Save appearance preference","Review access information","Review privacy guidance"], fields:["Appearance","Language preference","Time zone"], areas:["Workspace preferences","Account access","Privacy and security","Connected services"] },
+  "My Account": { icon:"♙", intro:"Review your signed-in identity and teacher workspace access.", actions:["Review account details","Open profile","Review access"], fields:["Display name","Email address","Account role"], areas:["Account identity","Workspace access","Sign-in information"] },
+  "My Requests": { icon:"⇄", intro:"A focused view of requests submitted from your teacher workspace.", actions:["Create a request","Review pending requests"], fields:["Request type","Reason","Related class or learner"], areas:["Submitted requests","Pending decisions","Request history"] },
+  "Subscription & Access": { icon:"◇", intro:"Review access to LearnLoop teaching tools. No payment or plan changes are made from this preview.", actions:["Review current access","Explore available upgrades","Request access assistance"], fields:["Access request","Reason"], areas:["Current workspace access","Available features","Access support"] },
+  "Help & Support": { icon:"?", intro:"Find guidance for common teacher workspace tasks and prepare a support request.", actions:["Create support request","Browse help topics"], fields:["Support topic","Description","Related workspace","Contact preference"], areas:["Getting started","Teaching tools","Account and access","Contact support"] },
+  "Feedback": { icon:"✎", intro:"Share a product suggestion or report a problem with the Teacher Workspace.", actions:["Send product feedback","Report a problem","Suggest a feature"], fields:["Feedback category","Workspace area","Your feedback"], areas:["Feature suggestions","Usability feedback","Issue reports"] },
+  "Privacy & Security": { icon:"⬡", intro:"Review privacy principles and account security information. Sensitive access changes remain controlled by authentication and administrator policies.", actions:["Review security guidance","Request account assistance"], fields:["Request category","Details"], areas:["Account protection","Data access","Privacy guidance","Security support"] },
+  "Appearance": { icon:"◐", intro:"Adjust the visual preferences of your workspace. Appearance choices are local interface preferences until settings storage is connected.", actions:["Use light appearance","Use dark appearance","Use system preference"], fields:["Appearance preference"], areas:["Theme preference","Interface density","Display options"] },
+  "Switch Workspace": { icon:"▦", intro:"Review the workspaces available to your signed-in account. Access is determined by your assigned permissions.", actions:["Open school workspace","Review workspace access"], fields:["Requested workspace","Reason"], areas:["Teacher workspace","School workspace (if authorised)","Committee workspace (if authorised)"] }
+};
+
+function teacherModuleActionForm(page, action) {
+  const blueprint = teacherModuleBlueprints[page] || {};
+  const fields = blueprint.fields || ["Title","Details"];
+  const form = document.createElement("form");
+  form.className = "teacher-module-form";
+  form.innerHTML = `<div class="drawer-form-note"><strong>${teacherEscape(action)}</strong><p>Complete the details below. This portal interface is being prepared before its database connection stage.</p></div>${fields.map((field,index)=>{
+    const isLong = /notes|details|description|feedback|reflection|content|outcomes|reason/i.test(field);
+    const isDate = /date/i.test(field);
+    return `<label class="teacher-form-field"><span>${teacherEscape(field)}${index===0?' *':''}</span>${isLong?`<textarea name="field_${index}" rows="4" ${index===0?'required':''} placeholder="Enter ${teacherEscape(field.toLowerCase())}"></textarea>`:`<input name="field_${index}" type="${isDate?'date':'text'}" ${index===0?'required':''} placeholder="Enter ${teacherEscape(field.toLowerCase())}">`}</label>`;
+  }).join("")}<div class="teacher-form-status" role="status"></div><button class="teacher-primary-button" type="submit">Validate details</button></form>`;
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    const status=form.querySelector(".teacher-form-status");
+    if(!form.reportValidity()) return;
+    status.textContent="Details validated. Saving and live record creation will be enabled in the SQL and permissions stage.";
+    status.classList.add("is-ready");
+  });
+  return form;
+}
+
+function openTeacherModuleAction(page, action) {
+  const form=teacherModuleActionForm(page,action);
+  if(typeof openTeacherDrawer === "function") openTeacherDrawer(action,form);
+  else {
+    const holder=document.createElement("div"); holder.appendChild(form);
+    workspaceContent.appendChild(holder);
+  }
 }
 
 function renderTeacherModuleNotice(page) {
-  const details = {
-    "Attendance Management": ["Class registers", "Daily attendance records", "Absence follow-up"],
-    "Submissions & Marking": ["Submission inbox", "Marking queue", "Feedback and return"],
-    "Assessments & Examinations": ["Assessment setup", "Question and grading tools", "Results workflow"],
-    "Curriculum Tracker": ["Curriculum areas", "Topic coverage", "Learning objective progress"],
-    "AI Teaching Assistant": ["Lesson preparation support", "Question and activity ideas", "Draft review before sharing"],
-    "Fees & Financial Records": ["Fee records", "Payment status", "Financial summaries"],
-    "Notifications": ["Account updates", "Classroom alerts", "Teaching reminders"],
-    "Requests & Approvals": ["Requests submitted", "Pending decisions", "Approval history"]
-  };
-  const items = details[page] || ["Workspace overview", "Records and activity", "Settings and access"];
-  teacherWorkspaceLayout(page, teacherWorkspaces[page]?.description || "Your professional teaching workspace.", `
-    <section class="module-intro-card"><div class="module-intro-icon">✦</div><div>
-      <span class="module-kicker">LEARNLOOP TEACHER CENTRE</span><h2>${teacherEscape(page)}</h2>
-      <p>${teacherEscape(teacherWorkspaces[page]?.description || "")}</p></div></section>
-    <div class="module-card-grid">${items.map((item,index)=>`<article class="module-card"><span class="module-card-number">0${index+1}</span><h3>${teacherEscape(item)}</h3><p>Dedicated tools and records for this part of your teaching workflow.</p></article>`).join("")}</div>
-    <section class="module-readiness"><strong>Workspace readiness</strong>
-      <p>This section is included in the Teacher Workspace structure. Its save, review and reporting workflow must be connected to the relevant database tables and access policies before it can manage live records.</p>
-      <span class="readiness-label">Backend connection required for live records</span></section>
+  const b=teacherModuleBlueprints[page] || {icon:"✦",intro:teacherWorkspaces[page]?.description||"Your professional teaching workspace.",actions:["Create a record","Review records","Open settings"],fields:["Title","Details"],areas:["Overview","Activity","Records"]};
+  const statusNote=b.restricted
+    ? "This workspace is designed, but access to real guardian or financial records must be connected to verified tables and row-level permissions in the SQL stage."
+    : b.ai
+      ? "This is a preparation workspace only. It does not call an external AI service or send learner information anywhere."
+      : b.certification
+        ? "The certification tables have been created. In the next stage, we will connect programme, module, enrolment, assessment, review and secure certificate workflows to those tables."
+        : "The interface and workflow are ready for database integration. Records are not saved yet; we will connect the correct tables and RLS policies in the SQL stage.";
+  teacherWorkspaceLayout(page,b.intro,`
+    <section class="module-intro-card"><div class="module-intro-icon">${b.icon}</div><div><span class="module-kicker">TEACHER WORKSPACE</span><h2>${teacherEscape(page)}</h2><p>${teacherEscape(b.intro)}</p></div></section>
+    <section class="module-action-strip"><div><span class="module-kicker">QUICK ACTIONS</span><h3>What would you like to do?</h3></div><div class="module-action-buttons">${b.actions.map((a,i)=>`<button type="button" class="teacher-primary-button" data-module-action="${i}">${i===0?"＋ ":""}${teacherEscape(a)}</button>`).join("")}</div></section>
+    <div class="module-section-heading"><div><span class="module-kicker">WORKSPACE AREAS</span><h3>Manage your ${teacherEscape(page.toLowerCase())}</h3></div></div>
+    <div class="module-card-grid">${b.areas.map((a,i)=>`<article class="module-card"><span class="module-card-number">${String(i+1).padStart(2,"0")}</span><h3>${teacherEscape(a)}</h3><p>Open this area to review its tools, prepare records and manage the related workflow.</p><button type="button" class="module-open-button" data-module-area="${i}">Open area ↗</button></article>`).join("")}</div>
+    <section class="module-readiness"><strong>Connection and access</strong><p>${teacherEscape(statusNote)}</p><span class="readiness-label">Interface ready · database connection next</span></section>
   `);
+  workspaceContent.querySelectorAll("[data-module-action]").forEach(button=>button.addEventListener("click",()=>openTeacherModuleAction(page,b.actions[Number(button.dataset.moduleAction)])));
+  workspaceContent.querySelectorAll("[data-module-area]").forEach(button=>button.addEventListener("click",()=>openTeacherModuleAction(page,b.areas[Number(button.dataset.moduleArea)])));
 }
+
+function renderTeacherSetupPage(page) { renderTeacherModuleNotice(page); }
+
 // LEARNLOOP STUDIO — RECENT WORKSPACE WINDOWS
 const teacherWorkspaceTabs =
   document.getElementById("teacherWorkspaceTabs");
@@ -4606,7 +4670,7 @@ document.querySelectorAll(".nav button").forEach(item => {
     renderPrivateStudentProgress();
   } else if (page === "Messages" || page === "Communication Centre") {
   renderPrivateTeacherMessages();
-} else if (page === "My Profile" || page === "My Teaching Portfolio") {
+} else if (page === "My Profile") {
   renderPrivateTeacherProfile();
 } else if (page === "Analytics & Performance" || page === "Reports & Analytics") {
   renderTeacherAnalytics();
@@ -4641,6 +4705,10 @@ renderTeacherWorkspaceTabs();
 
 
 // Account menu and reusable right-side form/detail drawer.
+if (!document.getElementById("teacherDrawer")) {
+  const drawerMarkup = `<div class="teacher-drawer-backdrop" id="teacherDrawerBackdrop" hidden></div><aside class="teacher-drawer" id="teacherDrawer" role="dialog" aria-modal="true" aria-labelledby="teacherDrawerTitle" hidden><header class="teacher-drawer-head"><div><small>LEARNLOOP TEACHER WORKSPACE</small><h2 id="teacherDrawerTitle">Workspace form</h2></div><button type="button" class="teacher-drawer-close" id="teacherDrawerClose" aria-label="Close drawer">×</button></header><div class="teacher-drawer-body" id="teacherDrawerBody"></div><footer class="teacher-drawer-foot"><button type="button" id="teacherDrawerCancel">Cancel</button><button type="button" class="primary" id="teacherDrawerDone">Close</button></footer></aside>`;
+  document.body.insertAdjacentHTML("beforeend",drawerMarkup);
+}
 const accountMenuButton=document.getElementById("teacherAccountMenuButton");
 const accountMenu=document.getElementById("teacherAccountMenu");
 if(accountMenuButton&&accountMenu){
@@ -4650,8 +4718,9 @@ if(accountMenuButton&&accountMenu){
 }
 document.getElementById("teacherMenuLogout")?.addEventListener("click",()=>document.getElementById("teacherLogoutButton")?.click());
 const teacherDrawer=document.getElementById("teacherDrawer"),teacherDrawerBackdrop=document.getElementById("teacherDrawerBackdrop"),teacherDrawerBody=document.getElementById("teacherDrawerBody"),teacherDrawerTitle=document.getElementById("teacherDrawerTitle");
-function closeTeacherDrawer(){if(!teacherDrawer||teacherDrawer.hidden)return;teacherDrawer.classList.remove("open");document.body.classList.remove("drawer-open");window.setTimeout(()=>{teacherDrawer.hidden=true;teacherDrawerBackdrop.hidden=true;teacherDrawerBody.replaceChildren();},250);}
-function openTeacherDrawer(title,content){teacherDrawerTitle.textContent=String(title||"Workspace form");teacherDrawerBody.replaceChildren();if(content instanceof Node)teacherDrawerBody.appendChild(content);else teacherDrawerBody.innerHTML=String(content||"");teacherDrawer.hidden=false;teacherDrawerBackdrop.hidden=false;requestAnimationFrame(()=>teacherDrawer.classList.add("open"));document.body.classList.add("drawer-open");}
+let teacherDrawerMovedNode=null,teacherDrawerPlaceholder=null,teacherDrawerHideOnReturn=false;
+function closeTeacherDrawer(){if(!teacherDrawer||teacherDrawer.hidden)return;teacherDrawer.classList.remove("open");document.body.classList.remove("drawer-open");window.setTimeout(()=>{if(teacherDrawerMovedNode&&teacherDrawerPlaceholder?.parentNode){teacherDrawerPlaceholder.parentNode.insertBefore(teacherDrawerMovedNode,teacherDrawerPlaceholder);teacherDrawerPlaceholder.remove();if(teacherDrawerHideOnReturn)teacherDrawerMovedNode.hidden=true;}teacherDrawerMovedNode=null;teacherDrawerPlaceholder=null;teacherDrawerHideOnReturn=false;teacherDrawer.hidden=true;teacherDrawerBackdrop.hidden=true;teacherDrawerBody.replaceChildren();},260);}
+function openTeacherDrawer(title,content,hideOnReturn=false){teacherDrawerTitle.textContent=String(title||"Workspace form");teacherDrawerBody.replaceChildren();if(content instanceof Node){if(content.parentNode){teacherDrawerPlaceholder=document.createComment("teacher-drawer-return");content.parentNode.insertBefore(teacherDrawerPlaceholder,content);teacherDrawerMovedNode=content;teacherDrawerHideOnReturn=hideOnReturn;}teacherDrawerBody.appendChild(content);}else teacherDrawerBody.innerHTML=String(content||"");teacherDrawer.hidden=false;teacherDrawerBackdrop.hidden=false;requestAnimationFrame(()=>teacherDrawer.classList.add("open"));document.body.classList.add("drawer-open");}
 document.getElementById("teacherDrawerClose")?.addEventListener("click",closeTeacherDrawer);
 document.getElementById("teacherDrawerCancel")?.addEventListener("click",closeTeacherDrawer);
 document.getElementById("teacherDrawerDone")?.addEventListener("click",closeTeacherDrawer);
