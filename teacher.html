@@ -4679,6 +4679,7 @@ function openTeacherWorkspace(page) {
 rememberTeacherWorkspace(page);
   workspaceTitle.textContent = page;
   workspaceDescription.textContent = workspace.description;
+  workspacePanel.dataset.workspacePage = page;
 
   workspacePanel.hidden = false;
   portalLayout.classList.add("workspace-open");
@@ -5041,6 +5042,80 @@ hr,.divider{border-color:#293750!important}
 @media(max-width:1050px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:760px){.grid,.lower{grid-template-columns:minmax(0,1fr)!important}.grid>*,.lower>*{grid-column:1/-1}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.action-grid,.module-card-grid,.neo-setting-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:430px){.action-grid,.module-card-grid,.neo-setting-grid{grid-template-columns:1fr!important}}
+
+/* Attendance Management: enforce the same dark interactive-minimalist system.
+   This scoped layer neutralises older light inline styles and legacy components. */
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content > *,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content section,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content article,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content aside,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content form,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content fieldset,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .card,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .panel,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .module-card,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .module-feature,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .attendance-card,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .attendance-stat,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .attendance-row,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .attendance-register,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .attendance-summary{
+  background-color:#101a2b!important;color:#edf2ff!important;border-color:#293750!important;
+  box-shadow:none!important;
+}
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content [style*="background"],
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content [style*="background-color"]{
+  background-color:#101a2b!important;color:#edf2ff!important;border-color:#293750!important;
+}
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content h1,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content h2,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content h3,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content h4,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content strong{color:#f1f4ff!important}
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content p,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content small,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content label,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content span{color:#aebbd0}
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content input,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content select,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content textarea{
+  background:#0b1423!important;color:#edf2ff!important;border:1px solid #34445e!important;
+}
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content table,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content tbody,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content tr,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content td{
+  background:#101a2b!important;color:#d5deed!important;border-color:#293750!important;
+}
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content th{
+  background:#1a2740!important;color:#d8d5ff!important;border-color:#293750!important;
+}
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content button{
+  border:1px solid #3a4963!important;border-radius:9px!important;
+  background:#17243a!important;color:#e7ecfa!important;
+}
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content button:hover{
+  background:#24264a!important;border-color:#8177f3!important;transform:translateY(-1px);
+}
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content button.primary,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .teacher-primary-button{
+  background:#655bd0!important;border-color:#8177f3!important;color:#fff!important;
+}
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .module-card-grid,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .attendance-grid,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .attendance-stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;
+}
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .module-card,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .attendance-card,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .attendance-stat{
+  border:1px solid #293750!important;border-radius:13px!important;
+}
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .module-card:hover,
+#workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .attendance-card:hover{
+  background:#142039!important;border-color:#665fd0!important;
+}
 </style>
 
 </body>
