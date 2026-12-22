@@ -1116,9 +1116,10 @@ window.addEventListener("portal:authorized", event => {
   }
   try {
     const savedPrefs = JSON.parse(localStorage.getItem("learnloop_teacher_preferences_v1") || "{}");
-    document.body.classList.toggle("neo-compact", Boolean(savedPrefs.compact));
-    document.body.classList.toggle("neo-reduce-motion", Boolean(savedPrefs.reducedMotion));
-    document.body.classList.toggle("neo-hide-nav-labels", savedPrefs.sidebarLabels === false);
+    document.documentElement.dataset.teacherTheme = savedPrefs.theme === "light" ? "light" : (savedPrefs.theme === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : "dark");
+    document.body.classList.toggle("ll-pref-compact", Boolean(savedPrefs.compact));
+    document.body.classList.toggle("ll-pref-reduce-motion", Boolean(savedPrefs.reducedMotion));
+    document.body.classList.toggle("ll-pref-hide-nav-labels", savedPrefs.sidebarLabels === false);
     if (savedPrefs.defaultWorkspace && savedPrefs.defaultWorkspace !== "Dashboard") {
       requestAnimationFrame(() => openTeacherWorkspace(savedPrefs.defaultWorkspace));
     }
@@ -4601,26 +4602,71 @@ async function renderTeacherReports() {
 
 function renderTeacherSettingsPage(page="Settings") {
   const prefsKey="learnloop_teacher_preferences_v1";
-  let prefs={theme:"dark",compact:false,reducedMotion:false,sidebarLabels:true,defaultWorkspace:"Dashboard"};
-  try{prefs={...prefs,...JSON.parse(localStorage.getItem(prefsKey)||"{}")} }catch{}
-  teacherWorkspaceLayout(page,"Control how your Teacher Workspace looks and behaves. These preferences apply immediately on this device.",`
-    <section class="panel"><div class="panel-head"><div><span class="module-kicker">WORKSPACE CONTROL</span><h2>Appearance & interface</h2><p>Change the workspace interface directly. No profile-style form is required.</p></div></div>
-      <div class="neo-setting-grid">
-        <article class="neo-setting-card"><div><strong>Dark Neo-Brutalist theme</strong><p>Active workspace theme. The teacher portal keeps its dark visual identity.</p></div><span style="padding:7px 10px;border:2px solid #8ba83f;background:#c8f169;color:#10151d;font-size:10px;font-weight:900">ACTIVE</span></article>
-        <article class="neo-setting-card"><div><strong>Compact workspace</strong><p>Reduce spacing in cards and dashboard panels.</p></div><button class="neo-switch" type="button" data-pref="compact" role="switch" aria-label="Compact workspace"></button></article>
-        <article class="neo-setting-card"><div><strong>Reduce motion</strong><p>Minimize interface transitions and animation.</p></div><button class="neo-switch" type="button" data-pref="reducedMotion" role="switch" aria-label="Reduce motion"></button></article>
-        <article class="neo-setting-card"><div><strong>Show navigation labels</strong><p>Keep the names beside sidebar icons.</p></div><button class="neo-switch" type="button" data-pref="sidebarLabels" role="switch" aria-label="Show navigation labels"></button></article>
-        <article class="neo-setting-card"><div><strong>Default opening workspace</strong><p>Choose the page to open when the teacher workspace loads.</p></div><select class="neo-setting-select" id="teacherDefaultWorkspace"><option>Dashboard</option><option>My Classes</option><option>My Students</option><option>Lesson Planning</option><option>Notifications</option></select></article>
-        <article class="neo-setting-card"><div><strong>Keyboard shortcut</strong><p>Press Escape to close an open drawer or detail panel.</p></div><span style="padding:7px 10px;border:2px solid #34445e;background:#080f1c;color:#c8f169;font-weight:900">ESC</span></article>
-      </div><p id="teacherSettingsStatus" role="status" style="margin-top:15px;color:#c8f169;font-size:11px">Preferences are saved on this device.</p>
-    </section><section class="panel"><h2>Account & access</h2><div class="neo-settings-note">Your signed-in identity and access permissions are managed by LearnLoop authentication and administrator policies. This page does not let a teacher change their role or bypass access controls.</div><div class="module-action-buttons" style="margin-top:13px"><button type="button" class="teacher-primary-button" id="teacherSettingsProfile">Open my profile</button><button type="button" class="teacher-primary-button" id="teacherSettingsReset">Reset interface preferences</button></div></section>`);
+  const defaults={theme:"dark",compact:false,reducedMotion:false,sidebarLabels:true,defaultWorkspace:"Dashboard",language:"en",timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"Africa/Kigali",emailNotifications:true,inAppNotifications:true};
+  let prefs={...defaults};
+  try{prefs={...defaults,...JSON.parse(localStorage.getItem(prefsKey)||"{}")};}catch{}
+  const workspaceOptions=["Dashboard","My Profile","My Classes","My Students","Lesson Planning","Lesson Library","Timetable & Scheduling","Attendance Management","Assignments","Submissions & Marking","Assessments & Examinations","Teaching Materials","Live Classes","Curriculum Tracker","Student Progress & Support","Communication Centre","Professional Development","Student Certification","My Teaching Portfolio","Certificates & Recognition","Reports & Analytics","Notifications","Requests & Approvals","Settings"];
+  const themeOptions=[{value:"dark",label:"Dark",hint:"Low-glare dark surfaces"},{value:"light",label:"Light",hint:"Bright, high-contrast surfaces"},{value:"system",label:"System",hint:"Follow your device preference"}];
+  const currentEmail=teacherPortalUser?.email||"Signed-in teacher account";
+  const accessLabel=teacherPortalAccess?.staff_member?(teacherPortalAccess.staff_position_title||"School staff"):"Independent teacher";
+  teacherWorkspaceLayout(page,"Personalize your teaching workspace, notification preferences and account experience.",`
+    <div class="settings-layout">
+      <section class="panel settings-section">
+        <div class="panel-head"><div><span class="module-kicker">PERSONALIZATION</span><h2>Appearance</h2><p>Changes apply immediately and are saved in this browser.</p></div></div>
+        <div class="settings-theme-options" role="group" aria-label="Choose appearance">
+          ${themeOptions.map(t=>`<button type="button" class="settings-theme-option" data-theme-choice="${t.value}" aria-pressed="false"><span class="settings-theme-preview ${t.value}"><i></i><i></i><i></i></span><span><strong>${t.label}</strong><small>${t.hint}</small></span><span class="settings-check" aria-hidden="true">✓</span></button>`).join("")}
+        </div>
+        <div class="settings-control-list">
+          <div class="settings-control"><div><strong>Compact layout</strong><p>Reduce spacing in cards, lists and workspace panels.</p></div><button class="settings-switch" type="button" data-pref="compact" role="switch" aria-checked="false" aria-label="Compact layout"></button></div>
+          <div class="settings-control"><div><strong>Reduce motion</strong><p>Limit non-essential transitions and animations.</p></div><button class="settings-switch" type="button" data-pref="reducedMotion" role="switch" aria-checked="false" aria-label="Reduce motion"></button></div>
+          <div class="settings-control"><div><strong>Show sidebar labels</strong><p>Show or hide text labels beside navigation icons.</p></div><button class="settings-switch" type="button" data-pref="sidebarLabels" role="switch" aria-checked="true" aria-label="Show sidebar labels"></button></div>
+        </div>
+      </section>
+      <section class="panel settings-section">
+        <div class="panel-head"><div><span class="module-kicker">WORKSPACE BEHAVIOUR</span><h2>Preferences</h2><p>Choose how and where your workspace opens.</p></div></div>
+        <div class="settings-field-grid">
+          <label class="settings-field"><span>Default opening page</span><select id="teacherDefaultWorkspace">${workspaceOptions.map(x=>`<option value="${teacherEscape(x)}">${teacherEscape(x)}</option>`).join("")}</select><small>Opens automatically after your account is authorized.</small></label>
+          <label class="settings-field"><span>Display language</span><select id="teacherLanguage"><option value="en">English</option><option value="fr">Français</option><option value="rw">Kinyarwanda</option></select><small>Language preference is saved locally. Translation coverage will be added separately.</small></label>
+          <label class="settings-field"><span>Time zone</span><select id="teacherTimezone"><option value="Africa/Kigali">Africa/Kigali (CAT, UTC+2)</option><option value="UTC">UTC</option><option value="Africa/Nairobi">Africa/Nairobi (EAT, UTC+3)</option><option value="Europe/London">Europe/London</option><option value="America/New_York">America/New_York</option></select><small>Used for date and time display in this browser.</small></label>
+        </div>
+      </section>
+      <section class="panel settings-section">
+        <div class="panel-head"><div><span class="module-kicker">NOTIFICATION PREFERENCES</span><h2>Notifications</h2><p>Control which workspace notifications you want to see.</p></div></div>
+        <div class="settings-control-list">
+          <div class="settings-control"><div><strong>In-app notifications</strong><p>Show classroom, assignment and account updates inside LearnLoop.</p></div><button class="settings-switch" type="button" data-pref="inAppNotifications" role="switch" aria-checked="true" aria-label="In-app notifications"></button></div>
+          <div class="settings-control"><div><strong>Email notifications</strong><p>Preference only. Actual email delivery depends on enabled notification services.</p></div><button class="settings-switch" type="button" data-pref="emailNotifications" role="switch" aria-checked="true" aria-label="Email notifications"></button></div>
+        </div>
+      </section>
+      <section class="panel settings-section">
+        <div class="panel-head"><div><span class="module-kicker">ACCOUNT & SECURITY</span><h2>Account information</h2><p>Access and role changes remain controlled by LearnLoop authentication and administrator permissions.</p></div></div>
+        <div class="settings-account-grid"><div><small>Signed-in account</small><strong>${teacherEscape(currentEmail)}</strong></div><div><small>Workspace access</small><strong>${teacherEscape(accessLabel)}</strong></div><div><small>Session</small><strong>${teacherPortalUser?"Authenticated":"Checking access"}</strong></div></div>
+        <div class="settings-actions"><button type="button" class="teacher-primary-button" id="teacherSettingsProfile">Open my profile</button><button type="button" class="teacher-secondary-button" id="teacherSettingsExport">Export preferences</button><button type="button" class="teacher-secondary-button" id="teacherSettingsReset">Reset preferences</button></div>
+      </section>
+      <p class="settings-save-status" id="teacherSettingsStatus" role="status" aria-live="polite">Your preferences are ready.</p>
+    </div>`);
   const root=workspaceContent;
-  const save=()=>{try{localStorage.setItem(prefsKey,JSON.stringify(prefs));}catch{}document.body.classList.toggle("neo-compact",!!prefs.compact);document.body.classList.toggle("neo-reduce-motion",!!prefs.reducedMotion);document.body.classList.toggle("neo-hide-nav-labels",!prefs.sidebarLabels);const status=root.querySelector("#teacherSettingsStatus");if(status)status.textContent="Saved on this device · changes applied immediately.";};
-  root.querySelectorAll("[data-pref]").forEach(button=>{const key=button.dataset.pref;button.setAttribute("aria-checked",String(key==="theme"?prefs.theme==="dark":!!prefs[key]));button.addEventListener("click",()=>{prefs[key]=!prefs[key];button.setAttribute("aria-checked",String(prefs[key]));save();});});
-  const select=root.querySelector("#teacherDefaultWorkspace");if(select){select.value=prefs.defaultWorkspace||"Dashboard";select.addEventListener("change",()=>{prefs.defaultWorkspace=select.value;save();});}
+  const apply=()=>{
+    const effective=prefs.theme==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):prefs.theme;
+    document.documentElement.dataset.teacherTheme=effective;
+    document.body.classList.toggle("ll-pref-compact",!!prefs.compact);
+    document.body.classList.toggle("ll-pref-reduce-motion",!!prefs.reducedMotion);
+    document.body.classList.toggle("ll-pref-hide-nav-labels",!prefs.sidebarLabels);
+    root.querySelectorAll("[data-pref]").forEach(b=>b.setAttribute("aria-checked",String(!!prefs[b.dataset.pref])));
+    root.querySelectorAll("[data-theme-choice]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.themeChoice===prefs.theme)));
+  };
+  const save=(message="Preferences saved on this device.")=>{
+    try{localStorage.setItem(prefsKey,JSON.stringify(prefs));}catch{}
+    apply();
+    const status=root.querySelector("#teacherSettingsStatus");if(status)status.textContent=message;
+  };
+  root.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",()=>{prefs.theme=b.dataset.themeChoice;save("Appearance updated and saved.");}));
+  root.querySelectorAll("[data-pref]").forEach(b=>b.addEventListener("click",()=>{const key=b.dataset.pref;prefs[key]=!prefs[key];save("Preference updated and saved.");}));
+  const bindSelect=(id,key)=>{const el=root.querySelector("#"+id);if(!el)return;el.value=prefs[key]??defaults[key];el.addEventListener("change",()=>{prefs[key]=el.value;save("Preference updated and saved.");});};
+  bindSelect("teacherDefaultWorkspace","defaultWorkspace");bindSelect("teacherLanguage","language");bindSelect("teacherTimezone","timezone");
   root.querySelector("#teacherSettingsProfile")?.addEventListener("click",()=>openTeacherWorkspace("My Profile"));
-  root.querySelector("#teacherSettingsReset")?.addEventListener("click",()=>{prefs={theme:"dark",compact:false,reducedMotion:false,sidebarLabels:true,defaultWorkspace:"Dashboard"};save();renderTeacherSettingsPage(page);});
-  save();
+  root.querySelector("#teacherSettingsReset")?.addEventListener("click",()=>{prefs={...defaults};save("All interface preferences have been reset.");renderTeacherSettingsPage(page);});
+  root.querySelector("#teacherSettingsExport")?.addEventListener("click",()=>{const blob=new Blob([JSON.stringify(prefs,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="learnloop-teacher-preferences.json";a.click();URL.revokeObjectURL(url);});
+  apply();
 }
 
 const teacherModuleBlueprints = {
@@ -4652,7 +4698,7 @@ function teacherModuleActionForm(page, action) {
   const fields = blueprint.fields || ["Title","Details"];
   const form = document.createElement("form");
   form.className = "teacher-module-form";
-  form.innerHTML = `<div class="drawer-form-note"><strong>${teacherEscape(action)}</strong><p>Complete the details below. This portal interface is being prepared before its database connection stage.</p></div>${fields.map((field,index)=>{
+  form.innerHTML = `<div class="drawer-form-note"><strong>${teacherEscape(action)}</strong><p>Complete the details below. This action currently checks the information only; it does not create a saved database record.</p></div>${fields.map((field,index)=>{
     const isLong = /notes|details|description|feedback|reflection|content|outcomes|reason/i.test(field);
     const isDate = /date/i.test(field);
     return `<label class="teacher-form-field"><span>${teacherEscape(field)}${index===0?' *':''}</span>${isLong?`<textarea name="field_${index}" rows="4" ${index===0?'required':''} placeholder="Enter ${teacherEscape(field.toLowerCase())}"></textarea>`:`<input name="field_${index}" type="${isDate?'date':'text'}" ${index===0?'required':''} placeholder="Enter ${teacherEscape(field.toLowerCase())}">`}</label>`;
@@ -4661,7 +4707,7 @@ function teacherModuleActionForm(page, action) {
     event.preventDefault();
     const status=form.querySelector(".teacher-form-status");
     if(!form.reportValidity()) return;
-    status.textContent="Details validated. Saving and live record creation will be enabled in the SQL and permissions stage.";
+    status.textContent="Details validated. No database record was created. This action needs its verified data workflow before it can save.";
     status.classList.add("is-ready");
   });
   return form;
@@ -4690,7 +4736,7 @@ function renderTeacherModuleNotice(page) {
     <section class="module-action-strip"><div><span class="module-kicker">QUICK ACTIONS</span><h3>What would you like to do?</h3></div><div class="module-action-buttons">${b.actions.map((a,i)=>`<button type="button" class="teacher-primary-button" data-module-action="${i}">${i===0?"＋ ":""}${teacherEscape(a)}</button>`).join("")}</div></section>
     <div class="module-section-heading"><div><span class="module-kicker">WORKSPACE AREAS</span><h3>Manage your ${teacherEscape(page.toLowerCase())}</h3></div></div>
     <div class="module-card-grid">${b.areas.map((a,i)=>`<article class="module-card"><span class="module-card-number">${String(i+1).padStart(2,"0")}</span><h3>${teacherEscape(a)}</h3><p>Open this area to review its tools, prepare records and manage the related workflow.</p><button type="button" class="module-open-button" data-module-area="${i}">Open area ↗</button></article>`).join("")}</div>
-    <section class="module-readiness"><strong>Connection and access</strong><p>${teacherEscape(statusNote)}</p><span class="readiness-label">Interface ready · database connection next</span></section>
+    <section class="module-readiness"><strong>Connection and access</strong><p>${teacherEscape(statusNote)}</p><span class="readiness-label">Workspace overview</span></section>
   `);
   workspaceContent.querySelectorAll("[data-module-action]").forEach(button=>button.addEventListener("click",()=>openTeacherModuleAction(page,b.actions[Number(button.dataset.moduleAction)])));
   workspaceContent.querySelectorAll("[data-module-area]").forEach(button=>button.addEventListener("click",()=>openTeacherModuleAction(page,b.areas[Number(button.dataset.moduleArea)])));
@@ -5194,6 +5240,30 @@ hr,.divider{border-color:#293750!important}
 #workspacePanel[data-workspace-page="Attendance Management"] .workspace-content .attendance-card:hover{
   background:#142039!important;border-color:#665fd0!important;
 }
+
+/* LearnLoop interactive-minimal settings */
+.settings-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.settings-section{min-width:0;padding:18px!important}
+.settings-theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.settings-theme-option{display:flex;align-items:center;gap:10px;text-align:left;padding:11px!important;border:1px solid #293750!important;border-radius:12px!important;background:#0d1728!important;color:#edf2ff!important;min-width:0}
+.settings-theme-option[aria-pressed="true"]{border-color:#8177f3!important;background:#211f43!important}
+.settings-theme-option>span:nth-child(2){display:flex;flex-direction:column;gap:3px;min-width:0}.settings-theme-option strong{font-size:12px}.settings-theme-option small{font-size:10px;color:#9eabc2}.settings-check{margin-left:auto;color:#a99fff;opacity:0}.settings-theme-option[aria-pressed="true"] .settings-check{opacity:1}
+.settings-theme-preview{width:38px;height:30px;flex:0 0 38px;border-radius:7px;padding:5px;display:flex;gap:3px;background:#101827;border:1px solid #39445a}.settings-theme-preview i{display:block;border-radius:3px;background:#8177f3;flex:1}.settings-theme-preview.light{background:#f2f4fa;border-color:#d6dbea}.settings-theme-preview.light i{background:#675bd1}.settings-theme-preview.system{background:linear-gradient(90deg,#101827 50%,#f2f4fa 50%)}
+.settings-control-list{display:grid;gap:0}.settings-control{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid #293750}.settings-control strong{font-size:12px}.settings-control p{margin:4px 0 0;font-size:10px;color:#9eabc2}.settings-switch{width:42px;height:24px;flex:0 0 42px;padding:3px!important;border:1px solid #46536c!important;border-radius:99px!important;background:#26344b!important;position:relative}.settings-switch:after{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#b9c4d8;transition:transform .16s ease}.settings-switch[aria-checked="true"]{background:#6258c8!important;border-color:#8177f3!important}.settings-switch[aria-checked="true"]:after{transform:translateX(17px);background:#fff}
+.settings-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.settings-field{display:flex;flex-direction:column;gap:6px;font-size:11px}.settings-field>span{font-weight:700}.settings-field select{width:100%;padding:10px;border-radius:9px}.settings-field small{font-size:10px;color:#8f9db5}.settings-account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.settings-account-grid>div{min-width:0;padding:12px;border:1px solid #293750;border-radius:10px;background:#0d1728}.settings-account-grid small,.settings-account-grid strong{display:block}.settings-account-grid small{font-size:9px;color:#8f9db5;margin-bottom:6px}.settings-account-grid strong{font-size:11px;overflow-wrap:anywhere}.settings-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.teacher-secondary-button{padding:9px 12px!important;border:1px solid #394866!important;border-radius:9px!important;background:#152139!important;color:#dce5f5!important;font-size:11px!important}.settings-save-status{grid-column:1/-1;margin:0;padding:12px 14px;border:1px solid #35426a;border-radius:10px;background:#141b34;color:#c9c4ff;font-size:11px}
+body.ll-pref-compact .panel,body.ll-pref-compact .metric{padding:11px!important}body.ll-pref-compact .portal-layout{gap:10px}
+body.ll-pref-reduce-motion *,body.ll-pref-reduce-motion *:before,body.ll-pref-reduce-motion *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+body.ll-pref-hide-nav-labels .nav-label{display:none!important}body.ll-pref-hide-nav-labels .nav button{justify-content:center}
+html[data-teacher-theme="light"] body,html[data-teacher-theme="light"] .main{background:#f3f5fa!important;color:#182235!important}
+html[data-teacher-theme="light"] .topbar,html[data-teacher-theme="light"] .workspace-panel,html[data-teacher-theme="light"] .workspace-tabs-bar,html[data-teacher-theme="light"] .workspace-content,html[data-teacher-theme="light"] .panel,html[data-teacher-theme="light"] .metric,html[data-teacher-theme="light"] .teacher-drawer{background:#fff!important;color:#182235!important;border-color:#dce2ed!important}
+html[data-teacher-theme="light"] .workspace-content h1,html[data-teacher-theme="light"] .workspace-content h2,html[data-teacher-theme="light"] .workspace-content h3,html[data-teacher-theme="light"] .panel h1,html[data-teacher-theme="light"] .panel h2,html[data-teacher-theme="light"] .panel h3{color:#182235!important}
+html[data-teacher-theme="light"] .workspace-content p,html[data-teacher-theme="light"] .panel p,html[data-teacher-theme="light"] .settings-control p{color:#5c687d!important}
+html[data-teacher-theme="light"] .settings-theme-option,html[data-teacher-theme="light"] .settings-account-grid>div{background:#f7f8fc!important;color:#182235!important;border-color:#dce2ed!important}
+html[data-teacher-theme="light"] .settings-control{border-color:#e4e8f0}html[data-teacher-theme="light"] .settings-field select,html[data-teacher-theme="light"] input:not([type="checkbox"]):not([type="radio"]),html[data-teacher-theme="light"] select,html[data-teacher-theme="light"] textarea{background:#fff!important;color:#182235!important;border-color:#cbd4e2!important}
+html[data-teacher-theme="light"] .settings-save-status{background:#f1f0ff;color:#433a99;border-color:#d9d4ff}
+@media(max-width:850px){.settings-layout{grid-template-columns:1fr}.settings-theme-options{grid-template-columns:1fr}.settings-account-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.settings-field-grid{grid-template-columns:1fr}.settings-actions>*{flex:1 1 100%}}
+
 </style>
 
 </body>
