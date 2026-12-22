@@ -62,6 +62,52 @@ html,body{background:#0a1020;color:#edf1fb}
 @media(max-width:1050px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.portal-layout{padding:20px}.grid,.lower{grid-template-columns:1fr}}
 @media(max-width:760px){.portal-layout{padding:13px}.hero{min-height:175px;padding:22px 19px}.metrics{gap:8px}.metric{min-height:90px;padding:12px}.metric strong{font-size:21px}.workspace-header{padding:17px}.workspace-tabs-bar,.workspace-module-nav{padding-left:12px;padding-right:12px}.workspace-content{max-height:none;padding:12px}.workspace-content>.panel{padding:13px}}
 
+
+/* MY CLASSES — BENTO CLASSROOM CENTRE */
+.class-centre{display:flex;flex-direction:column;gap:16px}
+.class-centre-head,.class-section-title,.class-list-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.class-centre-head h2,.class-list-head h3,.class-section-title h3{margin:4px 0;color:#f1f4ff;font-size:18px}
+.class-centre-head p{margin:5px 0 0;color:#98a6bf;font-size:12px}
+.class-eyebrow{font-size:9px;font-weight:800;letter-spacing:1.4px;color:#958bff}
+.class-primary{border:1px solid #8b80ff;border-radius:8px;background:#7468e8;color:#fff;padding:9px 14px;font-size:11px;font-weight:750;cursor:pointer}
+.class-primary:hover{background:#8479f4}
+.class-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.class-stats article{padding:13px 15px;border:1px solid #293750;border-radius:11px;background:linear-gradient(135deg,#17243a,#111b2d)}
+.class-stats span{display:block;color:#9aa8c0;font-size:10px}
+.class-stats strong{display:block;margin-top:5px;color:#f5f6ff;font-size:23px}
+.class-create{padding:16px;border:1px solid #4c478a;border-radius:12px;background:linear-gradient(130deg,#191f39,#171c30)}
+.class-create[hidden]{display:none}
+.class-quiet{padding:7px 10px;border:1px solid #35435d;border-radius:7px;background:#17243a;color:#cbd5e8;font-size:10px;cursor:pointer}
+.class-form{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;margin-top:12px}
+.class-form label{display:flex;flex-direction:column;gap:5px;color:#b9c5da;font-size:10px;font-weight:650}
+.class-form input,.class-form textarea{width:100%;min-height:35px;padding:8px 10px;border:1px solid #34425d;border-radius:7px;background:#0c1526;color:#edf1fb;font-size:11px}
+.class-form textarea{min-height:58px;resize:vertical}
+.class-description-field{grid-column:1/-1}
+.class-form-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.class-form-footer p{margin:0;color:#9daac0;font-size:10px}
+.class-list-tools{display:flex;align-items:center;gap:7px}
+.class-list-tools input,.class-list-tools select{max-width:190px;min-width:0;height:32px;padding:6px 9px;border:1px solid #34425d;border-radius:7px;background:#0c1526;color:#dfe6f4;font-size:10px}
+.class-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.class-card{min-width:0;padding:15px;border:1px solid #2b3952;border-radius:12px;background:linear-gradient(145deg,#151f33,#101929);transition:border-color .18s,transform .18s}
+.class-card:hover{border-color:#655cc2;transform:translateY(-2px)}
+.class-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.class-subject{color:#a99fff;font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+.class-status{padding:4px 7px;border-radius:20px;font-size:9px;font-weight:750}
+.class-status.is-open{background:#12372f;color:#67dfbb}.class-status.is-closed{background:#3b3020;color:#e8bd70}
+.class-card h4{margin:11px 0 5px;color:#f1f4ff;font-size:15px}
+.class-card-description{min-height:30px;margin:0;color:#9ba9c0;font-size:10px;line-height:1.5}
+.class-card-meta{display:flex;justify-content:space-between;gap:8px;margin:12px 0;padding:9px 0;border-top:1px solid #28354b;border-bottom:1px solid #28354b;color:#8f9db5;font-size:9px}
+.class-card-meta strong{color:#eef2ff;font-size:13px}
+.class-code-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.class-code-row small{display:block;color:#8190aa;font-size:8px;letter-spacing:1px}
+.class-code-row strong{display:block;margin-top:3px;color:#c9c2ff;font-size:13px;letter-spacing:1.5px}
+.class-card-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.class-status-action{padding:7px 10px;border:1px solid #39465f;border-radius:7px;background:#1a263c;color:#d0d9e9;font-size:9px;cursor:pointer}
+.class-status-action:hover{border-color:#8177f3;color:#fff}
+.class-empty{grid-column:1/-1;padding:25px;border:1px dashed #39465f;border-radius:11px;background:#111b2c;text-align:center}
+.class-empty strong{color:#edf1fb;font-size:13px}.class-empty p{max-width:420px;margin:7px auto 13px;color:#9aa8c0;font-size:10px}
+@media(max-width:760px){.class-centre-head,.class-list-head{align-items:flex-start;flex-direction:column}.class-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.class-stats article{padding:10px}.class-stats strong{font-size:19px}.class-card-grid{grid-template-columns:1fr}.class-list-tools{width:100%;flex-wrap:wrap}.class-list-tools input{flex:1;max-width:none}.class-form{grid-template-columns:1fr}.class-description-field,.class-form-footer{grid-column:1}.class-code-row strong{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -1443,170 +1489,114 @@ async function renderPrivateClasses() {
   const supabase = teacherRequireAccess();
   if (!supabase) return;
 
-  teacherWorkspaceLayout(
-    "Your teaching classrooms",
-    "Create independent classes and invite learners with a unique class code.",
-    `
-      <section class="panel">
-        <h2>Create a classroom</h2>
-        <form id="privateClassForm">
-          <label>Class name</label>
-          <input id="privateClassName" required maxlength="100"
-            placeholder="Example: Senior 3 Mathematics">
-
-          <label>Subject</label>
-          <input id="privateClassSubject" required maxlength="100"
-            placeholder="Example: Mathematics">
-
-          <label>Class description</label>
-          <textarea id="privateClassDescription" rows="4"
-            maxlength="500"
-            placeholder="Describe what learners will study..."></textarea>
-
-          <button type="submit">＋ Create classroom</button>
-          <p id="privateClassMessage" role="status"></p>
+  teacherWorkspaceLayout("My classes", "Create classrooms, share invitations and manage enrolled learners.", `
+    <section class="class-centre">
+      <div class="class-centre-head">
+        <div><span class="class-eyebrow">CLASSROOM MANAGEMENT</span><h2>Your classrooms</h2><p>One place to manage your independent teaching spaces.</p></div>
+        <button type="button" class="class-primary" id="showCreateClass">＋ New class</button>
+      </div>
+      <div class="class-stats" id="privateClassStats">
+        <article><span>Total classes</span><strong id="classTotal">—</strong></article>
+        <article><span>Open for joining</span><strong id="classOpen">—</strong></article>
+        <article><span>Enrolled learners</span><strong id="classLearners">—</strong></article>
+      </div>
+      <section class="class-create class-create-compact" id="classCreatePanel" hidden>
+        <div class="class-section-title"><div><span class="class-eyebrow">NEW LEARNING SPACE</span><h3>Create a classroom</h3></div><button type="button" class="class-quiet" id="hideCreateClass">Close</button></div>
+        <form id="privateClassForm" class="class-form">
+          <label>Class name<input id="privateClassName" required maxlength="100" placeholder="e.g. Senior 3 Mathematics"></label>
+          <label>Subject<input id="privateClassSubject" required maxlength="100" placeholder="e.g. Mathematics"></label>
+          <label class="class-description-field">Short description<textarea id="privateClassDescription" rows="2" maxlength="500" placeholder="What will learners study?"></textarea></label>
+          <div class="class-form-footer"><p id="privateClassMessage" role="status"></p><button type="submit" class="class-primary">Create class</button></div>
         </form>
       </section>
+      <div class="class-list-head"><div><span class="class-eyebrow">YOUR LEARNING SPACES</span><h3>All classes</h3></div><div class="class-list-tools"><input id="privateClassSearch" type="search" placeholder="Search classes..." aria-label="Search classes"><select id="privateClassFilter" aria-label="Filter classes"><option value="all">All classes</option><option value="open">Open</option><option value="closed">Closed</option></select><button type="button" class="class-quiet" id="refreshPrivateClasses">Refresh</button></div></div>
+      <div id="privateClassList" class="class-card-grid" aria-live="polite">Loading classrooms...</div>
+      <section id="classRoomView" class="class-room-view" hidden></section>
+    </section>
+    <div id="learnerSideDrawer" class="learner-drawer-backdrop" hidden><aside class="learner-drawer" role="dialog" aria-modal="true" aria-labelledby="learnerDrawerTitle"><div class="learner-drawer-head"><div><span class="class-eyebrow">LEARNER RECORD</span><h3 id="learnerDrawerTitle">Learner details</h3></div><button type="button" class="class-quiet" id="closeLearnerDrawer" aria-label="Close learner details">✕</button></div><div id="learnerDrawerBody"></div></aside></div>
+  `);
 
-      <section class="panel" style="margin-top:20px">
-        <div class="panel-head">
-          <h2>My classrooms</h2>
-          <button type="button" id="refreshPrivateClasses">↻ Refresh</button>
-        </div>
-        <div id="privateClassList">Loading classrooms...</div>
-      </section>
-    `
-  );
+  const $ = id => document.getElementById(id);
+  const list = $("privateClassList"), roomView = $("classRoomView"), createPanel = $("classCreatePanel"), message = $("privateClassMessage");
+  let classRows = [], activeClass = null, memberOffset = 0, memberSearchTimer = null, memberRows = [];
+  const pageSize = 50;
+  $("showCreateClass").addEventListener("click", () => { createPanel.hidden = false; $("privateClassName").focus(); });
+  $("hideCreateClass").addEventListener("click", () => { createPanel.hidden = true; });
 
-  const form = document.getElementById("privateClassForm");
-  const message = document.getElementById("privateClassMessage");
-  const list = document.getElementById("privateClassList");
-
+  function invitationUrl(item) {
+    const base = window.location.origin;
+    return `${base}/join-class.html?code=${encodeURIComponent(item.join_code || "")}`;
+  }
+  async function copyText(value, success) {
+    try { await navigator.clipboard.writeText(value); message.textContent = success; }
+    catch { message.textContent = `Copy is unavailable in this browser. ${value}`; }
+  }
+  function renderClassCards() {
+    const query = $("privateClassSearch").value.trim().toLowerCase(), filter = $("privateClassFilter").value;
+    const visible = classRows.filter(item => `${item.class_name || ""} ${item.subject || ""} ${item.description || ""}`.toLowerCase().includes(query) && (filter === "all" || (filter === "open" ? item.is_active : !item.is_active)));
+    roomView.hidden = true; list.hidden = false;
+    if (!visible.length) { list.innerHTML = `<div class="class-empty"><strong>${classRows.length ? "No matching classrooms" : "Your first classroom starts here"}</strong><p>${classRows.length ? "Try another search or filter." : "Create a classroom to organise learners and share an invitation."}</p></div>`; return; }
+    list.innerHTML = visible.map(item => `<article class="class-card"><div class="class-card-top"><span class="class-subject">${teacherEscape(item.subject || "General")}</span><span class="class-status ${item.is_active ? "is-open" : "is-closed"}">${item.is_active ? "Open" : "Closed"}</span></div><h4>${teacherEscape(item.class_name)}</h4><p class="class-card-description">${teacherEscape(item.description || "No description added.")}</p><div class="class-card-meta"><span><strong>${item.learnerCount ?? "—"}</strong> learners</span><span>${item.created_at ? new Date(item.created_at).toLocaleDateString() : ""}</span></div><div class="class-code-row"><div><small>INVITATION LINK</small><strong class="class-invite-link">${teacherEscape(invitationUrl(item))}</strong></div><button type="button" class="class-quiet" data-copy-link="${teacherEscape(item.id)}" ${item.is_active && item.join_code ? "" : "disabled"}>Copy link</button></div><div class="class-card-actions"><button type="button" class="class-primary" data-open-class="${teacherEscape(item.id)}">Open classroom →</button><button type="button" class="class-status-action" data-class-status="${teacherEscape(item.id)}" data-active="${item.is_active}">${item.is_active ? "Close joining" : "Reopen class"}</button></div></article>`).join("");
+    list.querySelectorAll("[data-copy-link]").forEach(b => b.addEventListener("click", () => { const item = classRows.find(x => x.id === b.dataset.copyLink); if (item) copyText(invitationUrl(item), "Invitation link copied."); }));
+    list.querySelectorAll("[data-open-class]").forEach(b => b.addEventListener("click", () => openClass(b.dataset.openClass)));
+    list.querySelectorAll("[data-class-status]").forEach(b => b.addEventListener("click", async () => { b.disabled = true; const { error } = await supabase.from("private_teacher_classes").update({ is_active: b.dataset.active !== "true" ? true : false }).eq("id", b.dataset.classStatus).eq("teacher_id", teacherPortalUser.id); if (error) { message.textContent = "Could not update classroom: " + error.message; b.disabled = false; return; } await loadClasses(); }));
+  }
   async function loadClasses() {
     list.textContent = "Loading classrooms...";
-
-    const { data, error } = await supabase
-      .from("private_teacher_classes")
-      .select("id,class_name,subject,description,join_code,is_active,created_at")
-      .eq("teacher_id", teacherPortalUser.id)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      list.textContent = "Could not load classrooms: " + error.message;
-      return;
-    }
-
-    if (!data?.length) {
-      list.innerHTML = `
-        <div class="workspace-feature">
-          <strong>No classrooms yet</strong>
-          <p>Create your first independent classroom above.</p>
-        </div>`;
-      return;
-    }
-
-    const memberResults = await Promise.all(
-      data.map(item =>
-        supabase
-          .from("private_teacher_class_members")
-          .select("student_id", { count: "exact", head: true })
-          .eq("class_id", item.id)
-      )
-    );
-
-    list.innerHTML = `
-      <div class="workspace-feature-grid">
-        ${data.map((item, index) => `
-          <article class="workspace-feature">
-            <strong>${teacherEscape(item.class_name)}</strong>
-            <p>Subject: ${teacherEscape(item.subject)}</p>
-            <p>${teacherEscape(item.description || "No description provided.")}</p>
-            <p><strong>Join code: ${teacherEscape(item.join_code)}</strong></p>
-            <p>Learners: ${memberResults[index].count ?? "—"}</p>
-            <p>Status: ${item.is_active ? "Open" : "Closed"}</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-              <button type="button"
-                data-copy-class="${teacherEscape(item.join_code)}">
-                Copy code
-              </button>
-              <button type="button"
-                data-class-status="${item.id}"
-                data-active="${item.is_active}">
-                ${item.is_active ? "Close class" : "Reopen class"}
-              </button>
-            </div>
-          </article>
-        `).join("")}
-      </div>
-    `;
-
-    list.querySelectorAll("[data-copy-class]").forEach(button => {
-      button.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(button.dataset.copyClass);
-          message.textContent = "Class code copied.";
-        } catch {
-          message.textContent = "Please copy the displayed class code manually.";
-        }
-      });
-    });
-
-    list.querySelectorAll("[data-class-status]").forEach(button => {
-      button.addEventListener("click", async () => {
-        const active = button.dataset.active === "true";
-
-        const { error } = await supabase
-          .from("private_teacher_classes")
-          .update({ is_active: !active })
-          .eq("id", button.dataset.classStatus)
-          .eq("teacher_id", teacherPortalUser.id);
-
-        if (error) {
-          message.textContent = error.message;
-          return;
-        }
-
-        message.textContent = active
-          ? "Class closed to new learners."
-          : "Class reopened.";
-
-        await loadClasses();
-      });
-    });
+    const { data, error } = await supabase.from("private_teacher_classes").select("id,class_name,subject,description,join_code,is_active,created_at").eq("teacher_id", teacherPortalUser.id).order("created_at", { ascending: false });
+    if (error) { list.textContent = "Could not load classrooms: " + error.message; return; }
+    classRows = data || [];
+    const counts = await Promise.all(classRows.map(item => supabase.from("private_teacher_class_members").select("student_id", { count: "exact", head: true }).eq("class_id", item.id)));
+    classRows = classRows.map((item, i) => ({ ...item, learnerCount: counts[i]?.error ? null : (counts[i]?.count ?? 0) }));
+    $("classTotal").textContent = classRows.length; $("classOpen").textContent = classRows.filter(x => x.is_active).length;
+    $("classLearners").textContent = classRows.every(x => x.learnerCount !== null) ? classRows.reduce((n, x) => n + x.learnerCount, 0) : "—";
+    renderClassCards();
   }
-
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    message.textContent = "Creating classroom...";
-
-    const record = {
-      teacher_id: teacherPortalUser.id,
-      class_name: document.getElementById("privateClassName").value.trim(),
-      subject: document.getElementById("privateClassSubject").value.trim(),
-      description: document.getElementById("privateClassDescription").value.trim()
-    };
-
-    const { error } = await supabase
-      .from("private_teacher_classes")
-      .insert(record);
-
-    if (error) {
-      message.textContent = "Could not create classroom: " + error.message;
-      return;
-    }
-
-    form.reset();
-    message.textContent = "Classroom created successfully.";
-    await loadClasses();
+  async function openClass(classId) {
+    activeClass = classRows.find(x => x.id === classId); if (!activeClass) return;
+    list.hidden = true; roomView.hidden = false; roomView.innerHTML = `<p class="class-loading">Loading classroom learners...</p>`;
+    memberOffset = 0; memberRows = [];
+    roomView.innerHTML = `<div class="class-room-head"><button type="button" class="class-quiet" id="backToClasses">← All classes</button><div class="class-room-title"><div><span class="class-eyebrow">${teacherEscape(activeClass.subject || "CLASSROOM")}</span><h2>${teacherEscape(activeClass.class_name)}</h2><p>${teacherEscape(activeClass.description || "")}</p></div><span class="class-status ${activeClass.is_active ? "is-open" : "is-closed"}">${activeClass.is_active ? "Open" : "Closed"}</span></div><div class="class-room-invite"><div><small>SHARE CLASS INVITATION</small><strong>${teacherEscape(invitationUrl(activeClass))}</strong></div><button type="button" class="class-primary" id="copyRoomInvite">Copy invitation link</button></div></div><div class="class-room-toolbar"><div><h3>Enrolled learners</h3><p id="roomLearnerCount">${activeClass.learnerCount ?? "—"} learners</p></div><input id="roomLearnerSearch" type="search" placeholder="Search loaded learners by account ID..."></div><div id="roomLearnerList" class="room-learner-list">Loading...</div><button type="button" class="class-quiet" id="loadMoreMembers" hidden>Load more learners</button>`;
+    $("backToClasses").addEventListener("click", () => { roomView.hidden = true; list.hidden = false; });
+    $("copyRoomInvite").addEventListener("click", () => copyText(invitationUrl(activeClass), "Class invitation link copied."));
+    $("roomLearnerSearch").addEventListener("input", () => { clearTimeout(memberSearchTimer); memberSearchTimer = setTimeout(() => loadMembers(true), 250); });
+    await loadMembers(true);
+  }
+  async function loadMembers(reset = false) {
+    if (!activeClass) return;
+    if (reset) { memberOffset = 0; memberRows = []; }
+    const target = $("roomLearnerList"); target.textContent = "Loading learners...";
+    const { data, error, count } = await supabase.from("private_teacher_class_members").select("student_id,joined_at", { count: "exact" }).eq("class_id", activeClass.id).order("joined_at", { ascending: false }).range(memberOffset, memberOffset + pageSize - 1);
+    if (error) { target.textContent = "Could not load learners: " + error.message; return; }
+    const rows = data || []; memberRows = memberRows.concat(rows);
+    const q = ($("roomLearnerSearch")?.value || "").trim().toLowerCase();
+    const shown = memberRows.filter(x => String(x.student_id || "").toLowerCase().includes(q));
+    target.innerHTML = shown.length ? shown.map(x => `<button type="button" class="room-learner-row" data-learner-id="${teacherEscape(x.student_id)}" data-joined="${teacherEscape(x.joined_at || "")}"><span class="room-learner-avatar">${teacherEscape(String(x.student_id || "L").slice(0,1).toUpperCase())}</span><span class="room-learner-main"><strong>${teacherEscape(x.student_id || "Learner")}</strong><small>Account ID · Joined ${x.joined_at ? new Date(x.joined_at).toLocaleDateString() : "date unavailable"}</small></span><span class="room-learner-open">View details →</span></button>`).join("") : `<div class="class-empty">${q ? "No matching learner IDs in this page." : "No learners have joined this classroom yet."}</div>`;
+    target.querySelectorAll("[data-learner-id]").forEach(b => b.addEventListener("click", () => showLearnerDrawer(b.dataset.learnerId, b.dataset.joined)));
+    memberOffset += rows.length; $("loadMoreMembers").hidden = memberOffset >= (count ?? 0); $("loadMoreMembers").textContent = `Load more learners (${Math.max(0, (count ?? 0) - memberOffset)} remaining)`;
+    $("loadMoreMembers").onclick = () => loadMembers(false);
+    $("roomLearnerCount").textContent = `${count ?? activeClass.learnerCount ?? "—"} enrolled learners · loaded ${memberRows.length} of ${count ?? memberRows.length}`;
+  }
+  function showLearnerDrawer(studentId, joinedAt) {
+    $("learnerDrawerTitle").textContent = "Learner details";
+    $("learnerDrawerBody").innerHTML = `<div class="learner-profile-mark">${teacherEscape(String(studentId).slice(0,1).toUpperCase())}</div><h4 class="learner-profile-id">${teacherEscape(studentId)}</h4><p class="learner-profile-note">The current membership table provides the learner account ID and joining date. Additional profile, attendance and academic details will appear here after the relevant learner records are connected.</p><dl class="learner-detail-list"><div><dt>Account ID</dt><dd>${teacherEscape(studentId)}</dd></div><div><dt>Classroom</dt><dd>${teacherEscape(activeClass?.class_name || "")}</dd></div><div><dt>Subject</dt><dd>${teacherEscape(activeClass?.subject || "")}</dd></div><div><dt>Joined</dt><dd>${joinedAt ? new Date(joinedAt).toLocaleString() : "Not available"}</dd></div></dl>`;
+    $("learnerSideDrawer").hidden = false;
+  }
+  $("closeLearnerDrawer").addEventListener("click", () => { $("learnerSideDrawer").hidden = true; });
+  $("learnerSideDrawer").addEventListener("click", e => { if (e.target.id === "learnerSideDrawer") $("learnerSideDrawer").hidden = true; });
+  $("privateClassForm").addEventListener("submit", async e => {
+    e.preventDefault(); const class_name = $("privateClassName").value.trim(), subject = $("privateClassSubject").value.trim(), description = $("privateClassDescription").value.trim(); if (!class_name || !subject) return;
+    const button = $("privateClassForm").querySelector('[type="submit"]'); button.disabled = true; button.textContent = "Creating..."; message.textContent = "Creating classroom...";
+    const { error } = await supabase.from("private_teacher_classes").insert({ teacher_id: teacherPortalUser.id, class_name, subject, description });
+    button.disabled = false; button.textContent = "Create class";
+    if (error) { message.textContent = "Could not create classroom: " + error.message; return; }
+    $("privateClassForm").reset(); createPanel.hidden = true; message.textContent = "Classroom created."; await loadClasses();
   });
-
-  document.getElementById("refreshPrivateClasses")
-    .addEventListener("click", loadClasses);
-
+  $("refreshPrivateClasses").addEventListener("click", loadClasses);
+  $("privateClassSearch").addEventListener("input", renderClassCards);
+  $("privateClassFilter").addEventListener("change", renderClassCards);
   await loadClasses();
 }
-
 async function renderPrivateStudents() {
   const supabase = teacherRequireAccess();
   if (!supabase) return;
@@ -2931,7 +2921,11 @@ async function renderPrivateLearningMaterials() {
           .emc-grid {grid-template-columns:1fr}
           .emc-preview iframe {height:270px}
         }
-      </style>
+      
+/* My Classes: compact classroom manager and right-side learner drawer */
+.class-create-compact{padding:13px!important;max-width:680px}.class-create-compact .class-form{gap:9px}.class-create-compact .class-form input,.class-create-compact .class-form textarea{padding:8px 10px;min-height:36px;font-size:12px}.class-invite-link{display:block;max-width:260px;overflow-wrap:anywhere;font-size:11px!important}.class-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.class-room-view{display:flex;flex-direction:column;gap:16px}.class-room-head,.class-room-invite{background:#111a2c;border:1px solid #283650;border-radius:14px;padding:16px}.class-room-title,.class-room-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px}.class-room-title h2{margin:5px 0;color:#f4f5ff}.class-room-title p,.class-room-toolbar p{color:#9aa8c0;font-size:12px;margin:4px 0}.class-room-invite{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}.class-room-invite small{display:block;color:#91a0bb;font-size:10px;margin-bottom:5px}.class-room-invite strong{color:#b9adff;font-size:12px;overflow-wrap:anywhere}.class-room-toolbar input{max-width:330px;width:100%;background:#0d1525;color:#edf0ff;border:1px solid #2a3852;border-radius:9px;padding:10px}.room-learner-list{display:flex;flex-direction:column;gap:7px}.room-learner-row{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:11px 13px;background:#111a2c;border:1px solid #273650;border-radius:11px;color:#eef1ff;cursor:pointer}.room-learner-row:hover{border-color:#8272ed;background:#17223a}.room-learner-avatar,.learner-profile-mark{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:50%;background:#302b60;color:#d5ceff;font-weight:700}.room-learner-main{display:flex;flex-direction:column;gap:4px;min-width:0}.room-learner-main strong{font-size:12px;overflow-wrap:anywhere}.room-learner-main small,.room-learner-open{font-size:10px;color:#9aa8c0}.room-learner-open{margin-left:auto;white-space:nowrap}.learner-drawer-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(2,7,18,.58);display:flex;justify-content:flex-end}.learner-drawer-backdrop[hidden]{display:none}.learner-drawer{width:min(460px,94vw);height:100%;overflow-y:auto;background:#10192b;border-left:1px solid #34415b;box-shadow:-20px 0 60px #0008;padding:22px;animation:learnerDrawerIn .2s ease-out}.learner-drawer-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #2a3852;padding-bottom:14px}.learner-drawer-head h3{margin:5px 0;color:#f4f5ff}.learner-profile-mark{width:58px;height:58px;font-size:22px;margin:20px 0 10px}.learner-profile-id{color:#f3f4ff;overflow-wrap:anywhere}.learner-profile-note{font-size:12px;line-height:1.6;color:#9eabc2}.learner-detail-list{display:grid;gap:0;margin-top:20px}.learner-detail-list div{padding:12px 0;border-bottom:1px solid #283650}.learner-detail-list dt{font-size:10px;color:#91a0bb;margin-bottom:5px}.learner-detail-list dd{margin:0;color:#edf0ff;font-size:12px;overflow-wrap:anywhere}@keyframes learnerDrawerIn{from{transform:translateX(24px);opacity:.5}to{transform:translateX(0);opacity:1}}
+@media(max-width:700px){.class-room-title,.class-room-invite,.class-room-toolbar{align-items:stretch;flex-direction:column}.class-room-toolbar input{max-width:none}.learner-drawer{width:100%;max-width:none}.room-learner-open{font-size:9px}}
+</style>
 
       <section class="panel">
         <div class="panel-head">
