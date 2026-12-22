@@ -3551,6 +3551,46 @@ body.committee-light-mode #teacher-support
 }
 </style>
 
+
+<style id="department-workspace-styles">
+#departments .department-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:18px;align-items:start;margin:18px 0}
+#departments .department-form{display:grid;gap:12px}
+#departments .department-form label{display:grid;gap:6px;font-size:12px;font-weight:650;color:var(--text,#dce5f2)}
+#departments .department-form input,#departments .department-form textarea,#departments .department-form select,#departments .department-toolbar input,#departments .department-toolbar select{width:100%;box-sizing:border-box;border:1px solid var(--border,#34445d);border-radius:9px;padding:10px 11px;background:var(--input-bg,#111d30);color:var(--text,#edf3fb);font:inherit}
+#departments .department-form textarea{resize:vertical}
+#departments .department-form-row{display:grid;grid-template-columns:1fr 100px;gap:12px}
+#departments .department-form-row input[type=color]{height:40px;padding:4px}
+#departments .department-actions,.department-toolbar{display:flex;gap:9px;align-items:center}
+#departments .department-toolbar{margin-bottom:13px}
+#departments .department-toolbar input{flex:1;min-width:100px}
+#departments .department-directory{display:grid;gap:9px}
+#departments .department-card,.department-team-card,.department-appointment-card{padding:14px;border:1px solid var(--border,#34445d);border-radius:12px;background:var(--panel-soft,#142238);color:var(--text,#eaf0f8)}
+#departments .department-card{display:flex;gap:12px;align-items:flex-start}
+#departments .department-card-main{flex:1;min-width:0}
+#departments .department-card h3{margin:0 0 5px;font-size:14px}
+#departments .department-card p,.department-team-card p{margin:4px 0;color:var(--muted,#aab8cb);font-size:12px;line-height:1.5}
+#departments .department-chip{display:inline-flex;padding:4px 8px;border-radius:30px;background:#263956;color:#cbd8eb;font-size:10px;text-transform:capitalize}
+#departments .department-card-actions{display:flex;gap:6px;flex-wrap:wrap}
+#departments button{cursor:pointer}
+#departments .department-card-actions button,#departments .department-team-card button{border:1px solid var(--border,#40516b);background:#1c2c44;color:#eaf0f8;border-radius:7px;padding:7px 9px;font-size:11px}
+#departments .department-detail-panel{margin:18px 0}
+#departments .department-detail-empty{padding:25px;text-align:center;color:var(--muted,#aab8cb)}
+#departments .department-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#departments .department-detail-box{padding:13px;border:1px solid var(--border,#34445d);border-radius:10px;background:var(--panel-soft,#142238)}
+#departments .department-detail-box small{display:block;color:var(--muted,#aab8cb);margin-bottom:6px}
+#departments .department-detail-box strong{font-size:14px;overflow-wrap:anywhere}
+#departments .department-inline-form{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+#departments .department-inline-form .wide{grid-column:1/-1}
+#departments .department-team-card{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#departments .department-team-card strong{font-size:13px}
+#departments .department-team-card small{color:var(--muted,#aab8cb)}
+#departments .department-appointment-card{display:grid;grid-template-columns:1fr auto;gap:8px}
+#departments .department-appointment-card small{color:var(--muted,#aab8cb)}
+#departments .department-empty{padding:18px;border:1px dashed var(--border,#40516b);border-radius:10px;color:var(--muted,#aab8cb);font-size:12px;text-align:center}
+@media(max-width:850px){#departments .department-layout{grid-template-columns:1fr}#departments .department-inline-form{grid-template-columns:1fr 1fr}#departments .department-detail-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){#departments .department-inline-form,#departments .department-detail-grid{grid-template-columns:1fr}#departments .department-toolbar{flex-direction:column;align-items:stretch}}
+</style>
+
 </head>
 
 <body>
@@ -4771,12 +4811,106 @@ body.committee-light-mode #teacher-support
     </article>
       </section>
       
+
       <section class="workspace-section" id="departments">
         <div class="heading">
-          <div><h1>Departments & Teams</h1><p>Organise committee work into departments, teams and projects.</p></div>
+          <div>
+            <span class="eyebrow">Institutional structure</span>
+            <h1>Departments &amp; Teams</h1>
+            <p>Manage departments, leadership, membership, teams and delivery from one workspace.</p>
+          </div>
+          <button type="button" id="departmentRefresh" class="primary">Refresh workspace</button>
         </div>
-        <div class="placeholder">This workspace will manage departments, team leaders, coordinators, membership, capacity, objectives and departmental activity.</div>
+        <p id="departmentMessage" class="muted" aria-live="polite">Connecting to LearnLoop department records...</p>
+        <div class="metrics department-metrics">
+          <div class="metric"><div><strong id="departmentTotal">—</strong><small>Departments</small></div></div>
+          <div class="metric"><div><strong id="departmentActive">—</strong><small>Active departments</small></div></div>
+          <div class="metric"><div><strong id="departmentTeams">—</strong><small>Teams</small></div></div>
+          <div class="metric"><div><strong id="departmentMembers">—</strong><small>Department memberships</small></div></div>
+        </div>
+
+        <div class="department-layout">
+          <article class="panel">
+            <div class="panel-head"><h2>Department directory</h2><span id="departmentAccessLabel" class="muted">Checking permissions...</span></div>
+            <div class="department-toolbar">
+              <input id="departmentSearch" type="search" placeholder="Search departments..." aria-label="Search departments">
+              <select id="departmentStatusFilter" aria-label="Filter departments">
+                <option value="all">All statuses</option><option value="active">Active</option>
+                <option value="inactive">Inactive</option><option value="under_review">Under review</option><option value="archived">Archived</option>
+              </select>
+            </div>
+            <div id="departmentDirectory" class="department-directory">
+              <div class="placeholder">Loading departments...</div>
+            </div>
+          </article>
+
+          <article class="panel" id="departmentEditorPanel">
+            <div class="panel-head"><h2 id="departmentFormHeading">Create a department</h2></div>
+            <form id="departmentForm" class="department-form">
+              <input type="hidden" id="departmentEditId">
+              <label>Department name<input id="departmentName" maxlength="120" required placeholder="e.g. Education & Academic Affairs"></label>
+              <label>Department code<input id="departmentCode" maxlength="30" required placeholder="e.g. EDU"></label>
+              <label>Short description<textarea id="departmentDescription" rows="2"></textarea></label>
+              <label>Mission<textarea id="departmentMission" rows="2"></textarea></label>
+              <label>Vision<textarea id="departmentVision" rows="2"></textarea></label>
+              <label>Objectives<textarea id="departmentObjectives" rows="3"></textarea></label>
+              <div class="department-form-row">
+                <label>Icon<input id="departmentIcon" value="building-2" maxlength="40"></label>
+                <label>Brand colour<input id="departmentColor" type="color" value="#5548e8"></label>
+              </div>
+              <label>Status<select id="departmentStatus"><option value="active">Active</option><option value="inactive">Inactive</option><option value="under_review">Under review</option><option value="archived">Archived</option></select></label>
+              <div class="department-actions">
+                <button type="submit" id="departmentSaveButton" class="primary">Create department</button>
+                <button type="button" id="departmentCancelEdit" hidden>Cancel edit</button>
+              </div>
+            </form>
+            <p id="departmentFormMessage" class="muted" aria-live="polite"></p>
+          </article>
+        </div>
+
+        <article class="panel department-detail-panel">
+          <div class="panel-head">
+            <div><h2 id="departmentDetailTitle">Department overview</h2><p id="departmentDetailSubtitle" class="muted">Select a department to view its teams and members.</p></div>
+          </div>
+          <div id="departmentDetail" class="department-detail-empty">Choose a department from the directory.</div>
+        </article>
+
+        <div class="department-layout">
+          <article class="panel">
+            <div class="panel-head"><h2>Teams register</h2></div>
+            <form id="departmentTeamForm" class="department-form">
+              <label>Team name<input id="teamName" required maxlength="120" placeholder="e.g. Curriculum Development Team"></label>
+              <label>Department<select id="teamDepartment" required><option value="">Select department</option></select></label>
+              <label>Description<textarea id="teamDescription" rows="2"></textarea></label>
+              <label>Team leader<select id="teamLeader"><option value="">No leader assigned</option></select></label>
+              <label>Member capacity<input id="teamCapacity" type="number" min="1" max="500" value="10" required></label>
+              <button type="submit" id="teamSaveButton" class="primary">Create team</button>
+              <p id="teamFormMessage" class="muted" aria-live="polite"></p>
+            </form>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h2>Team directory</h2><span id="teamCountLabel" class="muted">0 teams</span></div>
+            <div id="departmentTeamDirectory" class="department-directory"><div class="placeholder">Teams will appear here.</div></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-head"><h2>Department appointments</h2></div>
+          <form id="departmentAppointmentForm" class="department-form department-inline-form">
+            <label>Department<select id="appointmentDepartment" required><option value="">Select department</option></select></label>
+            <label>Committee member<select id="appointmentUser" required><option value="">Select member</option></select></label>
+            <label>Position title<input id="appointmentTitle" required placeholder="Department Director"></label>
+            <label>Appointment type<select id="appointmentType"><option value="permanent">Permanent</option><option value="acting">Acting</option><option value="temporary">Temporary</option></select></label>
+            <label>Start date<input id="appointmentStart" type="date" required></label>
+            <label>End date (optional)<input id="appointmentEnd" type="date"></label>
+            <label class="wide">Responsibilities<textarea id="appointmentResponsibilities" rows="2"></textarea></label>
+            <button type="submit" class="primary" id="appointmentSaveButton">Record appointment</button>
+          </form>
+          <p id="departmentAppointmentMessage" class="muted" aria-live="polite"></p>
+          <div id="departmentAppointmentsList" class="department-directory"><div class="placeholder">No appointments loaded.</div></div>
+        </article>
       </section>
+
 
      <!-- 06 RECRUITMENT -->
 <section class="workspace-section" id="recruitment">
