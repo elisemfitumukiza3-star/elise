@@ -7236,6 +7236,234 @@ async function installPerformanceWorkspace(){const s=document.getElementById('pe
  }catch(e){s.innerHTML=`<div class="heading"><h1>Reports &amp; Performance</h1></div><p role="alert">${llOpsText(e.message)}</p>`;}}
 async function refreshPerformance(){const [d,p,k]=await Promise.all([supabase.from('committee_departments').select('id,name').order('name'),supabase.from('committee_department_projects').select('id,project_name,department_id').order('project_name'),supabase.from('committee_department_kpis').select('*').order('created_at',{ascending:false})]);for(const x of [d,p,k])if(x.error)throw x.error;llOpsState.departments=d.data||[];llOpsState.projects=p.data||[];const opts='<option value="">Select department</option>'+llOpsOptions(llOpsState.departments);['llKpiDepartment','llBudgetDepartment','llTransactionDepartment'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});const po='<option value="">No project</option>'+llOpsOptions(llOpsState.projects,'project_name');['llKpiProject','llBudgetProject','llTransactionProject'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=po;});const kl=document.getElementById('llKpiList');if(kl)kl.innerHTML=(k.data||[]).length?k.data.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.indicator_name)}</strong><span class="ll-ops-tag">${llOpsText(x.status)}</span></div><p>Target: ${llOpsText(x.target_value??'—')} ${llOpsText(x.measurement_unit||'')} · Actual: ${llOpsText(x.actual_value??'—')} · ${llOpsText(x.reporting_period)}</p><p>${llOpsText(x.description||'')}</p></div>`).join(''):'<p class="ll-ops-muted">No KPIs recorded.</p>';if(!llOpsState.host)return;const [b,t]=await Promise.all([supabase.from('committee_department_budgets').select('*').order('created_at',{ascending:false}),supabase.from('committee_department_transactions').select('*').order('transaction_date',{ascending:false})]);for(const x of [b,t])if(x.error)throw x.error;const bl=document.getElementById('llBudgetList');if(bl)bl.innerHTML=(b.data||[]).length?b.data.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.budget_name)}</strong><span class="ll-ops-tag">${llOpsText(x.status)}</span></div><p>FY ${llOpsText(x.fiscal_year)} · Allocated RWF ${Number(x.allocated_amount).toLocaleString()} · Reserved RWF ${Number(x.reserved_amount).toLocaleString()}</p>${x.status==='draft'?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-budget-review="${llOpsText(x.id)}" data-next="submitted">Submit for approval</button></div>`:x.status==='submitted'?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-budget-review="${llOpsText(x.id)}" data-next="approved">Approve</button><button class="ll-ops-btn secondary" data-ll-budget-review="${llOpsText(x.id)}" data-next="rejected">Reject</button></div>`:''}</div>`).join(''):'<p class="ll-ops-muted">No budgets recorded.</p>';const tl=document.getElementById('llTransactionList');if(tl)tl.innerHTML=(t.data||[]).length?t.data.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.transaction_type)} · RWF ${Number(x.amount).toLocaleString()}</strong><span class="ll-ops-tag">${llOpsText(x.approval_status)}</span></div><p>${llOpsText(x.category)} · ${llOpsText(x.transaction_date)} · ${llOpsText(x.reference_number||'No reference')}</p><p>${llOpsText(x.description||'')}</p>${x.approval_status==='pending'?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-transaction-review="${llOpsText(x.id)}" data-next="approved">Approve</button><button class="ll-ops-btn secondary" data-ll-transaction-review="${llOpsText(x.id)}" data-next="rejected">Reject</button></div>`:''}</div>`).join(''):'<p class="ll-ops-muted">No transactions recorded.</p>';}
 
+/* DECISIONS & RESOLUTIONS — governance register */
+async function installDecisionsWorkspace() {
+  const section = document.getElementById("decisions");
+  if (!section) return;
+
+  try {
+    await llOpsAccess();
+    installCommitteeOpsStyles();
+    section.innerHTML = `
+      <div class="ll-decision-shell">
+        <header class="ll-decision-hero">
+          <div><span class="ll-decision-kicker">LEARNLOOP RWANDA · GOVERNANCE</span><h1>Decisions &amp; Resolutions</h1><p>Governance. Oversight. Accountable action.</p></div>
+          <div class="ll-decision-live"><span></span><div><b>REGISTER STATUS</b><small>Live committee records</small></div><button type="button" id="llDecisionRefresh" aria-label="Refresh register">↻</button></div>
+        </header>
+        <div id="llDecisionMessage" class="ll-ops-message" aria-live="polite"></div>
+        <div class="ll-decision-stats">
+          <article class="ll-decision-kpi"><span class="ll-decision-icon">▤</span><div><small>TOTAL DECISIONS</small><strong id="llDecisionTotal">0</strong><em>All accessible records</em></div></article>
+          <article class="ll-decision-kpi"><span class="ll-decision-icon">◷</span><div><small>DECISIONS PENDING</small><strong id="llDecisionPending">0</strong><em>Awaiting review</em></div></article>
+          <article class="ll-decision-kpi"><span class="ll-decision-icon">✓</span><div><small>APPROVED</small><strong id="llDecisionApproved">0</strong><em>Authorised resolutions</em></div></article>
+          <article class="ll-decision-kpi"><span class="ll-decision-icon">▣</span><div><small>IMPLEMENTED</small><strong id="llDecisionImplemented">0</strong><em>Marked completed</em></div></article>
+          <article class="ll-decision-kpi"><span class="ll-decision-icon">◉</span><div><small>REGISTER HEALTH</small><strong id="llDecisionHealth">—</strong><em>Based on implementation</em></div></article>
+        </div>
+        <div class="ll-decision-dashboard-grid">
+          <article class="ll-decision-panel ll-decision-health-panel">
+            <div class="ll-decision-panel-title"><div><small>REGISTER OVERVIEW</small><h2>Decision status</h2></div><span class="ll-decision-dot">● Live</span></div>
+            <div class="ll-decision-chart-row"><div class="ll-decision-donut" id="llDecisionDonut"><div><strong id="llDecisionDonutTotal">0</strong><small>Total</small></div></div><div class="ll-decision-legend" id="llDecisionLegend"></div></div>
+            <a href="#llDecisionRegister" class="ll-decision-text-link">View full register <span>→</span></a>
+          </article>
+          <article class="ll-decision-panel ll-decision-queue-panel">
+            <div class="ll-decision-panel-title"><div><small>REVIEW WORKFLOW</small><h2>Decision queue</h2></div><span class="ll-decision-count-pill" id="llDecisionQueueCount">0 pending</span></div>
+            <div id="llDecisionQueue" class="ll-decision-queue"><p class="ll-ops-muted">Loading decisions…</p></div>
+            <a href="#llDecisionRegister" class="ll-decision-text-link">View all decisions <span>→</span></a>
+          </article>
+          <article class="ll-decision-panel ll-decision-gates-panel">
+            <div class="ll-decision-panel-title"><div><small>GOVERNANCE CONTROL</small><h2>Approval gates</h2></div><span class="ll-decision-shield">◇</span></div>
+            <div class="ll-decision-gate" id="llDecisionGateReview"><span>Pending review</span><div><i></i></div><b>0</b></div>
+            <div class="ll-decision-gate" id="llDecisionGateApproved"><span>Approved</span><div><i></i></div><b>0</b></div>
+            <div class="ll-decision-gate" id="llDecisionGateImplemented"><span>Implemented</span><div><i></i></div><b>0</b></div>
+            <p class="ll-decision-footnote">Approval actions remain restricted by the existing committee access policies.</p>
+          </article>
+        </div>
+        <div class="ll-decision-lower-grid">
+          <article class="ll-decision-panel ll-decision-create-panel">
+            <div class="ll-decision-panel-title"><div><small>QUICK ACTION</small><h2>Submit a decision</h2></div><span class="ll-decision-action-icon">＋</span></div>
+            ${llOpsState.host ? `
+              <form id="llDecisionForm" class="ll-ops-form ll-decision-form">
+                <label class="wide">Decision title<input name="title" required maxlength="180" placeholder="Enter a clear decision title"></label>
+                <label class="wide">Background and description<textarea name="description" rows="2" placeholder="Context, discussion and purpose"></textarea></label>
+                <label class="wide">Proposed resolution<textarea name="resolution_text" rows="3" placeholder="Write the exact resolution being proposed"></textarea></label>
+                <label>Implementation due date<input name="implementation_due" type="date"></label>
+                <div class="ll-decision-form-action"><button type="submit" class="ll-ops-btn">＋ Submit proposal</button></div>
+              </form>` : `<p class="ll-decision-footnote">You can review records available to your account. Proposal creation and approval are controlled by your committee permissions.</p>`}
+          </article>
+          <article class="ll-decision-panel ll-decision-process-panel">
+            <div class="ll-decision-panel-title"><div><small>ACCOUNTABILITY</small><h2>Resolution lifecycle</h2></div></div>
+            <div class="ll-decision-lifecycle"><span>01</span><div><b>Pending</b><small>Submitted for review</small></div><i>→</i><span>02</span><div><b>Approved</b><small>Decision authorised</small></div><i>→</i><span>03</span><div><b>Implemented</b><small>Action completed</small></div></div>
+            <p class="ll-decision-footnote">Rejected and withdrawn records remain in the register for accountability.</p>
+          </article>
+        </div>
+        <article class="ll-decision-panel ll-decision-register-panel" id="llDecisionRegister">
+          <div class="ll-decision-register-head"><div><small>OFFICIAL GOVERNANCE RECORD</small><h2>Decision register</h2><p>Search and filter proposals, resolutions and their current status.</p></div><div class="ll-decision-filters"><input id="llDecisionSearch" type="search" placeholder="⌕ Search decisions…"><select id="llDecisionStatus"><option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="implemented">Implemented</option><option value="withdrawn">Withdrawn</option></select></div></div>
+          <div id="llDecisionRows" class="ll-ops-list"><p class="ll-ops-muted">Loading decisions…</p></div>
+          <div id="llDecisionCount" class="ll-ops-muted"></div>
+        </article>
+      </div>`;
+
+    const state = { rows: [] };
+    const dateLabel = value => value ? new Date(value + (String(value).length === 10 ? "T00:00:00" : "")).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) : "Not recorded";
+    const statusLabel = value => ({pending:"Pending",approved:"Approved",rejected:"Rejected",implemented:"Implemented",withdrawn:"Withdrawn"})[value] || value || "Pending";
+    const count = status => state.rows.filter(row => row.status === status).length;
+
+    function render() {
+      const q = (document.getElementById("llDecisionSearch")?.value || "").trim().toLowerCase();
+      const status = document.getElementById("llDecisionStatus")?.value || "";
+      const rows = state.rows.filter(row => {
+        const text = [row.title,row.description,row.resolution_text,row.status].join(" ").toLowerCase();
+        return (!q || text.includes(q)) && (!status || row.status === status);
+      });
+      const total=state.rows.length, pending=count("pending"), approved=count("approved"), implemented=count("implemented");
+      document.getElementById("llDecisionTotal").textContent=total;
+      document.getElementById("llDecisionPending").textContent=pending;
+      document.getElementById("llDecisionApproved").textContent=approved;
+      document.getElementById("llDecisionImplemented").textContent=implemented;
+      const pct=total?Math.round(implemented/total*100):0;
+      document.getElementById("llDecisionHealth").textContent=total?pct+"%":"—";
+      document.getElementById("llDecisionDonutTotal").textContent=total;
+      const rejected=count("rejected"), withdrawn=count("withdrawn");
+      const colors={pending:"#ed9b52",approved:"#d94b70",implemented:"#35b58b",rejected:"#8c5268",withdrawn:"#68758a"};
+      const values=[["pending","Pending",pending],["approved","Approved",approved],["implemented","Implemented",implemented],["rejected","Rejected",rejected],["withdrawn","Withdrawn",withdrawn]];
+      let angle=0;const stops=values.map(([key,label,n])=>{const from=angle;angle+=total?n/total*360:0;return `${colors[key]} ${from}deg ${angle}deg`;});
+      document.getElementById("llDecisionDonut").style.background=total?`conic-gradient(${stops.join(",")})`:"conic-gradient(#263348 0deg 360deg)";
+      document.getElementById("llDecisionLegend").innerHTML=values.map(([key,label,n])=>`<div><i style="background:${colors[key]}"></i><span>${label}</span><b>${n}</b></div>`).join("");
+      document.getElementById("llDecisionQueueCount").textContent=`${pending} pending`;
+      document.getElementById("llDecisionQueue").innerHTML=state.rows.filter(r=>r.status==="pending").slice(0,5).map((row,i)=>`<div class="ll-decision-queue-row"><span class="ll-decision-queue-no">${String(i+1).padStart(2,"0")}</span><div><b>${llOpsText(row.title||"Untitled decision")}</b><small>${llOpsText(dateLabel(row.proposed_at||row.created_at))}</small></div><em>Pending</em></div>`).join("")||'<p class="ll-ops-muted">No decisions are awaiting review.</p>';
+      [["llDecisionGateReview",pending],["llDecisionGateApproved",approved],["llDecisionGateImplemented",implemented]].forEach(([id,n])=>{const el=document.getElementById(id);el.querySelector("b").textContent=n;el.querySelector("i").style.width=(total?Math.round(n/total*100):0)+"%";});
+      const host=llOpsState.host;
+      document.getElementById("llDecisionRows").innerHTML=rows.length?rows.map(row=>`
+        <article class="ll-ops-item ll-decision-record">
+          <div class="ll-ops-item-head"><div><small class="ll-decision-ref">DECISION RECORD · ${llOpsText(String(row.id||"").slice(0,8).toUpperCase())}</small><h3>${llOpsText(row.title||"Untitled decision")}</h3></div><span class="ll-ops-tag ll-decision-status status-${llOpsText(row.status||"pending")}">${llOpsText(statusLabel(row.status))}</span></div>
+          ${row.description?`<p><strong>Background</strong><br>${llOpsText(row.description)}</p>`:""}
+          ${row.resolution_text?`<p><strong>Resolution</strong><br>${llOpsText(row.resolution_text)}</p>`:'<p class="ll-ops-muted">No resolution text has been recorded.</p>'}
+          <div class="ll-decision-meta"><span>Proposed: ${llOpsText(dateLabel(row.proposed_at||row.created_at))}</span><span>Decision date: ${llOpsText(dateLabel(row.decided_at))}</span><span>Implementation due: ${llOpsText(dateLabel(row.implementation_due))}</span></div>
+          ${host?`<div class="ll-ops-actions ll-decision-actions">${row.status==="pending"?`<button type="button" class="ll-ops-btn" data-ll-decision-action="approved" data-id="${llOpsText(row.id)}">Approve</button><button type="button" class="ll-ops-btn secondary" data-ll-decision-action="rejected" data-id="${llOpsText(row.id)}">Reject</button><button type="button" class="ll-ops-btn secondary" data-ll-decision-action="withdrawn" data-id="${llOpsText(row.id)}">Withdraw</button>`:""}${row.status==="approved"?`<button type="button" class="ll-ops-btn" data-ll-decision-action="implemented" data-id="${llOpsText(row.id)}">Mark implemented</button><button type="button" class="ll-ops-btn secondary" data-ll-decision-action="withdrawn" data-id="${llOpsText(row.id)}">Withdraw</button>`:""}</div>`:""}
+        </article>`).join(""):'<p class="ll-ops-muted">No decisions match this search or status filter.</p>';
+      document.getElementById("llDecisionCount").textContent=`Showing ${rows.length} of ${state.rows.length} accessible decision records.`;
+    }
+
+    async function refresh() {
+      const list = document.getElementById("llDecisionRows");
+      if (list) list.innerHTML = '<p class="ll-ops-muted">Refreshing decision register…</p>';
+      const { data, error } = await supabase.from("committee_v2_decisions").select("*").order("created_at", { ascending:false });
+      if (error) throw error;
+      state.rows = data || [];
+      render();
+    }
+
+    document.getElementById("llDecisionRefresh").onclick = () => refresh().catch(error => llOpsMessage("llDecisionMessage", error.message, true));
+    document.getElementById("llDecisionSearch").addEventListener("input", render);
+    document.getElementById("llDecisionStatus").addEventListener("change", render);
+
+    const form = document.getElementById("llDecisionForm");
+    form?.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!llOpsState.host || !llOpsState.user) return;
+      const button = form.querySelector("button[type='submit']");
+      const values = Object.fromEntries(new FormData(form).entries());
+      button.disabled = true;
+      button.textContent = "Saving…";
+      try {
+        const payload = {
+          title: values.title.trim(),
+          description: values.description.trim() || null,
+          resolution_text: values.resolution_text.trim() || null,
+          proposed_by: llOpsState.user.id,
+          proposed_at: new Date().toISOString(),
+          implementation_due: values.implementation_due || null,
+          status: "pending"
+        };
+        const { error } = await supabase.from("committee_v2_decisions").insert(payload);
+        if (error) throw error;
+        form.reset();
+        llOpsMessage("llDecisionMessage", "Decision proposal saved. It is now Pending review.");
+        await refresh();
+      } catch (error) {
+        llOpsMessage("llDecisionMessage", "Could not save decision: " + error.message, true);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Save decision proposal";
+      }
+    });
+
+    section.addEventListener("click", async event => {
+      const button = event.target.closest("[data-ll-decision-action]");
+      if (!button || !llOpsState.host) return;
+      const nextStatus = button.dataset.llDecisionAction;
+      const row = state.rows.find(item => String(item.id) === button.dataset.id);
+      if (!row) return;
+      const confirmText = nextStatus === "implemented" ? "Mark this resolution as implemented?" : `${nextStatus[0].toUpperCase()+nextStatus.slice(1)} this decision?`;
+      if (!window.confirm(confirmText)) return;
+      button.disabled = true;
+      const payload = { status: nextStatus };
+      if (["approved","rejected"].includes(nextStatus)) payload.decided_at = new Date().toISOString();
+      if (nextStatus === "approved") payload.approved_by = llOpsState.user.id;
+      const { error } = await supabase.from("committee_v2_decisions").update(payload).eq("id", row.id);
+      if (error) {
+        llOpsMessage("llDecisionMessage", "Decision update failed: " + error.message, true);
+        button.disabled = false;
+        return;
+      }
+      llOpsMessage("llDecisionMessage", `Decision status updated to ${statusLabel(nextStatus)}.`);
+      await refresh();
+    });
+
+    installDecisionWorkspaceStyles();
+    await refresh();
+  } catch (error) {
+    console.error("Decisions and resolutions workspace failed:", error);
+    section.innerHTML = `<div class="heading"><h1>Decisions &amp; Resolutions</h1></div><p role="alert">${llOpsText(error.message)}</p>`;
+  }
+}
+
+function installDecisionWorkspaceStyles() {
+  if (document.getElementById("ll-decision-styles")) return;
+  const style = document.createElement("style");
+  style.id = "ll-decision-styles";
+  style.textContent = `
+    #decisions{color:#e8edf7!important;background:#050d1a;border-radius:16px;padding:18px;min-height:80vh}
+    #decisions .ll-decision-shell{max-width:1600px;margin:auto;color:#e8edf7;font-family:Inter,system-ui,sans-serif}
+    #decisions .ll-decision-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:8px 4px 22px;border-bottom:1px solid #1b2a40}
+    #decisions .ll-decision-kicker,#decisions .ll-decision-panel-title small,#decisions .ll-decision-register-head small{font-size:9px;letter-spacing:1.5px;color:#d75a7b;font-weight:800}
+    #decisions .ll-decision-hero h1{font-size:clamp(25px,3vw,38px);margin:7px 0 3px;color:#f5f7fc;letter-spacing:-1px}
+    #decisions .ll-decision-hero p{margin:0;color:#9baac0;font-size:13px}
+    #decisions .ll-decision-live{display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid #26364c;background:#0a1627;border-radius:10px;min-width:190px}
+    #decisions .ll-decision-live>span{width:8px;height:8px;border-radius:50%;background:#35c58f;box-shadow:0 0 12px #35c58f}
+    #decisions .ll-decision-live div{display:grid;gap:3px;flex:1}#decisions .ll-decision-live b{font-size:9px;letter-spacing:1px}#decisions .ll-decision-live small{font-size:10px;color:#8fa0b7}
+    #decisions .ll-decision-live button{border:0;background:transparent;color:#e45c80;font-size:20px;cursor:pointer}
+    #decisions .ll-decision-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:15px 0}
+    #decisions .ll-decision-kpi,#decisions .ll-decision-panel{background:linear-gradient(145deg,#101d30,#0a1525);border:1px solid #24334a;border-radius:11px;box-shadow:0 8px 24px #0003}
+    #decisions .ll-decision-kpi{display:flex;align-items:center;gap:12px;padding:15px;min-height:88px}
+    #decisions .ll-decision-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#51263d66;border:1px solid #a6416266;color:#ed6284;font-size:21px;flex:none}
+    #decisions .ll-decision-kpi div{display:grid;gap:4px;min-width:0}#decisions .ll-decision-kpi small{font-size:9px;color:#9aaac0;letter-spacing:.6px}#decisions .ll-decision-kpi strong{font-size:24px;color:#fff;line-height:1.1}#decisions .ll-decision-kpi em{font-size:9px;color:#8e9eb3;font-style:normal}
+    #decisions .ll-decision-dashboard-grid{display:grid;grid-template-columns:1fr 1.3fr 1.25fr;gap:10px;margin-bottom:10px}
+    #decisions .ll-decision-panel{padding:15px;min-width:0}#decisions .ll-decision-panel-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+    #decisions .ll-decision-panel-title h2,#decisions .ll-decision-register-head h2{font-size:15px;margin:4px 0 0;color:#f1f4fa}
+    #decisions .ll-decision-dot{font-size:10px;color:#55c89b}#decisions .ll-decision-count-pill{font-size:9px;color:#f4a1b6;border:1px solid #71374e;background:#351b2d;padding:5px 8px;border-radius:20px}
+    #decisions .ll-decision-chart-row{display:flex;align-items:center;justify-content:center;gap:20px;min-height:155px}
+    #decisions .ll-decision-donut{width:136px;height:136px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}
+    #decisions .ll-decision-donut:before{content:"";position:absolute;inset:18px;background:#0c192a;border-radius:50%;border:1px solid #26364b}
+    #decisions .ll-decision-donut>div{z-index:1;display:grid;text-align:center;gap:2px}#decisions .ll-decision-donut strong{font-size:25px;color:#fff}#decisions .ll-decision-donut small{font-size:10px;color:#9aaac0}
+    #decisions .ll-decision-legend{display:grid;gap:9px;flex:1;min-width:95px}#decisions .ll-decision-legend div{display:grid;grid-template-columns:8px 1fr auto;gap:7px;align-items:center;font-size:10px;color:#b8c3d3}#decisions .ll-decision-legend i{width:7px;height:7px;border-radius:50%}#decisions .ll-decision-legend b{color:#fff;font-size:10px}
+    #decisions .ll-decision-text-link{display:inline-flex;gap:8px;color:#e35b7e;text-decoration:none;font-size:10px;margin-top:12px;font-weight:700}#decisions .ll-decision-text-link span{font-size:14px;line-height:10px}
+    #decisions .ll-decision-queue{display:grid;gap:0;min-height:155px}#decisions .ll-decision-queue-row{display:grid;grid-template-columns:25px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #1d2a3d}
+    #decisions .ll-decision-queue-no{font-size:10px;color:#8292aa}#decisions .ll-decision-queue-row div{display:grid;gap:3px;min-width:0}#decisions .ll-decision-queue-row b{font-size:10px;color:#e5ebf4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#decisions .ll-decision-queue-row small{font-size:9px;color:#8798af}#decisions .ll-decision-queue-row em{font-size:9px;color:#f0a35d;font-style:normal;background:#573b2a55;padding:4px 7px;border-radius:5px}
+    #decisions .ll-decision-shield,#decisions .ll-decision-action-icon{color:#ec6485;font-size:22px}
+    #decisions .ll-decision-gate{display:grid;grid-template-columns:100px 1fr 20px;gap:9px;align-items:center;margin:18px 0;font-size:10px;color:#bdc8d7}#decisions .ll-decision-gate>div{height:5px;border-radius:9px;background:#26364b;overflow:hidden}#decisions .ll-decision-gate i{display:block;height:100%;background:linear-gradient(90deg,#c53e65,#e66d8b);border-radius:9px;width:0}#decisions .ll-decision-gate b{text-align:right;color:#fff}
+    #decisions .ll-decision-lower-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin-bottom:10px}
+    #decisions .ll-decision-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}#decisions .ll-decision-form .wide{grid-column:1/-1}#decisions .ll-decision-form label{display:grid;gap:5px;color:#aebbd0;font-size:10px}#decisions .ll-decision-form input,#decisions .ll-decision-form textarea,#decisions .ll-decision-filters input,#decisions .ll-decision-filters select{width:100%;background:#091526;color:#edf2fa;border:1px solid #2b3b52;border-radius:7px;padding:9px;font:inherit;font-size:11px;min-width:0}#decisions .ll-decision-form textarea{resize:vertical}
+    #decisions .ll-decision-form-action{display:flex;align-items:end}#decisions .ll-decision-form-action button{width:100%;background:#a93659;border-color:#d65378;color:#fff}#decisions .ll-decision-footnote{font-size:10px;line-height:1.6;color:#8fa0b7;margin:12px 0 0}
+    #decisions .ll-decision-lifecycle{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:105px}#decisions .ll-decision-lifecycle>span{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#48243a;color:#f07b98;font-size:9px;flex:none}#decisions .ll-decision-lifecycle div{display:grid;gap:4px}#decisions .ll-decision-lifecycle b{font-size:10px;color:#e9eef6}#decisions .ll-decision-lifecycle small{font-size:8px;color:#8d9db3}#decisions .ll-decision-lifecycle i{font-style:normal;color:#d75a7b}
+    #decisions .ll-decision-register-head{display:flex;justify-content:space-between;gap:15px;align-items:end;margin-bottom:14px}#decisions .ll-decision-register-head p{font-size:10px;color:#8fa0b7;margin:5px 0 0}#decisions .ll-decision-filters{display:flex;gap:8px;min-width:min(420px,50%)}
+    #decisions .ll-decision-record{background:#0b1829;border:1px solid #26364c;border-radius:9px;padding:14px;margin:9px 0}#decisions .ll-decision-record h3{font-size:14px;color:#f1f4fa;margin:4px 0 0}#decisions .ll-decision-ref{font-size:9px;letter-spacing:1px;color:#d76583}#decisions .ll-decision-meta{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:10px;color:#8fa0b7}#decisions .ll-decision-status{border-radius:20px;padding:5px 9px;font-size:9px}#decisions .ll-decision-status.status-pending{background:#543a26;color:#ffc47d}#decisions .ll-decision-status.status-approved{background:#51243a;color:#ffb4c7}#decisions .ll-decision-status.status-rejected{background:#542e39;color:#ffd1d8}#decisions .ll-decision-status.status-implemented{background:#174b3d;color:#b9f2d9}#decisions .ll-decision-status.status-withdrawn{background:#343e50;color:#d0d9e7}
+    #decisions .ll-decision-actions{padding-top:10px}#decisions .ll-ops-btn{background:#a93659;border-color:#d65378;color:#fff}#decisions .ll-ops-btn.secondary{background:#17263a;border-color:#34465e;color:#dce5f1}#decisions .ll-ops-muted{color:#91a1b7!important;font-size:11px}#decisions .ll-ops-message{margin:8px 0}
+    @media(max-width:1050px){#decisions .ll-decision-stats{grid-template-columns:repeat(3,1fr)}#decisions .ll-decision-dashboard-grid{grid-template-columns:1fr 1fr}#decisions .ll-decision-gates-panel{grid-column:1/-1}}
+    @media(max-width:700px){#decisions{padding:10px}#decisions .ll-decision-hero{align-items:flex-start;flex-direction:column}#decisions .ll-decision-stats{grid-template-columns:repeat(2,1fr)}#decisions .ll-decision-dashboard-grid,#decisions .ll-decision-lower-grid{grid-template-columns:1fr}#decisions .ll-decision-gates-panel{grid-column:auto}#decisions .ll-decision-register-head{display:grid}#decisions .ll-decision-filters{min-width:0;display:grid;grid-template-columns:1fr}#decisions .ll-decision-form{grid-template-columns:1fr}#decisions .ll-decision-form .wide{grid-column:auto}#decisions .ll-decision-lifecycle{flex-wrap:wrap;justify-content:flex-start}#decisions .ll-decision-chart-row{justify-content:flex-start;gap:12px}}
+  `;
+  document.head.appendChild(style);
+}
+
 function renumberCommitteeNavigation(){const nav=document.getElementById('mainNavigation');if(!nav)return;let n=0;nav.querySelectorAll('button[data-section]').forEach(button=>{n++;const icon=button.querySelector('.nav-icon');if(icon)icon.textContent=String(n).padStart(2,'0');});}
 
 async function startCommitteeV2() {
@@ -7288,6 +7516,7 @@ async function startCommitteeV2() {
   await safeStartup("Upgrades and LearnLoop Verified centre", () => installUpgradeCentre());
   await safeStartup("Responsibilities and duties workspace", () => installResponsibilitiesWorkspace());
   await safeStartup("Reports and performance workspace", () => installPerformanceWorkspace());
+  await safeStartup("Decisions and resolutions workspace", () => installDecisionsWorkspace());
   renumberCommitteeNavigation();
 
   await safeStartup(
