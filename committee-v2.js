@@ -7223,7 +7223,9 @@ function installDutyConsoleStyles() {
   #duties .ll-duty-drawer-head{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #35415b;padding-bottom:17px}#duties .ll-duty-drawer-head h2{margin:5px 0;color:#f4f6fb}#duties .ll-duty-drawer-head p{margin:0;color:#9ba8bd;font-size:12px}#duties .ll-duty-drawer-head button{background:none;border:0;color:#eaf0fa;font-size:28px;cursor:pointer}
   #duties .ll-duty-form{display:grid;gap:16px;padding-top:20px}#duties .ll-duty-form label{display:grid;gap:7px;color:#dce4f0;font-size:12px}#duties .ll-duty-form input,#duties .ll-duty-form textarea,#duties .ll-duty-form select{width:100%;padding:12px;background:#0b1324;border:1px solid #35445f;color:#f2f5fa;border-radius:8px;font:inherit}#duties .ll-duty-form textarea{resize:vertical}
   #duties .ll-duty-form-note{color:#e5bf78;font-size:12px;min-height:18px}#duties .ll-duty-form-actions{display:flex;justify-content:flex-end;gap:9px;border-top:1px solid #35415a;padding-top:16px}
-  @media(max-width:1050px){#duties .ll-duty-layout{grid-template-columns:1fr}#duties .ll-duty-aside{grid-template-columns:repeat(2,minmax(0,1fr))}#duties .ll-duty-aside section:last-child{grid-column:1/-1}}
+  .ll-cert-dialog-backdrop{position:fixed;inset:0;z-index:99999;background:#020617d9;display:grid;place-items:center;padding:18px}.ll-cert-dialog{width:min(560px,100%);max-height:90vh;overflow:auto;background:#101b38;border:1px solid #485a91;border-radius:16px;padding:20px;box-shadow:0 25px 80px #0009}.ll-cert-issue-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ll-cert-issue-form label{display:grid;gap:6px;font-size:12px;color:#cbd5f1;font-weight:700}.ll-cert-issue-form input,.ll-cert-issue-form select{width:100%;min-width:0;padding:11px;border-radius:8px;border:1px solid #3b4b73;background:#08132b;color:#f4f6ff;font:inherit}.ll-cert-issue-form small,.ll-cert-dialog-hint{color:#9eadd6;font-weight:400}.ll-cert-dialog-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:9px;margin-top:8px}.ll-cert-dialog-hint{grid-column:1/-1;font-size:11px;line-height:1.5}.ll-cert-status{display:inline-block;padding:4px 9px;border-radius:20px;background:#075e49;color:#a8ffe0;font-size:10px;text-transform:capitalize}.ll-cert-status.revoked{background:#713b29;color:#ffd1a8}.ll-cert-primary:disabled{cursor:not-allowed;filter:grayscale(.4)}@media(max-width:560px){.ll-cert-issue-form{grid-template-columns:1fr}.ll-cert-issue-form label,.ll-cert-dialog-actions,.ll-cert-dialog-hint{grid-column:1/-1}}
+ 
+ @media(max-width:1050px){#duties .ll-duty-layout{grid-template-columns:1fr}#duties .ll-duty-aside{grid-template-columns:repeat(2,minmax(0,1fr))}#duties .ll-duty-aside section:last-child{grid-column:1/-1}}
   @media(max-width:700px){#duties .ll-duty-toolbar{grid-template-columns:1fr 1fr}#duties .ll-duty-toolbar input{grid-column:1/-1}#duties .ll-duty-aside{grid-template-columns:1fr}#duties .ll-duty-aside section:last-child{grid-column:auto}#duties .ll-duty-heading{align-items:flex-start;flex-direction:column}#duties .ll-duty-foot{flex-direction:column}}
   `;
   document.head.appendChild(style);
@@ -7479,15 +7481,15 @@ async function installCertificatesWorkspace() {
         <div class="ll-cert-heading"><div class="ll-cert-heading-icon">✿</div><div><h1>Certificates and Resolutions</h1><p>Issue certificates and manage official resolutions of the Committee</p></div><div class="ll-cert-heading-actions"><button type="button" class="ll-cert-primary" id="llCertIssue">▤ &nbsp; Issue Certificate</button><button type="button" class="ll-cert-outline" id="llCertNewResolution">⚒ &nbsp; New Resolution</button></div></div>
         <div id="llCertMessage" class="ll-cert-message" aria-live="polite"></div>
         <div class="ll-cert-kpis">
-          <article class="ll-cert-kpi blue"><span>▤</span><div><strong id="llCertIssued">—</strong><b>Certificates Issued</b><small>Certificate records not connected</small></div></article>
+          <article class="ll-cert-kpi blue"><span>▤</span><div><strong id="llCertIssued">—</strong><b>Certificates Issued</b><small>Live committee certificate records</small></div></article>
           <article class="ll-cert-kpi purple"><span>⚒</span><div><strong id="llCertResolutionTotal">0</strong><b>Resolutions</b><small>Accessible committee records</small></div></article>
           <article class="ll-cert-kpi green"><span>✓</span><div><strong id="llCertApproved">0</strong><b>Approved Resolutions</b><small>Authorised decisions</small></div></article>
           <article class="ll-cert-kpi amber"><span>★</span><div><strong id="llCertPending">0</strong><b>Pending Review</b><small>Awaiting committee action</small></div></article>
         </div>
         <div class="ll-cert-main-grid">
-          <section class="ll-cert-panel ll-cert-recent"><div class="ll-cert-panel-head"><h2>✿ &nbsp; Recent Certificates</h2><span class="ll-cert-link-muted">Certificate register</span></div><div class="ll-cert-table-wrap"><table><thead><tr><th>#</th><th>Certificate No.</th><th>Recipient</th><th>Course / Programme</th><th>Issue Date</th><th>Status</th></tr></thead><tbody id="llCertRows"><tr><td colspan="6" class="ll-cert-empty">Certificate records are not connected yet. No sample certificates are being displayed.</td></tr></tbody></table></div></section>
+          <section class="ll-cert-panel ll-cert-recent"><div class="ll-cert-panel-head"><h2>✿ &nbsp; Recent Certificates</h2><span class="ll-cert-link-muted">Certificate register</span></div><div class="ll-cert-table-wrap"><table><thead><tr><th>#</th><th>Certificate No.</th><th>Recipient</th><th>Course / Programme</th><th>Issue Date</th><th>Status</th></tr></thead><tbody id="llCertRows"><tr><td colspan="6" class="ll-cert-empty">Loading committee certificate records…</td></tr></tbody></table></div></section>
           <section class="ll-cert-panel ll-cert-latest"><div class="ll-cert-panel-head"><h2>⚒ &nbsp; Latest Resolutions</h2><button type="button" class="ll-cert-text-button" id="llCertViewResolutions">View all →</button></div><div id="llCertLatestList" class="ll-cert-latest-list"><p class="ll-cert-empty">Loading resolutions…</p></div></section>
-          <section class="ll-cert-panel ll-cert-management"><div class="ll-cert-panel-head"><h2>★ &nbsp; Certificate Management</h2></div><div class="ll-cert-management-body"><div class="ll-cert-cap-icon">▤</div><div><p>Manage the full certificate lifecycle from approved recognition to secure issuance and verification.</p><ul><li>Issue certificates for approved courses and recognition</li><li>Manage certificate templates and numbering</li><li>Track issued certificates and recipients</li><li>Verify certificates using a unique reference</li><li>Export certificate registers and reports</li></ul><small class="ll-cert-note">Certificate issuance will be activated after the certificate database structure is connected.</small></div></div><button type="button" class="ll-cert-primary ll-cert-wide" id="llCertManage">Manage Certificates →</button></section>
+          <section class="ll-cert-panel ll-cert-management"><div class="ll-cert-panel-head"><h2>★ &nbsp; Certificate Management</h2></div><div class="ll-cert-management-body"><div class="ll-cert-cap-icon">▤</div><div><p>Manage the full certificate lifecycle from approved recognition to secure issuance and verification.</p><ul><li>Issue certificates for approved courses and recognition</li><li>Manage certificate templates and numbering</li><li>Track issued certificates and recipients</li><li>Verify certificates using a unique reference</li><li>Export certificate registers and reports</li></ul><small class="ll-cert-note">Issue and track official committee certificates. Issuance is restricted to the LearnLoop host.</small></div></div><button type="button" class="ll-cert-primary ll-cert-wide" id="llCertManage">Manage Certificates →</button></section>
           <section class="ll-cert-panel ll-cert-create"><div class="ll-cert-panel-head"><h2>⚒ &nbsp; Create a Resolution</h2></div><p>Record a new committee resolution using the official governance register.</p><div class="ll-cert-create-steps"><span>1</span> Open decision register</div><div class="ll-cert-create-steps"><span>2</span> Submit proposal and supporting details</div><div class="ll-cert-create-steps"><span>3</span> Follow review and implementation status</div><button type="button" class="ll-cert-primary ll-cert-wide" id="llCertCreateResolution">⚒ &nbsp; Submit Resolution</button></section>
           <section class="ll-cert-panel ll-cert-stats"><div class="ll-cert-panel-head"><h2>▥ &nbsp; Certificates &amp; Resolutions Stats</h2></div><div class="ll-cert-stats-body"><div class="ll-cert-donut" id="llCertDonut"><div><strong id="llCertDonutTotal">0</strong><small>Resolutions</small></div></div><div class="ll-cert-legend"><div><i class="blue"></i><span>Certificates</span><b>Not connected</b></div><div><i class="purple"></i><span>Resolutions</span><b id="llCertLegendTotal">0</b></div><div><i class="green"></i><span>Approved</span><b id="llCertLegendApproved">0</b></div><div><i class="amber"></i><span>Pending</span><b id="llCertLegendPending">0</b></div></div></div></section>
         </div>
@@ -7498,8 +7500,29 @@ async function installCertificatesWorkspace() {
     document.getElementById('llCertNewResolution').onclick=goDecisions;
     document.getElementById('llCertCreateResolution').onclick=goDecisions;
     document.getElementById('llCertViewResolutions').onclick=goDecisions;
-    document.getElementById('llCertIssue').onclick=()=>showMessage('Certificate issuance is not enabled yet because the certificate database schema has not been connected. Existing committee records remain unchanged.');
-    document.getElementById('llCertManage').onclick=()=>showMessage('Certificate management will activate after we inspect and connect the existing certificate tables.');
+    const issueButton=document.getElementById('llCertIssue');
+    if(!llOpsState.host){issueButton.disabled=true;issueButton.title='Only the LearnLoop host can issue committee certificates';issueButton.style.opacity='.55';}
+    const openIssue=()=>{
+      if(!llOpsState.host){showMessage('Only the LearnLoop host can issue committee certificates.');return;}
+      document.getElementById('llCertIssueDialog')?.remove();
+      const dialog=document.createElement('div');dialog.id='llCertIssueDialog';dialog.className='ll-cert-dialog-backdrop';
+      dialog.innerHTML=`<section class="ll-cert-dialog" role="dialog" aria-modal="true" aria-labelledby="llCertIssueTitle"><div class="ll-cert-panel-head"><h2 id="llCertIssueTitle">Issue committee certificate</h2><button type="button" class="ll-cert-text-button" id="llCertCloseDialog">Close ✕</button></div><form id="llCertIssueForm" class="ll-cert-issue-form"><label>Recipient full name<input name="recipient_name" required maxlength="180" autocomplete="name"></label><label>Recipient account UUID <small>(optional)</small><input name="recipient_user_id" placeholder="Leave blank if no account is linked"></label><label>Certificate title<input name="certificate_title" required maxlength="180" placeholder="e.g. Certificate of Leadership"></label><label>Certificate type<select name="certificate_type"><option value="service">Committee Service</option><option value="leadership">Leadership</option><option value="training">Training</option><option value="recognition">Recognition</option><option value="honorary">Honorary</option><option value="other">Other</option></select></label><div class="ll-cert-dialog-actions"><button type="button" class="ll-cert-outline" id="llCertCancelIssue">Cancel</button><button type="submit" class="ll-cert-primary">Issue certificate</button></div><p class="ll-cert-dialog-hint">A unique certificate reference will be generated automatically. Issuing officer and date are recorded from your signed-in account.</p></form></section>`;
+      document.body.appendChild(dialog);
+      const close=()=>dialog.remove();dialog.querySelector('#llCertCloseDialog').onclick=close;dialog.querySelector('#llCertCancelIssue').onclick=close;dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
+      dialog.querySelector('form').onsubmit=async e=>{
+        e.preventDefault();const form=e.currentTarget;const submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent='Issuing…';
+        const v=Object.fromEntries(new FormData(form));
+        const reference=`LL-CERT-${new Date().getFullYear()}-${crypto.randomUUID().replace(/-/g,'').slice(0,8).toUpperCase()}`;
+        const record={recipient_name:v.recipient_name.trim(),recipient_user_id:v.recipient_user_id.trim()||null,certificate_title:v.certificate_title.trim(),certificate_type:v.certificate_type,certificate_reference:reference,issued_by:llOpsState.user.id,status:'issued'};
+        const {error}=await supabase.from('committee_v2_certificates').insert(record);
+        if(error){showMessage('Certificate was not issued: '+error.message);submit.disabled=false;submit.textContent='Issue certificate';return;}
+        close();showMessage(`Certificate ${reference} was issued successfully.`);await refreshCommitteeCertificates();
+      };
+      dialog.querySelector('input[name="recipient_name"]').focus();
+    };
+    issueButton.onclick=openIssue;
+    document.getElementById('llCertManage').onclick=()=>document.getElementById('llCertRows')?.scrollIntoView({behavior:'smooth',block:'center'});
+    await refreshCommitteeCertificates();
     const {data,error}=await supabase.from('committee_v2_decisions').select('id,title,status,proposed_at,created_at,decided_at,implementation_due').order('created_at',{ascending:false});
     if(error) throw error;
     const rows=data||[], count=(status)=>rows.filter(r=>r.status===status).length;
@@ -7523,6 +7546,15 @@ async function installCertificatesWorkspace() {
     const msg=document.getElementById('llCertMessage'); if(msg)msg.textContent='Could not load resolution records: '+error.message;
     const list=document.getElementById('llCertLatestList');if(list)list.innerHTML='<p class="ll-cert-empty">Resolution records could not be loaded.</p>';
   }
+}
+
+async function refreshCommitteeCertificates(){
+  const {data,error}=await supabase.from('committee_v2_certificates').select('id,recipient_name,certificate_title,certificate_type,certificate_reference,issued_at,status').order('issued_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  const rows=data||[];const count=document.getElementById('llCertIssued');if(count)count.textContent=rows.length;
+  const body=document.getElementById('llCertRows');if(!body)return;
+  const fmt=v=>v?new Date(v).toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}):'—';
+  body.innerHTML=rows.slice(0,8).map((r,i)=>`<tr><td>${i+1}</td><td><strong>${escapeHTML(r.certificate_reference)}</strong></td><td>${escapeHTML(r.recipient_name)}</td><td>${escapeHTML(r.certificate_title)}</td><td>${escapeHTML(fmt(r.issued_at))}</td><td><span class="ll-cert-status ${r.status==='issued'?'issued':'revoked'}">${escapeHTML(r.status)}</span></td></tr>`).join('')||'<tr><td colspan="6" class="ll-cert-empty">No committee certificates have been issued yet.</td></tr>';
 }
 
 function installCertificatesWorkspaceStyles(){
