@@ -3638,155 +3638,211 @@ function recruitmentIsSenior(position) {
 }
 
 function renderRecruitmentWorkspace() {
-  const today = new Date().toISOString().slice(0, 10);
   const openPositions = recruitmentPositions.filter(position =>
     position.status === "vacant" &&
     position.recruitment_open &&
-    (!position.recruitment_deadline || position.recruitment_deadline >= today)
+    (!position.recruitment_deadline ||
+      position.recruitment_deadline >= new Date().toISOString().slice(0, 10))
   );
 
   $("recruitmentVacancyCount").textContent = openPositions.length;
-  $("recruitmentApplicationCount").textContent = recruitmentApplications.length;
-  $("recruitmentPendingCount").textContent = recruitmentApplications.filter(item =>
-    ["submitted", "reviewing"].includes(String(item.status || "").toLowerCase())
-  ).length;
-  $("recruitmentSelectedCount").textContent = recruitmentApplications.filter(item =>
-    String(item.status || "").toLowerCase() === "selected"
-  ).length;
+  $("recruitmentApplicationCount").textContent =
+    recruitmentApplications.length;
 
-  const manageablePositions = recruitmentPositions.filter(position =>
-    position.status === "vacant" && (!recruitmentIsSenior(position) || appointmentsIsHost)
-  );
+  $("recruitmentPendingCount").textContent =
+    recruitmentApplications.filter(item =>
+      ["submitted", "reviewing"].includes(item.status)
+    ).length;
+
   const positionSelect = $("recruitmentPosition");
+
   if (positionSelect) {
-    const previous = positionSelect.value;
-    positionSelect.innerHTML = `<option value="">Select a vacant position</option>${manageablePositions.map(position =>
-      `<option value="${escapeHTML(position.id)}">${escapeHTML(position.title)}</option>`
-    ).join("")}`;
-    if (manageablePositions.some(position => position.id === previous)) positionSelect.value = previous;
+    const manageablePositions = recruitmentPositions.filter(position =>
+      position.status === "vacant" &&
+      (!recruitmentIsSenior(position) || appointmentsIsHost)
+    );
+
+    positionSelect.innerHTML = `
+      <option value="">Select a vacant office</option>
+      ${manageablePositions.map(position => `
+        <option value="${escapeHTML(position.id)}">
+          ${escapeHTML(position.title)}
+        </option>
+      `).join("")}
+    `;
   }
 
   const applySelect = $("recruitmentApplyPosition");
-  if (applySelect) {
-    const previous = applySelect.value;
-    applySelect.innerHTML = `<option value="">Select an open vacancy</option>${openPositions.map(position =>
-      `<option value="${escapeHTML(position.id)}">${escapeHTML(position.title)}</option>`
-    ).join("")}`;
-    if (openPositions.some(position => position.id === previous)) applySelect.value = previous;
-  }
 
-  const applyAction = $("recruitmentMenuApply");
-  if (applyAction) applyAction.hidden = openPositions.length === 0;
-  const mineAction = $("recruitmentMenuMine");
-  if (mineAction) mineAction.hidden = !recruitmentCurrentUser;
-  const publishAction = $("recruitmentMenuPublish");
-  if (publishAction) publishAction.hidden = !recruitmentCanManage;
-  const reviewAction = $("recruitmentMenuReview");
-  if (reviewAction) reviewAction.hidden = !recruitmentCanManage;
+  if (applySelect) {
+    applySelect.innerHTML = `
+      <option value="">Select an available vacancy</option>
+      ${openPositions.map(position => `
+        <option value="${escapeHTML(position.id)}">
+          ${escapeHTML(position.title)}
+        </option>
+      `).join("")}
+    `;
+  }
 
   const vacancyList = $("recruitmentVacancyList");
-  const vacancyPositions = recruitmentPositions.filter(position => position.status === "vacant");
-  if (vacancyList) {
-    vacancyList.innerHTML = vacancyPositions.length ? vacancyPositions.map(position => {
-      const isOpen = openPositions.some(item => item.id === position.id);
-      const canManageThis = recruitmentCanManage && position.status === "vacant" && (!recruitmentIsSenior(position) || appointmentsIsHost);
-      const state = isOpen ? "Open for applications" :
-        position.recruitment_open ? "Closed or expired" : "Not published";
-      const deadline = position.recruitment_deadline
-        ? new Date(`${position.recruitment_deadline}T23:59:59`).toLocaleDateString()
-        : "No deadline set";
-      return `<article class="recruitment-vacancy-card">
-        <div class="recruitment-vacancy-card-top"><span class="recruitment-vacancy-status ${isOpen ? "is-open" : "is-closed"}"><i></i>${state}</span><small>${escapeHTML(position.title)}</small></div>
-        <h3>${escapeHTML(position.title)}</h3>
-        <p>${escapeHTML(position.recruitment_description || position.description || "No vacancy description has been published yet.")}</p>
-        <div class="recruitment-vacancy-meta"><span>Application deadline</span><strong>${escapeHTML(deadline)}</strong></div>
-        ${canManageThis && isOpen ? `<button type="button" class="recruitment-vacancy-toggle" data-vacancy-toggle="${escapeHTML(position.id)}" data-open="false">Close applications</button>` : ""}
-      </article>`;
-    }).join("") : `<div class="recruitment-empty">No vacant Committee offices are currently available. Once an office is established and marked vacant, authorised recruitment officers can publish it from the Recruitment actions menu.</div>`;
-  }
 
-  renderRecruitmentApplications();
-}
+  vacancyList.innerHTML = recruitmentPositions.length
+    ? recruitmentPositions.map(position => {
+        const isOpen = openPositions.some(item => item.id === position.id);
 
-function renderRecruitmentApplications() {
+        return `
+          <div class="host-safeguard">
+            <strong>${escapeHTML(position.title)}</strong>
+            <p>${escapeHTML(position.recruitment_description || position.description || "No vacancy description provided.")}</p>
+            <p>
+              ${isOpen
+                ? "OPEN FOR APPLICATIONS"
+                : position.recruitment_open
+                  ? "CLOSED OR EXPIRED"
+                  : "NOT PUBLISHED"}
+              · Deadline: ${escapeHTML(position.recruitment_deadline || "Not specified")}
+            </p>
+            ${recruitmentCanManage && position.status === "vacant" ? `
+              <button type="button"
+                data-vacancy-toggle="${escapeHTML(position.id)}"
+                data-open="${isOpen ? "false" : "true"}">
+                ${isOpen ? "Close vacancy" : "Publish / reopen"}
+              </button>
+            ` : ""}
+          </div>
+        `;
+      }).join("")
+    : `<p class="muted">No position records are available.</p>`;
+
   const body = $("recruitmentApplicationsBody");
-  if (!body) return;
-  const query = ($("recruitmentApplicationSearch")?.value || "").trim().toLowerCase();
-  const statusFilter = $("recruitmentApplicationFilter")?.value || "all";
-  const rows = recruitmentApplications.filter(application => {
-    const haystack = [application.applicant_name, application.applicant_email, application.application_reference, application.qualifications].join(" ").toLowerCase();
-    return (!query || haystack.includes(query)) && (statusFilter === "all" || application.status === statusFilter);
-  });
-  body.innerHTML = rows.length ? rows.map(application => {
-    const position = recruitmentPositions.find(item => item.id === application.position_id);
-    const options = ["submitted", "reviewing", "shortlisted", "selected", "rejected", "withdrawn"];
-    return `<tr>
-      <td><strong>${escapeHTML(application.applicant_name || "Applicant")}</strong><small style="display:block">${escapeHTML(application.applicant_email || "")}</small></td>
-      <td>${escapeHTML(position?.title || "Position unavailable")}</td>
-      <td>${escapeHTML(application.application_reference || "—")}</td>
-      <td>${escapeHTML(application.qualifications || "Not supplied")}</td>
-      <td><span class="recruitment-status-pill status-${escapeHTML(application.status || "submitted")}">${escapeHTML(application.status || "submitted")}</span></td>
-      <td>${application.created_at ? new Date(application.created_at).toLocaleDateString() : "—"}</td>
-      <td>${recruitmentCanManage ? `<select aria-label="Update application status" data-recruitment-review data-id="${escapeHTML(application.id)}">${options.map(status => `<option value="${status}" ${application.status === status ? "selected" : ""}>${status[0].toUpperCase()+status.slice(1)}</option>`).join("")}</select>` : "View only"}</td>
-    </tr>`;
-  }).join("") : `<tr><td colspan="7">No applications match this view.</td></tr>`;
+
+  if (body) {
+    body.innerHTML = recruitmentApplications.length
+      ? recruitmentApplications.map(application => {
+          const position = recruitmentPositions.find(
+            item => item.id === application.position_id
+          );
+
+          const finalStatus = ["selected", "rejected", "withdrawn"]
+            .includes(application.status);
+
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHTML(application.applicant_name)}</strong>
+                <small style="display:block">
+                  ${escapeHTML(application.applicant_email)}
+                </small>
+              </td>
+              <td>${escapeHTML(position?.title || "Position unavailable")}</td>
+              <td>${escapeHTML(application.application_reference || "—")}</td>
+              <td>${escapeHTML(application.qualifications || "Not supplied")}</td>
+              <td>${escapeHTML(application.status)}</td>
+              <td>
+                ${finalStatus ? "Finalised" : `
+                  <button data-recruitment-review="reviewing"
+                    data-id="${escapeHTML(application.id)}">Review</button>
+                  <button data-recruitment-review="shortlisted"
+                    data-id="${escapeHTML(application.id)}">Shortlist</button>
+                  <button data-recruitment-review="selected"
+                    data-id="${escapeHTML(application.id)}">Select</button>
+                  <button data-recruitment-review="rejected"
+                    data-id="${escapeHTML(application.id)}">Reject</button>
+                `}
+              </td>
+            </tr>
+          `;
+        }).join("")
+      : `<tr><td colspan="6">No applications have been submitted yet.</td></tr>`;
+  }
 }
 
 async function loadRecruitmentWorkspace() {
   const message = $("recruitmentMessage");
-  const refresh = $("recruitmentRefresh");
-  if (refresh) refresh.disabled = true;
+
   try {
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const { data: { user }, error:userError } =
+      await supabase.auth.getUser();
+
     if (userError) throw userError;
     if (!user) throw new Error("Please sign in first.");
+
     recruitmentCurrentUser = user;
 
-    const { data: access, error: accessError } = await supabase
-      .from("committee_v2_access").select("access_role,status")
-      .eq("user_id", user.id).maybeSingle();
+    const { data: access, error:accessError } = await supabase
+      .from("committee_v2_access")
+      .select("access_role,status")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
     if (accessError) throw accessError;
-    appointmentsIsHost = access?.access_role === "host" && access?.status === "active";
 
-    const { data: permission, error: permissionError } = await supabase.rpc(
-      "committee_v2_has_permission_v1", { p_permission_key: "recruitment.manage" }
-    );
+    appointmentsIsHost =
+      access?.access_role === "host" &&
+      access?.status === "active";
+
+    const { data: permission, error:permissionError } =
+      await supabase.rpc(
+        "committee_v2_has_permission_v1",
+        { p_permission_key:"recruitment.manage" }
+      );
+
     if (permissionError) throw permissionError;
-    recruitmentCanManage = appointmentsIsHost || Boolean(permission);
 
-    const [positionsResult, applicationsResult] = await Promise.all([
-      supabase.from("committee_v2_positions")
-        .select("id,title,status,department_id,description,recruitment_open,recruitment_deadline,recruitment_description")
-        .order("title"),
-      supabase.from("committee_v2_recruitment").select("*").order("created_at", { ascending: false })
-    ]);
+    recruitmentCanManage =
+      appointmentsIsHost || Boolean(permission);
+
+    const [positionsResult, applicationsResult] =
+      await Promise.all([
+        supabase.from("committee_v2_positions")
+          .select("id,title,status,department_id,description,recruitment_open,recruitment_deadline,recruitment_description")
+          .order("title"),
+
+        supabase.from("committee_v2_recruitment")
+          .select("*")
+          .order("created_at", { ascending:false })
+      ]);
+
     if (positionsResult.error) throw positionsResult.error;
     if (applicationsResult.error) throw applicationsResult.error;
+
     recruitmentPositions = positionsResult.data || [];
+
     const allApplications = applicationsResult.data || [];
-    recruitmentApplications = recruitmentCanManage ? allApplications : allApplications.filter(item => item.applicant_user_id === user.id);
 
-    const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "";
-    const deadlineInput = $("recruitmentDeadline");
-    if (deadlineInput) deadlineInput.min = new Date().toISOString().slice(0, 10);
-    const applicantName = $("recruitmentApplicantName");
-    if (applicantName && !applicantName.value) applicantName.value = name;
+    recruitmentApplications = recruitmentCanManage
+      ? allApplications
+      : allApplications.filter(item =>
+          item.applicant_user_id === user.id
+        );
 
+    $("recruitmentManagementPanel").hidden = !recruitmentCanManage;
+    $("recruitmentReviewPanel").hidden = !recruitmentCanManage;
+
+    const name =
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.email?.split("@")[0] ||
+      "";
+
+   if (
+  $("recruitmentApplicantName") &&
+  !$("recruitmentApplicantName").value
+) {
+  $("recruitmentApplicantName").value = name;
+}
     renderRecruitmentWorkspace();
-    if (appointmentsIsHost && typeof loadUnifiedRecruitmentRegister === "function") {
-      $("unifiedRecruitmentPanel").hidden = false;
-      await loadUnifiedRecruitmentRegister();
-    } else if ($("unifiedRecruitmentPanel")) {
-      $("unifiedRecruitmentPanel").hidden = true;
-    }
-    message.textContent = recruitmentCanManage
-      ? "Recruitment workspace ready. Use Recruitment actions to publish vacancies or review candidates."
-      : "Recruitment workspace ready. Use Recruitment actions to apply for an open vacancy.";
+
+if (appointmentsIsHost) {
+  await loadUnifiedRecruitmentRegister();
+}
+
+message.textContent =
+  "Recruitment workspace loaded successfully.";
   } catch (error) {
     console.error("Recruitment loading error:", error);
-    if (message) message.textContent = "Recruitment could not load: " + error.message;
-  } finally {
-    if (refresh) refresh.disabled = false;
+    message.textContent = "Recruitment could not load: " + error.message;
   }
 }
 
@@ -3822,9 +3878,9 @@ async function handleRecruitmentVacancyPublish(event) {
     if (!data?.success) throw new Error("Vacancy publication was not confirmed.");
 
     $("recruitmentVacancyForm").reset();
-    resetRecruitmentWizard();
-    closeRecruitmentDrawer();
+
     await loadRecruitmentWorkspace();
+
     showStatus("Vacancy successfully published.", "success");
 
   } catch (error) {
@@ -3866,11 +3922,13 @@ async function handleRecruitmentApplication(event) {
 
     if (error) throw error;
 
-    const reference = data?.application_reference || "submitted";
-    $("recruitmentApplicationForm").reset();
-    message.textContent = "Application submitted successfully. Your reference is " + reference;
-    closeRecruitmentDrawer();
-    showStatus("Your Committee vacancy application was submitted successfully · Reference: " + reference, "success");
+    message.textContent =
+      "Application submitted successfully. Your reference is " +
+      data.application_reference;
+
+       $("recruitmentApplicationForm").reset();
+
+    // Refresh the workspace without delaying submission completion.
     loadRecruitmentWorkspace().catch(error => {
       console.error("Recruitment refresh failed:", error);
     });
@@ -3883,253 +3941,43 @@ async function handleRecruitmentApplication(event) {
 }
 
 async function handleRecruitmentReview(event) {
-  const select = event.target.closest("[data-recruitment-review]");
-  if (!select || !recruitmentCanManage) return;
-  const application = recruitmentApplications.find(item => item.id === select.dataset.id);
-  if (!application || !select.value) return;
-  const nextStatus = select.value;
-  const previousStatus = application.status;
-  select.disabled = true;
-  try {
-    const { data, error } = await supabase.from("committee_v2_recruitment")
-      .update({ status: nextStatus }).eq("id", application.id).select("id,status").maybeSingle();
-    if (error) throw error;
-    if (!data) throw new Error("The application was not updated. Check recruitment permissions and database policies.");
-    application.status = data.status || nextStatus;
-    renderRecruitmentWorkspace();
-    showStatus(`Application status updated to ${application.status}.`, "success");
-  } catch (error) {
-    application.status = previousStatus;
-    select.value = previousStatus;
-    showStatus("Could not update application: " + error.message, "error");
-  } finally {
-    select.disabled = false;
-  }
-}
+  const button = event.target.closest("[data-recruitment-review]");
+  if (!button || !recruitmentCanManage) return;
 
-let recruitmentDrawerNode = null;
-let recruitmentDrawerPlaceholder = null;
-let recruitmentDrawerReturnHidden = false;
+  const application = recruitmentApplications.find(
+    item => item.id === button.dataset.id
+  );
 
-function ensureRecruitmentDrawer() {
-  if ($("recruitmentDrawer")) return;
-  document.body.insertAdjacentHTML("beforeend", `
-    <div id="recruitmentDrawerBackdrop" class="recruitment-drawer-backdrop" hidden></div>
-    <aside id="recruitmentDrawer" class="recruitment-drawer" role="dialog" aria-modal="true" aria-labelledby="recruitmentDrawerTitle" hidden>
-      <header class="recruitment-drawer-head"><div><small>LEARNLOOP COMMITTEE WORKSPACE</small><h2 id="recruitmentDrawerTitle">Recruitment workspace</h2></div><button type="button" id="recruitmentDrawerClose" aria-label="Close recruitment drawer">×</button></header>
-      <div class="recruitment-drawer-body" id="recruitmentDrawerBody"></div>
-      <footer class="recruitment-drawer-foot"><button type="button" id="recruitmentDrawerCancel">Cancel</button><button type="button" class="primary" id="recruitmentDrawerDone">Close</button></footer>
-    </aside>`);
-  $("recruitmentDrawerClose").addEventListener("click", closeRecruitmentDrawer);
-  $("recruitmentDrawerCancel").addEventListener("click", closeRecruitmentDrawer);
-  $("recruitmentDrawerDone").addEventListener("click", closeRecruitmentDrawer);
-  $("recruitmentDrawerBackdrop").addEventListener("click", closeRecruitmentDrawer);
-}
+  if (!application) return;
+    if (!nav) return;
 
-function openRecruitmentDrawer(title, node, hideOnReturn = false) {
-  if (!node) return false;
-  ensureRecruitmentDrawer();
-  closeRecruitmentActionsMenu();
-  const body = $("recruitmentDrawerBody");
-  body.replaceChildren();
-  if (node.parentNode) {
-    recruitmentDrawerPlaceholder = document.createComment("recruitment-drawer-return");
-    node.parentNode.insertBefore(recruitmentDrawerPlaceholder, node);
-    recruitmentDrawerNode = node;
-    recruitmentDrawerReturnHidden = hideOnReturn;
-  }
-  node.hidden = false;
-  body.appendChild(node);
-  $("recruitmentDrawerTitle").textContent = title;
-  $("recruitmentDrawer").hidden = false;
-  $("recruitmentDrawerBackdrop").hidden = false;
-  document.body.classList.add("recruitment-drawer-open");
-  requestAnimationFrame(() => $("recruitmentDrawer")?.classList.add("open"));
-  return true;
-}
-
-function closeRecruitmentDrawer() {
-  const drawer = $("recruitmentDrawer");
-  if (!drawer || drawer.hidden) return;
-  drawer.classList.remove("open");
-  document.body.classList.remove("recruitment-drawer-open");
-  window.setTimeout(() => {
-    if (recruitmentDrawerNode && recruitmentDrawerPlaceholder?.parentNode) {
-      recruitmentDrawerPlaceholder.parentNode.insertBefore(recruitmentDrawerNode, recruitmentDrawerPlaceholder);
-      recruitmentDrawerPlaceholder.remove();
-      if (recruitmentDrawerReturnHidden) recruitmentDrawerNode.hidden = true;
-    }
-    recruitmentDrawerNode = null;
-    recruitmentDrawerPlaceholder = null;
-    recruitmentDrawerReturnHidden = false;
-    $("recruitmentDrawer").hidden = true;
-    $("recruitmentDrawerBackdrop").hidden = true;
-    $("recruitmentDrawerBody").replaceChildren();
-  }, 260);
-}
-
-function closeRecruitmentActionsMenu() {
-  const menu = $("recruitmentActionsMenu");
-  const button = $("recruitmentActionsButton");
-  if (menu) menu.hidden = true;
-  button?.setAttribute("aria-expanded", "false");
-}
-
-function openRecruitmentAction(action) {
-  closeRecruitmentActionsMenu();
-  if (action === "publish") {
-    if (!recruitmentCanManage) return;
-    const form = $("recruitmentVacancyForm");
-    if (form) {
-      resetRecruitmentWizard();
-      openRecruitmentDrawer("Publish a vacancy", form, true);
-    }
-  } else if (action === "apply") {
-    const form = $("recruitmentApplicationForm");
-    if (form && !form.hidden) return;
-    if (form) {
-      form.reset();
-      const name = $("recruitmentApplicantName");
-      if (name && recruitmentCurrentUser) name.value = recruitmentCurrentUser.user_metadata?.full_name || recruitmentCurrentUser.user_metadata?.name || recruitmentCurrentUser.email?.split("@")[0] || "";
-      const message = $("recruitmentApplicationMessage");
-      if (message) message.textContent = "";
-      openRecruitmentDrawer("Apply for a vacancy", form, true);
-    }
-  } else if (action === "review") {
-    if (!recruitmentCanManage) return;
-    const panel = $("recruitmentReviewPanel");
-    if (panel) openRecruitmentDrawer("Candidate applications & reviews", panel, true);
-  } else if (action === "mine") {
-    const panel = $("recruitmentMyApplicationsPanel");
-    if (panel) { renderMyRecruitmentApplications(); openRecruitmentDrawer("My Committee applications", panel, true); }
-  }
-}
-
-function renderMyRecruitmentApplications() {
-  const body = $("recruitmentMyApplicationsBody");
-  if (!body) return;
-  const mine = recruitmentApplications.filter(item => item.applicant_user_id === recruitmentCurrentUser?.id);
-  body.innerHTML = mine.length ? mine.map(item => {
-    const position = recruitmentPositions.find(row => row.id === item.position_id);
-    return `<tr><td>${escapeHTML(position?.title || "Position unavailable")}</td><td>${escapeHTML(item.application_reference || "—")}</td><td>${item.created_at ? new Date(item.created_at).toLocaleDateString() : "—"}</td><td><span class="recruitment-status-pill status-${escapeHTML(item.status || "submitted")}">${escapeHTML(item.status || "submitted")}</span></td></tr>`;
-  }).join("") : `<tr><td colspan="4">You have not submitted any Committee vacancy applications from this account yet.</td></tr>`;
-}
-
-function resetRecruitmentWizard() {
-  const form = $("recruitmentVacancyForm");
-  if (!form) return;
-  form.reset();
-  const steps = [...form.querySelectorAll("[data-wizard-step]")];
-  steps.forEach((step, index) => step.hidden = index !== 0);
-  const label = $("vacancyWizardStepLabel");
-  const percent = $("vacancyWizardPercent");
-  const bar = $("vacancyWizardProgressBar");
-  if (label) label.textContent = `Step 1 of ${steps.length}`;
-  if (percent) percent.textContent = `${Math.round(100 / steps.length)}%`;
-  if (bar) bar.style.width = `${100 / steps.length}%`;
-  $("vacancyWizardBack").hidden = true;
-  $("vacancyWizardNext").hidden = false;
-  $("recruitmentPublishButton").hidden = true;
-}
-
-function installRecruitmentWizard() {
-  const form = $("recruitmentVacancyForm");
-  if (!form || form.dataset.wizardInstalled === "true") return;
-  form.dataset.wizardInstalled = "true";
-  let current = 0;
-  const steps = [...form.querySelectorAll("[data-wizard-step]")];
-  const update = () => {
-    steps.forEach((step, index) => step.hidden = index !== current);
-    const count = steps.length;
-    $("vacancyWizardStepLabel").textContent = `Step ${current + 1} of ${count}`;
-    $("vacancyWizardPercent").textContent = `${Math.round((current + 1) / count * 100)}%`;
-    $("vacancyWizardProgressBar").style.width = `${(current + 1) / count * 100}%`;
-    $("vacancyWizardBack").hidden = current === 0;
-    $("vacancyWizardNext").hidden = current === count - 1;
-    $("recruitmentPublishButton").hidden = current !== count - 1;
-  };
-  $("vacancyWizardNext").addEventListener("click", () => {
-    const fields = [...steps[current].querySelectorAll("input,select,textarea")];
-    for (const field of fields) {
-      if (!field.reportValidity()) return;
-    }
-    current = Math.min(current + 1, steps.length - 1);
-    update();
+  nav.addEventListener("click", () => {
+    loadTeacherSupportRequests();
   });
-  $("vacancyWizardBack").addEventListener("click", () => {
-    current = Math.max(0, current - 1);
-    update();
-  });
-  form.addEventListener("submit", handleRecruitmentVacancyPublish);
-  update();
-}
 
-function installRecruitmentWorkspace() {
-  ensureRecruitmentDrawer();
-  const store = $("recruitmentFormStore");
-  const vacancyForm = $("recruitmentVacancyForm");
-  const applicationForm = $("recruitmentApplicationForm");
-  const reviewPanel = $("recruitmentReviewPanel");
-  if (store && vacancyForm && vacancyForm.parentElement !== store) store.appendChild(vacancyForm);
-  if (store && applicationForm && applicationForm.parentElement !== store) store.appendChild(applicationForm);
-  if (store && reviewPanel && reviewPanel.parentElement !== store) store.appendChild(reviewPanel);
-  if (vacancyForm) vacancyForm.hidden = true;
-  if (applicationForm) applicationForm.hidden = true;
-  if (reviewPanel) reviewPanel.hidden = true;
+  $("teacherSupportRefresh")?.addEventListener(
+    "click",
+    loadTeacherSupportRequests
+  );
 
-  installRecruitmentWizard();
-  applicationForm?.addEventListener("submit", handleRecruitmentApplication);
-  $("recruitmentActionsButton")?.addEventListener("click", event => {
-    event.stopPropagation();
-    const menu = $("recruitmentActionsMenu");
-    const open = menu.hidden;
-    menu.hidden = !open;
-    $("recruitmentActionsButton").setAttribute("aria-expanded", String(open));
+  $("teacherSupportFilter")?.addEventListener(
+    "change",
+    renderTeacherSupportList
+  );
+
+  $("teacherSupportList")?.addEventListener("click", event => {
+    const button = event.target.closest("[data-support-id]");
+    if (!button) return;
+
+    openTeacherSupportRequest(button.dataset.supportId);
   });
-  $("recruitmentActionsMenu")?.addEventListener("click", event => {
-    const action = event.target.closest("[data-recruitment-action]");
-    if (action && !action.hidden) openRecruitmentAction(action.dataset.recruitmentAction);
-  });
-  document.addEventListener("click", event => {
-    if (!event.target.closest(".recruitment-actions-wrap")) closeRecruitmentActionsMenu();
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-      closeRecruitmentActionsMenu();
-      closeRecruitmentDrawer();
-    }
-  });
-  $("recruitmentRefresh")?.addEventListener("click", loadRecruitmentWorkspace);
-  $("recruitmentApplicationsBody")?.addEventListener("change", handleRecruitmentReview);
-  $("recruitmentApplicationSearch")?.addEventListener("input", renderRecruitmentApplications);
-  $("recruitmentApplicationFilter")?.addEventListener("change", renderRecruitmentApplications);
-  $("recruitmentVacancyList")?.addEventListener("click", async event => {
-    const button = event.target.closest("[data-vacancy-toggle]");
-    if (!button || !recruitmentCanManage) return;
-    const position = recruitmentPositions.find(item => item.id === button.dataset.vacancyToggle);
-    if (position && recruitmentIsSenior(position) && !appointmentsIsHost) {
-      showStatus("Only the Platform Host can publish or close recruitment for senior offices.", "error");
-      return;
-    }
-    if (!position) return;
-    button.disabled = true;
-    try {
-      const { data, error } = await supabase.rpc("committee_v2_set_vacancy_v1", {
-        p_position_id: position.id,
-        p_open: button.dataset.open === "true",
-        p_deadline: position.recruitment_deadline || null,
-        p_description: position.recruitment_description || position.description || ""
-      });
-      if (error) throw error;
-      if (!data?.success) throw new Error("Vacancy status change was not confirmed.");
-      await loadRecruitmentWorkspace();
-      showStatus("Vacancy publication status updated.", "success");
-    } catch (error) {
-      showStatus("Could not update vacancy: " + error.message, "error");
-      button.disabled = false;
-    }
-  });
-  loadRecruitmentWorkspace();
+
+  $("teacherSupportSaveReply")?.addEventListener(
+    "click",
+    saveTeacherSupportResponse
+  );
+
+  loadTeacherSupportRequests();
 }
 
 
@@ -7139,9 +6987,6 @@ async function installDepartmentWorkspace() {
   }
   try {
     await loadDepartmentWorkspace();
-    // Department forms are rendered dynamically, so install their drawer menu
-    // after access permissions and the form panels have been resolved.
-    installAllWorkspaceDrawerActions();
   } catch (error) {
     console.error("Departments & Teams workspace failed:", error);
     const message = document.getElementById("dwAccessMessage");
@@ -7238,6 +7083,152 @@ async function installUpgradeCentre(){const s=document.getElementById('upgrade-c
 
 
 function performanceMarkup(){return `<div class="ll-ops"><p id="llPerformanceMessage" class="ll-ops-message" aria-live="polite"></p><div class="ll-ops-grid"><article class="ll-ops-panel" id="llKpiCreatePanel"><h2>Record KPI</h2><form id="llKpiForm" class="ll-ops-form"><label>Department<select name="department_id" id="llKpiDepartment" required></select></label><label>Project (optional)<select name="project_id" id="llKpiProject"><option value="">No project</option></select></label><label>Indicator<input name="indicator_name" required></label><label>Unit<input name="measurement_unit" placeholder="%, learners, RWF"></label><label>Target<input name="target_value" type="number" step="any"></label><label>Actual<input name="actual_value" type="number" step="any"></label><label>Reporting period<select name="reporting_period"><option>weekly</option><option>monthly</option><option>quarterly</option><option>annually</option><option>custom</option></select></label><label>Status<select name="status"><option>active</option><option>achieved</option><option>behind_target</option><option>paused</option></select></label><label>Period start<input name="period_start" type="date"></label><label>Period end<input name="period_end" type="date"></label><label class="wide">Description<textarea name="description" rows="2"></textarea></label><button type="submit">Save KPI</button></form></article><article class="ll-ops-panel" id="llFinancePanel"><h2>Record budget</h2><form id="llBudgetForm" class="ll-ops-form"><label>Department<select name="department_id" id="llBudgetDepartment" required></select></label><label>Project (optional)<select name="project_id" id="llBudgetProject"><option value="">No project</option></select></label><label>Budget name<input name="budget_name" required></label><label>Fiscal year<input name="fiscal_year" type="number" min="2020" max="2100" required></label><label>Period<select name="budget_period"><option>monthly</option><option>quarterly</option><option selected>annual</option><option>project</option></select></label><label>Allocated amount (RWF)<input name="allocated_amount" type="number" min="0" step="0.01" required></label><label>Reserved amount (RWF)<input name="reserved_amount" type="number" min="0" step="0.01" value="0"></label><label>Start date<input name="start_date" type="date"></label><label>End date<input name="end_date" type="date"></label><button type="submit">Save budget draft</button></form><h2 style="margin-top:22px">Record transaction</h2><form id="llTransactionForm" class="ll-ops-form"><label>Department<select name="department_id" id="llTransactionDepartment" required></select></label><label>Project (optional)<select name="project_id" id="llTransactionProject"><option value="">No project</option></select></label><label>Type<select name="transaction_type"><option>expense</option><option>income</option><option>grant</option><option>donation</option><option>reimbursement</option><option>transfer</option></select></label><label>Category<input name="category" required></label><label>Amount (RWF)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Date<input name="transaction_date" type="date" required></label><label>Reference<input name="reference_number"></label><label class="wide">Description<textarea name="description" rows="2"></textarea></label><button type="submit">Submit transaction for approval</button></form></article></div><article class="ll-ops-panel"><h2>Department KPIs</h2><div id="llKpiList" class="ll-ops-list">Loading KPIs…</div></article><article class="ll-ops-panel" id="llBudgetListPanel"><h2>Budgets &amp; financial transactions</h2><div id="llBudgetList" class="ll-ops-list">Loading budgets…</div><div id="llTransactionList" class="ll-ops-list" style="margin-top:12px">Loading transactions…</div></article></div>`}
+
+/* RESPONSIBILITIES & DUTIES — task console */
+async function installResponsibilitiesWorkspace() {
+  const section = document.getElementById("duties");
+  if (!section) return;
+  installCommitteeOpsStyles();
+  section.innerHTML = `
+    <div class="heading ll-duty-heading">
+      <div><span class="eyebrow">COMMITTEE OPERATIONS</span><h1>Responsibilities &amp; Duties</h1>
+      <p>Assign, monitor and verify committee responsibilities in one workspace.</p></div>
+      <div class="ll-duty-head-actions">
+        <button type="button" class="ll-ops-btn secondary" id="llDutyRefresh">↻ Refresh</button>
+        <button type="button" class="ll-ops-btn" id="llDutyCreate">＋ Create Duty</button>
+      </div>
+    </div>
+    <div class="ll-duty-toolbar">
+      <input id="llDutySearch" type="search" placeholder="⌕  Search duties, departments or descriptions…">
+      <select id="llDutyDepartment"><option value="">All Departments</option></select>
+      <select id="llDutyStatusFilter"><option value="">All Statuses</option><option value="pending">To Do</option><option value="ongoing">In Progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
+      <select id="llDutySort"><option value="due">Sort by: Due Date</option><option value="newest">Sort by: Newest</option><option value="priority">Sort by: Priority</option></select>
+    </div>
+    <div class="ll-duty-layout">
+      <main class="ll-duty-main">
+        <div class="ll-duty-table-wrap"><table class="ll-duty-table">
+          <thead><tr><th><input type="checkbox" disabled aria-label="Select all"></th><th>Priority</th><th>Duty / Responsibility</th><th>Department / Office</th><th>Status</th><th>Due Date</th><th>Created</th><th>Action</th></tr></thead>
+          <tbody id="llDutyRows"><tr><td colspan="8">Loading responsibilities…</td></tr></tbody>
+        </table></div>
+        <div class="ll-duty-foot"><span id="llDutyCount">Loading…</span><span>Showing all records permitted by your committee access.</span></div>
+      </main>
+      <aside class="ll-duty-aside">
+        <section class="ll-duty-sidecard"><div class="ll-duty-sidehead"><h3>Filters</h3><button type="button" id="llDutyClear">Clear all</button></div>
+          <p class="ll-duty-filter-label">Status</p><div id="llDutyStatusCounts" class="ll-duty-filter-list"></div>
+          <p class="ll-duty-filter-label">Priority</p><div id="llDutyPriorityCounts" class="ll-duty-filter-list"></div>
+        </section>
+        <section class="ll-duty-sidecard ll-duty-quick"><h3>Quick Stats</h3>
+          <div class="ll-duty-ring" id="llDutyRing"><strong>0%</strong><small>Complete</small></div>
+          <div class="ll-duty-stat"><span>Total duties</span><b id="llDutyTotal">0</b></div>
+          <div class="ll-duty-stat"><span>My duties</span><b id="llDutyMine">0</b></div>
+          <div class="ll-duty-stat"><span>Overdue</span><b class="is-danger" id="llDutyOverdue">0</b></div>
+          <div class="ll-duty-stat"><span>Completed this week</span><b class="is-good" id="llDutyWeek">0</b></div>
+        </section>
+        <section class="ll-duty-sidecard"><h3>Recent Updates</h3><div id="llDutyRecent" class="ll-duty-recent"><p>Loading activity…</p></div></section>
+      </aside>
+    </div>
+    <div class="ll-duty-drawer-backdrop" id="llDutyBackdrop"></div>
+    <aside class="ll-duty-drawer" id="llDutyDrawer" aria-label="Create duty" aria-hidden="true">
+      <div class="ll-duty-drawer-head"><div><span class="eyebrow">NEW ASSIGNMENT</span><h2>Create Duty</h2><p>Record a committee responsibility.</p></div><button type="button" id="llDutyClose" aria-label="Close">×</button></div>
+      <form id="llDutyForm" class="ll-duty-form">
+        <label>Duty title<input name="title" required maxlength="180" placeholder="Enter responsibility title"></label>
+        <label>Description<textarea name="description" rows="4" placeholder="Describe the expected work and deliverable"></textarea></label>
+        <label>Department<select name="department_id" id="llDutyFormDepartment"><option value="">General Committee</option></select></label>
+        <label>Priority<select name="priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
+        <label>Due date<input type="date" name="due_date"></label>
+        <div class="ll-duty-form-note" id="llDutyFormMessage" aria-live="polite"></div>
+        <div class="ll-duty-form-actions"><button type="button" class="ll-ops-btn secondary" id="llDutyCancel">Cancel</button><button type="submit" class="ll-ops-btn">Save Duty</button></div>
+      </form>
+    </aside>`;
+  installDutyConsoleStyles();
+  const state = { duties: [], departments: [], userId: null };
+  const el = id => document.getElementById(id);
+  const openDrawer = () => { el("llDutyDrawer").classList.add("open"); el("llDutyBackdrop").classList.add("open"); el("llDutyDrawer").setAttribute("aria-hidden","false"); };
+  const closeDrawer = () => { el("llDutyDrawer").classList.remove("open"); el("llDutyBackdrop").classList.remove("open"); el("llDutyDrawer").setAttribute("aria-hidden","true"); };
+  const fmt = value => value ? new Date(value).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}) : "—";
+  const overdue = d => d.due_date && new Date(d.due_date+"T23:59:59") < new Date() && !["completed","cancelled"].includes(d.status);
+  const statusLabel = v => ({pending:"To Do",ongoing:"In Progress",completed:"Done",cancelled:"Cancelled"})[v] || v || "To Do";
+  function render() {
+    const q=(el("llDutySearch").value||"").toLowerCase().trim(), dep=el("llDutyDepartment").value, st=el("llDutyStatusFilter").value, sort=el("llDutySort").value;
+    let rows=state.duties.filter(d => (!dep||d.department_id===dep)&&(!st||d.status===st)&&(!q||[d.title,d.description,d.department_name].some(v=>(v||"").toLowerCase().includes(q))));
+    rows.sort((a,b)=>sort==="newest"?new Date(b.created_at||0)-new Date(a.created_at||0):sort==="priority"?({urgent:0,high:1,normal:2,low:3}[a.priority]??4)-({urgent:0,high:1,normal:2,low:3}[b.priority]??4):(a.due_date||"9999").localeCompare(b.due_date||"9999"));
+    el("llDutyRows").innerHTML=rows.length?rows.map(d=>`<tr>
+      <td><input type="checkbox" disabled aria-label="Duty row"></td>
+      <td><span class="ll-duty-priority p-${escapeHTML(d.priority||"normal")}">⚑</span></td>
+      <td><strong>${escapeHTML(d.title||"Untitled duty")}</strong><small>${escapeHTML((d.description||"").slice(0,105))}</small></td>
+      <td>${escapeHTML(d.department_name||"Committee-wide")}</td>
+      <td><span class="ll-duty-status s-${escapeHTML(d.status||"pending")}">${escapeHTML(statusLabel(d.status))}</span></td>
+      <td class="${overdue(d)?"is-danger":""}">${fmt(d.due_date)}${overdue(d)?" · Overdue":""}</td>
+      <td>${fmt(d.created_at)}</td>
+      <td><select class="ll-duty-row-status" data-duty-status="${escapeHTML(d.id)}" aria-label="Update duty status"><option value="pending" ${d.status==="pending"?"selected":""}>To Do</option><option value="ongoing" ${d.status==="ongoing"?"selected":""}>In Progress</option><option value="completed" ${d.status==="completed"?"selected":""}>Done</option><option value="cancelled" ${d.status==="cancelled"?"selected":""}>Cancel</option></select></td>
+    </tr>`).join(""):`<tr><td colspan="8" class="ll-duty-empty">No responsibilities match these filters.</td></tr>`;
+    el("llDutyCount").textContent=`Showing ${rows.length} of ${state.duties.length} duties`;
+    const total=state.duties.length, done=state.duties.filter(d=>d.status==="completed").length, pct=total?Math.round(done/total*100):0;
+    el("llDutyTotal").textContent=total; el("llDutyMine").textContent=state.duties.filter(d=>d.created_by===state.userId).length;
+    el("llDutyOverdue").textContent=state.duties.filter(overdue).length;
+    const week=Date.now()-7*86400000; el("llDutyWeek").textContent=state.duties.filter(d=>d.status==="completed"&&new Date(d.completed_at||d.updated_at||d.created_at||0).getTime()>=week).length;
+    el("llDutyRing").style.background=`conic-gradient(#62bfd0 ${pct*3.6}deg,#30394e 0deg)`; el("llDutyRing").querySelector("strong").textContent=pct+"%";
+    const statuses=[["pending","To Do"],["ongoing","In Progress"],["completed","Done"],["cancelled","Cancelled"]];
+    el("llDutyStatusCounts").innerHTML=statuses.map(([k,l])=>`<button type="button" data-duty-filter-status="${k}"><span>${l}</span><b>${state.duties.filter(d=>d.status===k).length}</b></button>`).join("");
+    const priorities=["urgent","high","normal","low"]; el("llDutyPriorityCounts").innerHTML=priorities.map(k=>`<div><span>${k[0].toUpperCase()+k.slice(1)}</span><b>${state.duties.filter(d=>d.priority===k).length}</b></div>`).join("");
+    el("llDutyRecent").innerHTML=state.duties.slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,5).map(d=>`<div><i>●</i><span><b>${escapeHTML(d.title||"Duty updated")}</b><small>${escapeHTML(statusLabel(d.status))} · ${fmt(d.created_at)}</small></span></div>`).join("")||"<p>No recent updates.</p>";
+  }
+  async function refresh() {
+    el("llDutyRows").innerHTML='<tr><td colspan="8">Loading responsibilities…</td></tr>';
+    const [{data:{user},error:userError}, dep, duties]=await Promise.all([
+      supabase.auth.getUser(),
+      supabase.from("committee_departments").select("id,name").order("name"),
+      supabase.from("committee_v2_responsibilities").select("*").order("created_at",{ascending:false})
+    ]);
+    if(userError)throw userError; if(dep.error)throw dep.error; if(duties.error)throw duties.error;
+    state.userId=user?.id||null; state.departments=dep.data||[];
+    const map=new Map(state.departments.map(d=>[d.id,d.name]));
+    state.duties=(duties.data||[]).map(d=>({...d,department_name:map.get(d.department_id)||null}));
+    const opts='<option value="">All Departments</option>'+state.departments.map(d=>`<option value="${escapeHTML(d.id)}">${escapeHTML(d.name)}</option>`).join("");
+    el("llDutyDepartment").innerHTML=opts;
+    el("llDutyFormDepartment").innerHTML='<option value="">General Committee</option>'+state.departments.map(d=>`<option value="${escapeHTML(d.id)}">${escapeHTML(d.name)}</option>`).join("");
+    render();
+  }
+  ["llDutySearch","llDutyDepartment","llDutyStatusFilter","llDutySort"].forEach(id=>el(id).addEventListener(id==="llDutySearch"?"input":"change",render));
+  el("llDutyCreate").addEventListener("click",openDrawer); el("llDutyClose").addEventListener("click",closeDrawer); el("llDutyCancel").addEventListener("click",closeDrawer); el("llDutyBackdrop").addEventListener("click",closeDrawer);
+  el("llDutyClear").addEventListener("click",()=>{el("llDutySearch").value="";el("llDutyDepartment").value="";el("llDutyStatusFilter").value="";el("llDutySort").value="due";render();});
+  el("llDutyStatusCounts").addEventListener("click",e=>{const b=e.target.closest("[data-duty-filter-status]");if(b){el("llDutyStatusFilter").value=b.dataset.dutyFilterStatus;render();}});
+  el("llDutyRefresh").addEventListener("click",()=>refresh().catch(e=>showStatus("Could not refresh duties: "+e.message,"error")));
+  el("llDutyRows").addEventListener("change",async e=>{const sel=e.target.closest("[data-duty-status]");if(!sel)return;sel.disabled=true;const next=sel.value;const patch={status:next};if(next==="completed")patch.completed_at=new Date().toISOString();else patch.completed_at=null;const {data,error}=await supabase.from("committee_v2_responsibilities").update(patch).eq("id",sel.dataset.dutyStatus).select("id").maybeSingle();if(error||!data){showStatus("Duty update failed: "+(error?.message||"Not authorised."),"error");sel.disabled=false;return;}showStatus("Duty status updated.","success");await refresh();});
+  el("llDutyForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('[type="submit"]'),msg=el("llDutyFormMessage"),v=Object.fromEntries(new FormData(form));if(!v.title.trim())return;btn.disabled=true;msg.textContent="Saving duty…";try{if(!state.userId)throw new Error("Please sign in again.");const payload={title:v.title.trim(),description:v.description.trim()||null,department_id:v.department_id||null,priority:v.priority,due_date:v.due_date||null,status:"pending",created_by:state.userId};const {error}=await supabase.from("committee_v2_responsibilities").insert(payload);if(error)throw error;form.reset();closeDrawer();showStatus("Duty created successfully.","success");await refresh();}catch(err){msg.textContent=err.message;}finally{btn.disabled=false;}});
+  try { await refresh(); } catch(e) { el("llDutyRows").innerHTML=`<tr><td colspan="8" class="ll-duty-empty">Unable to load duties: ${escapeHTML(e.message)}</td></tr>`; }
+}
+function installDutyConsoleStyles() {
+  if(document.getElementById("llDutyConsoleStyles"))return;
+  const style=document.createElement("style");style.id="llDutyConsoleStyles";style.textContent=`
+  #duties{color:#e8edf7}#duties .ll-duty-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}#duties .ll-duty-head-actions{display:flex;gap:9px}
+  #duties .ll-duty-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) 180px 160px 170px;gap:10px;margin:18px 0;padding:13px;background:#121a2b;border:1px solid #27334c;border-radius:11px}
+  #duties input,#duties select{background:#0b1222;color:#e8edf7;border:1px solid #2c3b59;border-radius:7px;padding:10px;min-width:0}#duties .ll-duty-layout{display:grid;grid-template-columns:minmax(0,1fr) 282px;gap:18px;align-items:start}
+  #duties .ll-duty-main{min-width:0;background:#0a1020;border:1px solid #202b42;border-radius:12px;overflow:hidden}#duties .ll-duty-table-wrap{overflow:auto}
+  #duties .ll-duty-table{width:100%;border-collapse:collapse;min-width:820px;font-size:12px}#duties .ll-duty-table th{background:#151e31;color:#dce4f2;text-align:left;padding:14px 10px;white-space:nowrap;border-bottom:1px solid #34415a}
+  #duties .ll-duty-table td{padding:15px 10px;border-bottom:1px solid #1c263a;color:#cbd4e4;vertical-align:middle}#duties .ll-duty-table td strong{display:block;color:#f1f4fa;font-size:12px}#duties .ll-duty-table td small{display:block;color:#8995aa;margin-top:5px;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #duties .ll-duty-priority{font-size:18px}.ll-duty-priority.p-urgent,.ll-duty-priority.p-high{color:#ed6574}.ll-duty-priority.p-normal{color:#e8ad54}.ll-duty-priority.p-low{color:#65b7c7}
+  #duties .ll-duty-status{display:inline-block;padding:6px 9px;border-radius:5px;background:#263249;color:#cbd5e5;white-space:nowrap}.ll-duty-status.s-ongoing{background:#18384a;color:#71c6d6}.ll-duty-status.s-completed{background:#173b32;color:#7bd5b0}.ll-duty-status.s-pending{background:#33384a;color:#d1d7e2}.ll-duty-status.s-cancelled{background:#3b2931;color:#e6a0aa}
+  #duties .ll-duty-row-status{max-width:116px;padding:7px;font-size:11px}#duties .is-danger{color:#f06b78!important}#duties .is-good{color:#69cba5!important}
+  #duties .ll-duty-foot{display:flex;justify-content:space-between;gap:10px;padding:13px 16px;color:#8e9ab0;font-size:11px}#duties .ll-duty-aside{display:grid;gap:13px}
+  #duties .ll-duty-sidecard{background:#1a2032;border:1px solid #303a50;border-radius:11px;padding:17px;color:#e6ebf5}#duties .ll-duty-sidecard h3{font-size:13px;margin:0 0 16px}
+  #duties .ll-duty-sidehead{display:flex;justify-content:space-between;align-items:center}#duties .ll-duty-sidehead button{background:none;border:0;color:#72c3d2;font-size:11px;cursor:pointer}
+  #duties .ll-duty-filter-label{font-size:11px;color:#8995aa;margin:13px 0 7px}#duties .ll-duty-filter-list{display:grid;gap:8px}#duties .ll-duty-filter-list button,#duties .ll-duty-filter-list div{display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:#cbd4e4;font-size:11px;padding:2px;cursor:pointer}#duties .ll-duty-filter-list b{color:#8995aa;font-weight:500}
+  #duties .ll-duty-ring{width:108px;height:108px;border-radius:50%;margin:8px auto 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 8px #1a2032}#duties .ll-duty-ring strong{font-size:23px;color:#6bc3d2}#duties .ll-duty-ring small{font-size:10px;color:#8d9ab0}
+  #duties .ll-duty-stat{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #30394c;font-size:11px;color:#aab4c5}#duties .ll-duty-stat b{color:#edf2fa;font-size:12px}
+  #duties .ll-duty-recent{display:grid;gap:13px}#duties .ll-duty-recent>div{display:flex;gap:9px;font-size:11px}#duties .ll-duty-recent i{color:#6bc3d2;font-style:normal}#duties .ll-duty-recent b{display:block;color:#dfe6f2;font-weight:600}#duties .ll-duty-recent small{display:block;color:#8d99ad;margin-top:4px}
+  #duties .ll-duty-empty{text-align:center;padding:28px!important;color:#9aa6ba!important}
+  #duties .ll-duty-drawer-backdrop{position:fixed;inset:0;background:#030817a8;z-index:9998;opacity:0;pointer-events:none;transition:.2s}#duties .ll-duty-drawer-backdrop.open{opacity:1;pointer-events:auto}
+  #duties .ll-duty-drawer{position:fixed;z-index:9999;right:0;top:0;height:100vh;width:min(470px,94vw);background:#141d30;border-left:1px solid #35415b;box-shadow:-15px 0 45px #0008;transform:translateX(105%);transition:transform .25s;overflow:auto;padding:23px}#duties .ll-duty-drawer.open{transform:translateX(0)}
+  #duties .ll-duty-drawer-head{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #35415b;padding-bottom:17px}#duties .ll-duty-drawer-head h2{margin:5px 0;color:#f4f6fb}#duties .ll-duty-drawer-head p{margin:0;color:#9ba8bd;font-size:12px}#duties .ll-duty-drawer-head button{background:none;border:0;color:#eaf0fa;font-size:28px;cursor:pointer}
+  #duties .ll-duty-form{display:grid;gap:16px;padding-top:20px}#duties .ll-duty-form label{display:grid;gap:7px;color:#dce4f0;font-size:12px}#duties .ll-duty-form input,#duties .ll-duty-form textarea,#duties .ll-duty-form select{width:100%;padding:12px;background:#0b1324;border:1px solid #35445f;color:#f2f5fa;border-radius:8px;font:inherit}#duties .ll-duty-form textarea{resize:vertical}
+  #duties .ll-duty-form-note{color:#e5bf78;font-size:12px;min-height:18px}#duties .ll-duty-form-actions{display:flex;justify-content:flex-end;gap:9px;border-top:1px solid #35415a;padding-top:16px}
+  @media(max-width:1050px){#duties .ll-duty-layout{grid-template-columns:1fr}#duties .ll-duty-aside{grid-template-columns:repeat(2,minmax(0,1fr))}#duties .ll-duty-aside section:last-child{grid-column:1/-1}}
+  @media(max-width:700px){#duties .ll-duty-toolbar{grid-template-columns:1fr 1fr}#duties .ll-duty-toolbar input{grid-column:1/-1}#duties .ll-duty-aside{grid-template-columns:1fr}#duties .ll-duty-aside section:last-child{grid-column:auto}#duties .ll-duty-heading{align-items:flex-start;flex-direction:column}#duties .ll-duty-foot{flex-direction:column}}
+  `;
+  document.head.appendChild(style);
+}
+
 async function installPerformanceWorkspace(){const s=document.getElementById('performance');if(!s)return;try{await llOpsAccess();installCommitteeOpsStyles();s.innerHTML=`<div class="heading"><div><span class="eyebrow">Results, accountability & finance</span><h1>Reports &amp; Performance</h1><p>Track department KPIs and manage restricted financial records.</p></div><button id="llPerformanceRefresh" class="ll-ops-btn secondary" type="button">Refresh</button></div>${performanceMarkup()}`;if(!llOpsState.host){document.getElementById('llKpiCreatePanel').hidden=true;document.getElementById('llFinancePanel').hidden=true;document.getElementById('llBudgetListPanel').hidden=true;}await refreshPerformance();document.getElementById('llPerformanceRefresh').onclick=()=>refreshPerformance().catch(e=>llOpsMessage('llPerformanceMessage',e.message,true));document.getElementById('llKpiForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!llOpsState.host)return;const v=Object.fromEntries(new FormData(e.currentTarget));const payload={...v,project_id:v.project_id||null,target_value:v.target_value===''?null:Number(v.target_value),actual_value:v.actual_value===''?null:Number(v.actual_value),period_start:v.period_start||null,period_end:v.period_end||null,recorded_by:llOpsState.user.id};const {error}=await supabase.from('committee_department_kpis').insert(payload);if(error){llOpsMessage('llPerformanceMessage',error.message,true);return;}e.currentTarget.reset();llOpsMessage('llPerformanceMessage','KPI saved.');await refreshPerformance();});
  document.getElementById('llBudgetForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!llOpsState.host)return;const v=Object.fromEntries(new FormData(e.currentTarget));const payload={...v,project_id:v.project_id||null,fiscal_year:Number(v.fiscal_year),allocated_amount:Number(v.allocated_amount),reserved_amount:Number(v.reserved_amount||0),start_date:v.start_date||null,end_date:v.end_date||null,currency:'RWF',status:'draft',created_by:llOpsState.user.id};const {error}=await supabase.from('committee_department_budgets').insert(payload);if(error){llOpsMessage('llPerformanceMessage',error.message,true);return;}e.currentTarget.reset();llOpsMessage('llPerformanceMessage','Budget draft saved.');await refreshPerformance();});
  document.getElementById('llTransactionForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!llOpsState.host)return;const v=Object.fromEntries(new FormData(e.currentTarget));const payload={...v,project_id:v.project_id||null,amount:Number(v.amount),currency:'RWF',recorded_by:llOpsState.user.id,approval_status:'pending'};const {error}=await supabase.from('committee_department_transactions').insert(payload);if(error){llOpsMessage('llPerformanceMessage',error.message,true);return;}e.currentTarget.reset();llOpsMessage('llPerformanceMessage','Transaction submitted for approval.');await refreshPerformance();});
@@ -7245,93 +7236,7 @@ async function installPerformanceWorkspace(){const s=document.getElementById('pe
  }catch(e){s.innerHTML=`<div class="heading"><h1>Reports &amp; Performance</h1></div><p role="alert">${llOpsText(e.message)}</p>`;}}
 async function refreshPerformance(){const [d,p,k]=await Promise.all([supabase.from('committee_departments').select('id,name').order('name'),supabase.from('committee_department_projects').select('id,project_name,department_id').order('project_name'),supabase.from('committee_department_kpis').select('*').order('created_at',{ascending:false})]);for(const x of [d,p,k])if(x.error)throw x.error;llOpsState.departments=d.data||[];llOpsState.projects=p.data||[];const opts='<option value="">Select department</option>'+llOpsOptions(llOpsState.departments);['llKpiDepartment','llBudgetDepartment','llTransactionDepartment'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});const po='<option value="">No project</option>'+llOpsOptions(llOpsState.projects,'project_name');['llKpiProject','llBudgetProject','llTransactionProject'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=po;});const kl=document.getElementById('llKpiList');if(kl)kl.innerHTML=(k.data||[]).length?k.data.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.indicator_name)}</strong><span class="ll-ops-tag">${llOpsText(x.status)}</span></div><p>Target: ${llOpsText(x.target_value??'—')} ${llOpsText(x.measurement_unit||'')} · Actual: ${llOpsText(x.actual_value??'—')} · ${llOpsText(x.reporting_period)}</p><p>${llOpsText(x.description||'')}</p></div>`).join(''):'<p class="ll-ops-muted">No KPIs recorded.</p>';if(!llOpsState.host)return;const [b,t]=await Promise.all([supabase.from('committee_department_budgets').select('*').order('created_at',{ascending:false}),supabase.from('committee_department_transactions').select('*').order('transaction_date',{ascending:false})]);for(const x of [b,t])if(x.error)throw x.error;const bl=document.getElementById('llBudgetList');if(bl)bl.innerHTML=(b.data||[]).length?b.data.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.budget_name)}</strong><span class="ll-ops-tag">${llOpsText(x.status)}</span></div><p>FY ${llOpsText(x.fiscal_year)} · Allocated RWF ${Number(x.allocated_amount).toLocaleString()} · Reserved RWF ${Number(x.reserved_amount).toLocaleString()}</p>${x.status==='draft'?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-budget-review="${llOpsText(x.id)}" data-next="submitted">Submit for approval</button></div>`:x.status==='submitted'?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-budget-review="${llOpsText(x.id)}" data-next="approved">Approve</button><button class="ll-ops-btn secondary" data-ll-budget-review="${llOpsText(x.id)}" data-next="rejected">Reject</button></div>`:''}</div>`).join(''):'<p class="ll-ops-muted">No budgets recorded.</p>';const tl=document.getElementById('llTransactionList');if(tl)tl.innerHTML=(t.data||[]).length?t.data.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.transaction_type)} · RWF ${Number(x.amount).toLocaleString()}</strong><span class="ll-ops-tag">${llOpsText(x.approval_status)}</span></div><p>${llOpsText(x.category)} · ${llOpsText(x.transaction_date)} · ${llOpsText(x.reference_number||'No reference')}</p><p>${llOpsText(x.description||'')}</p>${x.approval_status==='pending'?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-transaction-review="${llOpsText(x.id)}" data-next="approved">Approve</button><button class="ll-ops-btn secondary" data-ll-transaction-review="${llOpsText(x.id)}" data-next="rejected">Reject</button></div>`:''}</div>`).join(''):'<p class="ll-ops-muted">No transactions recorded.</p>';}
 
-// Shared action dropdown + right-side drawer for the remaining workspaces.
-function installAllWorkspaceDrawerActions() {
-  if (!document.getElementById("llWorkspaceDrawerActionStyles")) {
-  const style = document.createElement("style");
-  style.id = "llWorkspaceDrawerActionStyles";
-  style.textContent = `
-    .ll-workspace-actions{position:relative;display:flex;justify-content:flex-end;margin:0 0 14px}
-    .ll-workspace-actions details{position:relative}
-    .ll-workspace-actions summary{list-style:none;cursor:pointer;border:1px solid var(--border-color,#344762);border-radius:9px;padding:10px 14px;background:var(--card-bg,#17243a);color:var(--text-color,#edf2fb);font-weight:700;font-size:12px}
-    .ll-workspace-actions summary::-webkit-details-marker{display:none}
-    .ll-workspace-actions .ll-workspace-menu{position:absolute;z-index:30;right:0;top:calc(100% + 7px);min-width:245px;padding:7px;background:var(--card-bg,#17243a);border:1px solid var(--border-color,#344762);border-radius:11px;box-shadow:0 16px 40px #0005}
-    .ll-workspace-actions button{display:block;width:100%;text-align:left;padding:11px;border:0;border-radius:7px;background:transparent;color:var(--text-color,#edf2fb);cursor:pointer;font:inherit;font-size:12px}
-    .ll-workspace-actions button:hover{background:#5548e822}
-    #recruitmentDrawer{z-index:10020}#recruitmentDrawerBackdrop{z-index:10019}
-  `;
-  document.head.appendChild(style);
-  }
-
-  const configs = [
-    {section:"appointments", title:"Appointments", actions:[
-      ["seniorAppointmentHostPanel","Grant senior appointment"],
-      ["officeAssistantPanel","Manage office assistants"],
-      ["appointmentNotificationsPanel","Appointment notifications"]
-    ]},
-    {section:"departments", title:"Departments & Teams", actions:[
-      ["dwHostTools","Create departments, teams & assign members"]
-    ]},
-    {section:"projects", title:"Projects & Tasks", actions:[
-      ["llProjectCreatePanel","Create project"],["llTaskCreatePanel","Create task"]
-    ]},
-    {section:"meetings", title:"Meetings & Attendance", actions:[
-      ["llMeetingCreatePanel","Schedule a meeting"],["llAttendanceAdminPanel","Record member attendance"]
-    ]},
-    {section:"announcements", title:"Announcements & Documents", actions:[
-      ["llAnnouncementCreatePanel","Publish announcement"],["llDocumentUploadPanel","Upload document"]
-    ]},
-    {section:"performance", title:"Reports & Performance", actions:[
-      ["llKpiCreatePanel","Record KPI"],["llFinancePanel","Manage budgets & transactions"]
-    ]}
-  ];
-
-  for (const config of configs) {
-    const section = document.getElementById(config.section);
-    if (!section || section.querySelector(":scope > .ll-workspace-actions")) continue;
-    const heading = section.querySelector(":scope > .heading") || section.firstElementChild;
-    if (!heading) continue;
-    const wrap = document.createElement("div");
-    wrap.className = "ll-workspace-actions";
-    const details = document.createElement("details");
-    const summary = document.createElement("summary");
-    summary.textContent = "Workspace actions  ▾";
-    details.appendChild(summary);
-    const menu = document.createElement("div");
-    menu.className = "ll-workspace-menu";
-    let count = 0;
-    for (const [id, label] of config.actions) {
-      const panel = document.getElementById(id);
-      if (!panel || panel.hidden) continue;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = label;
-      button.addEventListener("click", () => {
-        details.open = false;
-        if (typeof openRecruitmentDrawer === "function") {
-          openRecruitmentDrawer(`${config.title} · ${label}`, panel, true);
-        } else {
-          panel.hidden = false;
-          panel.scrollIntoView({behavior:"smooth",block:"start"});
-        }
-      });
-      menu.appendChild(button);
-      count++;
-    }
-    if (!count) continue;
-    details.appendChild(menu);
-    wrap.appendChild(details);
-    heading.insertAdjacentElement("afterend", wrap);
-
-    // Keep editable panels out of the page until an action is selected.
-    for (const [id] of config.actions) {
-      const panel = document.getElementById(id);
-      if (panel && !panel.hidden) panel.hidden = true;
-    }
-  }
-}
-
-function renumberCommitteeNavigation(){const nav=document.getElementById('mainNavigation');if(!nav)return;let n=0;nav.querySelectorAll('button[data-section]').forEach(button=>{n++;const icon=button.querySelector('.nav-icon');if(icon)icon.textContent=String(n).padStart(2,'0');});}
+function renumberCommitteeNavigation(){const nav=document.getElementById('mainNavigation');if(!nav)return;let n=0;nav.querySelectorAll('button[data-section]').forEach(button=>{n++;const icon=button.querySelector('.nav-icon');if(icon)icon.textContent=String(n).padStart(2,'0');}}
 
 async function startCommitteeV2() {
   // Run each startup operation independently.
@@ -7381,8 +7286,8 @@ async function startCommitteeV2() {
   await safeStartup("Meetings and attendance workspace", () => installMeetingsWorkspace());
   await safeStartup("Documents and announcements workspace", () => installAnnouncementsWorkspace());
   await safeStartup("Upgrades and LearnLoop Verified centre", () => installUpgradeCentre());
+  await safeStartup("Responsibilities and duties workspace", () => installResponsibilitiesWorkspace());
   await safeStartup("Reports and performance workspace", () => installPerformanceWorkspace());
-  await safeStartup("Workspace action drawers", () => installAllWorkspaceDrawerActions());
   renumberCommitteeNavigation();
 
   await safeStartup(
