@@ -3638,211 +3638,155 @@ function recruitmentIsSenior(position) {
 }
 
 function renderRecruitmentWorkspace() {
+  const today = new Date().toISOString().slice(0, 10);
   const openPositions = recruitmentPositions.filter(position =>
     position.status === "vacant" &&
     position.recruitment_open &&
-    (!position.recruitment_deadline ||
-      position.recruitment_deadline >= new Date().toISOString().slice(0, 10))
+    (!position.recruitment_deadline || position.recruitment_deadline >= today)
   );
 
   $("recruitmentVacancyCount").textContent = openPositions.length;
-  $("recruitmentApplicationCount").textContent =
-    recruitmentApplications.length;
+  $("recruitmentApplicationCount").textContent = recruitmentApplications.length;
+  $("recruitmentPendingCount").textContent = recruitmentApplications.filter(item =>
+    ["submitted", "reviewing"].includes(String(item.status || "").toLowerCase())
+  ).length;
+  $("recruitmentSelectedCount").textContent = recruitmentApplications.filter(item =>
+    String(item.status || "").toLowerCase() === "selected"
+  ).length;
 
-  $("recruitmentPendingCount").textContent =
-    recruitmentApplications.filter(item =>
-      ["submitted", "reviewing"].includes(item.status)
-    ).length;
-
+  const manageablePositions = recruitmentPositions.filter(position =>
+    position.status === "vacant" && (!recruitmentIsSenior(position) || appointmentsIsHost)
+  );
   const positionSelect = $("recruitmentPosition");
-
   if (positionSelect) {
-    const manageablePositions = recruitmentPositions.filter(position =>
-      position.status === "vacant" &&
-      (!recruitmentIsSenior(position) || appointmentsIsHost)
-    );
-
-    positionSelect.innerHTML = `
-      <option value="">Select a vacant office</option>
-      ${manageablePositions.map(position => `
-        <option value="${escapeHTML(position.id)}">
-          ${escapeHTML(position.title)}
-        </option>
-      `).join("")}
-    `;
+    const previous = positionSelect.value;
+    positionSelect.innerHTML = `<option value="">Select a vacant position</option>${manageablePositions.map(position =>
+      `<option value="${escapeHTML(position.id)}">${escapeHTML(position.title)}</option>`
+    ).join("")}`;
+    if (manageablePositions.some(position => position.id === previous)) positionSelect.value = previous;
   }
 
   const applySelect = $("recruitmentApplyPosition");
-
   if (applySelect) {
-    applySelect.innerHTML = `
-      <option value="">Select an available vacancy</option>
-      ${openPositions.map(position => `
-        <option value="${escapeHTML(position.id)}">
-          ${escapeHTML(position.title)}
-        </option>
-      `).join("")}
-    `;
+    const previous = applySelect.value;
+    applySelect.innerHTML = `<option value="">Select an open vacancy</option>${openPositions.map(position =>
+      `<option value="${escapeHTML(position.id)}">${escapeHTML(position.title)}</option>`
+    ).join("")}`;
+    if (openPositions.some(position => position.id === previous)) applySelect.value = previous;
   }
+
+  const applyAction = $("recruitmentMenuApply");
+  if (applyAction) applyAction.hidden = openPositions.length === 0;
+  const mineAction = $("recruitmentMenuMine");
+  if (mineAction) mineAction.hidden = !recruitmentCurrentUser;
+  const publishAction = $("recruitmentMenuPublish");
+  if (publishAction) publishAction.hidden = !recruitmentCanManage;
+  const reviewAction = $("recruitmentMenuReview");
+  if (reviewAction) reviewAction.hidden = !recruitmentCanManage;
 
   const vacancyList = $("recruitmentVacancyList");
-
-  vacancyList.innerHTML = recruitmentPositions.length
-    ? recruitmentPositions.map(position => {
-        const isOpen = openPositions.some(item => item.id === position.id);
-
-        return `
-          <div class="host-safeguard">
-            <strong>${escapeHTML(position.title)}</strong>
-            <p>${escapeHTML(position.recruitment_description || position.description || "No vacancy description provided.")}</p>
-            <p>
-              ${isOpen
-                ? "OPEN FOR APPLICATIONS"
-                : position.recruitment_open
-                  ? "CLOSED OR EXPIRED"
-                  : "NOT PUBLISHED"}
-              · Deadline: ${escapeHTML(position.recruitment_deadline || "Not specified")}
-            </p>
-            ${recruitmentCanManage && position.status === "vacant" ? `
-              <button type="button"
-                data-vacancy-toggle="${escapeHTML(position.id)}"
-                data-open="${isOpen ? "false" : "true"}">
-                ${isOpen ? "Close vacancy" : "Publish / reopen"}
-              </button>
-            ` : ""}
-          </div>
-        `;
-      }).join("")
-    : `<p class="muted">No position records are available.</p>`;
-
-  const body = $("recruitmentApplicationsBody");
-
-  if (body) {
-    body.innerHTML = recruitmentApplications.length
-      ? recruitmentApplications.map(application => {
-          const position = recruitmentPositions.find(
-            item => item.id === application.position_id
-          );
-
-          const finalStatus = ["selected", "rejected", "withdrawn"]
-            .includes(application.status);
-
-          return `
-            <tr>
-              <td>
-                <strong>${escapeHTML(application.applicant_name)}</strong>
-                <small style="display:block">
-                  ${escapeHTML(application.applicant_email)}
-                </small>
-              </td>
-              <td>${escapeHTML(position?.title || "Position unavailable")}</td>
-              <td>${escapeHTML(application.application_reference || "—")}</td>
-              <td>${escapeHTML(application.qualifications || "Not supplied")}</td>
-              <td>${escapeHTML(application.status)}</td>
-              <td>
-                ${finalStatus ? "Finalised" : `
-                  <button data-recruitment-review="reviewing"
-                    data-id="${escapeHTML(application.id)}">Review</button>
-                  <button data-recruitment-review="shortlisted"
-                    data-id="${escapeHTML(application.id)}">Shortlist</button>
-                  <button data-recruitment-review="selected"
-                    data-id="${escapeHTML(application.id)}">Select</button>
-                  <button data-recruitment-review="rejected"
-                    data-id="${escapeHTML(application.id)}">Reject</button>
-                `}
-              </td>
-            </tr>
-          `;
-        }).join("")
-      : `<tr><td colspan="6">No applications have been submitted yet.</td></tr>`;
+  const vacancyPositions = recruitmentPositions.filter(position => position.status === "vacant");
+  if (vacancyList) {
+    vacancyList.innerHTML = vacancyPositions.length ? vacancyPositions.map(position => {
+      const isOpen = openPositions.some(item => item.id === position.id);
+      const canManageThis = recruitmentCanManage && position.status === "vacant" && (!recruitmentIsSenior(position) || appointmentsIsHost);
+      const state = isOpen ? "Open for applications" :
+        position.recruitment_open ? "Closed or expired" : "Not published";
+      const deadline = position.recruitment_deadline
+        ? new Date(`${position.recruitment_deadline}T23:59:59`).toLocaleDateString()
+        : "No deadline set";
+      return `<article class="recruitment-vacancy-card">
+        <div class="recruitment-vacancy-card-top"><span class="recruitment-vacancy-status ${isOpen ? "is-open" : "is-closed"}"><i></i>${state}</span><small>${escapeHTML(position.title)}</small></div>
+        <h3>${escapeHTML(position.title)}</h3>
+        <p>${escapeHTML(position.recruitment_description || position.description || "No vacancy description has been published yet.")}</p>
+        <div class="recruitment-vacancy-meta"><span>Application deadline</span><strong>${escapeHTML(deadline)}</strong></div>
+        ${canManageThis && isOpen ? `<button type="button" class="recruitment-vacancy-toggle" data-vacancy-toggle="${escapeHTML(position.id)}" data-open="false">Close applications</button>` : ""}
+      </article>`;
+    }).join("") : `<div class="recruitment-empty">No vacant Committee offices are currently available. Once an office is established and marked vacant, authorised recruitment officers can publish it from the Recruitment actions menu.</div>`;
   }
+
+  renderRecruitmentApplications();
+}
+
+function renderRecruitmentApplications() {
+  const body = $("recruitmentApplicationsBody");
+  if (!body) return;
+  const query = ($("recruitmentApplicationSearch")?.value || "").trim().toLowerCase();
+  const statusFilter = $("recruitmentApplicationFilter")?.value || "all";
+  const rows = recruitmentApplications.filter(application => {
+    const haystack = [application.applicant_name, application.applicant_email, application.application_reference, application.qualifications].join(" ").toLowerCase();
+    return (!query || haystack.includes(query)) && (statusFilter === "all" || application.status === statusFilter);
+  });
+  body.innerHTML = rows.length ? rows.map(application => {
+    const position = recruitmentPositions.find(item => item.id === application.position_id);
+    const options = ["submitted", "reviewing", "shortlisted", "selected", "rejected", "withdrawn"];
+    return `<tr>
+      <td><strong>${escapeHTML(application.applicant_name || "Applicant")}</strong><small style="display:block">${escapeHTML(application.applicant_email || "")}</small></td>
+      <td>${escapeHTML(position?.title || "Position unavailable")}</td>
+      <td>${escapeHTML(application.application_reference || "—")}</td>
+      <td>${escapeHTML(application.qualifications || "Not supplied")}</td>
+      <td><span class="recruitment-status-pill status-${escapeHTML(application.status || "submitted")}">${escapeHTML(application.status || "submitted")}</span></td>
+      <td>${application.created_at ? new Date(application.created_at).toLocaleDateString() : "—"}</td>
+      <td>${recruitmentCanManage ? `<select aria-label="Update application status" data-recruitment-review data-id="${escapeHTML(application.id)}">${options.map(status => `<option value="${status}" ${application.status === status ? "selected" : ""}>${status[0].toUpperCase()+status.slice(1)}</option>`).join("")}</select>` : "View only"}</td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="7">No applications match this view.</td></tr>`;
 }
 
 async function loadRecruitmentWorkspace() {
   const message = $("recruitmentMessage");
-
+  const refresh = $("recruitmentRefresh");
+  if (refresh) refresh.disabled = true;
   try {
-    const { data: { user }, error:userError } =
-      await supabase.auth.getUser();
-
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError) throw userError;
     if (!user) throw new Error("Please sign in first.");
-
     recruitmentCurrentUser = user;
 
-    const { data: access, error:accessError } = await supabase
-      .from("committee_v2_access")
-      .select("access_role,status")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
+    const { data: access, error: accessError } = await supabase
+      .from("committee_v2_access").select("access_role,status")
+      .eq("user_id", user.id).maybeSingle();
     if (accessError) throw accessError;
+    appointmentsIsHost = access?.access_role === "host" && access?.status === "active";
 
-    appointmentsIsHost =
-      access?.access_role === "host" &&
-      access?.status === "active";
-
-    const { data: permission, error:permissionError } =
-      await supabase.rpc(
-        "committee_v2_has_permission_v1",
-        { p_permission_key:"recruitment.manage" }
-      );
-
+    const { data: permission, error: permissionError } = await supabase.rpc(
+      "committee_v2_has_permission_v1", { p_permission_key: "recruitment.manage" }
+    );
     if (permissionError) throw permissionError;
+    recruitmentCanManage = appointmentsIsHost || Boolean(permission);
 
-    recruitmentCanManage =
-      appointmentsIsHost || Boolean(permission);
-
-    const [positionsResult, applicationsResult] =
-      await Promise.all([
-        supabase.from("committee_v2_positions")
-          .select("id,title,status,department_id,description,recruitment_open,recruitment_deadline,recruitment_description")
-          .order("title"),
-
-        supabase.from("committee_v2_recruitment")
-          .select("*")
-          .order("created_at", { ascending:false })
-      ]);
-
+    const [positionsResult, applicationsResult] = await Promise.all([
+      supabase.from("committee_v2_positions")
+        .select("id,title,status,department_id,description,recruitment_open,recruitment_deadline,recruitment_description")
+        .order("title"),
+      supabase.from("committee_v2_recruitment").select("*").order("created_at", { ascending: false })
+    ]);
     if (positionsResult.error) throw positionsResult.error;
     if (applicationsResult.error) throw applicationsResult.error;
-
     recruitmentPositions = positionsResult.data || [];
-
     const allApplications = applicationsResult.data || [];
+    recruitmentApplications = recruitmentCanManage ? allApplications : allApplications.filter(item => item.applicant_user_id === user.id);
 
-    recruitmentApplications = recruitmentCanManage
-      ? allApplications
-      : allApplications.filter(item =>
-          item.applicant_user_id === user.id
-        );
+    const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "";
+    const deadlineInput = $("recruitmentDeadline");
+    if (deadlineInput) deadlineInput.min = new Date().toISOString().slice(0, 10);
+    const applicantName = $("recruitmentApplicantName");
+    if (applicantName && !applicantName.value) applicantName.value = name;
 
-    $("recruitmentManagementPanel").hidden = !recruitmentCanManage;
-    $("recruitmentReviewPanel").hidden = !recruitmentCanManage;
-
-    const name =
-      user.user_metadata?.full_name ||
-      user.user_metadata?.name ||
-      user.email?.split("@")[0] ||
-      "";
-
-   if (
-  $("recruitmentApplicantName") &&
-  !$("recruitmentApplicantName").value
-) {
-  $("recruitmentApplicantName").value = name;
-}
     renderRecruitmentWorkspace();
-
-if (appointmentsIsHost) {
-  await loadUnifiedRecruitmentRegister();
-}
-
-message.textContent =
-  "Recruitment workspace loaded successfully.";
+    if (appointmentsIsHost && typeof loadUnifiedRecruitmentRegister === "function") {
+      $("unifiedRecruitmentPanel").hidden = false;
+      await loadUnifiedRecruitmentRegister();
+    } else if ($("unifiedRecruitmentPanel")) {
+      $("unifiedRecruitmentPanel").hidden = true;
+    }
+    message.textContent = recruitmentCanManage
+      ? "Recruitment workspace ready. Use Recruitment actions to publish vacancies or review candidates."
+      : "Recruitment workspace ready. Use Recruitment actions to apply for an open vacancy.";
   } catch (error) {
     console.error("Recruitment loading error:", error);
-    message.textContent = "Recruitment could not load: " + error.message;
+    if (message) message.textContent = "Recruitment could not load: " + error.message;
+  } finally {
+    if (refresh) refresh.disabled = false;
   }
 }
 
@@ -3878,9 +3822,9 @@ async function handleRecruitmentVacancyPublish(event) {
     if (!data?.success) throw new Error("Vacancy publication was not confirmed.");
 
     $("recruitmentVacancyForm").reset();
-
+    resetRecruitmentWizard();
+    closeRecruitmentDrawer();
     await loadRecruitmentWorkspace();
-
     showStatus("Vacancy successfully published.", "success");
 
   } catch (error) {
@@ -3922,13 +3866,11 @@ async function handleRecruitmentApplication(event) {
 
     if (error) throw error;
 
-    message.textContent =
-      "Application submitted successfully. Your reference is " +
-      data.application_reference;
-
-       $("recruitmentApplicationForm").reset();
-
-    // Refresh the workspace without delaying submission completion.
+    const reference = data?.application_reference || "submitted";
+    $("recruitmentApplicationForm").reset();
+    message.textContent = "Application submitted successfully. Your reference is " + reference;
+    closeRecruitmentDrawer();
+    showStatus("Your Committee vacancy application was submitted successfully · Reference: " + reference, "success");
     loadRecruitmentWorkspace().catch(error => {
       console.error("Recruitment refresh failed:", error);
     });
@@ -3941,43 +3883,253 @@ async function handleRecruitmentApplication(event) {
 }
 
 async function handleRecruitmentReview(event) {
-  const button = event.target.closest("[data-recruitment-review]");
-  if (!button || !recruitmentCanManage) return;
+  const select = event.target.closest("[data-recruitment-review]");
+  if (!select || !recruitmentCanManage) return;
+  const application = recruitmentApplications.find(item => item.id === select.dataset.id);
+  if (!application || !select.value) return;
+  const nextStatus = select.value;
+  const previousStatus = application.status;
+  select.disabled = true;
+  try {
+    const { data, error } = await supabase.from("committee_v2_recruitment")
+      .update({ status: nextStatus }).eq("id", application.id).select("id,status").maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error("The application was not updated. Check recruitment permissions and database policies.");
+    application.status = data.status || nextStatus;
+    renderRecruitmentWorkspace();
+    showStatus(`Application status updated to ${application.status}.`, "success");
+  } catch (error) {
+    application.status = previousStatus;
+    select.value = previousStatus;
+    showStatus("Could not update application: " + error.message, "error");
+  } finally {
+    select.disabled = false;
+  }
+}
 
-  const application = recruitmentApplications.find(
-    item => item.id === button.dataset.id
-  );
+let recruitmentDrawerNode = null;
+let recruitmentDrawerPlaceholder = null;
+let recruitmentDrawerReturnHidden = false;
 
-  if (!application) return;
-    if (!nav) return;
+function ensureRecruitmentDrawer() {
+  if ($("recruitmentDrawer")) return;
+  document.body.insertAdjacentHTML("beforeend", `
+    <div id="recruitmentDrawerBackdrop" class="recruitment-drawer-backdrop" hidden></div>
+    <aside id="recruitmentDrawer" class="recruitment-drawer" role="dialog" aria-modal="true" aria-labelledby="recruitmentDrawerTitle" hidden>
+      <header class="recruitment-drawer-head"><div><small>LEARNLOOP COMMITTEE WORKSPACE</small><h2 id="recruitmentDrawerTitle">Recruitment workspace</h2></div><button type="button" id="recruitmentDrawerClose" aria-label="Close recruitment drawer">×</button></header>
+      <div class="recruitment-drawer-body" id="recruitmentDrawerBody"></div>
+      <footer class="recruitment-drawer-foot"><button type="button" id="recruitmentDrawerCancel">Cancel</button><button type="button" class="primary" id="recruitmentDrawerDone">Close</button></footer>
+    </aside>`);
+  $("recruitmentDrawerClose").addEventListener("click", closeRecruitmentDrawer);
+  $("recruitmentDrawerCancel").addEventListener("click", closeRecruitmentDrawer);
+  $("recruitmentDrawerDone").addEventListener("click", closeRecruitmentDrawer);
+  $("recruitmentDrawerBackdrop").addEventListener("click", closeRecruitmentDrawer);
+}
 
-  nav.addEventListener("click", () => {
-    loadTeacherSupportRequests();
+function openRecruitmentDrawer(title, node, hideOnReturn = false) {
+  if (!node) return false;
+  ensureRecruitmentDrawer();
+  closeRecruitmentActionsMenu();
+  const body = $("recruitmentDrawerBody");
+  body.replaceChildren();
+  if (node.parentNode) {
+    recruitmentDrawerPlaceholder = document.createComment("recruitment-drawer-return");
+    node.parentNode.insertBefore(recruitmentDrawerPlaceholder, node);
+    recruitmentDrawerNode = node;
+    recruitmentDrawerReturnHidden = hideOnReturn;
+  }
+  node.hidden = false;
+  body.appendChild(node);
+  $("recruitmentDrawerTitle").textContent = title;
+  $("recruitmentDrawer").hidden = false;
+  $("recruitmentDrawerBackdrop").hidden = false;
+  document.body.classList.add("recruitment-drawer-open");
+  requestAnimationFrame(() => $("recruitmentDrawer")?.classList.add("open"));
+  return true;
+}
+
+function closeRecruitmentDrawer() {
+  const drawer = $("recruitmentDrawer");
+  if (!drawer || drawer.hidden) return;
+  drawer.classList.remove("open");
+  document.body.classList.remove("recruitment-drawer-open");
+  window.setTimeout(() => {
+    if (recruitmentDrawerNode && recruitmentDrawerPlaceholder?.parentNode) {
+      recruitmentDrawerPlaceholder.parentNode.insertBefore(recruitmentDrawerNode, recruitmentDrawerPlaceholder);
+      recruitmentDrawerPlaceholder.remove();
+      if (recruitmentDrawerReturnHidden) recruitmentDrawerNode.hidden = true;
+    }
+    recruitmentDrawerNode = null;
+    recruitmentDrawerPlaceholder = null;
+    recruitmentDrawerReturnHidden = false;
+    $("recruitmentDrawer").hidden = true;
+    $("recruitmentDrawerBackdrop").hidden = true;
+    $("recruitmentDrawerBody").replaceChildren();
+  }, 260);
+}
+
+function closeRecruitmentActionsMenu() {
+  const menu = $("recruitmentActionsMenu");
+  const button = $("recruitmentActionsButton");
+  if (menu) menu.hidden = true;
+  button?.setAttribute("aria-expanded", "false");
+}
+
+function openRecruitmentAction(action) {
+  closeRecruitmentActionsMenu();
+  if (action === "publish") {
+    if (!recruitmentCanManage) return;
+    const form = $("recruitmentVacancyForm");
+    if (form) {
+      resetRecruitmentWizard();
+      openRecruitmentDrawer("Publish a vacancy", form, true);
+    }
+  } else if (action === "apply") {
+    const form = $("recruitmentApplicationForm");
+    if (form && !form.hidden) return;
+    if (form) {
+      form.reset();
+      const name = $("recruitmentApplicantName");
+      if (name && recruitmentCurrentUser) name.value = recruitmentCurrentUser.user_metadata?.full_name || recruitmentCurrentUser.user_metadata?.name || recruitmentCurrentUser.email?.split("@")[0] || "";
+      const message = $("recruitmentApplicationMessage");
+      if (message) message.textContent = "";
+      openRecruitmentDrawer("Apply for a vacancy", form, true);
+    }
+  } else if (action === "review") {
+    if (!recruitmentCanManage) return;
+    const panel = $("recruitmentReviewPanel");
+    if (panel) openRecruitmentDrawer("Candidate applications & reviews", panel, true);
+  } else if (action === "mine") {
+    const panel = $("recruitmentMyApplicationsPanel");
+    if (panel) { renderMyRecruitmentApplications(); openRecruitmentDrawer("My Committee applications", panel, true); }
+  }
+}
+
+function renderMyRecruitmentApplications() {
+  const body = $("recruitmentMyApplicationsBody");
+  if (!body) return;
+  const mine = recruitmentApplications.filter(item => item.applicant_user_id === recruitmentCurrentUser?.id);
+  body.innerHTML = mine.length ? mine.map(item => {
+    const position = recruitmentPositions.find(row => row.id === item.position_id);
+    return `<tr><td>${escapeHTML(position?.title || "Position unavailable")}</td><td>${escapeHTML(item.application_reference || "—")}</td><td>${item.created_at ? new Date(item.created_at).toLocaleDateString() : "—"}</td><td><span class="recruitment-status-pill status-${escapeHTML(item.status || "submitted")}">${escapeHTML(item.status || "submitted")}</span></td></tr>`;
+  }).join("") : `<tr><td colspan="4">You have not submitted any Committee vacancy applications from this account yet.</td></tr>`;
+}
+
+function resetRecruitmentWizard() {
+  const form = $("recruitmentVacancyForm");
+  if (!form) return;
+  form.reset();
+  const steps = [...form.querySelectorAll("[data-wizard-step]")];
+  steps.forEach((step, index) => step.hidden = index !== 0);
+  const label = $("vacancyWizardStepLabel");
+  const percent = $("vacancyWizardPercent");
+  const bar = $("vacancyWizardProgressBar");
+  if (label) label.textContent = `Step 1 of ${steps.length}`;
+  if (percent) percent.textContent = `${Math.round(100 / steps.length)}%`;
+  if (bar) bar.style.width = `${100 / steps.length}%`;
+  $("vacancyWizardBack").hidden = true;
+  $("vacancyWizardNext").hidden = false;
+  $("recruitmentPublishButton").hidden = true;
+}
+
+function installRecruitmentWizard() {
+  const form = $("recruitmentVacancyForm");
+  if (!form || form.dataset.wizardInstalled === "true") return;
+  form.dataset.wizardInstalled = "true";
+  let current = 0;
+  const steps = [...form.querySelectorAll("[data-wizard-step]")];
+  const update = () => {
+    steps.forEach((step, index) => step.hidden = index !== current);
+    const count = steps.length;
+    $("vacancyWizardStepLabel").textContent = `Step ${current + 1} of ${count}`;
+    $("vacancyWizardPercent").textContent = `${Math.round((current + 1) / count * 100)}%`;
+    $("vacancyWizardProgressBar").style.width = `${(current + 1) / count * 100}%`;
+    $("vacancyWizardBack").hidden = current === 0;
+    $("vacancyWizardNext").hidden = current === count - 1;
+    $("recruitmentPublishButton").hidden = current !== count - 1;
+  };
+  $("vacancyWizardNext").addEventListener("click", () => {
+    const fields = [...steps[current].querySelectorAll("input,select,textarea")];
+    for (const field of fields) {
+      if (!field.reportValidity()) return;
+    }
+    current = Math.min(current + 1, steps.length - 1);
+    update();
   });
-
-  $("teacherSupportRefresh")?.addEventListener(
-    "click",
-    loadTeacherSupportRequests
-  );
-
-  $("teacherSupportFilter")?.addEventListener(
-    "change",
-    renderTeacherSupportList
-  );
-
-  $("teacherSupportList")?.addEventListener("click", event => {
-    const button = event.target.closest("[data-support-id]");
-    if (!button) return;
-
-    openTeacherSupportRequest(button.dataset.supportId);
+  $("vacancyWizardBack").addEventListener("click", () => {
+    current = Math.max(0, current - 1);
+    update();
   });
+  form.addEventListener("submit", handleRecruitmentVacancyPublish);
+  update();
+}
 
-  $("teacherSupportSaveReply")?.addEventListener(
-    "click",
-    saveTeacherSupportResponse
-  );
+function installRecruitmentWorkspace() {
+  ensureRecruitmentDrawer();
+  const store = $("recruitmentFormStore");
+  const vacancyForm = $("recruitmentVacancyForm");
+  const applicationForm = $("recruitmentApplicationForm");
+  const reviewPanel = $("recruitmentReviewPanel");
+  if (store && vacancyForm && vacancyForm.parentElement !== store) store.appendChild(vacancyForm);
+  if (store && applicationForm && applicationForm.parentElement !== store) store.appendChild(applicationForm);
+  if (store && reviewPanel && reviewPanel.parentElement !== store) store.appendChild(reviewPanel);
+  if (vacancyForm) vacancyForm.hidden = true;
+  if (applicationForm) applicationForm.hidden = true;
+  if (reviewPanel) reviewPanel.hidden = true;
 
-  loadTeacherSupportRequests();
+  installRecruitmentWizard();
+  applicationForm?.addEventListener("submit", handleRecruitmentApplication);
+  $("recruitmentActionsButton")?.addEventListener("click", event => {
+    event.stopPropagation();
+    const menu = $("recruitmentActionsMenu");
+    const open = menu.hidden;
+    menu.hidden = !open;
+    $("recruitmentActionsButton").setAttribute("aria-expanded", String(open));
+  });
+  $("recruitmentActionsMenu")?.addEventListener("click", event => {
+    const action = event.target.closest("[data-recruitment-action]");
+    if (action && !action.hidden) openRecruitmentAction(action.dataset.recruitmentAction);
+  });
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".recruitment-actions-wrap")) closeRecruitmentActionsMenu();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeRecruitmentActionsMenu();
+      closeRecruitmentDrawer();
+    }
+  });
+  $("recruitmentRefresh")?.addEventListener("click", loadRecruitmentWorkspace);
+  $("recruitmentApplicationsBody")?.addEventListener("change", handleRecruitmentReview);
+  $("recruitmentApplicationSearch")?.addEventListener("input", renderRecruitmentApplications);
+  $("recruitmentApplicationFilter")?.addEventListener("change", renderRecruitmentApplications);
+  $("recruitmentVacancyList")?.addEventListener("click", async event => {
+    const button = event.target.closest("[data-vacancy-toggle]");
+    if (!button || !recruitmentCanManage) return;
+    const position = recruitmentPositions.find(item => item.id === button.dataset.vacancyToggle);
+    if (position && recruitmentIsSenior(position) && !appointmentsIsHost) {
+      showStatus("Only the Platform Host can publish or close recruitment for senior offices.", "error");
+      return;
+    }
+    if (!position) return;
+    button.disabled = true;
+    try {
+      const { data, error } = await supabase.rpc("committee_v2_set_vacancy_v1", {
+        p_position_id: position.id,
+        p_open: button.dataset.open === "true",
+        p_deadline: position.recruitment_deadline || null,
+        p_description: position.recruitment_description || position.description || ""
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error("Vacancy status change was not confirmed.");
+      await loadRecruitmentWorkspace();
+      showStatus("Vacancy publication status updated.", "success");
+    } catch (error) {
+      showStatus("Could not update vacancy: " + error.message, "error");
+      button.disabled = false;
+    }
+  });
+  loadRecruitmentWorkspace();
 }
 
 
