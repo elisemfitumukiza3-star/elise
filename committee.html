@@ -3591,94 +3591,6 @@ body.committee-light-mode #teacher-support
 @media(max-width:560px){#departments .department-inline-form,#departments .department-detail-grid{grid-template-columns:1fr}#departments .department-toolbar{flex-direction:column;align-items:stretch}}
 </style>
 
-
-<style id="committee-recruitment-workspace-styles">
-#recruitment .recruitment-heading{align-items:flex-start;gap:20px}
-#recruitment .recruitment-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-#recruitment .recruitment-quiet-button,#recruitment .recruitment-action-button{border:1px solid #34445e;border-radius:10px;padding:11px 14px;background:#111d30;color:#eaf0ff;font-size:11px;font-weight:800;cursor:pointer}
-#recruitment .recruitment-action-button{background:#655bd0;border-color:#8178f4;color:#fff}
-#recruitment .recruitment-actions-wrap{position:relative}
-#recruitment .recruitment-actions-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:80;width:min(330px,calc(100vw - 38px));padding:7px;border:1px solid #34445e;border-radius:13px;background:#101a2b;box-shadow:0 18px 48px #0008}
-#recruitment .recruitment-actions-menu[hidden]{display:none!important}
-#recruitment .recruitment-actions-menu button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:9px;background:transparent;color:#eaf0ff;text-align:left;cursor:pointer}
-#recruitment .recruitment-actions-menu button:hover{background:#1a2942}
-#recruitment .recruitment-actions-menu button[hidden]{display:none!important}
-#recruitment .recruitment-actions-menu button>span:first-child{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#252b55;color:#c9c3ff;font-size:16px}
-#recruitment .recruitment-actions-menu strong,#recruitment .recruitment-actions-menu small{display:block}
-#recruitment .recruitment-actions-menu strong{font-size:11px;color:#f1f4ff}
-#recruitment .recruitment-actions-menu small{margin-top:4px;color:#9ba9c1;font-size:9px}
-#recruitment .recruitment-message{margin:10px 0 16px;color:#9eabc2}
-#recruitment .recruitment-metrics{margin:0 0 18px}
-#recruitment .recruitment-list-panel,#recruitment .recruitment-review-panel{border:1px solid #293750;background:#101a2b;border-radius:15px;box-shadow:0 12px 30px #0002}
-#recruitment .recruitment-list-head{align-items:center;gap:12px}
-#recruitment .recruitment-list-head h2,#recruitment .recruitment-review-panel h2{margin:5px 0;color:#edf2ff;font-size:16px}
-#recruitment .recruitment-section-kicker{color:#a59dff;font-size:9px;font-weight:900;letter-spacing:1.4px}
-#recruitment .recruitment-live-label{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #285744;border-radius:20px;background:#102b25;color:#7fe0b1;font-size:9px;font-weight:800;white-space:nowrap}
-#recruitment .recruitment-live-label i,#recruitment .recruitment-vacancy-status i{width:7px;height:7px;border-radius:50%;background:#51d49a;display:inline-block}
-#recruitment .recruitment-vacancy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-#recruitment .recruitment-vacancy-card{min-width:0;padding:17px;border:1px solid #2b3a54;border-radius:13px;background:#0c1626}
-#recruitment .recruitment-vacancy-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#recruitment .recruitment-vacancy-card-top small{color:#91a0bb;font-size:9px}
-#recruitment .recruitment-vacancy-status{display:inline-flex;align-items:center;gap:6px;font-size:9px;font-weight:800;color:#8de0b7}
-#recruitment .recruitment-vacancy-status.is-closed{color:#aab4c7}
-#recruitment .recruitment-vacancy-status.is-closed i{background:#7f8da4}
-#recruitment .recruitment-vacancy-card h3{margin:12px 0 7px;color:#f0f3ff;font-size:14px}
-#recruitment .recruitment-vacancy-card p{min-height:44px;margin:0;color:#9aa8c0;font-size:11px;line-height:1.7;white-space:pre-wrap}
-#recruitment .recruitment-vacancy-meta{display:flex;justify-content:space-between;gap:8px;margin-top:14px;padding-top:11px;border-top:1px solid #26344b;color:#91a0bb;font-size:9px}
-#recruitment .recruitment-vacancy-meta strong{color:#e7ebf7}
-#recruitment .recruitment-vacancy-toggle{margin-top:13px;padding:8px 11px;border:1px solid #4b4b8b;border-radius:8px;background:#25264d;color:#d9d5ff;font-size:10px;font-weight:800}
-#recruitment .recruitment-empty{grid-column:1/-1;padding:28px 18px;border:1px dashed #34445e;border-radius:12px;color:#98a7c0;text-align:center;font-size:11px;line-height:1.7}
-#recruitmentFormStore[hidden]{display:none!important}
-.recruitment-drawer-backdrop{position:fixed;inset:0;z-index:1400;background:#030711b8;backdrop-filter:blur(5px)}
-.recruitment-drawer-backdrop[hidden],.recruitment-drawer[hidden]{display:none!important}
-.recruitment-drawer{position:fixed;z-index:1401;inset:0 0 0 auto;width:min(720px,62vw);display:flex;flex-direction:column;overflow:hidden;border-left:1px solid #34445e;border-radius:16px 0 0 16px;background:#0c1422;box-shadow:-20px 0 55px #0008;transform:translateX(102%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
-.recruitment-drawer.open{transform:translateX(0)}
-.recruitment-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 23px;border-bottom:1px solid #293750;background:#101a2b}
-.recruitment-drawer-head small{color:#a59dff;font-size:9px;font-weight:900;letter-spacing:1.3px}
-.recruitment-drawer-head h2{margin:6px 0 0;color:#edf2ff;font-size:18px}
-.recruitment-drawer-head button{width:36px;height:36px;border:1px solid #34445e;border-radius:9px;background:#17243a;color:#edf2ff;font-size:22px}
-.recruitment-drawer-body{flex:1;overflow:auto;padding:23px;background:#0a1220;color:#edf2ff}
-.recruitment-drawer-foot{display:flex;justify-content:flex-end;gap:9px;padding:14px 21px;border-top:1px solid #293750;background:#101a2b}
-.recruitment-drawer-foot button{padding:10px 14px;border:1px solid #34445e;border-radius:9px;background:#17243a;color:#edf2ff;font-size:10px;font-weight:800}
-.recruitment-drawer-foot button.primary{border-color:#8178f4;background:#655bd0;color:white}
-body.recruitment-drawer-open{overflow:hidden}
-.recruitment-form{display:grid;gap:17px;max-width:100%}
-.recruitment-form-intro{padding:15px;border:1px solid #3b3b70;border-radius:11px;background:#171d38}
-.recruitment-form-intro strong{color:#f0efff;font-size:13px}
-.recruitment-form-intro p{margin:6px 0 0;color:#aab7cd;font-size:11px;line-height:1.6}
-.recruitment-form label,.recruitment-field span{display:grid;gap:7px;color:#c4cee0;font-size:11px;font-weight:800}
-.recruitment-form input,.recruitment-form textarea,.recruitment-form select,.recruitment-table-tools input,.recruitment-table-tools select,.recruitment-table select{width:100%;min-width:0;padding:11px 12px;border:1px solid #34445e;border-radius:9px;background:#111d30;color:#edf2ff;font-size:12px;outline:none}
-.recruitment-form input:focus,.recruitment-form textarea:focus,.recruitment-form select:focus{border-color:#8178f4;box-shadow:0 0 0 3px #8178f422}
-.recruitment-form textarea{resize:vertical;line-height:1.6}
-.recruitment-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.recruitment-field{display:grid;gap:7px;min-width:0}
-.recruitment-field-wide{grid-column:1/-1}
-.recruitment-field b{color:#f1a8a8}
-.recruitment-submit-button{justify-self:start;padding:11px 16px;border:1px solid #8178f4;border-radius:9px;background:#655bd0;color:white;font-size:11px;font-weight:900}
-.recruitment-submit-button:disabled{opacity:.6;cursor:wait}
-.recruitment-form-status{min-height:0;margin:0;color:#9de0bd;font-size:11px;line-height:1.6}
-.recruitment-form-status:empty{display:none}
-.recruitment-form .ll-wizard-progress{padding:13px;border:1px solid #293750;border-radius:11px;background:#111d30}
-.recruitment-form .ll-wizard-progress-top{display:flex;justify-content:space-between;color:#b9c5d9;font-size:10px;font-weight:800}
-.recruitment-form .ll-wizard-progress-track{height:6px;margin-top:9px;overflow:hidden;border-radius:9px;background:#273650}
-.recruitment-form #vacancyWizardProgressBar{height:100%;width:33%;border-radius:9px;background:#8178f4;transition:width .2s}
-.recruitment-form .ll-wizard-step{padding:6px 0}
-.recruitment-form .ll-wizard-question-number{color:#a59dff;font-size:9px;font-weight:900;letter-spacing:1.3px}
-.recruitment-form .ll-wizard-step h3{margin:8px 0;color:#f0f3ff;font-size:16px}
-.recruitment-form .ll-wizard-step p{margin:0 0 17px;color:#9aa8c0;font-size:11px;line-height:1.6}
-.recruitment-form .ll-wizard-navigation{display:flex;justify-content:space-between;gap:10px}
-.recruitment-form .ll-wizard-navigation button{padding:10px 14px;border:1px solid #34445e;border-radius:9px;background:#17243a;color:#edf2ff;font-size:10px;font-weight:800}
-.recruitment-table-tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-.recruitment-table-tools input{flex:1;min-width:220px}
-.recruitment-table-tools select{width:auto;min-width:170px}
-.recruitment-table th,.recruitment-table td{border-color:#293750!important;color:#c3cee0!important;white-space:normal!important;vertical-align:middle}
-.recruitment-table th{color:#94a3bd!important}
-.recruitment-table select{min-width:125px;padding:7px 8px;font-size:10px}
-.recruitment-status-pill{display:inline-flex;padding:5px 8px;border:1px solid #34445e;border-radius:20px;background:#17243a;color:#c4cee0;font-size:9px;font-weight:800;text-transform:capitalize}
-.recruitment-status-pill.status-selected{border-color:#28664d;background:#102b25;color:#83dfb4}
-.recruitment-status-pill.status-rejected{border-color:#70404a;background:#321d27;color:#f1a3ad}
-@media(max-width:760px){#recruitment .recruitment-heading{align-items:stretch;flex-direction:column}#recruitment .recruitment-toolbar{align-items:stretch}#recruitment .recruitment-actions-wrap{flex:1}#recruitment .recruitment-action-button{width:100%}#recruitment .recruitment-vacancy-grid{grid-template-columns:1fr}.recruitment-drawer{width:100vw;border-radius:0}.recruitment-drawer-body{padding:17px}.recruitment-form-grid{grid-template-columns:1fr}.recruitment-field-wide{grid-column:auto}.recruitment-table-tools select{width:100%}}
-</style>
 </head>
 
 <body>
@@ -4979,97 +4891,177 @@ body.recruitment-drawer-open{overflow:hidden}
 
      <!-- 07 RECRUITMENT -->
 <section class="workspace-section" id="recruitment">
-  <div class="heading recruitment-heading">
+  <div class="heading">
     <div>
       <span class="eyebrow">Institutional staffing</span>
-      <h1>Recruitment &amp; Vacancies</h1>
-      <p>Publish opportunities, receive applications and manage candidate selection in one organised workspace.</p>
+      <h1>Recruitment & Vacancies</h1>
+      <p>Manage opportunities, applications and candidate selection.</p>
     </div>
-    <div class="recruitment-toolbar">
-      <button type="button" id="recruitmentRefresh" class="recruitment-quiet-button">↻ Refresh</button>
-      <div class="recruitment-actions-wrap">
-        <button type="button" id="recruitmentActionsButton" class="recruitment-action-button" aria-expanded="false" aria-controls="recruitmentActionsMenu">＋ Recruitment actions <span aria-hidden="true">⌄</span></button>
-        <div id="recruitmentActionsMenu" class="recruitment-actions-menu" hidden>
-          <button type="button" data-recruitment-action="publish" id="recruitmentMenuPublish" hidden><span>＋</span><span><strong>Publish a vacancy</strong><small>Create and publish a new opportunity</small></span></button>
-          <button type="button" data-recruitment-action="review" id="recruitmentMenuReview" hidden><span>▤</span><span><strong>Review applications</strong><small>Open the candidate review workspace</small></span></button>
-          <button type="button" data-recruitment-action="apply" id="recruitmentMenuApply"><span>↗</span><span><strong>Apply for a vacancy</strong><small>Submit an application for an open office</small></span></button>
-          <button type="button" data-recruitment-action="mine" id="recruitmentMenuMine"><span>◷</span><span><strong>My applications</strong><small>Track your submitted Committee applications</small></span></button>
-        </div>
-      </div>
-    </div>
+    <button type="button" id="recruitmentRefresh">Refresh</button>
   </div>
 
-  <p id="recruitmentMessage" class="muted recruitment-message" aria-live="polite">Loading recruitment workspace...</p>
+  <p id="recruitmentMessage" class="muted" aria-live="polite">
+    Loading recruitment workspace...
+  </p>
 
-  <div class="metrics recruitment-metrics">
-    <div class="metric"><div><strong id="recruitmentVacancyCount">0</strong><small>Total vacant offices</small></div></div>
-    <div class="metric"><div><strong id="recruitmentOpenVacancyCount">0</strong><small>Open for applications</small></div></div>
-    <div class="metric"><div><strong id="recruitmentApplicationCount">0</strong><small>Total applications</small></div></div>
+  <div class="metrics">
+    <div class="metric"><div><strong id="recruitmentVacancyCount">0</strong><small>Open vacancies</small></div></div>
+    <div class="metric"><div><strong id="recruitmentApplicationCount">0</strong><small>Applications</small></div></div>
     <div class="metric"><div><strong id="recruitmentPendingCount">0</strong><small>Awaiting review</small></div></div>
     <div class="metric"><div><strong id="recruitmentSelectedCount">0</strong><small>Selected</small></div></div>
-    <div class="metric"><div><strong id="recruitmentWithdrawnCount">0</strong><small>Withdrawn</small></div></div>
   </div>
 
-  <article class="panel recruitment-list-panel">
-    <div class="panel-head recruitment-list-head">
-      <div><span class="recruitment-section-kicker">OPPORTUNITY BOARD</span><h2>Published opportunities</h2><p class="muted">Only vacancies currently open for applications are shown as available.</p></div>
-      <span class="recruitment-live-label"><i></i> Live vacancy list</span>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:start">
+
+    <!-- OFFICER WORKSPACE -->
+    <article class="panel" id="recruitmentManagementPanel" hidden>
+      <div class="panel-head">
+        <h2>Publish a Vacancy</h2>
+      </div>
+      <p class="muted">This form is for authorised recruitment officers.</p>
+
+    <form id="recruitmentVacancyForm" class="ll-guided-form">
+
+  <div class="ll-wizard-progress">
+    <div class="ll-wizard-progress-top">
+      <span id="vacancyWizardStepLabel">Step 1 of 3</span>
+      <span id="vacancyWizardPercent">33%</span>
     </div>
-    <div id="recruitmentVacancyList" class="recruitment-vacancy-grid"><div class="recruitment-empty">Vacancies will appear here when published.</div></div>
-  </article>
-
-  <!-- These forms are kept in a hidden store and are moved into the right-side drawer only when selected from Recruitment actions. -->
-  <div id="recruitmentFormStore" hidden>
-    <form id="recruitmentVacancyForm" class="recruitment-form ll-guided-form">
-      <div class="recruitment-form-intro"><strong>Publish a Committee vacancy</strong><p>Complete the three steps to prepare an official opportunity for applicants.</p></div>
-      <div class="ll-wizard-progress"><div class="ll-wizard-progress-top"><span id="vacancyWizardStepLabel">Step 1 of 3</span><span id="vacancyWizardPercent">33%</span></div><div class="ll-wizard-progress-track"><div id="vacancyWizardProgressBar"></div></div></div>
-      <div class="ll-wizard-step" data-wizard-step>
-        <span class="ll-wizard-question-number">QUESTION 01</span><h3>Which position are you publishing?</h3><p>Select the vacant Committee position applicants will apply for.</p>
-        <label for="recruitmentPosition">Vacant position</label><select id="recruitmentPosition" required><option value="">Select a vacant position</option></select>
-      </div>
-      <div class="ll-wizard-step" data-wizard-step hidden>
-        <span class="ll-wizard-question-number">QUESTION 02</span><h3>When should applications close?</h3><p>Choose the final date for receiving applications.</p>
-        <label for="recruitmentDeadline">Application deadline</label><input id="recruitmentDeadline" type="date" required>
-      </div>
-      <div class="ll-wizard-step" data-wizard-step hidden>
-        <span class="ll-wizard-question-number">QUESTION 03</span><h3>What should applicants know?</h3><p>Explain the role, responsibilities and application requirements.</p>
-        <label for="recruitmentDescription">Description and requirements</label><textarea id="recruitmentDescription" rows="7" required placeholder="Describe the position, responsibilities, qualifications and application requirements..."></textarea>
-      </div>
-      <div class="ll-wizard-navigation"><button type="button" id="vacancyWizardBack" hidden>Back</button><button type="button" id="vacancyWizardNext">Continue</button></div>
-      <button type="submit" id="recruitmentPublishButton" class="recruitment-submit-button" hidden>Publish vacancy</button>
-    </form>
-
-    <form id="recruitmentApplicationForm" class="recruitment-form" hidden>
-      <div class="recruitment-form-intro"><strong>Committee vacancy application</strong><p>Provide accurate information. Your application will be linked to your signed-in LearnLoop account.</p></div>
-      <div class="recruitment-form-grid">
-        <label class="recruitment-field recruitment-field-wide"><span>Vacancy <b>*</b></span><select id="recruitmentApplyPosition" required><option value="">Select an open vacancy</option></select></label>
-        <label class="recruitment-field"><span>Full name <b>*</b></span><input id="recruitmentApplicantName" required maxlength="160" autocomplete="name" placeholder="Your full name"></label>
-        <label class="recruitment-field"><span>Qualifications and relevant experience</span><textarea id="recruitmentQualifications" rows="4" maxlength="3000" placeholder="Summarise relevant qualifications and experience"></textarea></label>
-        <label class="recruitment-field recruitment-field-wide"><span>Why are you interested in this office? <b>*</b></span><textarea id="recruitmentMotivation" rows="5" maxlength="5000" required placeholder="Explain your motivation and the contribution you would make..."></textarea></label>
-      </div>
-      <p id="recruitmentApplicationMessage" class="recruitment-form-status" aria-live="polite"></p>
-      <button type="submit" id="recruitmentApplyButton" class="recruitment-submit-button">Submit application</button>
-    </form>
-    <article id="recruitmentMyApplicationsPanel" class="recruitment-my-applications" hidden>
-      <div class="recruitment-form-intro"><strong>My Committee applications</strong><p>Review the latest status and reference for applications submitted from this account.</p></div>
-      <div class="host-table-wrap"><table class="host-table recruitment-table"><thead><tr><th>Position</th><th>Reference</th><th>Submitted</th><th>Status</th></tr></thead><tbody id="recruitmentMyApplicationsBody"><tr><td colspan="4">No applications found.</td></tr></tbody></table></div>
-    </article>
+    <div class="ll-wizard-progress-track">
+      <div id="vacancyWizardProgressBar"></div>
+    </div>
   </div>
 
-  <!-- Candidate review is opened from the Recruitment actions dropdown, never displayed inline. -->
-  <article class="panel recruitment-review-panel" id="recruitmentReviewPanel" hidden>
-    <div class="panel-head"><div><span class="recruitment-section-kicker">SELECTION &amp; GOVERNANCE</span><h2>Candidate applications</h2><p class="muted">Review each application and record its current recruitment stage.</p></div></div>
-    <div class="recruitment-table-tools"><input id="recruitmentApplicationSearch" type="search" placeholder="Search applicants, email or reference..."><select id="recruitmentApplicationFilter"><option value="all">All statuses</option><option value="submitted">Submitted</option><option value="reviewing">Reviewing</option><option value="shortlisted">Shortlisted</option><option value="selected">Selected</option><option value="rejected">Rejected</option><option value="withdrawn">Withdrawn</option></select></div>
-    <div class="host-table-wrap"><table class="host-table recruitment-table"><thead><tr><th>Applicant</th><th>Position</th><th>Reference</th><th>Qualifications</th><th>Status</th><th>Submitted</th><th>Update status</th></tr></thead><tbody id="recruitmentApplicationsBody"><tr><td colspan="7">No applications have been submitted yet.</td></tr></tbody></table></div>
+  <div class="ll-wizard-step" data-wizard-step>
+    <span class="ll-wizard-question-number">QUESTION 01</span>
+    <h3>Which position are you publishing?</h3>
+    <p>Select the vacant Committee position applicants will apply for.</p>
+
+    <label for="recruitmentPosition">Vacant position</label>
+    <select id="recruitmentPosition" required>
+      <option value="">Select a vacant position</option>
+    </select>
+  </div>
+
+  <div class="ll-wizard-step" data-wizard-step hidden>
+    <span class="ll-wizard-question-number">QUESTION 02</span>
+    <h3>When should applications close?</h3>
+    <p>Choose the final date for receiving applications.</p>
+
+    <label for="recruitmentDeadline">Application deadline</label>
+    <input id="recruitmentDeadline" type="date" required>
+  </div>
+
+  <div class="ll-wizard-step" data-wizard-step hidden>
+    <span class="ll-wizard-question-number">QUESTION 03</span>
+    <h3>What should applicants know?</h3>
+    <p>Explain the role, responsibilities and application requirements.</p>
+
+    <label for="recruitmentDescription">Description and requirements</label>
+    <textarea id="recruitmentDescription" rows="6" required
+      placeholder="Describe the position, responsibilities and requirements..."></textarea>
+  </div>
+
+  <div class="ll-wizard-navigation">
+    <button type="button" id="vacancyWizardBack" hidden>Back</button>
+    <button type="button" id="vacancyWizardNext">Continue</button>
+  </div>
+
+  <button type="submit" id="recruitmentPublishButton" hidden>
+    Publish Vacancy
+  </button>
+
+</form>
+    </article>
+
+    <!-- APPLICANT WORKSPACE: ONE FORM ONLY -->
+  
+  </div>
+
+  <!-- PUBLIC VACANCY LIST -->
+  <article class="panel" style="margin-top:20px">
+    <div class="panel-head">
+      <h2>Published Opportunities</h2>
+    </div>
+    <div id="recruitmentVacancyList">
+      No vacancies loaded yet.
+    </div>
   </article>
 
-  <!-- HOST-ONLY UNIFIED RECRUITMENT REGISTER -->
-  <article class="panel" id="unifiedRecruitmentPanel" hidden style="margin-top:20px">
-    <div class="panel-head"><div><h2>Unified Application Register</h2><p class="muted">Central Host register for teacher, school staff and Committee applications.</p></div><button type="button" id="unifiedRecruitmentRefresh">Refresh Register</button></div>
-    <div class="recruitment-table-tools"><input id="unifiedRecruitmentSearch" type="search" placeholder="Search applicant, email, reference or position..."><select id="unifiedRecruitmentType"><option value="all">All application types</option><option value="teacher">Teachers</option><option value="school_staff">School staff</option><option value="committee">Committee</option></select></div>
-    <p id="unifiedRecruitmentMessage" class="muted" aria-live="polite">Register not loaded yet.</p>
-    <div class="host-table-wrap"><table class="host-table"><thead><tr><th>Applicant</th><th>Application type</th><th>Position</th><th>Reference</th><th>Status</th><th>Submitted</th><th>Application details</th></tr></thead><tbody id="unifiedRecruitmentBody"><tr><td colspan="7">Waiting for register data...</td></tr></tbody></table></div>
+  <!-- AUTHORISED REVIEW WORKSPACE -->
+  <article class="panel" id="recruitmentReviewPanel" hidden style="margin-top:20px">
+    <div class="panel-head">
+      <h2>Candidate Applications & Reviews</h2>
+    </div>
+    <div class="host-table-wrap">
+      <table class="host-table">
+        <thead>
+          <tr>
+            <th>Applicant</th>
+            <th>Position</th>
+            <th>Qualifications</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="recruitmentApplicationsBody">
+          <tr><td colspan="6">No applications loaded.</td></tr>
+        </tbody>
+      </table>
+    </div>
   </article>
+  
+  <!-- HOST-ONLY UNIFIED RECRUITMENT REGISTER -->
+  <article class="panel" id="unifiedRecruitmentPanel" hidden
+    style="margin-top:20px">
+    <div class="panel-head">
+      <div>
+        <h2>Unified Application Register</h2>
+        <p class="muted">
+          Central Host register for teacher, school staff and Committee applications.
+        </p>
+      </div>
+      <button type="button" id="unifiedRecruitmentRefresh">
+        Refresh Register
+      </button>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+      <input id="unifiedRecruitmentSearch" type="search"
+        placeholder="Search applicant, email, reference or position..."
+        style="flex:1;min-width:220px">
+      <select id="unifiedRecruitmentType">
+        <option value="all">All application types</option>
+        <option value="teacher">Teachers</option>
+        <option value="school_staff">School staff</option>
+        <option value="committee">Committee</option>
+      </select>
+    </div>
+
+    <p id="unifiedRecruitmentMessage" class="muted"
+      aria-live="polite">Register not loaded yet.</p>
+
+    <div class="host-table-wrap">
+      <table class="host-table">
+        <thead>
+          <tr>
+            <th>Applicant</th>
+            <th>Application type</th>
+            <th>Position</th>
+            <th>Reference</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th>Application details</th>
+          </tr>
+        </thead>
+        <tbody id="unifiedRecruitmentBody">
+          <tr><td colspan="7">Waiting for register data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
 </section>
 
       <!-- 07 MEMBERS -->
