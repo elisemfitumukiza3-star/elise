@@ -3570,7 +3570,7 @@ async function handleEndOfficeAssistant(assistantRecordId) {
   }
 }
 
-async function installAppointmentsWorkspace() {
+function installAppointmentsWorkspace() {
   $("grantAppointmentForm")?.addEventListener(
     "submit",
     handleGrantAppointment
@@ -3622,7 +3622,7 @@ async function installAppointmentsWorkspace() {
       button
     );
   });
-  await loadAppointmentsWorkspace();
+  loadAppointmentsWorkspace();
 }
 // ============================================
 // RECRUITMENT & VACANCIES WORKSPACE
@@ -7242,6 +7242,91 @@ async function installPerformanceWorkspace(){const s=document.getElementById('pe
  }catch(e){s.innerHTML=`<div class="heading"><h1>Reports &amp; Performance</h1></div><p role="alert">${llOpsText(e.message)}</p>`;}}
 async function refreshPerformance(){const [d,p,k]=await Promise.all([supabase.from('committee_departments').select('id,name').order('name'),supabase.from('committee_department_projects').select('id,project_name,department_id').order('project_name'),supabase.from('committee_department_kpis').select('*').order('created_at',{ascending:false})]);for(const x of [d,p,k])if(x.error)throw x.error;llOpsState.departments=d.data||[];llOpsState.projects=p.data||[];const opts='<option value="">Select department</option>'+llOpsOptions(llOpsState.departments);['llKpiDepartment','llBudgetDepartment','llTransactionDepartment'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});const po='<option value="">No project</option>'+llOpsOptions(llOpsState.projects,'project_name');['llKpiProject','llBudgetProject','llTransactionProject'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=po;});const kl=document.getElementById('llKpiList');if(kl)kl.innerHTML=(k.data||[]).length?k.data.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.indicator_name)}</strong><span class="ll-ops-tag">${llOpsText(x.status)}</span></div><p>Target: ${llOpsText(x.target_value??'—')} ${llOpsText(x.measurement_unit||'')} · Actual: ${llOpsText(x.actual_value??'—')} · ${llOpsText(x.reporting_period)}</p><p>${llOpsText(x.description||'')}</p></div>`).join(''):'<p class="ll-ops-muted">No KPIs recorded.</p>';if(!llOpsState.host)return;const [b,t]=await Promise.all([supabase.from('committee_department_budgets').select('*').order('created_at',{ascending:false}),supabase.from('committee_department_transactions').select('*').order('transaction_date',{ascending:false})]);for(const x of [b,t])if(x.error)throw x.error;const bl=document.getElementById('llBudgetList');if(bl)bl.innerHTML=(b.data||[]).length?b.data.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.budget_name)}</strong><span class="ll-ops-tag">${llOpsText(x.status)}</span></div><p>FY ${llOpsText(x.fiscal_year)} · Allocated RWF ${Number(x.allocated_amount).toLocaleString()} · Reserved RWF ${Number(x.reserved_amount).toLocaleString()}</p>${x.status==='draft'?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-budget-review="${llOpsText(x.id)}" data-next="submitted">Submit for approval</button></div>`:x.status==='submitted'?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-budget-review="${llOpsText(x.id)}" data-next="approved">Approve</button><button class="ll-ops-btn secondary" data-ll-budget-review="${llOpsText(x.id)}" data-next="rejected">Reject</button></div>`:''}</div>`).join(''):'<p class="ll-ops-muted">No budgets recorded.</p>';const tl=document.getElementById('llTransactionList');if(tl)tl.innerHTML=(t.data||[]).length?t.data.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.transaction_type)} · RWF ${Number(x.amount).toLocaleString()}</strong><span class="ll-ops-tag">${llOpsText(x.approval_status)}</span></div><p>${llOpsText(x.category)} · ${llOpsText(x.transaction_date)} · ${llOpsText(x.reference_number||'No reference')}</p><p>${llOpsText(x.description||'')}</p>${x.approval_status==='pending'?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-transaction-review="${llOpsText(x.id)}" data-next="approved">Approve</button><button class="ll-ops-btn secondary" data-ll-transaction-review="${llOpsText(x.id)}" data-next="rejected">Reject</button></div>`:''}</div>`).join(''):'<p class="ll-ops-muted">No transactions recorded.</p>';}
 
+// Shared action dropdown + right-side drawer for the remaining workspaces.
+function installAllWorkspaceDrawerActions() {
+  if (document.getElementById("llWorkspaceDrawerActionStyles")) return;
+  const style = document.createElement("style");
+  style.id = "llWorkspaceDrawerActionStyles";
+  style.textContent = `
+    .ll-workspace-actions{position:relative;display:flex;justify-content:flex-end;margin:0 0 14px}
+    .ll-workspace-actions details{position:relative}
+    .ll-workspace-actions summary{list-style:none;cursor:pointer;border:1px solid var(--border-color,#344762);border-radius:9px;padding:10px 14px;background:var(--card-bg,#17243a);color:var(--text-color,#edf2fb);font-weight:700;font-size:12px}
+    .ll-workspace-actions summary::-webkit-details-marker{display:none}
+    .ll-workspace-actions .ll-workspace-menu{position:absolute;z-index:30;right:0;top:calc(100% + 7px);min-width:245px;padding:7px;background:var(--card-bg,#17243a);border:1px solid var(--border-color,#344762);border-radius:11px;box-shadow:0 16px 40px #0005}
+    .ll-workspace-actions button{display:block;width:100%;text-align:left;padding:11px;border:0;border-radius:7px;background:transparent;color:var(--text-color,#edf2fb);cursor:pointer;font:inherit;font-size:12px}
+    .ll-workspace-actions button:hover{background:#5548e822}
+    #recruitmentDrawer{z-index:10020}#recruitmentDrawerBackdrop{z-index:10019}
+  `;
+  document.head.appendChild(style);
+
+  const configs = [
+    {section:"appointments", title:"Appointments", actions:[
+      ["seniorAppointmentHostPanel","Grant senior appointment"],
+      ["officeAssistantPanel","Manage office assistants"],
+      ["appointmentNotificationsPanel","Appointment notifications"]
+    ]},
+    {section:"departments", title:"Departments & Teams", actions:[
+      ["dwHostTools","Create departments, teams & assign members"]
+    ]},
+    {section:"projects", title:"Projects & Tasks", actions:[
+      ["llProjectCreatePanel","Create project"],["llTaskCreatePanel","Create task"]
+    ]},
+    {section:"meetings", title:"Meetings & Attendance", actions:[
+      ["llMeetingCreatePanel","Schedule a meeting"],["llAttendanceAdminPanel","Record member attendance"]
+    ]},
+    {section:"announcements", title:"Announcements & Documents", actions:[
+      ["llAnnouncementCreatePanel","Publish announcement"],["llDocumentUploadPanel","Upload document"]
+    ]},
+    {section:"performance", title:"Reports & Performance", actions:[
+      ["llKpiCreatePanel","Record KPI"],["llFinancePanel","Manage budgets & transactions"]
+    ]}
+  ];
+
+  for (const config of configs) {
+    const section = document.getElementById(config.section);
+    if (!section || section.querySelector(":scope > .ll-workspace-actions")) continue;
+    const heading = section.querySelector(":scope > .heading") || section.firstElementChild;
+    if (!heading) continue;
+    const wrap = document.createElement("div");
+    wrap.className = "ll-workspace-actions";
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Workspace actions  ▾";
+    details.appendChild(summary);
+    const menu = document.createElement("div");
+    menu.className = "ll-workspace-menu";
+    let count = 0;
+    for (const [id, label] of config.actions) {
+      const panel = document.getElementById(id);
+      if (!panel || panel.hidden) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", () => {
+        details.open = false;
+        if (typeof openRecruitmentDrawer === "function") {
+          openRecruitmentDrawer(`${config.title} · ${label}`, panel, true);
+        } else {
+          panel.hidden = false;
+          panel.scrollIntoView({behavior:"smooth",block:"start"});
+        }
+      });
+      menu.appendChild(button);
+      count++;
+    }
+    if (!count) continue;
+    details.appendChild(menu);
+    wrap.appendChild(details);
+    heading.insertAdjacentElement("afterend", wrap);
+
+    // Keep editable panels out of the page until an action is selected.
+    for (const [id] of config.actions) {
+      const panel = document.getElementById(id);
+      if (panel && !panel.hidden) panel.hidden = true;
+    }
+  }
+}
+
 function renumberCommitteeNavigation(){const nav=document.getElementById('mainNavigation');if(!nav)return;let n=0;nav.querySelectorAll('button[data-section]').forEach(button=>{n++;const icon=button.querySelector('.nav-icon');if(icon)icon.textContent=String(n).padStart(2,'0');});}
 
 async function startCommitteeV2() {
@@ -7293,6 +7378,7 @@ async function startCommitteeV2() {
   await safeStartup("Documents and announcements workspace", () => installAnnouncementsWorkspace());
   await safeStartup("Upgrades and LearnLoop Verified centre", () => installUpgradeCentre());
   await safeStartup("Reports and performance workspace", () => installPerformanceWorkspace());
+  await safeStartup("Workspace action drawers", () => installAllWorkspaceDrawerActions());
   renumberCommitteeNavigation();
 
   await safeStartup(
@@ -7355,156 +7441,7 @@ async function startCommitteeV2() {
     }, 60000);
   }
 
-  installCommitteeWorkspaceFormDrawers();
-
   console.info("LearnLoop Committee workspace startup completed.");
 }
 
 startCommitteeV2();
-
-
-// Shared right-side form drawers for all Committee operational workspaces.
-function installCommitteeWorkspaceFormDrawers() {
-  if (document.getElementById("llWorkspaceFormDrawer")) return;
-  const definitions = [
-    { section: "appointments", title: "Appointments", items: [
-      ["seniorAppointmentHostPanel", "Appoint senior leader"],
-      ["officeAssistantPanel", "Manage office assistants"]
-    ]},
-    { section: "departments", title: "Departments & Teams", items: [
-      ["dwDepartmentForm", "Create or edit department", "form"],
-      ["dwTeamForm", "Create team", "form"],
-      ["dwMembershipForm", "Manage department membership", "form"],
-      ["dwTeamMemberForm", "Assign member to team", "form"],
-      ["dwAppointmentForm", "Appoint department leader", "form"]
-    ]},
-    { section: "projects", title: "Projects & Tasks", items: [
-      ["llProjectCreatePanel", "Create project"],
-      ["llTaskCreatePanel", "Create task"]
-    ]},
-    { section: "meetings", title: "Meetings & Attendance", items: [
-      ["llMeetingCreatePanel", "Schedule meeting"],
-      ["llAttendanceAdminPanel", "Record attendance"]
-    ]},
-    { section: "announcements", title: "Announcements & Documents", items: [
-      ["llAnnouncementCreatePanel", "Publish announcement"],
-      ["llDocumentUploadPanel", "Upload document"]
-    ]},
-    { section: "performance", title: "Reports & Performance", items: [
-      ["llKpiCreatePanel", "Record performance KPI"],
-      ["llFinancePanel", "Manage budgets & transactions"]
-    ]}
-  ];
-
-  const style = document.createElement("style");
-  style.id = "llWorkspaceFormDrawerStyles";
-  style.textContent = `
-    .ll-workspace-actions{display:flex;justify-content:flex-end;position:relative;margin:0 0 16px;z-index:5}
-    .ll-workspace-actions>button{border:1px solid #6659ef;background:#5548e8;color:#fff;border-radius:10px;padding:10px 15px;font-weight:700;cursor:pointer}
-    .ll-workspace-action-menu{display:none;position:absolute;right:0;top:calc(100% + 7px);min-width:240px;max-width:min(320px,90vw);padding:7px;background:#171725;border:1px solid #38364e;border-radius:12px;box-shadow:0 16px 45px #0008}
-    .ll-workspace-action-menu.open{display:grid;gap:5px}
-    .ll-workspace-action-menu button{width:100%;text-align:left;border:0;border-radius:8px;background:transparent;color:#f5f4ff;padding:11px;cursor:pointer}
-    .ll-workspace-action-menu button:hover{background:#302d4b}
-    .ll-workspace-drawer-backdrop{position:fixed;inset:0;background:#05050b99;z-index:9998;opacity:0;pointer-events:none;transition:opacity .2s}
-    .ll-workspace-drawer-backdrop.open{opacity:1;pointer-events:auto}
-    .ll-workspace-form-drawer{position:fixed;z-index:9999;top:0;right:0;width:min(620px,96vw);height:100dvh;overflow:auto;background:#11111c;color:#f5f4ff;border-left:1px solid #39364f;box-shadow:-18px 0 55px #0008;transform:translateX(105%);transition:transform .24s ease;padding:22px;box-sizing:border-box}
-    .ll-workspace-form-drawer.open{transform:translateX(0)}
-    .ll-workspace-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-22px;background:#11111c;padding:12px 0 16px;z-index:2;border-bottom:1px solid #343247;margin-bottom:16px}
-    .ll-workspace-drawer-head h2{font-size:19px;margin:0}
-    .ll-workspace-drawer-head button{border:1px solid #4a4761;background:#242338;color:#fff;border-radius:9px;padding:8px 12px;cursor:pointer}
-    .ll-workspace-form-drawer .ll-ops-panel,.ll-workspace-form-drawer .dw-panel,.ll-workspace-form-drawer .panel{background:#191927;border:1px solid #39364e;border-radius:13px;padding:18px;margin:0 0 14px}
-    .ll-workspace-form-drawer label{color:#e8e6f5}
-    @media(max-width:640px){.ll-workspace-form-drawer{width:100vw;padding:16px}.ll-workspace-drawer-head{top:-16px}}
-  `;
-  document.head.appendChild(style);
-
-  const backdrop = document.createElement("div");
-  backdrop.className = "ll-workspace-drawer-backdrop";
-  backdrop.id = "llWorkspaceFormDrawerBackdrop";
-  const drawer = document.createElement("aside");
-  drawer.className = "ll-workspace-form-drawer";
-  drawer.id = "llWorkspaceFormDrawer";
-  drawer.setAttribute("aria-modal", "true");
-  drawer.setAttribute("role", "dialog");
-  drawer.innerHTML = `<div class="ll-workspace-drawer-head"><h2 id="llWorkspaceDrawerTitle">Workspace form</h2><button type="button" id="llWorkspaceDrawerClose">Close ×</button></div><div id="llWorkspaceDrawerBody"></div>`;
-  document.body.append(backdrop, drawer);
-
-  const body = drawer.querySelector("#llWorkspaceDrawerBody");
-  const title = drawer.querySelector("#llWorkspaceDrawerTitle");
-  let active = null;
-  function closeDrawer() {
-    if (active) {
-      const { node, parent, next, wasHidden } = active;
-      if (parent) parent.insertBefore(node, next && next.parentNode === parent ? next : null);
-      node.hidden = wasHidden;
-      active = null;
-    }
-    drawer.classList.remove("open");
-    backdrop.classList.remove("open");
-    body.replaceChildren();
-  }
-  function openDrawer(label, node) {
-    closeDrawer();
-    const parent = node.parentNode;
-    const next = node.nextSibling;
-    const wasHidden = node.hidden;
-    active = { node, parent, next, wasHidden };
-    node.hidden = false;
-    body.appendChild(node);
-    title.textContent = label;
-    drawer.classList.add("open");
-    backdrop.classList.add("open");
-  }
-  drawer.querySelector("#llWorkspaceDrawerClose").addEventListener("click", closeDrawer);
-  backdrop.addEventListener("click", closeDrawer);
-  document.addEventListener("keydown", event => { if (event.key === "Escape") closeDrawer(); });
-
-  for (const def of definitions) {
-    const section = document.getElementById(def.section);
-    if (!section || section.hidden) continue;
-    const entries = def.items.map(([id, label, mode]) => {
-      const target = document.getElementById(id);
-      if (!target) return null;
-      const node = mode === "form" ? target.closest(".dw-panel") : target;
-      if (!node || node.dataset.llDrawerRegistered === "true") return null;
-      // Never move a form out of a currently hidden permission-controlled parent.
-      let ancestor = node.parentElement;
-      while (ancestor && ancestor !== section) {
-        if (ancestor.hidden) return null;
-        ancestor = ancestor.parentElement;
-      }
-      if (node.hidden) return null;
-      node.dataset.llDrawerRegistered = "true";
-      return { node, label };
-    }).filter(Boolean);
-    if (!entries.length) continue;
-
-    const bar = document.createElement("div");
-    bar.className = "ll-workspace-actions";
-    const trigger = document.createElement("button");
-    trigger.type = "button";
-    trigger.textContent = "Workspace actions ▾";
-    trigger.setAttribute("aria-expanded", "false");
-    const menu = document.createElement("div");
-    menu.className = "ll-workspace-action-menu";
-    entries.forEach(entry => {
-      const option = document.createElement("button");
-      option.type = "button";
-      option.textContent = entry.label;
-      option.addEventListener("click", () => {
-        menu.classList.remove("open");
-        trigger.setAttribute("aria-expanded", "false");
-        openDrawer(`${def.title} — ${entry.label}`, entry.node);
-      });
-      menu.appendChild(option);
-    });
-    trigger.addEventListener("click", () => {
-      const open = menu.classList.toggle("open");
-      trigger.setAttribute("aria-expanded", String(open));
-    });
-    bar.append(trigger, menu);
-    const heading = section.querySelector(":scope > .heading, :scope > .dw-shell > div:first-child");
-    if (heading && heading.parentNode) heading.insertAdjacentElement("afterend", bar);
-    else section.insertBefore(bar, section.firstChild);
-  }
-}
