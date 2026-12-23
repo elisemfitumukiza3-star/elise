@@ -3570,7 +3570,7 @@ async function handleEndOfficeAssistant(assistantRecordId) {
   }
 }
 
-function installAppointmentsWorkspace() {
+async function installAppointmentsWorkspace() {
   $("grantAppointmentForm")?.addEventListener(
     "submit",
     handleGrantAppointment
@@ -3622,7 +3622,7 @@ function installAppointmentsWorkspace() {
       button
     );
   });
-  loadAppointmentsWorkspace();
+  await loadAppointmentsWorkspace();
 }
 // ============================================
 // RECRUITMENT & VACANCIES WORKSPACE
@@ -7355,7 +7355,156 @@ async function startCommitteeV2() {
     }, 60000);
   }
 
+  installCommitteeWorkspaceFormDrawers();
+
   console.info("LearnLoop Committee workspace startup completed.");
 }
 
 startCommitteeV2();
+
+
+// Shared right-side form drawers for all Committee operational workspaces.
+function installCommitteeWorkspaceFormDrawers() {
+  if (document.getElementById("llWorkspaceFormDrawer")) return;
+  const definitions = [
+    { section: "appointments", title: "Appointments", items: [
+      ["seniorAppointmentHostPanel", "Appoint senior leader"],
+      ["officeAssistantPanel", "Manage office assistants"]
+    ]},
+    { section: "departments", title: "Departments & Teams", items: [
+      ["dwDepartmentForm", "Create or edit department", "form"],
+      ["dwTeamForm", "Create team", "form"],
+      ["dwMembershipForm", "Manage department membership", "form"],
+      ["dwTeamMemberForm", "Assign member to team", "form"],
+      ["dwAppointmentForm", "Appoint department leader", "form"]
+    ]},
+    { section: "projects", title: "Projects & Tasks", items: [
+      ["llProjectCreatePanel", "Create project"],
+      ["llTaskCreatePanel", "Create task"]
+    ]},
+    { section: "meetings", title: "Meetings & Attendance", items: [
+      ["llMeetingCreatePanel", "Schedule meeting"],
+      ["llAttendanceAdminPanel", "Record attendance"]
+    ]},
+    { section: "announcements", title: "Announcements & Documents", items: [
+      ["llAnnouncementCreatePanel", "Publish announcement"],
+      ["llDocumentUploadPanel", "Upload document"]
+    ]},
+    { section: "performance", title: "Reports & Performance", items: [
+      ["llKpiCreatePanel", "Record performance KPI"],
+      ["llFinancePanel", "Manage budgets & transactions"]
+    ]}
+  ];
+
+  const style = document.createElement("style");
+  style.id = "llWorkspaceFormDrawerStyles";
+  style.textContent = `
+    .ll-workspace-actions{display:flex;justify-content:flex-end;position:relative;margin:0 0 16px;z-index:5}
+    .ll-workspace-actions>button{border:1px solid #6659ef;background:#5548e8;color:#fff;border-radius:10px;padding:10px 15px;font-weight:700;cursor:pointer}
+    .ll-workspace-action-menu{display:none;position:absolute;right:0;top:calc(100% + 7px);min-width:240px;max-width:min(320px,90vw);padding:7px;background:#171725;border:1px solid #38364e;border-radius:12px;box-shadow:0 16px 45px #0008}
+    .ll-workspace-action-menu.open{display:grid;gap:5px}
+    .ll-workspace-action-menu button{width:100%;text-align:left;border:0;border-radius:8px;background:transparent;color:#f5f4ff;padding:11px;cursor:pointer}
+    .ll-workspace-action-menu button:hover{background:#302d4b}
+    .ll-workspace-drawer-backdrop{position:fixed;inset:0;background:#05050b99;z-index:9998;opacity:0;pointer-events:none;transition:opacity .2s}
+    .ll-workspace-drawer-backdrop.open{opacity:1;pointer-events:auto}
+    .ll-workspace-form-drawer{position:fixed;z-index:9999;top:0;right:0;width:min(620px,96vw);height:100dvh;overflow:auto;background:#11111c;color:#f5f4ff;border-left:1px solid #39364f;box-shadow:-18px 0 55px #0008;transform:translateX(105%);transition:transform .24s ease;padding:22px;box-sizing:border-box}
+    .ll-workspace-form-drawer.open{transform:translateX(0)}
+    .ll-workspace-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-22px;background:#11111c;padding:12px 0 16px;z-index:2;border-bottom:1px solid #343247;margin-bottom:16px}
+    .ll-workspace-drawer-head h2{font-size:19px;margin:0}
+    .ll-workspace-drawer-head button{border:1px solid #4a4761;background:#242338;color:#fff;border-radius:9px;padding:8px 12px;cursor:pointer}
+    .ll-workspace-form-drawer .ll-ops-panel,.ll-workspace-form-drawer .dw-panel,.ll-workspace-form-drawer .panel{background:#191927;border:1px solid #39364e;border-radius:13px;padding:18px;margin:0 0 14px}
+    .ll-workspace-form-drawer label{color:#e8e6f5}
+    @media(max-width:640px){.ll-workspace-form-drawer{width:100vw;padding:16px}.ll-workspace-drawer-head{top:-16px}}
+  `;
+  document.head.appendChild(style);
+
+  const backdrop = document.createElement("div");
+  backdrop.className = "ll-workspace-drawer-backdrop";
+  backdrop.id = "llWorkspaceFormDrawerBackdrop";
+  const drawer = document.createElement("aside");
+  drawer.className = "ll-workspace-form-drawer";
+  drawer.id = "llWorkspaceFormDrawer";
+  drawer.setAttribute("aria-modal", "true");
+  drawer.setAttribute("role", "dialog");
+  drawer.innerHTML = `<div class="ll-workspace-drawer-head"><h2 id="llWorkspaceDrawerTitle">Workspace form</h2><button type="button" id="llWorkspaceDrawerClose">Close ×</button></div><div id="llWorkspaceDrawerBody"></div>`;
+  document.body.append(backdrop, drawer);
+
+  const body = drawer.querySelector("#llWorkspaceDrawerBody");
+  const title = drawer.querySelector("#llWorkspaceDrawerTitle");
+  let active = null;
+  function closeDrawer() {
+    if (active) {
+      const { node, parent, next, wasHidden } = active;
+      if (parent) parent.insertBefore(node, next && next.parentNode === parent ? next : null);
+      node.hidden = wasHidden;
+      active = null;
+    }
+    drawer.classList.remove("open");
+    backdrop.classList.remove("open");
+    body.replaceChildren();
+  }
+  function openDrawer(label, node) {
+    closeDrawer();
+    const parent = node.parentNode;
+    const next = node.nextSibling;
+    const wasHidden = node.hidden;
+    active = { node, parent, next, wasHidden };
+    node.hidden = false;
+    body.appendChild(node);
+    title.textContent = label;
+    drawer.classList.add("open");
+    backdrop.classList.add("open");
+  }
+  drawer.querySelector("#llWorkspaceDrawerClose").addEventListener("click", closeDrawer);
+  backdrop.addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", event => { if (event.key === "Escape") closeDrawer(); });
+
+  for (const def of definitions) {
+    const section = document.getElementById(def.section);
+    if (!section || section.hidden) continue;
+    const entries = def.items.map(([id, label, mode]) => {
+      const target = document.getElementById(id);
+      if (!target) return null;
+      const node = mode === "form" ? target.closest(".dw-panel") : target;
+      if (!node || node.dataset.llDrawerRegistered === "true") return null;
+      // Never move a form out of a currently hidden permission-controlled parent.
+      let ancestor = node.parentElement;
+      while (ancestor && ancestor !== section) {
+        if (ancestor.hidden) return null;
+        ancestor = ancestor.parentElement;
+      }
+      if (node.hidden) return null;
+      node.dataset.llDrawerRegistered = "true";
+      return { node, label };
+    }).filter(Boolean);
+    if (!entries.length) continue;
+
+    const bar = document.createElement("div");
+    bar.className = "ll-workspace-actions";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.textContent = "Workspace actions ▾";
+    trigger.setAttribute("aria-expanded", "false");
+    const menu = document.createElement("div");
+    menu.className = "ll-workspace-action-menu";
+    entries.forEach(entry => {
+      const option = document.createElement("button");
+      option.type = "button";
+      option.textContent = entry.label;
+      option.addEventListener("click", () => {
+        menu.classList.remove("open");
+        trigger.setAttribute("aria-expanded", "false");
+        openDrawer(`${def.title} — ${entry.label}`, entry.node);
+      });
+      menu.appendChild(option);
+    });
+    trigger.addEventListener("click", () => {
+      const open = menu.classList.toggle("open");
+      trigger.setAttribute("aria-expanded", String(open));
+    });
+    bar.append(trigger, menu);
+    const heading = section.querySelector(":scope > .heading, :scope > .dw-shell > div:first-child");
+    if (heading && heading.parentNode) heading.insertAdjacentElement("afterend", bar);
+    else section.insertBefore(bar, section.firstChild);
+  }
+}
