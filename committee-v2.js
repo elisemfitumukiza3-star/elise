@@ -7469,7 +7469,81 @@ function installDecisionWorkspaceStyles() {
 function renumberCommitteeNavigation(){const nav=document.getElementById('mainNavigation');if(!nav)return;let n=0;nav.querySelectorAll('button[data-section]').forEach(button=>{n++;const icon=button.querySelector('.nav-icon');if(icon)icon.textContent=String(n).padStart(2,'0');});}
 
 
-/* CERTIFICATES & RESOLUTIONS — combined visual command workspace */
+/* CERTIFICATES & RESOLUTIONS — appreciation certificate workspace */
+function certificateDate(value) {
+  return value ? new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : 'Date not recorded';
+}
+
+function certificateKindLabel(type) {
+  return ({ partnership: 'Partnership Appreciation', recognition: 'Appreciation', service: 'Service Appreciation', leadership: 'Leadership Appreciation', honorary: 'Honorary Appreciation', training: 'Training Recognition', other: 'Special Appreciation' })[type] || 'Certificate of Appreciation';
+}
+
+function certificateMarkup(record) {
+  const recipient = escapeHTML(record.recipient_name || 'Recipient');
+  const title = escapeHTML(record.certificate_title || 'Certificate of Appreciation');
+  const reference = escapeHTML(record.certificate_reference || 'Reference unavailable');
+  const typeLabel = escapeHTML(certificateKindLabel(record.certificate_type));
+  const date = escapeHTML(certificateDate(record.issued_at));
+  const revoked = record.status === 'revoked';
+  return `<article class="ll-award-certificate ${revoked ? 'is-revoked' : ''}">
+    <div class="ll-award-inner">
+      <div class="ll-award-brand">LEARNLOOP <span>RWANDA</span></div>
+      <div class="ll-award-rule"><i></i><b>✦</b><i></i></div>
+      <div class="ll-award-kicker">${typeLabel}</div>
+      <h1>CERTIFICATE OF APPRECIATION</h1>
+      <p class="ll-award-presented">PRESENTED WITH SINCERE GRATITUDE TO</p>
+      <div class="ll-award-recipient">${recipient}</div>
+      <div class="ll-award-gold-line"></div>
+      <p class="ll-award-message">In recognition of your valuable contribution, dedication, commitment and support. Your efforts have made a meaningful difference to the LearnLoop Rwanda community and its continued journey. We sincerely thank you.</p>
+      <div class="ll-award-title">${title}</div>
+      <div class="ll-award-footer">
+        <div class="ll-award-sign"><span></span><b>Platform Administrator</b><small>LearnLoop Rwanda</small></div>
+        <div class="ll-award-seal"><strong>LL</strong><small>WITH GRATITUDE</small></div>
+        <div class="ll-award-sign"><span></span><b>Committee Representative</b><small>LearnLoop Rwanda</small></div>
+      </div>
+      <div class="ll-award-bottom"><span>ISSUED ${date.toUpperCase()}</span><span>${reference}</span><span>LEARN • SHARE • GROW</span></div>
+      <div class="ll-award-qr"><div class="ll-award-qr-pattern" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>QR VERIFICATION</b><small>Reserved for future secure verification</small></div>
+      ${revoked ? '<div class="ll-award-revoked">REVOKED — NOT VALID</div>' : ''}
+    </div>
+  </article>`;
+}
+
+function printCommitteeCertificate(record) {
+  const printWindow = window.open('', '_blank', 'width=1200,height=850');
+  if (!printWindow) {
+    alert('The certificate print window was blocked. Allow pop-ups for this site, then try again.');
+    return;
+  }
+  const markup = certificateMarkup(record);
+  printWindow.document.open();
+  printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHTML(record.certificate_reference || 'LearnLoop Certificate')}</title><style>
+    @page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;font-family:Georgia,'Times New Roman',serif;color:#f8edc8}.ll-award-certificate{width:100%;height:190mm;max-height:190mm;padding:9mm;background:#08152b;position:relative;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}.ll-award-inner{height:100%;border:3px solid #c9a85b;outline:1px solid #7e612c;outline-offset:-7px;padding:10mm 16mm 8mm;text-align:center;position:relative;background:radial-gradient(ellipse at center,#182b48,#08152b 72%)}.ll-award-brand{font:700 17pt Arial,sans-serif;letter-spacing:5px;color:#f5e5b6}.ll-award-brand span{color:#d6b66a}.ll-award-rule{display:flex;align-items:center;justify-content:center;gap:12px;color:#d7b768;margin:4mm auto}.ll-award-rule i{width:24mm;border-top:1px solid #a88945}.ll-award-kicker{font:700 9pt Arial,sans-serif;letter-spacing:4px;color:#d7b768;margin-top:3mm}.ll-award-certificate h1{font-size:25pt;letter-spacing:3px;margin:3mm 0;color:#f4dfaa}.ll-award-presented{font:9pt Arial,sans-serif;letter-spacing:2px;color:#d7c99f;margin:4mm 0 2mm}.ll-award-recipient{font-size:29pt;font-weight:bold;color:#fff4d4;margin:2mm auto;max-width:80%;overflow-wrap:anywhere}.ll-award-gold-line{width:65mm;border-top:2px solid #c8a75a;margin:3mm auto}.ll-award-message{font-size:11pt;line-height:1.5;color:#e7dfc9;max-width:190mm;margin:4mm auto 2mm}.ll-award-title{font:700 10pt Arial,sans-serif;letter-spacing:1px;color:#e4c77e}.ll-award-footer{display:flex;align-items:end;justify-content:space-between;margin:7mm auto 4mm;max-width:210mm}.ll-award-sign{width:65mm;display:grid;gap:2px;color:#f2e6c7}.ll-award-sign span{border-top:1px solid #bda15c;margin-bottom:2mm}.ll-award-sign b{font:700 9pt Arial,sans-serif}.ll-award-sign small{font:8pt Arial,sans-serif;color:#c6b88f}.ll-award-seal{width:23mm;height:23mm;border:2px solid #d6b76b;border-radius:50%;display:grid;align-content:center;justify-items:center;color:#f3d98e;box-shadow:0 0 0 3px #5e4b28,0 0 0 5px #c5a45b}.ll-award-seal strong{font:700 17pt Georgia}.ll-award-seal small{font:5pt Arial;letter-spacing:1px}.ll-award-bottom{display:flex;justify-content:space-between;border-top:1px solid #6d5a32;padding-top:3mm;font:7pt Arial,sans-serif;letter-spacing:1px;color:#d2bd83}.ll-award-qr{position:absolute;right:12mm;top:12mm;width:25mm;display:grid;justify-items:center;gap:1mm;color:#dfca91;font:6pt Arial,sans-serif;text-align:center}.ll-award-qr-pattern{width:17mm;height:17mm;border:2px solid #e5d8b4;background:repeating-conic-gradient(#e5d8b4 0 25%,#14223a 0 50%) 0/4mm 4mm;position:relative}.ll-award-qr-pattern i{position:absolute;width:5mm;height:5mm;background:#e5d8b4;border:1mm solid #14223a;outline:1px solid #e5d8b4}.ll-award-qr-pattern i:nth-child(1){top:1mm;left:1mm}.ll-award-qr-pattern i:nth-child(2){top:1mm;right:1mm}.ll-award-qr-pattern i:nth-child(3){bottom:1mm;left:1mm}.ll-award-qr-pattern i:nth-child(4){top:2mm;left:2mm;width:3mm;height:3mm;background:#14223a}.ll-award-qr-pattern i:nth-child(5){top:2mm;right:2mm;width:3mm;height:3mm;background:#14223a}.ll-award-qr-pattern i:nth-child(6){bottom:2mm;left:2mm;width:3mm;height:3mm;background:#14223a}.ll-award-qr-pattern i:nth-child(n+7){display:none}.ll-award-revoked{position:absolute;inset:45% 0 auto;transform:rotate(-12deg);background:#8b1e2d;color:#fff;padding:4mm;font:bold 24pt Arial,sans-serif;letter-spacing:4px}.is-revoked{filter:grayscale(.45)}
+    @media screen{body{padding:16px;background:#e9edf4}.ll-award-certificate{max-width:1100px;margin:auto;box-shadow:0 8px 35px #0004}}
+  </style></head><body>${markup}<script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script></body></html>`);
+  printWindow.document.close();
+}
+
+function openCommitteeCertificate(record) {
+  document.getElementById('llCertViewDialog')?.remove();
+  const modal = document.createElement('div');
+  modal.id = 'llCertViewDialog';
+  modal.className = 'll-cert-dialog-backdrop ll-cert-view-backdrop';
+  modal.innerHTML = `<section class="ll-cert-view-dialog" role="dialog" aria-modal="true" aria-label="Certificate preview">
+    <div class="ll-cert-view-toolbar"><div><b>Certificate preview</b><small>${escapeHTML(record.certificate_reference)}</small></div><div class="ll-cert-view-actions"><button type="button" class="ll-cert-outline" data-cert-copy>Copy reference</button><button type="button" class="ll-cert-outline" data-cert-print>Print</button><button type="button" class="ll-cert-primary" data-cert-pdf>Save as PDF</button><button type="button" class="ll-cert-text-button" data-cert-close>Close ✕</button></div></div>
+    <div class="ll-cert-preview-stage">${certificateMarkup(record)}</div>
+    <p class="ll-cert-preview-note">The QR area is a reserved design element. Online verification is not active yet. “Save as PDF” opens your browser print dialog; choose “Save as PDF”.</p>
+    ${record.status === 'revoked' ? '<p class="ll-cert-revoked-note">This certificate is revoked and is not valid for recognition.</p>' : ''}
+  </section>`;
+  document.body.appendChild(modal);
+  const close=()=>modal.remove();
+  modal.querySelector('[data-cert-close]').onclick=close;
+  modal.addEventListener('click',e=>{if(e.target===modal)close();});
+  modal.querySelector('[data-cert-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(record.certificate_reference||'');modal.querySelector('[data-cert-copy]').textContent='Copied';}catch(error){alert('Copy was unavailable in this browser. Reference: '+(record.certificate_reference||''));}};
+  modal.querySelector('[data-cert-print]').onclick=()=>printCommitteeCertificate(record);
+  modal.querySelector('[data-cert-pdf]').onclick=()=>printCommitteeCertificate(record);
+  document.addEventListener('keydown',function esc(e){if(e.key==='Escape'&&document.getElementById('llCertViewDialog')===modal){close();document.removeEventListener('keydown',esc);}});
+}
+
 async function installCertificatesWorkspace() {
   const section = document.getElementById('certificates');
   if (!section) return;
@@ -7478,54 +7552,67 @@ async function installCertificatesWorkspace() {
     section.innerHTML = `
       <div class="ll-cert-shell">
         <header class="ll-cert-topbar"><div class="ll-cert-workspace-chip">✥ &nbsp; LL Committee Workspace</div><div class="ll-cert-user-chip"><span class="ll-cert-user-dot">LL</span><span>Committee Workspace<br><small>Authorised access</small></span></div></header>
-        <div class="ll-cert-heading"><div class="ll-cert-heading-icon">✿</div><div><h1>Certificates and Resolutions</h1><p>Issue certificates and manage official resolutions of the Committee</p></div><div class="ll-cert-heading-actions"><button type="button" class="ll-cert-primary" id="llCertIssue">▤ &nbsp; Issue Certificate</button><button type="button" class="ll-cert-outline" id="llCertNewResolution">⚒ &nbsp; New Resolution</button></div></div>
+        <div class="ll-cert-heading"><div class="ll-cert-heading-icon">✦</div><div><h1>Certificates &amp; Recognition</h1><p>Thank people and recognise organisations that support LearnLoop Rwanda</p></div><div class="ll-cert-heading-actions"><button type="button" class="ll-cert-primary" id="llCertIssue">✦ &nbsp; Issue Appreciation Certificate</button><button type="button" class="ll-cert-outline" id="llCertIssuePartner">♧ &nbsp; Thank a Partner</button><button type="button" class="ll-cert-outline" id="llCertNewResolution">⚒ &nbsp; New Resolution</button></div></div>
         <div id="llCertMessage" class="ll-cert-message" aria-live="polite"></div>
         <div class="ll-cert-kpis">
-          <article class="ll-cert-kpi blue"><span>▤</span><div><strong id="llCertIssued">—</strong><b>Certificates Issued</b><small>Live committee certificate records</small></div></article>
+          <article class="ll-cert-kpi blue"><span>✦</span><div><strong id="llCertIssued">—</strong><b>Certificates Issued</b><small>Live committee certificate records</small></div></article>
           <article class="ll-cert-kpi purple"><span>⚒</span><div><strong id="llCertResolutionTotal">0</strong><b>Resolutions</b><small>Accessible committee records</small></div></article>
           <article class="ll-cert-kpi green"><span>✓</span><div><strong id="llCertApproved">0</strong><b>Approved Resolutions</b><small>Authorised decisions</small></div></article>
           <article class="ll-cert-kpi amber"><span>★</span><div><strong id="llCertPending">0</strong><b>Pending Review</b><small>Awaiting committee action</small></div></article>
         </div>
         <div class="ll-cert-main-grid">
-          <section class="ll-cert-panel ll-cert-recent"><div class="ll-cert-panel-head"><h2>✿ &nbsp; Recent Certificates</h2><span class="ll-cert-link-muted">Certificate register</span></div><div class="ll-cert-table-wrap"><table><thead><tr><th>#</th><th>Certificate No.</th><th>Recipient</th><th>Course / Programme</th><th>Issue Date</th><th>Status</th></tr></thead><tbody id="llCertRows"><tr><td colspan="6" class="ll-cert-empty">Loading committee certificate records…</td></tr></tbody></table></div></section>
+          <section class="ll-cert-panel ll-cert-recent"><div class="ll-cert-panel-head"><h2>✦ &nbsp; Appreciation Certificate Register</h2><span class="ll-cert-link-muted">View saved certificates</span></div><div class="ll-cert-table-wrap"><table><thead><tr><th>#</th><th>Certificate No.</th><th>Recipient</th><th>Recognition</th><th>Issue Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="llCertRows"><tr><td colspan="7" class="ll-cert-empty">Loading committee certificate records…</td></tr></tbody></table></div></section>
           <section class="ll-cert-panel ll-cert-latest"><div class="ll-cert-panel-head"><h2>⚒ &nbsp; Latest Resolutions</h2><button type="button" class="ll-cert-text-button" id="llCertViewResolutions">View all →</button></div><div id="llCertLatestList" class="ll-cert-latest-list"><p class="ll-cert-empty">Loading resolutions…</p></div></section>
-          <section class="ll-cert-panel ll-cert-management"><div class="ll-cert-panel-head"><h2>★ &nbsp; Certificate Management</h2></div><div class="ll-cert-management-body"><div class="ll-cert-cap-icon">▤</div><div><p>Manage the full certificate lifecycle from approved recognition to secure issuance and verification.</p><ul><li>Issue certificates for approved courses and recognition</li><li>Manage certificate templates and numbering</li><li>Track issued certificates and recipients</li><li>Verify certificates using a unique reference</li><li>Export certificate registers and reports</li></ul><small class="ll-cert-note">Issue and track official committee certificates. Issuance is restricted to the LearnLoop host.</small></div></div><button type="button" class="ll-cert-primary ll-cert-wide" id="llCertManage">Manage Certificates →</button></section>
+          <section class="ll-cert-panel ll-cert-management"><div class="ll-cert-panel-head"><h2>★ &nbsp; Recognition Management</h2></div><div class="ll-cert-management-body"><div class="ll-cert-cap-icon">✦</div><div><p>Issue formal certificates of appreciation to individuals, committee contributors and partner organisations.</p><ul><li>Thank volunteers, members and leaders</li><li>Recognise partner organisations and institutions</li><li>View the saved certificate before printing</li><li>Print or save a landscape PDF</li><li>Track issued and revoked certificates</li></ul><small class="ll-cert-note">Issuance and revocation remain restricted to the LearnLoop Host.</small></div></div><p class="ll-cert-note">Partner appreciation certificates issued: <strong id="llCertPartnerCount">0</strong></p><button type="button" class="ll-cert-primary ll-cert-wide" id="llCertManage">Open certificate register →</button><button type="button" class="ll-cert-outline ll-cert-wide" id="llCertPartnerQuick">Issue partner appreciation →</button></section>
           <section class="ll-cert-panel ll-cert-create"><div class="ll-cert-panel-head"><h2>⚒ &nbsp; Create a Resolution</h2></div><p>Record a new committee resolution using the official governance register.</p><div class="ll-cert-create-steps"><span>1</span> Open decision register</div><div class="ll-cert-create-steps"><span>2</span> Submit proposal and supporting details</div><div class="ll-cert-create-steps"><span>3</span> Follow review and implementation status</div><button type="button" class="ll-cert-primary ll-cert-wide" id="llCertCreateResolution">⚒ &nbsp; Submit Resolution</button></section>
-          <section class="ll-cert-panel ll-cert-stats"><div class="ll-cert-panel-head"><h2>▥ &nbsp; Certificates &amp; Resolutions Stats</h2></div><div class="ll-cert-stats-body"><div class="ll-cert-donut" id="llCertDonut"><div><strong id="llCertDonutTotal">0</strong><small>Resolutions</small></div></div><div class="ll-cert-legend"><div><i class="blue"></i><span>Certificates</span><b>Not connected</b></div><div><i class="purple"></i><span>Resolutions</span><b id="llCertLegendTotal">0</b></div><div><i class="green"></i><span>Approved</span><b id="llCertLegendApproved">0</b></div><div><i class="amber"></i><span>Pending</span><b id="llCertLegendPending">0</b></div></div></div></section>
+          <section class="ll-cert-panel ll-cert-stats"><div class="ll-cert-panel-head"><h2>▥ &nbsp; Certificates &amp; Resolutions Stats</h2></div><div class="ll-cert-stats-body"><div class="ll-cert-donut" id="llCertDonut"><div><strong id="llCertDonutTotal">0</strong><small>Resolutions</small></div></div><div class="ll-cert-legend"><div><i class="blue"></i><span>Certificates</span><b id="llCertLegendCertificates">0</b></div><div><i class="purple"></i><span>Resolutions</span><b id="llCertLegendTotal">0</b></div><div><i class="green"></i><span>Approved</span><b id="llCertLegendApproved">0</b></div><div><i class="amber"></i><span>Pending</span><b id="llCertLegendPending">0</b></div></div></div></section>
         </div>
       </div>`;
     installCertificatesWorkspaceStyles();
-    const showMessage = (msg) => { const el=document.getElementById('llCertMessage'); if(el) el.textContent=msg; };
+    installCertificateAwardStyles();
+    const showMessage = msg => { const el=document.getElementById('llCertMessage'); if(el) el.textContent=msg; };
     const goDecisions = () => { const nav=document.querySelector('[data-section="decisions"]'); if(nav) nav.click(); else document.getElementById('decisions')?.scrollIntoView({behavior:'smooth'}); };
     document.getElementById('llCertNewResolution').onclick=goDecisions;
     document.getElementById('llCertCreateResolution').onclick=goDecisions;
     document.getElementById('llCertViewResolutions').onclick=goDecisions;
     const issueButton=document.getElementById('llCertIssue');
     if(!llOpsState.host){issueButton.disabled=true;issueButton.title='Only the LearnLoop host can issue committee certificates';issueButton.style.opacity='.55';}
-    const openIssue=()=>{
+    const openIssue=(partnerMode=false)=>{
       if(!llOpsState.host){showMessage('Only the LearnLoop host can issue committee certificates.');return;}
       document.getElementById('llCertIssueDialog')?.remove();
       const dialog=document.createElement('div');dialog.id='llCertIssueDialog';dialog.className='ll-cert-dialog-backdrop';
-      dialog.innerHTML=`<section class="ll-cert-dialog" role="dialog" aria-modal="true" aria-labelledby="llCertIssueTitle"><div class="ll-cert-panel-head"><h2 id="llCertIssueTitle">Issue committee certificate</h2><button type="button" class="ll-cert-text-button" id="llCertCloseDialog">Close ✕</button></div><form id="llCertIssueForm" class="ll-cert-issue-form"><label>Recipient full name<input name="recipient_name" required maxlength="180" autocomplete="name"></label><label>Recipient account UUID <small>(optional)</small><input name="recipient_user_id" placeholder="Leave blank if no account is linked"></label><label>Certificate title<input name="certificate_title" required maxlength="180" placeholder="e.g. Certificate of Leadership"></label><label>Certificate type<select name="certificate_type"><option value="service">Committee Service</option><option value="leadership">Leadership</option><option value="training">Training</option><option value="recognition">Recognition</option><option value="honorary">Honorary</option><option value="other">Other</option></select></label><div class="ll-cert-dialog-actions"><button type="button" class="ll-cert-outline" id="llCertCancelIssue">Cancel</button><button type="submit" class="ll-cert-primary">Issue certificate</button></div><p class="ll-cert-dialog-hint">A unique certificate reference will be generated automatically. Issuing officer and date are recorded from your signed-in account.</p></form></section>`;
+      dialog.innerHTML=`<section class="ll-cert-dialog" role="dialog" aria-modal="true" aria-labelledby="llCertIssueTitle"><div class="ll-cert-panel-head"><h2 id="llCertIssueTitle">Issue Certificate of Appreciation</h2><button type="button" class="ll-cert-text-button" id="llCertCloseDialog">Close ✕</button></div><form id="llCertIssueForm" class="ll-cert-issue-form">
+        <label>Who are we thanking?<select name="recipient_kind"><option value="person">An individual</option><option value="partnership">A partner organisation / institution</option></select></label>
+        <label>Recipient name / organisation<input name="recipient_name" required maxlength="180" autocomplete="name" placeholder="Full name or partner organisation"></label>
+        <label>Recipient account UUID <small>(optional — individuals only)</small><input name="recipient_user_id" placeholder="Leave blank if no account is linked"></label>
+        <label>Certificate title<input name="certificate_title" required maxlength="180" value="Certificate of Appreciation" placeholder="Certificate of Appreciation"></label>
+        <label>Recognition category<select name="certificate_type"><option value="recognition">General appreciation</option><option value="partnership">Partnership appreciation</option><option value="service">Committee service</option><option value="leadership">Leadership appreciation</option><option value="honorary">Honorary appreciation</option><option value="other">Other appreciation</option></select></label>
+        <div class="ll-cert-dialog-actions"><button type="button" class="ll-cert-outline" id="llCertCancelIssue">Cancel</button><button type="submit" class="ll-cert-primary">Issue certificate</button></div>
+        <p class="ll-cert-dialog-hint">A unique reference and issue date will be saved. The certificate thanks the recipient; it is not an academic qualification. QR space is reserved for a future secure verification service.</p></form></section>`;
       document.body.appendChild(dialog);
       const close=()=>dialog.remove();dialog.querySelector('#llCertCloseDialog').onclick=close;dialog.querySelector('#llCertCancelIssue').onclick=close;dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
+      const kind=dialog.querySelector('[name="recipient_kind"]'), type=dialog.querySelector('[name="certificate_type"]'), account=dialog.querySelector('[name="recipient_user_id"]');
+      if(partnerMode){kind.value="partnership";type.value="partnership";account.disabled=true;}
+      kind.addEventListener('change',()=>{if(kind.value==='partnership'){type.value='partnership';account.value='';account.disabled=true;}else{account.disabled=false;if(type.value==='partnership')type.value='recognition';}});
       dialog.querySelector('form').onsubmit=async e=>{
         e.preventDefault();const form=e.currentTarget;const submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent='Issuing…';
         const v=Object.fromEntries(new FormData(form));
         const reference=`LL-CERT-${new Date().getFullYear()}-${crypto.randomUUID().replace(/-/g,'').slice(0,8).toUpperCase()}`;
-        const record={recipient_name:v.recipient_name.trim(),recipient_user_id:v.recipient_user_id.trim()||null,certificate_title:v.certificate_title.trim(),certificate_type:v.certificate_type,certificate_reference:reference,issued_by:llOpsState.user.id,status:'issued'};
+        const record={recipient_name:v.recipient_name.trim(),recipient_user_id:v.recipient_kind==='person'?(v.recipient_user_id.trim()||null):null,certificate_title:v.certificate_title.trim(),certificate_type:v.recipient_kind==='partnership'?'partnership':v.certificate_type,certificate_reference:reference,issued_by:llOpsState.user.id,status:'issued'};
         const {error}=await supabase.from('committee_v2_certificates').insert(record);
         if(error){showMessage('Certificate was not issued: '+error.message);submit.disabled=false;submit.textContent='Issue certificate';return;}
         close();showMessage(`Certificate ${reference} was issued successfully.`);await refreshCommitteeCertificates();
       };
       dialog.querySelector('input[name="recipient_name"]').focus();
     };
-    issueButton.onclick=openIssue;
+    issueButton.onclick=()=>openIssue(false);
+    document.getElementById('llCertIssuePartner').onclick=()=>openIssue(true);
+    document.getElementById('llCertPartnerQuick').onclick=()=>openIssue(true);
     document.getElementById('llCertManage').onclick=()=>document.getElementById('llCertRows')?.scrollIntoView({behavior:'smooth',block:'center'});
     await refreshCommitteeCertificates();
     const {data,error}=await supabase.from('committee_v2_decisions').select('id,title,status,proposed_at,created_at,decided_at,implementation_due').order('created_at',{ascending:false});
     if(error) throw error;
-    const rows=data||[], count=(status)=>rows.filter(r=>r.status===status).length;
+    const rows=data||[], count=status=>rows.filter(r=>r.status===status).length;
     const approved=count('approved'), pending=count('pending');
     document.getElementById('llCertResolutionTotal').textContent=rows.length;
     document.getElementById('llCertApproved').textContent=approved;
@@ -7536,7 +7623,7 @@ async function installCertificatesWorkspace() {
     document.getElementById('llCertLegendPending').textContent=pending;
     const total=rows.length, implemented=count('implemented'), rejected=count('rejected'), withdrawn=count('withdrawn');
     const colors={approved:'#16b981',pending:'#f5ad32',implemented:'#3878ff',rejected:'#e35d75',withdrawn:'#64748b'};
-    let a=0;const segments=[['approved',approved],['pending',pending],['implemented',implemented],['rejected',rejected],['withdrawn',withdrawn]].map(([k,n])=>{const start=a;a+=total?n/total*360:0;return `${colors[k]} ${start}deg ${a}deg`;});
+    let a=0;const segments=[['approved',approved],['pending',pending],['implemented',implemented],['rejected',rejected],['withdrawn',withdrawn]].map(([k,n])=>{const from=a;a+=total?n/total*360:0;return `${colors[k]} ${from}deg ${a}deg`;});
     document.getElementById('llCertDonut').style.background=total?`conic-gradient(${segments.join(',')})`:'conic-gradient(#27334f 0deg 360deg)';
     const label=s=>({approved:'Approved',pending:'Pending',implemented:'Implemented',rejected:'Rejected',withdrawn:'Withdrawn'}[s]||s||'Pending');
     const date=v=>v?new Date(v).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'Date not recorded';
@@ -7549,12 +7636,39 @@ async function installCertificatesWorkspace() {
 }
 
 async function refreshCommitteeCertificates(){
-  const {data,error}=await supabase.from('committee_v2_certificates').select('id,recipient_name,certificate_title,certificate_type,certificate_reference,issued_at,status').order('issued_at',{ascending:false}).limit(100);
+  const {data,error}=await supabase.from('committee_v2_certificates').select('id,recipient_name,certificate_title,certificate_type,certificate_reference,issued_at,status,issued_by,recipient_user_id').order('issued_at',{ascending:false}).limit(100);
   if(error)throw error;
   const rows=data||[];const count=document.getElementById('llCertIssued');if(count)count.textContent=rows.length;
+  const partnerCount=rows.filter(r=>r.certificate_type==='partnership').length;
+  const partnerMetric=document.getElementById('llCertPartnerCount');if(partnerMetric)partnerMetric.textContent=partnerCount;
+  const legend=document.getElementById('llCertLegendCertificates');if(legend)legend.textContent=rows.length;
   const body=document.getElementById('llCertRows');if(!body)return;
   const fmt=v=>v?new Date(v).toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}):'—';
-  body.innerHTML=rows.slice(0,8).map((r,i)=>`<tr><td>${i+1}</td><td><strong>${escapeHTML(r.certificate_reference)}</strong></td><td>${escapeHTML(r.recipient_name)}</td><td>${escapeHTML(r.certificate_title)}</td><td>${escapeHTML(fmt(r.issued_at))}</td><td><span class="ll-cert-status ${r.status==='issued'?'issued':'revoked'}">${escapeHTML(r.status)}</span></td></tr>`).join('')||'<tr><td colspan="6" class="ll-cert-empty">No committee certificates have been issued yet.</td></tr>';
+  body.innerHTML=rows.slice(0,100).map((r,i)=>`<tr><td>${i+1}</td><td><strong>${escapeHTML(r.certificate_reference)}</strong></td><td>${escapeHTML(r.recipient_name)}</td><td><strong>${escapeHTML(r.certificate_title||'Certificate of Appreciation')}</strong><small class="ll-cert-type-note">${escapeHTML(certificateKindLabel(r.certificate_type))}</small></td><td>${escapeHTML(fmt(r.issued_at))}</td><td><span class="ll-cert-status ${r.status==='issued'?'issued':'revoked'}">${escapeHTML(r.status)}</span></td><td><button type="button" class="ll-cert-row-action" data-cert-view="${escapeHTML(r.id)}">View</button>${llOpsState.host&&r.status==='issued'?` <button type="button" class="ll-cert-row-action revoke" data-cert-revoke="${escapeHTML(r.id)}">Revoke</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="ll-cert-empty">No committee appreciation certificates have been issued yet.</td></tr>';
+  body.onclick=async event=>{
+    const view=event.target.closest('[data-cert-view]');
+    if(view){const record=rows.find(r=>r.id===view.dataset.certView);if(record)openCommitteeCertificate(record);return;}
+    const revoke=event.target.closest('[data-cert-revoke]');
+    if(revoke){
+      if(!llOpsState.host){showStatus('Only the LearnLoop Host can revoke certificates.','error');return;}
+      const record=rows.find(r=>r.id===revoke.dataset.certRevoke);if(!record)return;
+      if(!window.confirm(`Revoke certificate ${record.certificate_reference} for ${record.recipient_name}?`))return;
+      revoke.disabled=true;
+      const {error}=await supabase.from('committee_v2_certificates').update({status:'revoked'}).eq('id',record.id);
+      if(error){showStatus('Certificate could not be revoked: '+error.message,'error');revoke.disabled=false;return;}
+      showStatus('Certificate revoked. The saved preview will display a revoked warning.','success');
+      await refreshCommitteeCertificates();
+    }
+  };
+}
+
+function installCertificateAwardStyles(){
+ if(document.getElementById('ll-award-styles'))return;
+ const style=document.createElement('style');style.id='ll-award-styles';style.textContent=`
+ .ll-cert-type-note{display:block;color:#aab8dc;font-size:9px;margin-top:4px}.ll-cert-row-action{border:1px solid #8065d8;border-radius:7px;padding:7px 10px;background:#30245d;color:#f6edff;font-weight:800;cursor:pointer;font-size:10px}.ll-cert-row-action.revoke{background:#57252d;border-color:#a24c59;color:#ffe1e4}
+ .ll-cert-dialog-backdrop{position:fixed;inset:0;z-index:99999;background:#030817d9;display:grid;place-items:center;padding:18px;overflow:auto}.ll-cert-dialog{width:min(620px,100%);background:#101b38;border:1px solid #6d5ab0;border-radius:16px;padding:20px;color:#f4f6ff;box-shadow:0 25px 80px #0009}.ll-cert-issue-form{display:grid;gap:13px}.ll-cert-issue-form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#dfe5ff}.ll-cert-issue-form input,.ll-cert-issue-form select{width:100%;padding:11px 12px;border-radius:8px;border:1px solid #40517c;background:#09142c;color:#fff}.ll-cert-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:5px}.ll-cert-dialog-hint{font-size:11px;line-height:1.6;color:#aab8dc;margin:0}.ll-cert-view-dialog{width:min(1240px,100%);max-height:96vh;overflow:auto;background:#0a1227;border:1px solid #66549c;border-radius:15px;padding:16px;color:#fff}.ll-cert-view-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.ll-cert-view-toolbar>div:first-child{display:grid;gap:4px}.ll-cert-view-toolbar small,.ll-cert-preview-note{font-size:11px;color:#b7c3e3}.ll-cert-view-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ll-cert-preview-stage{background:#e9edf4;padding:15px;border-radius:10px;overflow:auto}.ll-award-certificate{width:100%;aspect-ratio:1.414/1;min-height:490px;padding:13px;background:#08152b;color:#f8edc8;position:relative;overflow:hidden;box-shadow:0 10px 35px #0005;font-family:Georgia,'Times New Roman',serif}.ll-award-inner{height:100%;min-height:464px;border:3px solid #c9a85b;outline:1px solid #7e612c;outline-offset:-7px;padding:2.5% 7% 1.5%;text-align:center;position:relative;background:radial-gradient(ellipse at center,#182b48,#08152b 72%)}.ll-award-brand{font:700 clamp(13px,1.5vw,20px) Arial,sans-serif;letter-spacing:5px;color:#f5e5b6}.ll-award-brand span{color:#d6b66a}.ll-award-rule{display:flex;align-items:center;justify-content:center;gap:12px;color:#d7b768;margin:7px auto}.ll-award-rule i{width:75px;border-top:1px solid #a88945}.ll-award-kicker{font:700 10px Arial,sans-serif;letter-spacing:4px;color:#d7b768;margin-top:8px}.ll-award-certificate h1{font-size:clamp(21px,3vw,36px);letter-spacing:3px;margin:9px 0;color:#f4dfaa}.ll-award-presented{font:10px Arial,sans-serif;letter-spacing:2px;color:#d7c99f;margin:13px 0 4px}.ll-award-recipient{font-size:clamp(24px,3.4vw,42px);font-weight:bold;color:#fff4d4;margin:6px auto;max-width:80%;overflow-wrap:anywhere}.ll-award-gold-line{width:220px;border-top:2px solid #c8a75a;margin:9px auto}.ll-award-message{font-size:clamp(11px,1.1vw,15px);line-height:1.55;color:#e7dfc9;max-width:760px;margin:12px auto 5px}.ll-award-title{font:700 12px Arial,sans-serif;letter-spacing:1px;color:#e4c77e}.ll-award-footer{display:flex;align-items:end;justify-content:space-between;margin:20px auto 12px;max-width:850px}.ll-award-sign{width:29%;display:grid;gap:3px;color:#f2e6c7}.ll-award-sign span{border-top:1px solid #bda15c;margin-bottom:3px}.ll-award-sign b{font:700 11px Arial,sans-serif}.ll-award-sign small{font:9px Arial,sans-serif;color:#c6b88f}.ll-award-seal{width:66px;height:66px;border:2px solid #d6b76b;border-radius:50%;display:grid;align-content:center;justify-items:center;color:#f3d98e;box-shadow:0 0 0 3px #5e4b28,0 0 0 5px #c5a45b;flex:none}.ll-award-seal strong{font:700 23px Georgia}.ll-award-seal small{font:6px Arial;letter-spacing:1px}.ll-award-bottom{display:flex;justify-content:space-between;border-top:1px solid #6d5a32;padding-top:7px;font:8px Arial,sans-serif;letter-spacing:1px;color:#d2bd83}.ll-award-qr{position:absolute;right:2.5%;top:5%;width:90px;display:grid;justify-items:center;gap:4px;color:#dfca91;font:7px Arial,sans-serif;text-align:center}.ll-award-qr-pattern{width:52px;height:52px;border:2px solid #e5d8b4;background:repeating-conic-gradient(#e5d8b4 0 25%,#14223a 0 50%) 0/12px 12px;position:relative}.ll-award-qr-pattern i{position:absolute;width:16px;height:16px;background:#e5d8b4;border:3px solid #14223a;outline:1px solid #e5d8b4}.ll-award-qr-pattern i:nth-child(1){top:3px;left:3px}.ll-award-qr-pattern i:nth-child(2){top:3px;right:3px}.ll-award-qr-pattern i:nth-child(3){bottom:3px;left:3px}.ll-award-qr-pattern i:nth-child(4){top:6px;left:6px;width:10px;height:10px;background:#14223a}.ll-award-qr-pattern i:nth-child(5){top:6px;right:6px;width:10px;height:10px;background:#14223a}.ll-award-qr-pattern i:nth-child(6){bottom:6px;left:6px;width:10px;height:10px;background:#14223a}.ll-award-qr-pattern i:nth-child(n+7){display:none}.ll-award-revoked{position:absolute;inset:43% 0 auto;transform:rotate(-10deg);background:#8b1e2d;color:#fff;padding:10px;font:bold 25px Arial,sans-serif;letter-spacing:4px}.ll-award-certificate.is-revoked{filter:grayscale(.45)}.ll-cert-revoked-note{color:#ff9ca8;font-weight:800}.ll-cert-preview-note{margin:10px 2px 0;line-height:1.5}
+ @media(max-width:760px){.ll-cert-view-toolbar{align-items:flex-start;flex-direction:column}.ll-award-certificate{min-width:720px}.ll-cert-preview-stage{overflow:auto}}
+ `;document.head.appendChild(style);
 }
 
 function installCertificatesWorkspaceStyles(){
