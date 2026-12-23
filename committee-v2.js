@@ -6534,6 +6534,564 @@ async function installCommitteeAccountMenu() {
   console.info("Committee account menu installed.");
 }
 
+
+
+/* =========================================================
+   DEPARTMENTS & TEAMS WORKSPACE
+   Added as a self-contained module; existing workspaces remain intact.
+   ========================================================= */
+
+let departmentWorkspaceUser = null;
+let departmentWorkspaceIsHost = false;
+let departmentRows = [];
+let departmentTeamRows = [];
+let departmentMembershipRows = [];
+let departmentTeamMembershipRows = [];
+let departmentAppointmentRows = [];
+let departmentMemberOptions = [];
+let selectedDepartmentId = "";
+
+function installDepartmentWorkspaceStyles() {
+  if (document.getElementById("ll-department-workspace-styles")) return;
+  const style = document.createElement("style");
+  style.id = "ll-department-workspace-styles";
+  style.textContent = `
+    #departments .dw-shell{display:grid;gap:18px;color:var(--text-color,#e8edf7)}
+    #departments .dw-panel{background:var(--card-bg,#17243a);border:1px solid var(--border-color,#30415d);border-radius:14px;padding:18px;min-width:0}
+    #departments .dw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    #departments .dw-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    #departments .dw-metric{padding:15px;border:1px solid var(--border-color,#30415d);border-radius:11px;background:var(--panel-bg,#1d2d47)}
+    #departments .dw-metric small{display:block;color:var(--muted-color,#9aabc2);font-size:11px}
+    #departments .dw-metric strong{display:block;font-size:24px;margin-top:6px}
+    #departments .dw-form{display:grid;gap:10px}
+    #departments .dw-form label{display:grid;gap:5px;font-size:11px;font-weight:700;color:var(--muted-color,#aab8cc)}
+    #departments .dw-form input,#departments .dw-form textarea,#departments .dw-form select,#departments .dw-toolbar input,#departments .dw-toolbar select{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--border-color,#40516d);border-radius:8px;background:var(--input-bg,#101d31);color:var(--text-color,#edf2fb);font:inherit}
+    #departments .dw-form textarea{min-height:75px;resize:vertical}
+    #departments .dw-actions{display:flex;gap:8px;flex-wrap:wrap}
+    #departments .dw-btn{border:0;border-radius:8px;padding:10px 14px;background:#5548e8;color:#fff;font-weight:700;cursor:pointer}
+    #departments .dw-btn.secondary{background:#34445f}
+    #departments .dw-btn:disabled{opacity:.55;cursor:wait}
+    #departments .dw-toolbar{display:flex;gap:10px;flex-wrap:wrap}
+    #departments .dw-toolbar>*{flex:1;min-width:160px}
+    #departments .dw-list{display:grid;gap:9px}
+    #departments .dw-item{padding:13px;border:1px solid var(--border-color,#344762);border-radius:10px;background:var(--panel-bg,#1c2b43);display:grid;gap:8px}
+    #departments .dw-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    #departments .dw-item p{margin:0;color:var(--muted-color,#a8b6ca);font-size:12px;line-height:1.55}
+    #departments .dw-tag{font-size:10px;padding:4px 8px;border-radius:20px;background:#293d5c;color:#c7d8f1;white-space:nowrap}
+    #departments .dw-muted{color:var(--muted-color,#9aabc2);font-size:12px}
+    #departments .dw-message{font-size:12px;min-height:18px}
+    @media(max-width:760px){#departments .dw-grid{grid-template-columns:1fr}#departments .dw-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  `;
+  document.head.appendChild(style);
+}
+
+function departmentWorkspaceMarkup() {
+  return `
+    <div class="dw-shell">
+      <div>
+        <h2 style="margin:0 0 6px">Departments &amp; Teams</h2>
+        <p class="dw-muted">Manage institutional departments, teams, memberships and departmental appointments.</p>
+      </div>
+      <div id="dwAccessMessage" class="dw-message" aria-live="polite"></div>
+      <div class="dw-metrics">
+        <div class="dw-metric"><small>Total departments</small><strong id="dwTotalDepartments">0</strong></div>
+        <div class="dw-metric"><small>Active departments</small><strong id="dwActiveDepartments">0</strong></div>
+        <div class="dw-metric"><small>Teams</small><strong id="dwTotalTeams">0</strong></div>
+        <div class="dw-metric"><small>Active appointments</small><strong id="dwActiveAppointments">0</strong></div>
+      </div>
+      <section class="dw-panel">
+        <div class="dw-toolbar">
+          <input id="dwSearch" type="search" placeholder="Search departments">
+          <select id="dwStatusFilter"><option value="all">All statuses</option><option value="active">Active</option><option value="under_review">Under review</option><option value="inactive">Inactive</option><option value="archived">Archived</option></select>
+        </div>
+        <div id="dwDepartmentList" class="dw-list" style="margin-top:14px"></div>
+      </section>
+      <div id="dwHostTools" class="dw-grid" hidden>
+        <section class="dw-panel">
+          <h3 id="dwDepartmentFormTitle">Create department</h3>
+          <form id="dwDepartmentForm" class="dw-form">
+            <input type="hidden" name="id">
+            <label>Department name<input name="name" required maxlength="140"></label>
+            <label>Department code<input name="department_code" required maxlength="40"></label>
+            <label>Description<textarea name="description"></textarea></label>
+            <label>Mission<textarea name="mission"></textarea></label>
+            <label>Vision<textarea name="vision"></textarea></label>
+            <label>Objectives<textarea name="objectives"></textarea></label>
+            <label>Status<select name="status"><option value="active">Active</option><option value="under_review">Under review</option><option value="inactive">Inactive</option><option value="archived">Archived</option></select></label>
+            <div class="dw-actions"><button class="dw-btn" type="submit">Save department</button><button class="dw-btn secondary" type="button" id="dwDepartmentReset">Clear</button></div>
+            <div class="dw-message" id="dwDepartmentMessage" aria-live="polite"></div>
+          </form>
+        </section>
+        <section class="dw-panel">
+          <h3>Create team</h3>
+          <form id="dwTeamForm" class="dw-form">
+            <label>Team name<input name="name" required maxlength="140"></label>
+            <label>Description<textarea name="description"></textarea></label>
+            <label>Department<select name="department_id" id="dwTeamDepartment"></select></label>
+            <label>Team leader<select name="team_leader_user_id" id="dwTeamLeader"><option value="">No leader assigned</option></select></label>
+            <label>Member capacity<input name="member_limit" type="number" min="1" max="500" value="20" required></label>
+            <div class="dw-actions"><button class="dw-btn" type="submit">Create team</button></div>
+            <div class="dw-message" id="dwTeamMessage" aria-live="polite"></div>
+          </form>
+        </section>
+        <section class="dw-panel">
+          <h3>Manage department membership</h3>
+          <form id="dwMembershipForm" class="dw-form">
+            <label>Department<select name="department_id" id="dwMembershipDepartment" required></select></label>
+            <label>Committee member<select name="user_id" id="dwMembershipUser" required></select></label>
+            <label>Membership type<select name="membership_type"><option value="member">Member</option><option value="coordinator">Coordinator</option><option value="advisor">Advisor</option><option value="volunteer">Volunteer</option></select></label>
+            <label>Responsibilities<textarea name="responsibilities"></textarea></label>
+            <div class="dw-actions"><button class="dw-btn" type="submit">Add or update member</button></div>
+            <div class="dw-message" id="dwMembershipMessage" aria-live="polite"></div>
+          </form>
+        </section>
+        <section class="dw-panel">
+          <h3>Assign member to a team</h3>
+          <form id="dwTeamMemberForm" class="dw-form">
+            <label>Team<select name="team_id" id="dwTeamMemberTeam" required></select></label>
+            <label>Committee member<select name="member_user_id" id="dwTeamMemberUser" required></select></label>
+            <label><span>Primary team</span><select name="is_primary"><option value="false">No</option><option value="true">Yes</option></select></label>
+            <div class="dw-actions"><button class="dw-btn" type="submit">Assign to team</button></div>
+            <div class="dw-message" id="dwTeamMemberMessage" aria-live="polite"></div>
+          </form>
+        </section>
+        <section class="dw-panel">
+          <h3>Appoint department leader</h3>
+          <form id="dwAppointmentForm" class="dw-form">
+            <label>Department<select name="department_id" id="dwAppointmentDepartment" required></select></label>
+            <label>Committee member<select name="user_id" id="dwAppointmentUser" required></select></label>
+            <label>Position title<input name="position_title" required maxlength="140" placeholder="e.g. Department Coordinator"></label>
+            <label>Appointment type<select name="appointment_type"><option value="permanent">Permanent</option><option value="acting">Acting</option><option value="temporary">Temporary</option></select></label>
+            <label>Responsibilities<textarea name="responsibilities"></textarea></label>
+            <label>Mandate<textarea name="mandate"></textarea></label>
+            <label>Start date<input name="start_date" type="date"></label>
+            <label>End date<input name="end_date" type="date"></label>
+            <div class="dw-actions"><button class="dw-btn" type="submit">Create appointment</button></div>
+            <div class="dw-message" id="dwAppointmentMessage" aria-live="polite"></div>
+          </form>
+        </section>
+      </div>
+      <div class="dw-grid">
+        <section class="dw-panel">
+          <h3>Teams directory</h3>
+          <div id="dwTeamList" class="dw-list"></div>
+        </section>
+        <section class="dw-panel">
+          <h3>Department appointments</h3>
+          <div id="dwAppointmentList" class="dw-list"></div>
+        </section>
+        <section class="dw-panel">
+          <h3>Department membership directory</h3>
+          <div id="dwMembershipList" class="dw-list"></div>
+        </section>
+        <section class="dw-panel">
+          <h3>Team membership directory</h3>
+          <div id="dwTeamMembershipList" class="dw-list"></div>
+        </section>
+      </div>
+    </div>`;
+}
+
+function dwMessage(id, message, error = false) {
+  const node = document.getElementById(id);
+  if (!node) return;
+  node.textContent = message || "";
+  node.style.color = error ? "#ff9b9b" : "#69d6a0";
+}
+
+function dwText(value) {
+  return escapeHTML(value == null ? "" : String(value));
+}
+
+async function loadDepartmentWorkspace() {
+  const section = document.getElementById("departments");
+  if (!section) return;
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  if (!user) {
+    section.innerHTML = '<p class="dw-muted">Sign in to access the Committee workspace.</p>';
+    return;
+  }
+  departmentWorkspaceUser = user;
+  const { data: access, error: accessError } = await supabase
+    .from("committee_v2_access")
+    .select("access_role,status")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (accessError) throw accessError;
+  if (!access || access.status !== "active") {
+    section.innerHTML = '<p class="dw-muted">Your Committee V2 access is not active.</p>';
+    return;
+  }
+  departmentWorkspaceIsHost = access.access_role === "host";
+  installDepartmentWorkspaceStyles();
+  if (!section.querySelector(".dw-shell")) section.innerHTML = departmentWorkspaceMarkup();
+  const toolsPanel = document.getElementById("dwHostTools");
+  if (toolsPanel) toolsPanel.hidden = !departmentWorkspaceIsHost;
+  await refreshDepartmentWorkspace();
+  bindDepartmentWorkspaceEvents();
+}
+
+async function refreshDepartmentWorkspace() {
+  const [departments, teams, memberships, teamMemberships, appointments, members] = await Promise.all([
+    supabase.from("committee_departments").select("*").order("name"),
+    supabase.from("committee_teams").select("id,name,description,department_id,team_leader_user_id,member_limit,is_active").order("name"),
+    supabase.from("committee_department_memberships").select("id,department_id,user_id,membership_type,status,responsibilities"),
+    departmentWorkspaceIsHost
+      ? supabase.from("committee_team_memberships").select("id,team_id,member_user_id,is_primary")
+      : Promise.resolve({ data: [], error: null }),
+    supabase.from("committee_department_appointments").select("id,department_id,user_id,position_title,appointment_type,responsibilities,mandate,start_date,end_date,status").order("created_at", { ascending: false }),
+    supabase.from("committee_portal_members").select("user_id,email,role,active").eq("active", true)
+  ]);
+  for (const result of [departments, teams, memberships, teamMemberships, appointments, members]) {
+    if (result.error) throw result.error;
+  }
+  departmentRows = departments.data || [];
+  departmentTeamRows = teams.data || [];
+  departmentMembershipRows = memberships.data || [];
+  departmentTeamMembershipRows = teamMemberships.data || [];
+  departmentAppointmentRows = appointments.data || [];
+  departmentMemberOptions = members.data || [];
+  renderDepartmentWorkspace();
+}
+
+function renderDepartmentWorkspace() {
+  const activeDepartments = departmentRows.filter(row => row.status === "active").length;
+  const activeAppointments = departmentAppointmentRows.filter(row => row.status === "active").length;
+  const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+  set("dwTotalDepartments", departmentRows.length);
+  set("dwActiveDepartments", activeDepartments);
+  set("dwTotalTeams", departmentTeamRows.length);
+  set("dwActiveAppointments", activeAppointments);
+
+  const search = (document.getElementById("dwSearch")?.value || "").toLowerCase();
+  const status = document.getElementById("dwStatusFilter")?.value || "all";
+  const visible = departmentRows.filter(row =>
+    (status === "all" || row.status === status) &&
+    [row.name, row.department_code, row.description].join(" ").toLowerCase().includes(search)
+  );
+  const directory = document.getElementById("dwDepartmentList");
+  if (directory) directory.innerHTML = visible.length ? visible.map(row => {
+    const teams = departmentTeamRows.filter(team => team.department_id === row.id).length;
+    const members = departmentMembershipRows.filter(item => item.department_id === row.id && item.status === "active").length;
+    const appointments = departmentAppointmentRows.filter(item => item.department_id === row.id && item.status === "active").length;
+    return `<article class="dw-item">
+      <div class="dw-item-head"><strong>${dwText(row.name)}</strong><span class="dw-tag">${dwText(row.status)}</span></div>
+      <p><b>${dwText(row.department_code)}</b> · ${teams} teams · ${members} active memberships · ${appointments} appointments</p>
+      ${row.description ? `<p>${dwText(row.description)}</p>` : ""}
+      ${row.mission ? `<p><b>Mission:</b> ${dwText(row.mission)}</p>` : ""}
+      ${departmentWorkspaceIsHost ? `<div class="dw-actions"><button type="button" class="dw-btn secondary" data-dw-edit="${dwText(row.id)}">Edit department</button></div>` : ""}
+    </article>`;
+  }).join("") : '<p class="dw-muted">No departments match your search.</p>';
+
+  const departmentOptions = '<option value="">Select department</option>' + departmentRows.filter(d => d.status !== "archived").map(d => `<option value="${dwText(d.id)}">${dwText(d.name)}</option>`).join("");
+  ["dwTeamDepartment", "dwAppointmentDepartment", "dwMembershipDepartment"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      const old = el.value;
+      el.innerHTML = departmentOptions;
+      if (old) el.value = old;
+    }
+  });
+  const userOptions = '<option value="">Select committee member</option>' + departmentMemberOptions.map(m => `<option value="${dwText(m.user_id)}">${dwText(m.email || m.user_id)} · ${dwText(m.role || "member")}</option>`).join("");
+  ["dwTeamLeader", "dwAppointmentUser", "dwMembershipUser", "dwTeamMemberUser"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      const old = el.value;
+      el.innerHTML = (id === "dwTeamLeader" ? '<option value="">No leader assigned</option>' : userOptions) + (id === "dwTeamLeader" ? userOptions.replace('<option value="">Select committee member</option>', "") : "");
+      if (old) el.value = old;
+    }
+  });
+
+  const teamSelect = document.getElementById("dwTeamMemberTeam");
+  if (teamSelect) {
+    const old = teamSelect.value;
+    teamSelect.innerHTML = '<option value="">Select team</option>' + departmentTeamRows.map(t => `<option value="${dwText(t.id)}">${dwText(t.name)}</option>`).join("");
+    if (old) teamSelect.value = old;
+  }
+
+  const teamList = document.getElementById("dwTeamList");
+  if (teamList) teamList.innerHTML = departmentTeamRows.length ? departmentTeamRows.map(team => {
+    const dept = departmentRows.find(d => d.id === team.department_id);
+    const leader = departmentMemberOptions.find(m => m.user_id === team.team_leader_user_id);
+    return `<article class="dw-item"><div class="dw-item-head"><strong>${dwText(team.name)}</strong><span class="dw-tag">${team.is_active ? "Active" : "Inactive"}</span></div><p>${dwText(dept?.name || "No department assigned")} · Capacity: ${dwText(team.member_limit)}</p><p>Leader: ${dwText(leader?.email || "Not assigned")}</p>${team.description ? `<p>${dwText(team.description)}</p>` : ""}</article>`;
+  }).join("") : '<p class="dw-muted">No teams have been created yet.</p>';
+
+  const appointmentList = document.getElementById("dwAppointmentList");
+  if (appointmentList) appointmentList.innerHTML = departmentAppointmentRows.length ? departmentAppointmentRows.map(item => {
+    const dept = departmentRows.find(d => d.id === item.department_id);
+    const member = departmentMemberOptions.find(m => m.user_id === item.user_id);
+    return `<article class="dw-item"><div class="dw-item-head"><strong>${dwText(item.position_title)}</strong><span class="dw-tag">${dwText(item.status)}</span></div><p>${dwText(dept?.name || "Department")} · ${dwText(member?.email || item.user_id)} · ${dwText(item.appointment_type)}</p><p>${dwText(item.start_date || "Start date not set")} – ${dwText(item.end_date || "No end date")}</p>${item.responsibilities ? `<p>${dwText(item.responsibilities)}</p>` : ""}${departmentWorkspaceIsHost && item.status === "active" ? `<div class="dw-actions"><button type="button" class="dw-btn secondary" data-dw-appointment-status="${dwText(item.id)}" data-status="ended">End appointment</button><button type="button" class="dw-btn secondary" data-dw-appointment-status="${dwText(item.id)}" data-status="revoked">Revoke</button></div>` : ""}</article>`;
+  }).join("") : '<p class="dw-muted">No department appointments have been recorded.</p>';
+
+  const membershipList = document.getElementById("dwMembershipList");
+  if (membershipList) membershipList.innerHTML = departmentMembershipRows.length ? departmentMembershipRows.map(item => {
+    const dept = departmentRows.find(d => d.id === item.department_id);
+    const member = departmentMemberOptions.find(m => m.user_id === item.user_id);
+    return `<article class="dw-item"><div class="dw-item-head"><strong>${dwText(member?.email || item.user_id)}</strong><span class="dw-tag">${dwText(item.status)}</span></div><p>${dwText(dept?.name || "Department")} · ${dwText(item.membership_type)}</p>${item.responsibilities ? `<p>${dwText(item.responsibilities)}</p>` : ""}</article>`;
+  }).join("") : '<p class="dw-muted">No department memberships recorded.</p>';
+
+  const teamMembershipList = document.getElementById("dwTeamMembershipList");
+  if (teamMembershipList) teamMembershipList.innerHTML = departmentTeamMembershipRows.length ? departmentTeamMembershipRows.map(item => {
+    const team = departmentTeamRows.find(t => t.id === item.team_id);
+    const member = departmentMemberOptions.find(m => m.user_id === item.member_user_id);
+    return `<article class="dw-item"><strong>${dwText(member?.email || item.member_user_id)}</strong><p>${dwText(team?.name || "Team")} · ${item.is_primary ? "Primary team" : "Additional team"}</p></article>`;
+  }).join("") : '<p class="dw-muted">No team assignments recorded.</p>';
+}
+
+function bindDepartmentWorkspaceEvents() {
+  const section = document.getElementById("departments");
+  if (!section || section.dataset.dwEventsBound === "true") return;
+  section.dataset.dwEventsBound = "true";
+
+  section.addEventListener("input", event => {
+    if (event.target.id === "dwSearch") renderDepartmentWorkspace();
+  });
+  section.addEventListener("change", event => {
+    if (event.target.id === "dwStatusFilter") renderDepartmentWorkspace();
+  });
+  section.addEventListener("click", async event => {
+    const appointmentAction = event.target.closest("[data-dw-appointment-status]");
+    if (appointmentAction && departmentWorkspaceIsHost) {
+      const { error } = await supabase.from("committee_department_appointments")
+        .update({ status: appointmentAction.dataset.status })
+        .eq("id", appointmentAction.dataset.dwAppointmentStatus);
+      if (error) { dwMessage("dwAccessMessage", error.message, true); return; }
+      dwMessage("dwAccessMessage", `Appointment ${appointmentAction.dataset.status}.`);
+      await refreshDepartmentWorkspace();
+      return;
+    }
+    const edit = event.target.closest("[data-dw-edit]");
+    if (!edit || !departmentWorkspaceIsHost) return;
+    const row = departmentRows.find(item => item.id === edit.dataset.dwEdit);
+    if (!row) return;
+    const form = document.getElementById("dwDepartmentForm");
+    for (const [key, value] of Object.entries(row)) {
+      const input = form?.elements.namedItem(key);
+      if (input && typeof value === "string") input.value = value;
+    }
+    document.getElementById("dwDepartmentFormTitle").textContent = "Edit department";
+    form?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  document.getElementById("dwDepartmentReset")?.addEventListener("click", () => {
+    document.getElementById("dwDepartmentForm")?.reset();
+    document.getElementById("dwDepartmentFormTitle").textContent = "Create department";
+  });
+
+  document.getElementById("dwDepartmentForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!departmentWorkspaceIsHost) return;
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form).entries());
+    const id = values.id;
+    delete values.id;
+    values.name = values.name.trim();
+    values.department_code = values.department_code.trim().toUpperCase();
+    if (!id) values.created_by = departmentWorkspaceUser.id;
+    else delete values.created_by;
+    const messageId = "dwDepartmentMessage";
+    dwMessage(messageId, "Saving department...");
+    const query = id
+      ? supabase.from("committee_departments").update(values).eq("id", id)
+      : supabase.from("committee_departments").insert(values);
+    const { error } = await query;
+    if (error) { dwMessage(messageId, error.message, true); return; }
+    form.reset();
+    document.getElementById("dwDepartmentFormTitle").textContent = "Create department";
+    dwMessage(messageId, "Department saved successfully.");
+    await refreshDepartmentWorkspace();
+  });
+
+  document.getElementById("dwTeamForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!departmentWorkspaceIsHost) return;
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const payload = {
+      name: values.name.trim(),
+      description: values.description.trim() || null,
+      department_id: values.department_id || null,
+      team_leader_user_id: values.team_leader_user_id || null,
+      member_limit: Number(values.member_limit),
+      is_active: true
+    };
+    dwMessage("dwTeamMessage", "Creating team...");
+    const { error } = await supabase.from("committee_teams").insert(payload);
+    if (error) { dwMessage("dwTeamMessage", error.message, true); return; }
+    event.currentTarget.reset();
+    dwMessage("dwTeamMessage", "Team created successfully.");
+    await refreshDepartmentWorkspace();
+  });
+
+  document.getElementById("dwMembershipForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!departmentWorkspaceIsHost) return;
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const payload = { department_id: values.department_id, user_id: values.user_id,
+      membership_type: values.membership_type, status: "active",
+      responsibilities: values.responsibilities.trim() || null,
+      added_by: departmentWorkspaceUser.id, joined_at: new Date().toISOString() };
+    const { error } = await supabase.from("committee_department_memberships")
+      .upsert(payload, { onConflict: "department_id,user_id" });
+    if (error) { dwMessage("dwMembershipMessage", error.message, true); return; }
+    event.currentTarget.reset();
+    dwMessage("dwMembershipMessage", "Department membership saved.");
+    await refreshDepartmentWorkspace();
+  });
+
+  document.getElementById("dwTeamMemberForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!departmentWorkspaceIsHost) return;
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const payload = { team_id: values.team_id, member_user_id: values.member_user_id,
+      is_primary: values.is_primary === "true", assigned_by: departmentWorkspaceUser.id,
+      assigned_at: new Date().toISOString() };
+    const { error } = await supabase.from("committee_team_memberships")
+      .upsert(payload, { onConflict: "team_id,member_user_id" });
+    if (error) { dwMessage("dwTeamMemberMessage", error.message, true); return; }
+    event.currentTarget.reset();
+    dwMessage("dwTeamMemberMessage", "Member assigned to team.");
+    await refreshDepartmentWorkspace();
+  });
+
+  document.getElementById("dwAppointmentForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!departmentWorkspaceIsHost) return;
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const payload = {
+      department_id: values.department_id,
+      user_id: values.user_id,
+      position_title: values.position_title.trim(),
+      appointment_type: values.appointment_type,
+      responsibilities: values.responsibilities.trim() || null,
+      mandate: values.mandate.trim() || null,
+      start_date: values.start_date || null,
+      end_date: values.end_date || null,
+      status: "active",
+      appointed_by: departmentWorkspaceUser.id
+    };
+    dwMessage("dwAppointmentMessage", "Creating appointment...");
+    const { error } = await supabase.from("committee_department_appointments").insert(payload);
+    if (error) { dwMessage("dwAppointmentMessage", error.message, true); return; }
+    event.currentTarget.reset();
+    dwMessage("dwAppointmentMessage", "Department appointment created.");
+    await refreshDepartmentWorkspace();
+  });
+}
+
+async function installDepartmentWorkspace() {
+  const section = document.getElementById("departments");
+  if (!section) {
+    console.info("Departments section is not present on this page.");
+    return;
+  }
+  try {
+    await loadDepartmentWorkspace();
+  } catch (error) {
+    console.error("Departments & Teams workspace failed:", error);
+    const message = document.getElementById("dwAccessMessage");
+    if (message) {
+      message.textContent = "Departments workspace could not load: " + error.message;
+      message.style.color = "#ff9b9b";
+    } else {
+      section.insertAdjacentHTML("afterbegin", `<p role="alert">Departments workspace could not load: ${dwText(error.message)}</p>`);
+    }
+  }
+}
+
+
+
+
+/* =========================================================
+   COMMITTEE DELIVERY, MEETINGS, DOCUMENTS & TRUST CENTRE
+   New modules use the existing Supabase client and V2 access table.
+   ========================================================= */
+
+const llOpsState = { user:null, host:false, departments:[], projects:[], tasks:[], meetings:[], attendance:[], meetingMembers:[], announcements:[], documents:[], upgrades:[], verifications:[] };
+const llOpsText = value => escapeHTML(value == null ? "" : String(value));
+const llOpsMessage = (id, msg, bad=false) => { const n=document.getElementById(id); if(n){n.textContent=msg||"";n.style.color=bad?"#ff9b9b":"#69d6a0";} };
+const llOpsOptions = (rows, label="name") => rows.map(r=>`<option value="${llOpsText(r.id)}">${llOpsText(r[label])}</option>`).join("");
+
+function installCommitteeOpsStyles(){
+ if(document.getElementById('ll-ops-styles')) return;
+ const st=document.createElement('style');st.id='ll-ops-styles';st.textContent=`
+ .ll-ops{display:grid;gap:16px}.ll-ops-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+ .ll-ops-panel{background:var(--card-bg,#17243a);border:1px solid var(--border-color,#30415d);border-radius:14px;padding:16px;min-width:0}
+ .ll-ops-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ll-ops-form label{display:grid;gap:5px;font-size:11px;font-weight:700;color:var(--muted-color,#aab8cc)}
+ .ll-ops-form input,.ll-ops-form select,.ll-ops-form textarea{width:100%;min-width:0;padding:10px;border-radius:8px;border:1px solid var(--border-color,#40516d);background:var(--input-bg,#101d31);color:var(--text-color,#edf2fb);font:inherit}
+ .ll-ops-form .wide{grid-column:1/-1}.ll-ops-form button,.ll-ops-btn{border:0;border-radius:8px;padding:10px 13px;background:#5548e8;color:white;font-weight:700;cursor:pointer}.ll-ops-btn.secondary{background:#34445f}
+ .ll-ops-list{display:grid;gap:9px}.ll-ops-item{padding:13px;border:1px solid var(--border-color,#344762);border-radius:10px;background:var(--panel-bg,#1c2b43);display:grid;gap:7px;min-width:0}
+ .ll-ops-item p{margin:0;color:var(--muted-color,#a8b6ca);font-size:12px;line-height:1.5;overflow-wrap:anywhere}.ll-ops-item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.ll-ops-tag{font-size:10px;border-radius:20px;padding:4px 8px;background:#293d5c;color:#c7d8f1;white-space:nowrap}
+ .ll-ops-muted{font-size:12px;color:var(--muted-color,#9aabc2)}.ll-ops-actions{display:flex;gap:7px;flex-wrap:wrap}.ll-ops-message{min-height:18px;font-size:12px}
+ @media(max-width:650px){.ll-ops-form{grid-template-columns:1fr}.ll-ops-form .wide{grid-column:auto}}
+ `;document.head.appendChild(st);
+}
+
+async function llOpsAccess(){
+ const {data:{user},error:uerr}=await supabase.auth.getUser();if(uerr)throw uerr;if(!user)throw new Error('Please sign in again.');
+ const {data:access,error:aerr}=await supabase.from('committee_v2_access').select('access_role,status').eq('user_id',user.id).maybeSingle();if(aerr)throw aerr;
+ if(!access||access.status!=='active')throw new Error('Your Committee Workspace access is not active.');
+ llOpsState.user=user;llOpsState.host=access.access_role==='host';
+}
+
+function projectsMarkup(){return `<div class="ll-ops"><div class="ll-ops-message" id="llProjectsMessage" aria-live="polite"></div>
+ <div class="ll-ops-grid"><article class="ll-ops-panel" id="llProjectCreatePanel"><h2>Create project</h2><form id="llProjectForm" class="ll-ops-form">
+ <label>Project name<input name="project_name" required maxlength="160"></label><label>Department<select name="department_id" id="llProjectDepartment" required></select></label>
+ <label>Project leader (user UUID)<input name="project_leader" placeholder="Optional account UUID"></label><label>Status<select name="status"><option value="planned">Planned</option><option value="active">Active</option><option value="on_hold">On hold</option></select></label>
+ <label>Start date<input name="start_date" type="date"></label><label>End date<input name="end_date" type="date"></label><label>Budget (RWF)<input name="budget" type="number" min="0" step="1"></label><label>Progress (%)<input name="progress" type="number" min="0" max="100" value="0"></label>
+ <label class="wide">Description<textarea name="description" rows="2"></textarea></label><label class="wide">Objectives<textarea name="objectives" rows="2"></textarea></label><button type="submit">Save project</button></form></article>
+ <article class="ll-ops-panel" id="llTaskCreatePanel"><h2>Create task</h2><form id="llTaskForm" class="ll-ops-form">
+ <label>Project<select name="project_id" id="llTaskProject" required></select></label><label>Task title<input name="title" required maxlength="160"></label><label>Assigned user UUID<input name="assigned_to" placeholder="Optional"></label><label>Priority<select name="priority"><option>low</option><option selected>medium</option><option>high</option><option>urgent</option></select></label>
+ <label>Due date<input name="due_date" type="date"></label><label>Status<select name="status"><option>pending</option><option>in_progress</option><option>blocked</option></select></label><label class="wide">Description<textarea name="description" rows="2"></textarea></label><button type="submit">Create task</button></form></article></div>
+ <article class="ll-ops-panel"><div class="ll-ops-item-head"><h2>Projects</h2><button class="ll-ops-btn secondary" id="llProjectsRefresh" type="button">Refresh</button></div><div id="llProjectList" class="ll-ops-list">Loading projects…</div></article>
+ <article class="ll-ops-panel"><h2>Tasks</h2><div id="llTaskList" class="ll-ops-list">Loading tasks…</div></article></div>`}
+
+async function refreshProjects(){
+ const [d,p,t]=await Promise.all([supabase.from('committee_departments').select('id,name').order('name'),supabase.from('committee_department_projects').select('*').order('created_at',{ascending:false}),supabase.from('committee_department_project_tasks').select('*').order('due_date',{ascending:true})]);
+ for(const x of [d,p,t])if(x.error)throw x.error;llOpsState.departments=d.data||[];llOpsState.projects=p.data||[];llOpsState.tasks=t.data||[];
+ const dept=document.getElementById('llProjectDepartment');if(dept){const old=dept.value;dept.innerHTML='<option value="">Select department</option>'+llOpsOptions(llOpsState.departments);if(old)dept.value=old;}
+ const proj=document.getElementById('llTaskProject');if(proj){const old=proj.value;proj.innerHTML='<option value="">Select project</option>'+llOpsOptions(llOpsState.projects,'project_name');if(old)proj.value=old;}
+ const pl=document.getElementById('llProjectList');if(pl)pl.innerHTML=llOpsState.projects.length?llOpsState.projects.map(x=>{const dep=llOpsState.departments.find(d=>d.id===x.department_id);return `<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.project_name)}</strong><span class="ll-ops-tag">${llOpsText(x.status)}</span></div><p>${llOpsText(dep?.name||'Department')} · ${Number(x.progress)||0}% complete · ${llOpsText(x.start_date||'No start date')} – ${llOpsText(x.end_date||'No end date')}</p><p>${llOpsText(x.description||'')}</p><div class="ll-ops-actions">${llOpsState.host?`<button class="ll-ops-btn secondary" data-ll-project-progress="${llOpsText(x.id)}">Update progress</button>`:''}</div></div>`}).join(''):'<p class="ll-ops-muted">No projects recorded yet.</p>';
+ const tl=document.getElementById('llTaskList');if(tl)tl.innerHTML=llOpsState.tasks.length?llOpsState.tasks.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.title)}</strong><span class="ll-ops-tag">${llOpsText(x.status)}</span></div><p>${llOpsText(x.priority)} priority · Due ${llOpsText(x.due_date||'not set')} · Assigned: ${llOpsText(x.assigned_to||'unassigned')}</p><p>${llOpsText(x.description||'')}</p>${llOpsState.host?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-task-status="${llOpsText(x.id)}" data-next-status="${x.status==='completed'?'in_progress':'completed'}">Mark ${x.status==='completed'?'in progress':'completed'}</button></div>`:''}</div>`).join(''):'<p class="ll-ops-muted">No tasks recorded yet.</p>';
+}
+async function installProjectsWorkspace(){const s=document.getElementById('projects');if(!s)return;try{await llOpsAccess();installCommitteeOpsStyles();s.innerHTML=`<div class="heading"><div><span class="eyebrow">Department delivery</span><h1>Projects &amp; Tasks</h1><p>Plan work, assign tasks and monitor delivery.</p></div></div>${projectsMarkup()}`;if(!llOpsState.host){document.getElementById('llProjectCreatePanel').hidden=true;document.getElementById('llTaskCreatePanel').hidden=true;}await refreshProjects();
+ document.getElementById('llProjectsRefresh').onclick=()=>refreshProjects().catch(e=>llOpsMessage('llProjectsMessage',e.message,true));
+ document.getElementById('llProjectForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!llOpsState.host)return;const v=Object.fromEntries(new FormData(e.currentTarget));const payload={...v,budget:v.budget?Number(v.budget):null,progress:Number(v.progress||0),created_by:llOpsState.user.id};const {error}=await supabase.from('committee_department_projects').insert(payload);if(error){llOpsMessage('llProjectsMessage',error.message,true);return;}e.currentTarget.reset();llOpsMessage('llProjectsMessage','Project created.');await refreshProjects();});
+ document.getElementById('llTaskForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!llOpsState.host)return;const v=Object.fromEntries(new FormData(e.currentTarget));const payload={...v,assigned_to:v.assigned_to||null,due_date:v.due_date||null,created_by:llOpsState.user.id};const {error}=await supabase.from('committee_department_project_tasks').insert(payload);if(error){llOpsMessage('llProjectsMessage',error.message,true);return;}e.currentTarget.reset();llOpsMessage('llProjectsMessage','Task created.');await refreshProjects();});
+ s.addEventListener('click',async e=>{const task=e.target.closest('[data-ll-task-status]');if(task){const {error}=await supabase.from('committee_department_project_tasks').update({status:task.dataset.nextStatus,completed_at:task.dataset.nextStatus==='completed'?new Date().toISOString():null}).eq('id',task.dataset.llTaskStatus);if(error)llOpsMessage('llProjectsMessage',error.message,true);else await refreshProjects();}const prog=e.target.closest('[data-ll-project-progress]');if(prog&&llOpsState.host){const value=prompt('Enter project progress from 0 to 100:');if(value===null)return;const n=Number(value);if(!Number.isInteger(n)||n<0||n>100){llOpsMessage('llProjectsMessage','Progress must be a whole number from 0 to 100.',true);return;}const {error}=await supabase.from('committee_department_projects').update({progress:n}).eq('id',prog.dataset.llProjectProgress);if(error)llOpsMessage('llProjectsMessage',error.message,true);else await refreshProjects();}});
+ }catch(e){s.innerHTML=`<div class="heading"><h1>Projects &amp; Tasks</h1></div><p role="alert">${llOpsText(e.message)}</p>`;}}
+
+function meetingsMarkup(){return `<div class="ll-ops"><p class="ll-ops-message" id="llMeetingsMessage" aria-live="polite"></p><article class="ll-ops-panel" id="llMeetingCreatePanel"><h2>Schedule a meeting</h2><form id="llMeetingForm" class="ll-ops-form"><label>Department<select name="department_id" id="llMeetingDepartment" required></select></label><label>Meeting title<input name="title" required></label><label>Type<select name="meeting_type"><option>regular</option><option>emergency</option><option>planning</option><option>review</option><option>training</option><option>other</option></select></label><label>Location or meeting link<input name="location_or_link"></label><label>Start<input name="scheduled_start" type="datetime-local" required></label><label>End<input name="scheduled_end" type="datetime-local"></label><label class="wide">Agenda<textarea name="agenda" rows="3"></textarea></label><label class="wide">Description<textarea name="description" rows="2"></textarea></label><button type="submit">Schedule meeting</button></form></article><article class="ll-ops-panel" id="llAttendanceAdminPanel"><h2>Record member attendance</h2><form id="llAttendanceForm" class="ll-ops-form"><label>Meeting<select name="meeting_id" id="llAttendanceMeeting" required></select></label><label>Committee member<select name="user_id" id="llAttendanceMember" required></select></label><label>Status<select name="attendance_status"><option>present</option><option>absent</option><option>apology</option><option>late</option><option>excused</option></select></label><label>Notes<input name="notes"></label><button type="submit">Save attendance</button></form></article><article class="ll-ops-panel"><div class="ll-ops-item-head"><h2>Meetings &amp; attendance</h2><button id="llMeetingsRefresh" class="ll-ops-btn secondary" type="button">Refresh</button></div><div id="llMeetingsList" class="ll-ops-list">Loading…</div></article></div>`}
+async function refreshMeetings(){const [d,m,a,members]=await Promise.all([supabase.from('committee_departments').select('id,name').order('name'),supabase.from('committee_department_meetings').select('*').order('scheduled_start',{ascending:false}),supabase.from('committee_department_meeting_attendance').select('*'),supabase.from('committee_portal_members').select('user_id,email,role').eq('active',true)]);for(const x of [d,m,a,members])if(x.error)throw x.error;llOpsState.departments=d.data||[];llOpsState.meetings=m.data||[];llOpsState.attendance=a.data||[];llOpsState.meetingMembers=members.data||[];const sel=document.getElementById('llMeetingDepartment');if(sel)sel.innerHTML='<option value="">Select department</option>'+llOpsOptions(llOpsState.departments);const ms=document.getElementById('llAttendanceMeeting');if(ms)ms.innerHTML='<option value="">Select meeting</option>'+llOpsState.meetings.map(x=>`<option value="${llOpsText(x.id)}">${llOpsText(x.title)}</option>`).join('');const us=document.getElementById('llAttendanceMember');if(us)us.innerHTML='<option value="">Select member</option>'+llOpsState.meetingMembers.map(x=>`<option value="${llOpsText(x.user_id)}">${llOpsText(x.email||x.user_id)} · ${llOpsText(x.role)}</option>`).join('');const list=document.getElementById('llMeetingsList');if(list)list.innerHTML=llOpsState.meetings.length?llOpsState.meetings.map(m=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(m.title)}</strong><span class="ll-ops-tag">${llOpsText(m.status)}</span></div><p>${llOpsText(m.meeting_type)} · ${llOpsText(m.scheduled_start||'Time not set')} · ${llOpsText(m.location_or_link||'Location not set')}</p><p><b>Agenda:</b> ${llOpsText(m.agenda||'Not provided')}</p><div class="ll-ops-actions">${llOpsState.host?`<button class="ll-ops-btn secondary" data-ll-meeting-complete="${llOpsText(m.id)}">Mark completed</button>`:''}<button class="ll-ops-btn secondary" data-ll-attendance="${llOpsText(m.id)}">Record my attendance</button>${llOpsState.host?`<button class="ll-ops-btn secondary" data-ll-meeting-notes="${llOpsText(m.id)}">Update minutes &amp; decisions</button>`:''}</div></div>`).join(''):'<p class="ll-ops-muted">No meetings scheduled.</p>';}
+async function installMeetingsWorkspace(){let s=document.getElementById('meetings');if(!s){const after=document.getElementById('projects');if(!after)return;s=document.createElement('section');s.className='workspace-section';s.id='meetings';after.insertAdjacentElement('afterend',s);const nav=document.getElementById('mainNavigation');if(nav&&!nav.querySelector('[data-section="meetings"]')){const b=document.createElement('button');b.dataset.section='meetings';b.innerHTML='<span class="nav-icon">07</span> Meetings & Attendance';nav.insertBefore(b,nav.querySelector('[data-section="recruitment"]'));}}try{await llOpsAccess();installCommitteeOpsStyles();s.innerHTML=`<div class="heading"><div><span class="eyebrow">Coordination & accountability</span><h1>Meetings &amp; Attendance</h1><p>Schedule department meetings, maintain agendas and record attendance.</p></div></div>${meetingsMarkup()}`;if(!llOpsState.host){document.getElementById('llMeetingCreatePanel').hidden=true;document.getElementById('llAttendanceAdminPanel').hidden=true;}await refreshMeetings();document.getElementById('llMeetingsRefresh').onclick=()=>refreshMeetings().catch(e=>llOpsMessage('llMeetingsMessage',e.message,true));document.getElementById('llAttendanceForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!llOpsState.host)return;const v=Object.fromEntries(new FormData(e.currentTarget));v.recorded_by=llOpsState.user.id;const {error}=await supabase.from('committee_department_meeting_attendance').upsert(v,{onConflict:'meeting_id,user_id'});if(error){llOpsMessage('llMeetingsMessage',error.message,true);return;}e.currentTarget.reset();llOpsMessage('llMeetingsMessage','Attendance saved.');await refreshMeetings();});document.getElementById('llMeetingForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!llOpsState.host)return;const v=Object.fromEntries(new FormData(e.currentTarget));v.created_by=llOpsState.user.id;v.scheduled_start=new Date(v.scheduled_start).toISOString();v.scheduled_end=v.scheduled_end?new Date(v.scheduled_end).toISOString():null;const {error}=await supabase.from('committee_department_meetings').insert(v);if(error){llOpsMessage('llMeetingsMessage',error.message,true);return;}e.currentTarget.reset();llOpsMessage('llMeetingsMessage','Meeting scheduled.');await refreshMeetings();});s.addEventListener('click',async e=>{const done=e.target.closest('[data-ll-meeting-complete]');if(done&&llOpsState.host){const {error}=await supabase.from('committee_department_meetings').update({status:'completed'}).eq('id',done.dataset.llMeetingComplete);if(error)llOpsMessage('llMeetingsMessage',error.message,true);else await refreshMeetings();}const att=e.target.closest('[data-ll-attendance]');if(att){const {error}=await supabase.from('committee_department_meeting_attendance').upsert({meeting_id:att.dataset.llAttendance,user_id:llOpsState.user.id,attendance_status:'present',recorded_by:llOpsState.user.id},{onConflict:'meeting_id,user_id'});if(error)llOpsMessage('llMeetingsMessage',error.message,true);else llOpsMessage('llMeetingsMessage','Your attendance has been recorded.');}const notes=e.target.closest('[data-ll-meeting-notes]');if(notes&&llOpsState.host){const row=llOpsState.meetings.find(x=>x.id===notes.dataset.llMeetingNotes);if(!row)return;const meeting_minutes=prompt('Enter meeting minutes:',row.meeting_minutes||'');if(meeting_minutes===null)return;const decisions=prompt('Enter decisions and resolutions:',row.decisions||'');if(decisions===null)return;const action_items=prompt('Enter action items:',row.action_items||'');if(action_items===null)return;const {error}=await supabase.from('committee_department_meetings').update({meeting_minutes,decisions,action_items}).eq('id',row.id);if(error)llOpsMessage('llMeetingsMessage',error.message,true);else{llOpsMessage('llMeetingsMessage','Meeting minutes and decisions saved.');await refreshMeetings();}}});}catch(e){s.innerHTML=`<div class="heading"><h1>Meetings &amp; Attendance</h1></div><p role="alert">${llOpsText(e.message)}</p>`;}}
+
+function announcementsMarkup(){return `<div class="ll-ops"><p class="ll-ops-message" id="llAnnounceMessage" aria-live="polite"></p><article class="ll-ops-panel" id="llAnnouncementCreatePanel"><h2>Publish announcement</h2><form id="llAnnouncementForm" class="ll-ops-form"><label>Department<select name="department_id" id="llAnnouncementDepartment"><option value="">All committee</option></select></label><label>Title<input name="title" required></label><label>Type<select name="announcement_type"><option>general</option><option>urgent</option><option>deadline</option><option>policy_update</option><option>event</option><option>achievement</option></select></label><label>Priority<select name="priority"><option>low</option><option selected>normal</option><option>high</option><option>critical</option></select></label><label class="wide">Message<textarea name="content" rows="4" required></textarea></label><label>Expiry date<input name="expires_at" type="datetime-local"></label><button type="submit">Publish</button></form></article><article class="ll-ops-panel" id="llDocumentUploadPanel"><h2>Upload department document</h2><form id="llDocumentForm" class="ll-ops-form"><label>Department<select name="department_id" id="llDocumentDepartment" required></select></label><label>Document type<select name="document_type"><option>policy</option><option>report</option><option>meeting_minutes</option><option>strategy</option><option>budget</option><option>plan</option><option>agreement</option><option>training_material</option><option>other</option></select></label><label>Title<input name="title" required></label><label>Visibility<select name="visibility"><option value="department">Department only</option><option value="committee">Committee</option><option value="restricted">Restricted</option></select></label><label class="wide">Description<textarea name="description" rows="2"></textarea></label><label class="wide">File<input name="file" type="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg"></label><button type="submit">Upload document</button></form><p class="ll-ops-message" id="llDocumentMessage"></p></article><article class="ll-ops-panel"><h2>Department documents</h2><div id="llDocumentsList" class="ll-ops-list">Loading documents…</div></article><article class="ll-ops-panel"><div class="ll-ops-item-head"><h2>Announcements</h2><button id="llAnnouncementsRefresh" class="ll-ops-btn secondary" type="button">Refresh</button></div><div id="llAnnouncementsList" class="ll-ops-list">Loading…</div></article></div>`}
+async function refreshAnnouncements(){const [d,a,docs]=await Promise.all([supabase.from('committee_departments').select('id,name').order('name'),supabase.from('committee_department_announcements').select('*').order('created_at',{ascending:false}),supabase.from('committee_department_documents').select('*').order('created_at',{ascending:false})]);for(const x of [d,a,docs])if(x.error)throw x.error;llOpsState.departments=d.data||[];llOpsState.announcements=a.data||[];llOpsState.documents=docs.data||[];const sel=document.getElementById('llAnnouncementDepartment');if(sel)sel.innerHTML='<option value="">All committee</option>'+llOpsOptions(llOpsState.departments);const dsel=document.getElementById('llDocumentDepartment');if(dsel)dsel.innerHTML='<option value="">Select department</option>'+llOpsOptions(llOpsState.departments);const dl=document.getElementById('llDocumentsList');if(dl)dl.innerHTML=llOpsState.documents.length?llOpsState.documents.map(d=>`<div class="ll-ops-item"><strong>${llOpsText(d.title)}</strong><p>${llOpsText(d.document_type)} · ${llOpsText(d.visibility)} · ${llOpsText(d.file_name)}</p><button class="ll-ops-btn secondary" data-ll-document-download="${llOpsText(d.id)}">Download securely</button></div>`).join(''):'<p class="ll-ops-muted">No documents uploaded.</p>';const list=document.getElementById('llAnnouncementsList');if(list)list.innerHTML=llOpsState.announcements.length?llOpsState.announcements.map(a=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(a.title)}</strong><span class="ll-ops-tag">${llOpsText(a.priority)}</span></div><p>${llOpsText(a.announcement_type)} · ${a.is_published?'Published':'Draft'} · ${llOpsText(a.published_at||a.created_at)}</p><p>${llOpsText(a.content)}</p></div>`).join(''):'<p class="ll-ops-muted">No announcements yet.</p>';}
+async function installAnnouncementsWorkspace(){let s=document.getElementById('announcements');if(!s){const after=document.getElementById('meetings');if(!after)return;s=document.createElement('section');s.className='workspace-section';s.id='announcements';after.insertAdjacentElement('afterend',s);const nav=document.getElementById('mainNavigation');if(nav&&!nav.querySelector('[data-section="announcements"]')){const b=document.createElement('button');b.dataset.section='announcements';b.innerHTML='<span class="nav-icon">08</span> Announcements';nav.insertBefore(b,nav.querySelector('[data-section="recruitment"]'));}}try{await llOpsAccess();installCommitteeOpsStyles();s.innerHTML=`<div class="heading"><div><span class="eyebrow">Internal communications</span><h1>Documents &amp; Announcements</h1><p>Publish official department notices and manage securely stored documents.</p></div></div>${announcementsMarkup()}`;if(!llOpsState.host){document.getElementById('llAnnouncementCreatePanel').hidden=true;document.getElementById('llDocumentUploadPanel').hidden=true;}await refreshAnnouncements();document.getElementById('llAnnouncementsRefresh').onclick=()=>refreshAnnouncements().catch(e=>llOpsMessage('llAnnounceMessage',e.message,true));document.getElementById('llAnnouncementForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!llOpsState.host)return;const v=Object.fromEntries(new FormData(e.currentTarget));v.created_by=llOpsState.user.id;v.is_published=true;v.published_at=new Date().toISOString();v.expires_at=v.expires_at?new Date(v.expires_at).toISOString():null;const {error}=await supabase.from('committee_department_announcements').insert(v);if(error){llOpsMessage('llAnnounceMessage',error.message,true);return;}e.currentTarget.reset();llOpsMessage('llAnnounceMessage','Announcement published.');await refreshAnnouncements();});document.getElementById('llDocumentForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!llOpsState.host)return;const fd=new FormData(e.currentTarget);const file=fd.get('file');if(!file||!file.size)return;const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=`${fd.get('department_id')}/${crypto.randomUUID()}-${safeName}`;llOpsMessage('llDocumentMessage','Uploading document…');const {error:uploadError}=await supabase.storage.from('committee-department-documents').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(uploadError){llOpsMessage('llDocumentMessage',uploadError.message,true);return;}const {error:rowError}=await supabase.from('committee_department_documents').insert({department_id:fd.get('department_id'),title:fd.get('title'),description:fd.get('description')||null,document_type:fd.get('document_type'),storage_path:path,file_name:file.name,mime_type:file.type||null,file_size_bytes:file.size,visibility:fd.get('visibility'),uploaded_by:llOpsState.user.id});if(rowError){await supabase.storage.from('committee-department-documents').remove([path]);llOpsMessage('llDocumentMessage','File record could not be saved: '+rowError.message,true);return;}e.currentTarget.reset();llOpsMessage('llDocumentMessage','Document uploaded securely.');await refreshAnnouncements();});s.addEventListener('click',async e=>{const b=e.target.closest('[data-ll-document-download]');if(!b)return;const row=llOpsState.documents.find(x=>x.id===b.dataset.llDocumentDownload);if(!row)return;const {data,error}=await supabase.storage.from('committee-department-documents').createSignedUrl(row.storage_path,90);if(error){llOpsMessage('llAnnounceMessage',error.message,true);return;}const link=document.createElement('a');link.href=data.signedUrl;link.target='_blank';link.rel='noopener';link.click();});}catch(e){s.innerHTML=`<div class="heading"><h1>Documents &amp; Announcements</h1></div><p role="alert">${llOpsText(e.message)}</p>`;}}
+
+function upgradeMarkup(){return `<div class="ll-ops"><p id="llUpgradeMessage" class="ll-ops-message" aria-live="polite"></p><div class="ll-ops-grid"><article class="ll-ops-panel"><h2>Feature upgrade requests</h2><div id="llUpgradeRequests" class="ll-ops-list">Loading requests…</div></article><article class="ll-ops-panel"><h2>LearnLoop Verified applications</h2><p class="ll-ops-muted">Verification indicates that identity checks were completed. It is not a guarantee against account compromise.</p><div id="llVerifiedRequests" class="ll-ops-list">Loading applications…</div></article></div></div>`}
+async function installUpgradeCentre(){const s=document.getElementById('upgrade-centre');if(!s)return;try{await llOpsAccess();installCommitteeOpsStyles();s.innerHTML=`<div class="heading"><div><span class="eyebrow">Paid services &amp; account trust</span><h1>Upgrades &amp; LearnLoop Verified</h1><p>Review feature requests, confirm payments through the authorised payment process and grant account-specific entitlements.</p></div><button id="llUpgradeRefresh" class="ll-ops-btn secondary" type="button">Refresh</button></div>${upgradeMarkup()}`;
+ const [u,v]=await Promise.all([supabase.from('committee_upgrade_requests').select('*').order('created_at',{ascending:false}),supabase.from('committee_verified_applications').select('*').order('created_at',{ascending:false})]);for(const x of [u,v])if(x.error)throw x.error;llOpsState.upgrades=u.data||[];llOpsState.verifications=v.data||[];
+ const ur=document.getElementById('llUpgradeRequests');ur.innerHTML=llOpsState.upgrades.length?llOpsState.upgrades.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.requester_name||x.requester_email||x.requester_user_id)}</strong><span class="ll-ops-tag">${llOpsText(x.status)}</span></div><p>${llOpsText(x.requester_type)} · ${llOpsText(Array.isArray(x.requested_features)?x.requested_features.join(', '):x.requested_features)} · Payment: ${llOpsText(x.payment_status)}</p><p>${llOpsText(x.details||'No additional details')}</p>${llOpsState.host?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-confirm-upgrade-payment="${llOpsText(x.id)}">Confirm payment received</button><button class="ll-ops-btn secondary" data-ll-upgrade-review="${llOpsText(x.id)}" data-review="approved">Approve after payment</button><button class="ll-ops-btn secondary" data-ll-upgrade-review="${llOpsText(x.id)}" data-review="rejected">Reject</button></div>`:''}</div>`).join(''):'<p class="ll-ops-muted">No upgrade requests received.</p>';
+ const vr=document.getElementById('llVerifiedRequests');vr.innerHTML=llOpsState.verifications.length?llOpsState.verifications.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.applicant_name||x.user_id)}</strong><span class="ll-ops-tag">${llOpsText(x.status)}</span></div><p>Payment: ${llOpsText(x.payment_status)} · Submitted: ${llOpsText(x.created_at)}</p><p>Identity method: ${llOpsText(x.identity_method||'Not specified')}</p><p>${llOpsText(x.review_notes||'Awaiting identity review')}</p>${llOpsState.host?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-confirm-verified-payment="${llOpsText(x.id)}">Confirm payment received</button><button class="ll-ops-btn secondary" data-ll-verified-review="${llOpsText(x.id)}" data-review="verified">Approve verification</button><button class="ll-ops-btn secondary" data-ll-verified-review="${llOpsText(x.id)}" data-review="rejected">Reject</button>${x.status==='verified'?`<button class="ll-ops-btn secondary" data-ll-verified-review="${llOpsText(x.id)}" data-review="revoked">Revoke badge</button>`:''}</div>`:''}</div>`).join(''):'<p class="ll-ops-muted">No verification applications received.</p>';
+ if(!llOpsState.host){document.getElementById('llUpgradeMessage').textContent='Host review access only. Requests and verification applications are restricted to authorised reviewers.';}
+ document.getElementById('llUpgradeRefresh').onclick=()=>installUpgradeCentre();if(s.dataset.llUpgradeEventsBound!=='true'){s.dataset.llUpgradeEventsBound='true';s.addEventListener('click',async e=>{if(!llOpsState.host)return;const payUp=e.target.closest('[data-ll-confirm-upgrade-payment]');if(payUp){const ref=prompt('Enter the payment transaction reference after checking the payment record:');if(!ref)return;const {error}=await supabase.from('committee_upgrade_requests').update({payment_status:'paid',payment_reference:ref.trim(),payment_confirmed_by:llOpsState.user.id,payment_confirmed_at:new Date().toISOString()}).eq('id',payUp.dataset.llConfirmUpgradePayment);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}llOpsMessage('llUpgradeMessage','Payment marked as received.');await installUpgradeCentre();return;}const payVer=e.target.closest('[data-ll-confirm-verified-payment]');if(payVer){const ref=prompt('Enter the payment transaction reference after checking the payment record:');if(!ref)return;const {error}=await supabase.from('committee_verified_applications').update({payment_status:'paid',payment_reference:ref.trim(),payment_confirmed_by:llOpsState.user.id,payment_confirmed_at:new Date().toISOString()}).eq('id',payVer.dataset.llConfirmVerifiedPayment);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}llOpsMessage('llUpgradeMessage','Payment marked as received.');await installUpgradeCentre();return;}const up=e.target.closest('[data-ll-upgrade-review]');if(up){const row=llOpsState.upgrades.find(x=>x.id===up.dataset.llUpgradeReview);if(!row)return;if(up.dataset.review==='approved'&&row.payment_status!=='paid'){llOpsMessage('llUpgradeMessage','Payment must be confirmed before approval and feature granting.',true);return;}if(up.dataset.review==='approved'){const {error}=await supabase.rpc('approve_committee_upgrade_request',{p_request_id:row.id});if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}}else{const {error}=await supabase.from('committee_upgrade_requests').update({status:'rejected',reviewed_by:llOpsState.user.id,reviewed_at:new Date().toISOString()}).eq('id',row.id);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}}llOpsMessage('llUpgradeMessage','Upgrade request updated.');await installUpgradeCentre();}
+ const ver=e.target.closest('[data-ll-verified-review]');if(ver){const row=llOpsState.verifications.find(x=>x.id===ver.dataset.llVerifiedReview);if(!row)return;if(ver.dataset.review==='verified'&&row.payment_status!=='paid'){llOpsMessage('llUpgradeMessage','Payment must be confirmed before verification is granted.',true);return;}if(ver.dataset.review==='verified'){const {error}=await supabase.rpc('approve_learnloop_verified_application',{p_application_id:row.id});if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}llOpsMessage('llUpgradeMessage','LearnLoop Verified granted.');}else if(ver.dataset.review==='revoked'){const {error}=await supabase.rpc('revoke_learnloop_verified_application',{p_application_id:row.id});if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}llOpsMessage('llUpgradeMessage','LearnLoop Verified badge revoked.');}else{const {error}=await supabase.from('committee_verified_applications').update({status:'rejected',reviewed_by:llOpsState.user.id,reviewed_at:new Date().toISOString()}).eq('id',row.id);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}llOpsMessage('llUpgradeMessage','Verification application rejected.');}await installUpgradeCentre();}});}
+ }catch(e){s.innerHTML=`<div class="heading"><h1>Upgrades &amp; LearnLoop Verified</h1></div><p role="alert">${llOpsText(e.message)}. Confirm that the upgrade database migration has been run.</p>`;}}
+
+
+
+
+function performanceMarkup(){return `<div class="ll-ops"><p id="llPerformanceMessage" class="ll-ops-message" aria-live="polite"></p><div class="ll-ops-grid"><article class="ll-ops-panel" id="llKpiCreatePanel"><h2>Record KPI</h2><form id="llKpiForm" class="ll-ops-form"><label>Department<select name="department_id" id="llKpiDepartment" required></select></label><label>Project (optional)<select name="project_id" id="llKpiProject"><option value="">No project</option></select></label><label>Indicator<input name="indicator_name" required></label><label>Unit<input name="measurement_unit" placeholder="%, learners, RWF"></label><label>Target<input name="target_value" type="number" step="any"></label><label>Actual<input name="actual_value" type="number" step="any"></label><label>Reporting period<select name="reporting_period"><option>weekly</option><option>monthly</option><option>quarterly</option><option>annually</option><option>custom</option></select></label><label>Status<select name="status"><option>active</option><option>achieved</option><option>behind_target</option><option>paused</option></select></label><label>Period start<input name="period_start" type="date"></label><label>Period end<input name="period_end" type="date"></label><label class="wide">Description<textarea name="description" rows="2"></textarea></label><button type="submit">Save KPI</button></form></article><article class="ll-ops-panel" id="llFinancePanel"><h2>Record budget</h2><form id="llBudgetForm" class="ll-ops-form"><label>Department<select name="department_id" id="llBudgetDepartment" required></select></label><label>Project (optional)<select name="project_id" id="llBudgetProject"><option value="">No project</option></select></label><label>Budget name<input name="budget_name" required></label><label>Fiscal year<input name="fiscal_year" type="number" min="2020" max="2100" required></label><label>Period<select name="budget_period"><option>monthly</option><option>quarterly</option><option selected>annual</option><option>project</option></select></label><label>Allocated amount (RWF)<input name="allocated_amount" type="number" min="0" step="0.01" required></label><label>Reserved amount (RWF)<input name="reserved_amount" type="number" min="0" step="0.01" value="0"></label><label>Start date<input name="start_date" type="date"></label><label>End date<input name="end_date" type="date"></label><button type="submit">Save budget draft</button></form><h2 style="margin-top:22px">Record transaction</h2><form id="llTransactionForm" class="ll-ops-form"><label>Department<select name="department_id" id="llTransactionDepartment" required></select></label><label>Project (optional)<select name="project_id" id="llTransactionProject"><option value="">No project</option></select></label><label>Type<select name="transaction_type"><option>expense</option><option>income</option><option>grant</option><option>donation</option><option>reimbursement</option><option>transfer</option></select></label><label>Category<input name="category" required></label><label>Amount (RWF)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Date<input name="transaction_date" type="date" required></label><label>Reference<input name="reference_number"></label><label class="wide">Description<textarea name="description" rows="2"></textarea></label><button type="submit">Submit transaction for approval</button></form></article></div><article class="ll-ops-panel"><h2>Department KPIs</h2><div id="llKpiList" class="ll-ops-list">Loading KPIs…</div></article><article class="ll-ops-panel" id="llBudgetListPanel"><h2>Budgets &amp; financial transactions</h2><div id="llBudgetList" class="ll-ops-list">Loading budgets…</div><div id="llTransactionList" class="ll-ops-list" style="margin-top:12px">Loading transactions…</div></article></div>`}
+async function installPerformanceWorkspace(){const s=document.getElementById('performance');if(!s)return;try{await llOpsAccess();installCommitteeOpsStyles();s.innerHTML=`<div class="heading"><div><span class="eyebrow">Results, accountability & finance</span><h1>Reports &amp; Performance</h1><p>Track department KPIs and manage restricted financial records.</p></div><button id="llPerformanceRefresh" class="ll-ops-btn secondary" type="button">Refresh</button></div>${performanceMarkup()}`;if(!llOpsState.host){document.getElementById('llKpiCreatePanel').hidden=true;document.getElementById('llFinancePanel').hidden=true;document.getElementById('llBudgetListPanel').hidden=true;}await refreshPerformance();document.getElementById('llPerformanceRefresh').onclick=()=>refreshPerformance().catch(e=>llOpsMessage('llPerformanceMessage',e.message,true));document.getElementById('llKpiForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!llOpsState.host)return;const v=Object.fromEntries(new FormData(e.currentTarget));const payload={...v,project_id:v.project_id||null,target_value:v.target_value===''?null:Number(v.target_value),actual_value:v.actual_value===''?null:Number(v.actual_value),period_start:v.period_start||null,period_end:v.period_end||null,recorded_by:llOpsState.user.id};const {error}=await supabase.from('committee_department_kpis').insert(payload);if(error){llOpsMessage('llPerformanceMessage',error.message,true);return;}e.currentTarget.reset();llOpsMessage('llPerformanceMessage','KPI saved.');await refreshPerformance();});
+ document.getElementById('llBudgetForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!llOpsState.host)return;const v=Object.fromEntries(new FormData(e.currentTarget));const payload={...v,project_id:v.project_id||null,fiscal_year:Number(v.fiscal_year),allocated_amount:Number(v.allocated_amount),reserved_amount:Number(v.reserved_amount||0),start_date:v.start_date||null,end_date:v.end_date||null,currency:'RWF',status:'draft',created_by:llOpsState.user.id};const {error}=await supabase.from('committee_department_budgets').insert(payload);if(error){llOpsMessage('llPerformanceMessage',error.message,true);return;}e.currentTarget.reset();llOpsMessage('llPerformanceMessage','Budget draft saved.');await refreshPerformance();});
+ document.getElementById('llTransactionForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!llOpsState.host)return;const v=Object.fromEntries(new FormData(e.currentTarget));const payload={...v,project_id:v.project_id||null,amount:Number(v.amount),currency:'RWF',recorded_by:llOpsState.user.id,approval_status:'pending'};const {error}=await supabase.from('committee_department_transactions').insert(payload);if(error){llOpsMessage('llPerformanceMessage',error.message,true);return;}e.currentTarget.reset();llOpsMessage('llPerformanceMessage','Transaction submitted for approval.');await refreshPerformance();});
+ s.addEventListener('click',async e=>{if(!llOpsState.host)return;const b=e.target.closest('[data-ll-budget-review]');if(b){const status=b.dataset.next;const {error}=await supabase.from('committee_department_budgets').update({status,approved_by:llOpsState.user.id,approved_at:status==='approved'?new Date().toISOString():null}).eq('id',b.dataset.llBudgetReview);if(error)llOpsMessage('llPerformanceMessage',error.message,true);else await refreshPerformance();}const t=e.target.closest('[data-ll-transaction-review]');if(t){const status=t.dataset.next;const {error}=await supabase.from('committee_department_transactions').update({approval_status:status,approved_by:llOpsState.user.id,approved_at:new Date().toISOString()}).eq('id',t.dataset.llTransactionReview);if(error)llOpsMessage('llPerformanceMessage',error.message,true);else await refreshPerformance();}});
+ }catch(e){s.innerHTML=`<div class="heading"><h1>Reports &amp; Performance</h1></div><p role="alert">${llOpsText(e.message)}</p>`;}}
+async function refreshPerformance(){const [d,p,k]=await Promise.all([supabase.from('committee_departments').select('id,name').order('name'),supabase.from('committee_department_projects').select('id,project_name,department_id').order('project_name'),supabase.from('committee_department_kpis').select('*').order('created_at',{ascending:false})]);for(const x of [d,p,k])if(x.error)throw x.error;llOpsState.departments=d.data||[];llOpsState.projects=p.data||[];const opts='<option value="">Select department</option>'+llOpsOptions(llOpsState.departments);['llKpiDepartment','llBudgetDepartment','llTransactionDepartment'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});const po='<option value="">No project</option>'+llOpsOptions(llOpsState.projects,'project_name');['llKpiProject','llBudgetProject','llTransactionProject'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=po;});const kl=document.getElementById('llKpiList');if(kl)kl.innerHTML=(k.data||[]).length?k.data.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.indicator_name)}</strong><span class="ll-ops-tag">${llOpsText(x.status)}</span></div><p>Target: ${llOpsText(x.target_value??'—')} ${llOpsText(x.measurement_unit||'')} · Actual: ${llOpsText(x.actual_value??'—')} · ${llOpsText(x.reporting_period)}</p><p>${llOpsText(x.description||'')}</p></div>`).join(''):'<p class="ll-ops-muted">No KPIs recorded.</p>';if(!llOpsState.host)return;const [b,t]=await Promise.all([supabase.from('committee_department_budgets').select('*').order('created_at',{ascending:false}),supabase.from('committee_department_transactions').select('*').order('transaction_date',{ascending:false})]);for(const x of [b,t])if(x.error)throw x.error;const bl=document.getElementById('llBudgetList');if(bl)bl.innerHTML=(b.data||[]).length?b.data.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.budget_name)}</strong><span class="ll-ops-tag">${llOpsText(x.status)}</span></div><p>FY ${llOpsText(x.fiscal_year)} · Allocated RWF ${Number(x.allocated_amount).toLocaleString()} · Reserved RWF ${Number(x.reserved_amount).toLocaleString()}</p>${x.status==='draft'?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-budget-review="${llOpsText(x.id)}" data-next="submitted">Submit for approval</button></div>`:x.status==='submitted'?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-budget-review="${llOpsText(x.id)}" data-next="approved">Approve</button><button class="ll-ops-btn secondary" data-ll-budget-review="${llOpsText(x.id)}" data-next="rejected">Reject</button></div>`:''}</div>`).join(''):'<p class="ll-ops-muted">No budgets recorded.</p>';const tl=document.getElementById('llTransactionList');if(tl)tl.innerHTML=(t.data||[]).length?t.data.map(x=>`<div class="ll-ops-item"><div class="ll-ops-item-head"><strong>${llOpsText(x.transaction_type)} · RWF ${Number(x.amount).toLocaleString()}</strong><span class="ll-ops-tag">${llOpsText(x.approval_status)}</span></div><p>${llOpsText(x.category)} · ${llOpsText(x.transaction_date)} · ${llOpsText(x.reference_number||'No reference')}</p><p>${llOpsText(x.description||'')}</p>${x.approval_status==='pending'?`<div class="ll-ops-actions"><button class="ll-ops-btn secondary" data-ll-transaction-review="${llOpsText(x.id)}" data-next="approved">Approve</button><button class="ll-ops-btn secondary" data-ll-transaction-review="${llOpsText(x.id)}" data-next="rejected">Reject</button></div>`:''}</div>`).join(''):'<p class="ll-ops-muted">No transactions recorded.</p>';}
+
+function renumberCommitteeNavigation(){const nav=document.getElementById('mainNavigation');if(!nav)return;let n=0;nav.querySelectorAll('button[data-section]').forEach(button=>{n++;const icon=button.querySelector('.nav-icon');if(icon)icon.textContent=String(n).padStart(2,'0');}}
+
 async function startCommitteeV2() {
   // Run each startup operation independently.
   // One failure must not prevent the other workspace features from loading.
@@ -6572,6 +7130,18 @@ async function startCommitteeV2() {
     "Appointments workspace",
     () => installAppointmentsWorkspace()
   );
+
+  await safeStartup(
+    "Departments and teams workspace",
+    () => installDepartmentWorkspace()
+  );
+
+  await safeStartup("Projects and tasks workspace", () => installProjectsWorkspace());
+  await safeStartup("Meetings and attendance workspace", () => installMeetingsWorkspace());
+  await safeStartup("Documents and announcements workspace", () => installAnnouncementsWorkspace());
+  await safeStartup("Upgrades and LearnLoop Verified centre", () => installUpgradeCentre());
+  await safeStartup("Reports and performance workspace", () => installPerformanceWorkspace());
+  renumberCommitteeNavigation();
 
   await safeStartup(
     "Office holder workspaces",
