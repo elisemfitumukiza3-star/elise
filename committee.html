@@ -3604,52 +3604,23 @@ body.committee-light-mode #teacher-support
 
     <div class="nav-label">GOVERNANCE WORKSPACE</div>
     <nav class="nav" id="mainNavigation">
-
-      <button class="active" data-section="overview">
-        <span class="nav-icon">01</span> Executive Overview
-      </button>
-      <button data-section="host">
-        <span class="nav-icon">02</span> Host Command Centre
-      </button>
-      <button data-section="governance">
-        <span class="nav-icon">03</span> Governance & Leadership
-      </button>
-      <button data-section="appointments">
-        <span class="nav-icon">04</span> Appointments
-      </button>
-      <button data-section="departments">
-        <span class="nav-icon">05</span> Departments & Teams
-      </button>
-      <button data-section="recruitment">
-        <span class="nav-icon">06</span> Recruitment & Vacancies
-      </button>
-      <button data-section="members">
-        <span class="nav-icon">07</span> Committee Members
-      </button>
-      <button data-section="duties">
-        <span class="nav-icon">08</span> Responsibilities & Duties
-      </button>
-      <button data-section="performance">
-        <span class="nav-icon">09</span> Reports & Performance
-      </button>
-      <button data-section="decisions">
-        <span class="nav-icon">10</span> Decisions & Resolutions
-      </button>
-      <button data-section="certificates">
-        <span class="nav-icon">11</span> Certificates & Recognition
-      </button>
-      <button data-section="administration">
-        <span class="nav-icon">12</span> Platform Administration
-      </button>
-     <button data-section="teacher-support" id="teacherSupportNav" hidden>
-  <span class="nav-icon">14</span> Support Center Inbox
-</button>
-      <button data-section="office-workspace" id="officeWorkspaceNav" hidden>
-  <span class="nav-icon">15</span> My Office Workspace
-</button>
-      <button data-section="settings">
-        <span class="nav-icon">13</span> Settings
-      </button>
+      <button class="active" data-section="overview"><span class="nav-icon">01</span> Executive Overview</button>
+      <button data-section="host"><span class="nav-icon">02</span> Host Command Centre</button>
+      <button data-section="governance"><span class="nav-icon">03</span> Governance &amp; Leadership</button>
+      <button data-section="appointments"><span class="nav-icon">04</span> Appointments</button>
+      <button data-section="departments"><span class="nav-icon">05</span> Departments &amp; Teams</button>
+      <button data-section="projects"><span class="nav-icon">06</span> Projects &amp; Tasks</button>
+      <button data-section="recruitment"><span class="nav-icon">07</span> Recruitment &amp; Vacancies</button>
+      <button data-section="members"><span class="nav-icon">08</span> Committee Members</button>
+      <button data-section="duties"><span class="nav-icon">09</span> Responsibilities &amp; Duties</button>
+      <button data-section="performance"><span class="nav-icon">10</span> Reports &amp; Performance</button>
+      <button data-section="decisions"><span class="nav-icon">11</span> Decisions &amp; Resolutions</button>
+      <button data-section="certificates"><span class="nav-icon">12</span> Certificates &amp; Recognition</button>
+      <button data-section="administration"><span class="nav-icon">13</span> Platform Administration</button>
+      <button data-section="upgrade-centre"><span class="nav-icon">14</span> Upgrades &amp; Verified</button>
+      <button data-section="settings"><span class="nav-icon">15</span> Settings</button>
+      <button data-section="teacher-support" id="teacherSupportNav" hidden><span class="nav-icon">16</span> Support Center Inbox</button>
+      <button data-section="office-workspace" id="officeWorkspaceNav" hidden><span class="nav-icon">17</span> My Office Workspace</button>
     </nav>
 
     <div class="sidebar-bottom">
@@ -4912,7 +4883,13 @@ body.committee-light-mode #teacher-support
       </section>
 
 
-     <!-- 06 RECRUITMENT -->
+      <!-- 06 PROJECTS & TASKS -->
+      <section class="workspace-section" id="projects">
+        <div class="heading"><div><span class="eyebrow">Department delivery</span><h1>Projects &amp; Tasks</h1><p>Plan work, assign tasks and monitor progress across departments.</p></div></div>
+        <div class="placeholder">Loading project and task workspace...</div>
+      </section>
+
+     <!-- 07 RECRUITMENT -->
 <section class="workspace-section" id="recruitment">
   <div class="heading">
     <div>
@@ -5457,7 +5434,13 @@ body.committee-light-mode #teacher-support
   </div>
 </section>
 
-      <!-- 14 SETTINGS -->
+      <!-- 15 UPGRADES & LEARNLOOP VERIFIED -->
+      <section class="workspace-section" id="upgrade-centre">
+        <div class="heading"><div><span class="eyebrow">Paid services & account trust</span><h1>Upgrades &amp; LearnLoop Verified</h1><p>Review feature upgrade requests and identity verification applications.</p></div></div>
+        <div class="placeholder">Loading upgrade and verification requests...</div>
+      </section>
+
+      <!-- 16 SETTINGS -->
       <section class="workspace-section" id="settings">
         <div class="heading">
           <div><h1>Settings</h1><p>Configure workspace preferences and governance settings.</p></div>
@@ -5484,7 +5467,7 @@ function openSection(sectionId, button) {
   const target = document.getElementById(sectionId);
   if (!target) return;
 
-  sections.forEach(section => section.classList.remove("active"));
+  document.querySelectorAll(".workspace-section").forEach(section => section.classList.remove("active"));
   target.classList.add("active");
 
   navigation.querySelectorAll("button").forEach(item => {
