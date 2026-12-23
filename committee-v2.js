@@ -3990,7 +3990,6 @@ let officeWorkspaceAppointments = [];
 let officeWorkspacePermissions = [];
 let officeWorkspacePosition = null;
 let officeWorkspaceAssistant = null;
-let officeHolderWorkspaces = [];
 
 const OFFICE_WORKSPACE_CONFIG = {
   "vice chairperson": {
@@ -5074,138 +5073,87 @@ async function saveOfficeWorkspaceForm(form, appointment) {
 }
 
 
-const OFFICE_DASHBOARD_SECTIONS = {
-  "vice-chairperson": ["overview", "office-workspace", "governance", "departments", "projects", "meetings", "recruitment", "members", "duties", "performance", "decisions", "certificates", "settings"],
-  "secretary-general": ["overview", "office-workspace", "governance", "meetings", "announcements", "members", "duties", "performance", "decisions", "certificates", "settings"],
-  treasurer: ["overview", "office-workspace", "projects", "performance", "duties", "decisions", "certificates", "settings"],
-  education: ["overview", "office-workspace", "departments", "projects", "recruitment", "members", "duties", "performance", "decisions", "certificates", "settings"],
-  partnerships: ["overview", "office-workspace", "departments", "projects", "recruitment", "members", "duties", "performance", "decisions", "certificates", "settings"],
-  technology: ["overview", "office-workspace", "projects", "meetings", "duties", "performance", "decisions", "settings"],
-  communications: ["overview", "office-workspace", "meetings", "announcements", "duties", "performance", "decisions", "certificates", "settings"],
-  welfare: ["overview", "office-workspace", "duties", "performance", "decisions", "settings"]
-};
-
-function installOfficeWorkspaceNavigation(views) {
-  const navigation = $("mainNavigation");
-  const officeButton = $("officeWorkspaceNav");
-  const officeSection = $("office-workspace");
-  if (!navigation || !officeButton || !officeSection) return;
-
-  const allowed = new Set(views.flatMap(view =>
-    OFFICE_DASHBOARD_SECTIONS[view.config.key] ||
-    ["overview", "office-workspace", "duties", "performance", "decisions", "settings"]
-  ));
-
-  // Reuse the original Committee V2 sidebar. Never create a second sidebar.
-  navigation.querySelectorAll("button[data-section]").forEach(button => {
-    const visible = allowed.has(button.dataset.section);
-    button.hidden = !visible;
-    button.style.display = visible ? "" : "none";
-  });
-
-  document.querySelectorAll(".workspace-section").forEach(section => {
-    const visible = allowed.has(section.id);
-    section.hidden = !visible;
-    section.style.setProperty("display", visible ? "" : "none", "important");
-    if (!visible) section.classList.remove("active");
-  });
-
-  officeButton.hidden = false;
-  officeButton.style.display = "";
-  officeButton.innerHTML = '<span class="nav-icon">MY</span> My Office Workspace';
-  officeSection.hidden = false;
-  officeSection.style.removeProperty("display");
-}
-
-function ensureOfficeWorkspaceArea() {
-  const section = $("office-workspace");
-  if (!section) return null;
-  let area = $("officeWorkspaceArea");
-  if (!area) {
-    area = document.createElement("div");
-    area.id = "officeWorkspaceArea";
-    const heading = section.querySelector(".heading");
-    if (heading) heading.insertAdjacentElement("afterend", area);
-    else section.prepend(area);
-  }
-  return area;
-}
-
-function officeWorkspaceDashboardMarkup(views, user) {
-  const allModules = [...new Set(views.flatMap(view => view.config.modules || []))];
-  return `
-    <section class="office-live-card office-dashboard-hero">
-      <small>LEARNLOOP RWANDA · PERSONAL LEADERSHIP WORKSPACE</small>
-      <h2>Welcome to My Office Workspace</h2>
-      <p>Your authorised office dashboard brings together your mandate, responsibilities, reports, decisions and the Committee V2 tools assigned to your office.</p>
-      <div class="office-live-grid">
-        <div class="office-live-stat"><span>Active office appointments</span><strong>${views.length}</strong></div>
-        <div class="office-live-stat"><span>Office modules</span><strong>${allModules.length}</strong></div>
-        <div class="office-live-stat"><span>Account</span><strong style="font-size:13px">${escapeHTML(user.email || "Verified member")}</strong></div>
-        <div class="office-live-stat"><span>Workspace access</span><strong style="font-size:15px">Verified</strong></div>
-      </div>
-      <div class="office-live-modules">
-        ${allModules.map((module, index) => `
-          <div class="office-live-module"><small>OFFICE MODULE ${String(index + 1).padStart(2, "0")}</small><strong>${escapeHTML(module)}</strong></div>
-        `).join("")}
-      </div>
-      <div class="office-dashboard-shortcuts">
-        <button type="button" data-office-open-section="duties">Responsibilities & Duties</button>
-        <button type="button" data-office-open-section="performance">Reports & Performance</button>
-        <button type="button" data-office-open-section="decisions">Decisions & Resolutions</button>
-      </div>
-    </section>
-  `;
-}
-
 async function installOfficeHolderWorkspaces() {
   officeWorkspaceStyles();
-  $("llRoleOfficePortal")?.remove();
-  document.body.classList.remove("ll-role-portal-mode");
+
+  const oldPortal = $("llRoleOfficePortal");
+  if (oldPortal) oldPortal.remove();
 
   try {
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    const { data: { user }, error: authError } =
+      await supabase.auth.getUser();
+
     if (authError) throw authError;
     if (!user) return;
 
+    // A position appointment alone is not enough: the account must also
+    // have active Committee access. Hosts keep their separate Host workspace.
     const { data: access, error: accessError } = await supabase
       .from("committee_v2_access")
       .select("access_role,status")
       .eq("user_id", user.id)
       .maybeSingle();
-    if (accessError) throw accessError;
-    if (!access || access.status !== "active") return;
 
-    // The Host keeps the complete Host dashboard and its read-only office test mode.
+    if (accessError) throw accessError;
+
+    if (!access || access.status !== "active") {
+      console.info("Office portal withheld: Committee access is not active.");
+      return;
+    }
+
     if (access.access_role === "host") return;
 
     const { data: appointments, error } = await supabase
       .from("committee_v2_appointments")
-      .select("id, position_id, user_id, appointee_name, start_date, end_date, status, approval_status")
+      .select(`
+        id, position_id, user_id, appointee_name,
+        start_date, end_date, status, approval_status
+      `)
       .eq("user_id", user.id)
       .eq("status", "active");
+
     if (error) throw error;
 
     const today = new Date().toISOString().slice(0, 10);
+
     const active = (appointments || []).filter(item =>
       (!item.start_date || item.start_date <= today) &&
       (!item.end_date || item.end_date >= today) &&
-      (!item.approval_status || ["approved", "active"].includes(String(item.approval_status).toLowerCase()))
+      (!item.approval_status ||
+        ["approved", "active"].includes(
+          String(item.approval_status).toLowerCase()
+        ))
     );
 
     const views = [];
+
     for (const appointment of active) {
-      const { data: position, error: positionError } = await supabase
-        .from("committee_v2_positions")
-        .select("id,title,description,status")
-        .eq("id", appointment.position_id)
-        .maybeSingle();
+      const { data: position, error: positionError } =
+        await supabase
+          .from("committee_v2_positions")
+          .select("id,title,description,status")
+          .eq("id", appointment.position_id)
+          .maybeSingle();
+
       if (positionError) throw positionError;
       if (!position) continue;
+
       const config = getOfficeWorkspaceConfig(position);
       if (!config) continue;
-      const markup = await renderOfficeHolderCard(appointment, position);
-      if (markup) views.push({ appointment, position, config, markup });
+
+      const markup = await renderOfficeHolderCard(
+        appointment,
+        position
+      );
+
+      if (!markup) continue;
+
+      views.push({
+        appointment,
+        position,
+        config,
+        markup
+      });
     }
 
     if (!views.length) {
@@ -5213,64 +5161,446 @@ async function installOfficeHolderWorkspaces() {
       return;
     }
 
-    const section = $("office-workspace");
-    const heading = $("officeWorkspaceHeading");
-    const mandate = $("officeWorkspaceMandate");
-    const message = $("officeWorkspaceMessage");
-    const area = ensureOfficeWorkspaceArea();
-    if (!section || !area) return;
+    const portal = document.createElement("div");
+    portal.id = "llRoleOfficePortal";
 
-    installOfficeWorkspaceNavigation(views);
-    if (heading) heading.textContent = views.length === 1 ? `${views[0].position.title} Workspace` : "My Office Workspaces";
-    if (mandate) mandate.textContent = views.map(view => view.config.description).join(" · ");
+    const roleViews = views.map((view, index) => {
+      const key = `${configKey(view.config.key)}-${index}`;
 
-    area.innerHTML = officeWorkspaceDashboardMarkup(views, user) + views.map(view => view.markup).join("");
-    if (message) {
-      message.textContent = "Your active office appointment and Committee access have been verified.";
-      message.hidden = false;
+      return `
+        <section class="ll-role-view ${index === 0 ? "active" : ""}"
+          data-role-view="${key}">
+          <aside class="ll-role-sidebar">
+            <div class="ll-role-brand">
+              <strong>Learn<span>Loop</span></strong>
+              <small>OFFICE WORKSPACE</small>
+            </div>
+
+            <div class="ll-role-identity">
+              <small>YOUR APPOINTMENT</small>
+              <strong>${escapeHTML(view.position.title)}</strong>
+              <span>${escapeHTML(view.appointment.appointee_name || user.email)}</span>
+            </div>
+
+            <nav class="ll-role-nav">
+              <button class="active" data-role-target="overview">
+                <span>01</span> Overview
+              </button>
+              ${view.config.modules.map((module, i) => `
+                <button data-role-target="module-${i}">
+                  <span>${String(i + 2).padStart(2, "0")}</span>
+                  ${escapeHTML(module)}
+                </button>
+              `).join("")}
+              <button data-role-target="responsibilities">
+                <span>06</span> Responsibilities
+              </button>
+              <button data-role-target="reports">
+                <span>07</span> Reports
+              </button>
+              <button data-role-target="decisions">
+                <span>08</span> Decisions
+              </button>
+            </nav>
+
+            <div class="ll-role-sidebar-footer">
+              LearnLoop Rwanda<br>
+              LEARN · SHARE · GROW
+            </div>
+          </aside>
+
+          <main class="ll-role-main">
+            <header class="ll-role-topbar">
+              <div>
+                <small>LEARNLOOP RWANDA / ${escapeHTML(view.config.key.toUpperCase())}</small>
+                <strong>${escapeHTML(view.position.title)}</strong>
+              </div>
+              <div class="ll-role-user">
+  ${escapeHTML(user.email || "Office holder")}
+</div>
+
+<button type="button" class="ll-role-logout"
+  data-role-logout>
+  Sign out
+</button>
+            </header>
+
+            <div class="ll-role-content" data-role-content>
+              ${view.markup}
+            </div>
+          </main>
+        </section>
+      `;
+    }).join("");
+
+    portal.innerHTML = roleViews;
+    document.body.appendChild(portal);
+    document.body.classList.add("ll-role-portal-mode");
+    // Provide an accessible logout control above the hidden app.
+portal.querySelectorAll("[data-role-logout]").forEach(button => {
+  button.addEventListener("click", async () => {
+    if (!confirm("Are you sure you want to sign out?")) return;
+
+    button.disabled = true;
+    button.textContent = "Signing out...";
+
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) throw error;
+
+      document.body.classList.remove("ll-role-portal-mode");
+      window.location.replace("./index.html");
+
+    } catch (error) {
+      console.error("Office portal logout failed:", error);
+      button.disabled = false;
+      button.textContent = "Sign out";
+      showStatus("Logout failed: " + error.message, "error");
     }
+  });
+});
+document.getElementById("llRolePortalStyles")?.remove();
+    const style = document.createElement("style");
+    style.id = "llRolePortalStyles";
+    style.textContent = `
+      body.ll-role-portal-mode .app {
+        display:none !important;
+      }
 
-    if (area.dataset.officeFormsBound !== "true") {
-      area.dataset.officeFormsBound = "true";
-      area.addEventListener("submit", event => {
-        const form = event.target.closest("form[data-office-form]");
-        if (!form) return;
+      #llRoleOfficePortal {
+        position:fixed;
+        inset:0;
+        z-index:99999;
+        background:#0b1423;
+        color:#edf2fa;
+        overflow:hidden;
+        font-family:Inter,"Segoe UI",Arial,sans-serif;
+      }
+
+      .ll-role-view {
+        display:none;
+        width:100%;
+        height:100%;
+      }
+
+      .ll-role-view.active {
+        display:flex;
+      }
+
+      .ll-role-sidebar {
+        width:275px;
+        flex:0 0 275px;
+        height:100%;
+        display:flex;
+        flex-direction:column;
+        padding:25px 17px;
+        background:linear-gradient(180deg,#101d35,#081426);
+        border-right:1px solid #293952;
+        overflow-y:auto;
+      }
+
+      .ll-role-brand {
+        padding:5px 12px 27px;
+        border-bottom:1px solid #293952;
+      }
+
+      .ll-role-brand strong {
+        font-size:25px;
+        color:#fff;
+        letter-spacing:-1px;
+      }
+
+      .ll-role-brand strong span {
+        color:#e9b957;
+      }
+
+      .ll-role-brand small {
+        display:block;
+        margin-top:7px;
+        font-size:9px;
+        letter-spacing:2px;
+        color:#9fb0c9;
+      }
+
+      .ll-role-identity {
+        display:grid;
+        gap:8px;
+        padding:22px 12px;
+        border-bottom:1px solid #293952;
+      }
+
+      .ll-role-identity small,
+      .ll-role-topbar small {
+        color:#e9b957;
+        font-size:9px;
+        letter-spacing:1.5px;
+      }
+
+      .ll-role-identity strong {
+        color:#fff;
+        font-size:14px;
+        line-height:1.5;
+      }
+
+      .ll-role-identity span {
+        color:#9fb0c9;
+        font-size:11px;
+        overflow-wrap:anywhere;
+      }
+
+      .ll-role-nav {
+        display:grid;
+        gap:5px;
+        padding-top:20px;
+      }
+
+      .ll-role-nav button {
+        display:flex;
+        align-items:center;
+        gap:11px;
+        padding:12px;
+        border:0;
+        border-radius:8px;
+        background:transparent;
+        color:#c5d1e2;
+        text-align:left;
+        font-size:11px;
+        cursor:pointer;
+      }
+
+      .ll-role-nav button span {
+        color:#e9b957;
+        font-size:9px;
+        font-weight:800;
+      }
+
+      .ll-role-nav button.active,
+      .ll-role-nav button:hover {
+        background:#253753;
+        color:#fff;
+      }
+
+      .ll-role-sidebar-footer {
+        margin-top:auto;
+        padding:18px 10px 5px;
+        border-top:1px solid #293952;
+        color:#91a3bd;
+        font-size:10px;
+        line-height:1.8;
+      }
+
+      .ll-role-main {
+        min-width:0;
+        flex:1;
+        height:100%;
+        overflow-y:auto;
+      }
+
+      .ll-role-topbar {
+        min-height:78px;
+        padding:15px 28px;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:15px;
+        background:#111e31;
+        border-bottom:1px solid #293952;
+      }
+
+      .ll-role-topbar strong {
+        display:block;
+        margin-top:5px;
+        color:#fff;
+        font-size:15px;
+      }
+
+      .ll-role-user {
+        color:#b7c5d8;
+        font-size:11px;
+        overflow-wrap:anywhere;
+      }
+
+      .ll-role-content {
+        max-width:1500px;
+        margin:auto;
+        padding:27px;
+      }
+
+      .ll-role-content .office-live-card {
+        margin:0;
+        background:transparent;
+        border:0;
+        box-shadow:none;
+        padding:5px;
+      }
+
+      .ll-role-content .office-live-module {
+        min-height:100px;
+      }
+
+      .ll-role-content [data-role-anchor] {
+        scroll-margin-top:25px;
+      }
+
+      @media(max-width:760px) {
+        .ll-role-sidebar {
+          width:215px;
+          flex-basis:215px;
+          padding:15px 10px;
+        }
+
+        .ll-role-content {
+          padding:15px;
+        }
+
+        .ll-role-topbar {
+          padding:13px;
+          flex-wrap:wrap;
+        }
+      }
+
+      @media(max-width:560px) {
+        .ll-role-sidebar {
+          width:75px;
+          flex-basis:75px;
+          padding:12px 6px;
+        }
+
+        .ll-role-brand {
+          padding:5px 3px 15px;
+        }
+
+        .ll-role-brand strong {
+          font-size:16px;
+        }
+
+        .ll-role-brand small {
+          font-size:7px;
+          letter-spacing:.5px;
+        }
+
+        .ll-role-identity {
+          padding:14px 3px;
+        }
+
+        .ll-role-identity strong {
+          font-size:9px;
+          overflow-wrap:anywhere;
+        }
+
+        .ll-role-identity span,
+        .ll-role-identity small,
+        .ll-role-sidebar-footer {
+          display:none;
+        }
+                .ll-role-nav button {
+          justify-content:center;
+          padding:12px 3px;
+          font-size:0;
+        }
+
+        .ll-role-nav button span {
+          font-size:10px;
+        }
+
+        .ll-role-user {
+          display:none;
+        }
+        .ll-role-logout {
+  padding:11px 17px;
+  border:1px solid #e9b957;
+  border-radius:8px;
+  background:#263753;
+  color:#fff;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.ll-role-logout:hover {
+  background:#e9b957;
+  color:#14243a;
+}
+
+.ll-role-logout:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+      }
+    `;
+
+    document.head.appendChild(style);
+
+    // Add navigation targets to each role's own content.
+    portal.querySelectorAll(".ll-role-view").forEach(view => {
+      const card = view.querySelector("[data-office-appointment]");
+      if (!card) return;
+
+      const sections = card.querySelectorAll(":scope > section");
+      if (sections[0]) sections[0].dataset.roleAnchor = "responsibilities";
+      if (sections[1]) sections[1].dataset.roleAnchor = "reports";
+      if (sections[2]) sections[2].dataset.roleAnchor = "decisions";
+
+      const modules = card.querySelectorAll(
+  ".office-live-modules > .office-live-module"
+);
+      modules.forEach((module, index) => {
+        module.id = `${view.dataset.roleView}-module-${index}`;
+        module.dataset.roleAnchor = `module-${index}`;
+      });
+
+      view.querySelectorAll("[data-role-target]").forEach(button => {
+        button.addEventListener("click", () => {
+          const target = button.dataset.roleTarget;
+          const destination = target === "overview"
+            ? card
+            : view.querySelector(`[data-role-anchor="${target}"]`);
+
+          if (destination) {
+            destination.scrollIntoView({
+              behavior:"smooth",
+              block:"start"
+            });
+          }
+
+          view.querySelectorAll(".ll-role-nav button")
+            .forEach(item => item.classList.remove("active"));
+
+          button.classList.add("active");
+        });
+      });
+    });
+
+    // Keep existing permission-checked forms working.
+    portal.querySelectorAll("form[data-office-form]").forEach(form => {
+      form.addEventListener("submit", event => {
         event.preventDefault();
-        const appointmentId = form.closest("[data-office-appointment]")?.dataset.officeAppointment;
-        const appointment = officeHolderWorkspaces.find(item => item.id === appointmentId);
-        if (appointment) saveOfficeWorkspaceForm(form, appointment);
+
+        const appointmentId =
+          form.closest("[data-office-appointment]")
+            ?.dataset.officeAppointment;
+
+        const appointment = views.find(
+          item => item.appointment.id === appointmentId
+        )?.appointment;
+
+        if (appointment) {
+          saveOfficeWorkspaceForm(form, appointment);
+        }
       });
-      area.addEventListener("click", event => {
-        const button = event.target.closest("[data-office-open-section]");
-        if (!button) return;
-        const navButton = navigationButtonForOfficeSection(button.dataset.officeOpenSection);
-        if (navButton) navButton.click();
-      });
-    }
+    });
 
     officeHolderWorkspaces = views.map(item => item.appointment);
 
-    // Treasurer and Welfare keep their existing specialist forms and registers.
-    if (views.some(view => ["treasurer", "welfare"].includes(view.config.key))) {
-      await installSpecialistOfficeWorkspace();
-    }
-
-    const officeNav = $("officeWorkspaceNav");
-    if (typeof window.openSection === "function") window.openSection("office-workspace", officeNav);
-    else {
-      document.querySelectorAll(".workspace-section").forEach(item => item.classList.remove("active"));
-      section.classList.add("active");
-      officeNav?.classList.add("active");
-    }
   } catch (error) {
-    console.error("Role-specific office workspace failed:", error);
-    showStatus("Office workspace could not be loaded: " + error.message, "error");
+    console.error("Role-specific office portal failed:", error);
+    document.body.classList.remove("ll-role-portal-mode");
+    showStatus(
+      "Office portal could not be opened: " + error.message,
+      "error"
+    );
   }
-}
-
-function navigationButtonForOfficeSection(sectionId) {
-  return [...document.querySelectorAll("#mainNavigation button[data-section]")]
-    .find(button => button.dataset.section === sectionId) || null;
 }
 
 function configKey(value) {
@@ -6677,7 +7007,7 @@ async function installDepartmentWorkspace() {
    New modules use the existing Supabase client and V2 access table.
    ========================================================= */
 
-const llOpsState = { user:null, host:false, departments:[], projects:[], tasks:[], meetings:[], attendance:[], meetingMembers:[], announcements:[], documents:[], upgrades:[], verifications:[], upgradeCatalog:[] };
+const llOpsState = { user:null, host:false, departments:[], projects:[], tasks:[], meetings:[], attendance:[], meetingMembers:[], announcements:[], documents:[], upgrades:[], verifications:[], upgradeCatalog:[], entitlements:[] };
 const llOpsText = value => escapeHTML(value == null ? "" : String(value));
 const llOpsMessage = (id, msg, bad=false) => { const n=document.getElementById(id); if(n){n.textContent=msg||"";n.style.color=bad?"#ff9b9b":"#69d6a0";} };
 const llOpsOptions = (rows, label="name") => rows.map(r=>`<option value="${llOpsText(r.id)}">${llOpsText(r[label])}</option>`).join("");
@@ -6788,13 +7118,14 @@ function renderUpgradeRecords(){
  document.getElementById('llUpgradeTotal').textContent=llOpsState.upgrades.length;document.getElementById('llUpgradePending').textContent=pending;document.getElementById('llUpgradePayments').textContent=payments;document.getElementById('llVerifiedTotal').textContent=llOpsState.verifications.filter(x=>x.status==='verified').length;document.getElementById('llUpgradeCount').textContent=`${upgrades.length} records`;document.getElementById('llVerifiedCount').textContent=`${verifications.length} applications`;
  const sourceCounts=['school','teacher','student'].map(t=>({type:t,count:llOpsState.upgrades.filter(x=>x.requester_type===t).length}));const total=llOpsState.upgrades.length||0;const palette={school:'#1596ff',teacher:'#9147ff',student:'#12c985'};let offset=0;const segments=sourceCounts.map(x=>{const pct=total?x.count/total*100:0;const seg=`${palette[x.type]} ${offset}% ${offset+pct}%`;offset+=pct;return seg;});const donut=document.getElementById('llUpgradeSourceChart');donut.innerHTML=`<div class="ll-upgrade-donut" style="background:conic-gradient(${segments.length?segments.join(','):'#253653 0% 100%'})"><strong>${total}<small>Total Requests</small></strong></div><div class="ll-upgrade-legend-list">${sourceCounts.map(x=>`<span><i class="ll-upgrade-dot" style="background:${palette[x.type]}"></i>${x.type[0].toUpperCase()+x.type.slice(1)} <b>${total?Math.round(x.count/total*100):0}%</b></span>`).join('')}</div>`;
  document.getElementById('llUpgradeTrendChart').innerHTML=llUpgradeTrendSvg(llOpsState.upgrades);document.getElementById('llUpgradePaymentOverview').innerHTML=`<div class="ll-upgrade-status-row"><span>🟢 Paid</span><b>${paid}</b></div><div class="ll-upgrade-status-row"><span>🟠 Pending Payment</span><b>${payments}</b></div><div class="ll-upgrade-status-row"><span>🔴 Failed / Refunded</span><b>${failed}</b></div><div class="ll-upgrade-status-row"><span>📋 Total requests</span><b>${total}</b></div>`;
- const tbody=document.getElementById('llUpgradeRequestRows');tbody.innerHTML=upgrades.length?upgrades.map((x,i)=>{const features=Array.isArray(x.requested_features)?x.requested_features.map(code=>{const c=llOpsState.upgradeCatalog.find(z=>z.feature_code===code);return c?.title||code;}).join(', '):x.requested_features;const access=x.status==='approved'&&x.payment_status==='paid'?'active':x.status==='approved'?'pending':'not_active';return `<tr><td>${i+1}</td><td><span class="requester">${llOpsText(x.requester_name||'Unnamed requester')}</span><small>${llOpsText(x.requester_email||x.requester_user_id||'Email unavailable')}</small></td><td>${llOpsText(x.requester_type||'—')}</td><td>${llOpsText(features||'Not specified')}</td><td>${llUpgradeMoney(x.requested_features)}</td><td>${llUpgradeChip(x.payment_status)}</td><td>${llUpgradeChip(x.status)}</td><td>${llUpgradeChip(access)}</td><td>${llOpsText(llUpgradeDate(x.created_at))}</td><td><div class="ll-upgrade-row-actions"><button data-ll-upgrade-view="${llOpsText(x.id)}">View</button>${llOpsState.host?`<button class="primary" data-ll-upgrade-manage="${llOpsText(x.id)}">Manage</button>`:''}</div></td></tr>`}).join(''):'<tr><td colspan="10"><div class="ll-upgrade-empty">No upgrade requests match these filters.</div></td></tr>';
+ const tbody=document.getElementById('llUpgradeRequestRows');tbody.innerHTML=upgrades.length?upgrades.map((x,i)=>{const features=Array.isArray(x.requested_features)?x.requested_features.map(code=>{const c=llOpsState.upgradeCatalog.find(z=>z.feature_code===code);return c?.title||code;}).join(', '):x.requested_features;const access=x.status==='approved'?'active':x.quoted_features?.length?'awaiting_payment':'not_quoted';const amount=x.quoted_total!==null&&x.quoted_total!==undefined?`${llOpsText(x.quote_currency||'RWF')} ${Number(x.quoted_total).toLocaleString()}`:llUpgradeMoney(x.requested_features);return `<tr><td>${i+1}</td><td><span class="requester">${llOpsText(x.requester_name||'Unnamed requester')}</span><small>${llOpsText(x.requester_email||x.requester_user_id||'Email unavailable')}</small></td><td>${llOpsText(x.requester_type||'—')}</td><td>${llOpsText(features||'Not specified')}<small>${Array.isArray(x.quoted_features)?`${x.quoted_features.length} new feature(s) in quotation`:'Quotation not prepared'}</small></td><td>${amount}</td><td>${llUpgradeChip(x.payment_status)}</td><td>${llUpgradeChip(x.status)}</td><td>${llUpgradeChip(access)}</td><td>${llOpsText(llUpgradeDate(x.created_at))}</td><td><div class="ll-upgrade-row-actions"><button data-ll-upgrade-view="${llOpsText(x.id)}">View</button>${llOpsState.host?`<button data-ll-upgrade-quote="${llOpsText(x.id)}">Quote</button><button class="primary" data-ll-upgrade-manage="${llOpsText(x.id)}">Manage</button>`:''}</div></td></tr>`}).join(''):'<tr><td colspan="10"><div class="ll-upgrade-empty">No upgrade requests match these filters.</div></td></tr>';
  const vr=document.getElementById('llVerifiedRequests');vr.innerHTML=verifications.length?verifications.map(x=>`<article class="ll-upgrade-record"><div class="ll-upgrade-record-top"><strong>${llOpsText(x.applicant_name||'Unnamed applicant')}</strong>${llUpgradeChip(x.status)}</div><div class="ll-upgrade-meta"><span>Account ID: ${llOpsText(x.user_id)}</span><span>•</span><span>Submitted ${llOpsText(llUpgradeDate(x.created_at))}</span></div><p class="ll-upgrade-details"><b>Identity method:</b> ${llOpsText(x.identity_method||'Not specified')}</p><div class="ll-upgrade-meta"><b>Paid Status:</b>${llUpgradeChip(x.payment_status)}</div>${x.payment_reference?`<p class="ll-upgrade-details"><b>Payment reference:</b> ${llOpsText(x.payment_reference)}</p>`:''}<p class="ll-upgrade-details"><b>Review notes:</b> ${llOpsText(x.review_notes||'No review notes recorded.')}</p>${llOpsState.host?`<div class="ll-upgrade-actions">${x.status==='submitted'?`<button data-ll-verified-start="${llOpsText(x.id)}">Start review</button>`:''}${x.payment_status!=='paid'&&!['rejected','revoked'].includes(x.status)?`<button data-ll-confirm-verified-payment="${llOpsText(x.id)}">Confirm payment</button>`:''}<button class="primary" data-ll-verified-review="${llOpsText(x.id)}" data-review="verified" ${x.payment_status!=='paid'?'disabled title="Payment must be confirmed first"':''}>Approve &amp; verify</button>${!['rejected','revoked','verified'].includes(x.status)?`<button class="danger" data-ll-verified-review="${llOpsText(x.id)}" data-review="rejected">Reject</button>`:''}${x.status==='verified'?`<button class="danger" data-ll-verified-review="${llOpsText(x.id)}" data-review="revoked">Revoke badge</button>`:''}</div>`:''}</article>`).join(''):'<div class="ll-upgrade-empty">No verification applications match these filters.</div>';
 }
-async function installUpgradeCentre(){const s=document.getElementById('upgrade-centre');if(!s)return;try{await llOpsAccess();installCommitteeOpsStyles();s.innerHTML=upgradeMarkup();const [u,v,c]=await Promise.all([supabase.from('committee_upgrade_requests').select('*').order('created_at',{ascending:false}),supabase.from('committee_verified_applications').select('*').order('created_at',{ascending:false}),supabase.from('committee_upgrade_catalog').select('feature_code,title,price_amount,currency,is_active')]);for(const x of [u,v])if(x.error)throw x.error;if(c.error)throw c.error;llOpsState.upgrades=u.data||[];llOpsState.verifications=v.data||[];llOpsState.upgradeCatalog=(c.data||[]).filter(x=>x.is_active!==false);if(!llOpsState.host)document.getElementById('llUpgradeMessage').textContent='Host review access only. This workspace is read-only for your current access level.';renderUpgradeRecords();document.getElementById('llUpgradeRefresh').onclick=()=>installUpgradeCentre();['llUpgradeSearch','llUpgradeStatusFilter','llUpgradePaymentFilter','llUpgradeTypeFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='llUpgradeSearch'?'input':'change',renderUpgradeRecords));
+async function installUpgradeCentre(){const s=document.getElementById('upgrade-centre');if(!s)return;try{await llOpsAccess();installCommitteeOpsStyles();s.innerHTML=upgradeMarkup();const [u,v,c,en]=await Promise.all([supabase.from('committee_upgrade_requests').select('*').order('created_at',{ascending:false}),supabase.from('committee_verified_applications').select('*').order('created_at',{ascending:false}),supabase.from('committee_upgrade_catalog').select('feature_code,title,description,price_amount,currency,is_active'),supabase.from('committee_feature_entitlements').select('user_id,feature_code,active,expires_at')]);for(const x of [u,v,en])if(x.error)throw x.error;if(c.error)throw c.error;llOpsState.upgrades=u.data||[];llOpsState.verifications=v.data||[];llOpsState.upgradeCatalog=(c.data||[]).filter(x=>x.is_active!==false);llOpsState.entitlements=en.data||[];if(!llOpsState.host)document.getElementById('llUpgradeMessage').textContent='Host review access only. This workspace is read-only for your current access level.';renderUpgradeRecords();document.getElementById('llUpgradeRefresh').onclick=()=>installUpgradeCentre();['llUpgradeSearch','llUpgradeStatusFilter','llUpgradePaymentFilter','llUpgradeTypeFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='llUpgradeSearch'?'input':'change',renderUpgradeRecords));
  if(s.dataset.llUpgradeEventsBound!=='true'){s.dataset.llUpgradeEventsBound='true';s.addEventListener('click',async e=>{if(!llOpsState.host)return;
  const view=e.target.closest('[data-ll-upgrade-view]');if(view){const row=llOpsState.upgrades.find(x=>x.id===view.dataset.llUpgradeView);if(row){const feats=(row.requested_features||[]).map(code=>{const c=llOpsState.upgradeCatalog.find(z=>z.feature_code===code);return c?.title||code;}).join(', ');alert(`Requester: ${row.requester_name||'—'}\nEmail: ${row.requester_email||'—'}\nAccount type: ${row.requester_type}\nFeatures: ${feats}\nAmount: ${llUpgradeMoney(row.requested_features)}\nPaid status: ${row.payment_status}\nRequest status: ${row.status}\nPayment reference: ${row.payment_reference||'Not recorded'}\nDetails: ${row.details||'None'}`);}return;}
- const manage=e.target.closest('[data-ll-upgrade-manage]');if(manage){const row=llOpsState.upgrades.find(x=>x.id===manage.dataset.llUpgradeManage);if(!row)return;const action=prompt(`Manage ${row.requester_name||'upgrade request'}\nCurrent status: ${row.status}\nPayment: ${row.payment_status}\nEnter: review, paid, failed, refunded, approve or reject`);if(!action)return;const a=action.trim().toLowerCase();if(a==='review'){const {error}=await supabase.from('committee_upgrade_requests').update({status:'under_review',reviewed_by:llOpsState.user.id,reviewed_at:new Date().toISOString()}).eq('id',row.id);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}}else if(['paid','failed','refunded'].includes(a)){if(a==='paid'){const ref=prompt('Enter the verified transaction reference:');if(!ref||!ref.trim())return;const {error}=await supabase.from('committee_upgrade_requests').update({payment_status:'paid',payment_reference:ref.trim(),payment_confirmed_by:llOpsState.user.id,payment_confirmed_at:new Date().toISOString()}).eq('id',row.id);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}}else{const {error}=await supabase.from('committee_upgrade_requests').update({payment_status:a}).eq('id',row.id);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}}}else if(a==='approve'){if(row.payment_status!=='paid'){llOpsMessage('llUpgradeMessage','Payment must be confirmed before approval.',true);return;}const {error}=await supabase.rpc('approve_committee_upgrade_request',{p_request_id:row.id});if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}}else if(a==='reject'){const {error}=await supabase.from('committee_upgrade_requests').update({status:'rejected',reviewed_by:llOpsState.user.id,reviewed_at:new Date().toISOString()}).eq('id',row.id);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}}else{llOpsMessage('llUpgradeMessage','Unknown action. No changes were made.',true);return;}llOpsMessage('llUpgradeMessage','Upgrade request updated.');await installUpgradeCentre();return;}
+ const quote=e.target.closest('[data-ll-upgrade-quote]');if(quote){const row=llOpsState.upgrades.find(x=>x.id===quote.dataset.llUpgradeQuote);if(!row)return;const {data,error}=await supabase.rpc('prepare_committee_upgrade_quote',{p_request_id:row.id});if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}const names=(data?.features||[]).map(f=>`${f.title} — ${f.currency} ${Number(f.price_amount).toLocaleString()}`).join('\\n');const already=(data?.already_owned||[]).map(f=>f.title).join(', ');alert(`Quotation for ${row.requester_name||'requester'}\\n\\nNew features to grant:\\n${names||'No new features — requester already has everything requested.'}\\n\\nAlready owned (not charged):\\n${already||'None'}\\n\\nTOTAL: ${data?.currency||'RWF'} ${Number(data?.total||0).toLocaleString()}\\n\\nThe quotation has been saved to this request.`);llOpsMessage('llUpgradeMessage','Quotation prepared and saved. Existing active features were excluded.');await installUpgradeCentre();return;}
+ const manage=e.target.closest('[data-ll-upgrade-manage]');if(manage){const row=llOpsState.upgrades.find(x=>x.id===manage.dataset.llUpgradeManage);if(!row)return;const action=prompt(`Manage ${row.requester_name||'upgrade request'}\nCurrent status: ${row.status}\nPayment: ${row.payment_status}\nEnter: review, paid, failed, refunded, approve or reject`);if(!action)return;const a=action.trim().toLowerCase();if(a==='review'){const {error}=await supabase.from('committee_upgrade_requests').update({status:'under_review',reviewed_by:llOpsState.user.id,reviewed_at:new Date().toISOString()}).eq('id',row.id);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}}else if(['paid','failed','refunded'].includes(a)){if(a==='paid'){const ref=prompt('Enter the verified transaction reference:');if(!ref||!ref.trim())return;const {error}=await supabase.from('committee_upgrade_requests').update({payment_status:'paid',payment_reference:ref.trim(),payment_confirmed_by:llOpsState.user.id,payment_confirmed_at:new Date().toISOString()}).eq('id',row.id);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}}else{const {error}=await supabase.from('committee_upgrade_requests').update({payment_status:a}).eq('id',row.id);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}}}else if(a==='approve'){if(row.quote_prepared_at==null||row.quoted_total==null){llOpsMessage('llUpgradeMessage','Prepare and save the quotation before approval.',true);return;}if(Number(row.quoted_total)>0&&row.payment_status!=='paid'){llOpsMessage('llUpgradeMessage','Payment must be confirmed before approval.',true);return;}const {error}=await supabase.rpc('approve_committee_upgrade_request',{p_request_id:row.id});if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}}else if(a==='reject'){const {error}=await supabase.from('committee_upgrade_requests').update({status:'rejected',reviewed_by:llOpsState.user.id,reviewed_at:new Date().toISOString()}).eq('id',row.id);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}}else{llOpsMessage('llUpgradeMessage','Unknown action. No changes were made.',true);return;}llOpsMessage('llUpgradeMessage','Upgrade request updated.');await installUpgradeCentre();return;}
  const startVer=e.target.closest('[data-ll-verified-start]');if(startVer){const {error}=await supabase.from('committee_verified_applications').update({status:'under_review',reviewed_by:llOpsState.user.id,reviewed_at:new Date().toISOString()}).eq('id',startVer.dataset.llVerifiedStart);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}llOpsMessage('llUpgradeMessage','Verification application moved to review.');await installUpgradeCentre();return;}
  const payVer=e.target.closest('[data-ll-confirm-verified-payment]');if(payVer){const ref=prompt('Enter the payment transaction reference after checking the payment record:');if(!ref||!ref.trim())return;const {error}=await supabase.from('committee_verified_applications').update({payment_status:'paid',payment_reference:ref.trim(),payment_confirmed_by:llOpsState.user.id,payment_confirmed_at:new Date().toISOString()}).eq('id',payVer.dataset.llConfirmVerifiedPayment);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}llOpsMessage('llUpgradeMessage','Payment marked as received.');await installUpgradeCentre();return;}
  const ver=e.target.closest('[data-ll-verified-review]');if(ver){const row=llOpsState.verifications.find(x=>x.id===ver.dataset.llVerifiedReview);if(!row)return;if(ver.dataset.review==='verified'&&row.payment_status!=='paid'){llOpsMessage('llUpgradeMessage','Payment must be confirmed before verification is granted.',true);return;}if(ver.dataset.review==='verified'){const {error}=await supabase.rpc('approve_learnloop_verified_application',{p_application_id:row.id});if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}llOpsMessage('llUpgradeMessage','LearnLoop Verified granted.');}else if(ver.dataset.review==='revoked'){const {error}=await supabase.rpc('revoke_learnloop_verified_application',{p_application_id:row.id});if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}llOpsMessage('llUpgradeMessage','LearnLoop Verified badge revoked.');}else{const {error}=await supabase.from('committee_verified_applications').update({status:'rejected',reviewed_by:llOpsState.user.id,reviewed_at:new Date().toISOString()}).eq('id',row.id);if(error){llOpsMessage('llUpgradeMessage',error.message,true);return;}llOpsMessage('llUpgradeMessage','Verification application rejected.');}await installUpgradeCentre();}
