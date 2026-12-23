@@ -7139,6 +7139,9 @@ async function installDepartmentWorkspace() {
   }
   try {
     await loadDepartmentWorkspace();
+    // Department forms are rendered dynamically, so install their drawer menu
+    // after access permissions and the form panels have been resolved.
+    installAllWorkspaceDrawerActions();
   } catch (error) {
     console.error("Departments & Teams workspace failed:", error);
     const message = document.getElementById("dwAccessMessage");
@@ -7244,7 +7247,7 @@ async function refreshPerformance(){const [d,p,k]=await Promise.all([supabase.fr
 
 // Shared action dropdown + right-side drawer for the remaining workspaces.
 function installAllWorkspaceDrawerActions() {
-  if (document.getElementById("llWorkspaceDrawerActionStyles")) return;
+  if (!document.getElementById("llWorkspaceDrawerActionStyles")) {
   const style = document.createElement("style");
   style.id = "llWorkspaceDrawerActionStyles";
   style.textContent = `
@@ -7258,6 +7261,7 @@ function installAllWorkspaceDrawerActions() {
     #recruitmentDrawer{z-index:10020}#recruitmentDrawerBackdrop{z-index:10019}
   `;
   document.head.appendChild(style);
+  }
 
   const configs = [
     {section:"appointments", title:"Appointments", actions:[
