@@ -7466,6 +7466,81 @@ function installDecisionWorkspaceStyles() {
 
 function renumberCommitteeNavigation(){const nav=document.getElementById('mainNavigation');if(!nav)return;let n=0;nav.querySelectorAll('button[data-section]').forEach(button=>{n++;const icon=button.querySelector('.nav-icon');if(icon)icon.textContent=String(n).padStart(2,'0');});}
 
+
+/* CERTIFICATES & RESOLUTIONS — combined visual command workspace */
+async function installCertificatesWorkspace() {
+  const section = document.getElementById('certificates');
+  if (!section) return;
+  try {
+    await llOpsAccess();
+    section.innerHTML = `
+      <div class="ll-cert-shell">
+        <header class="ll-cert-topbar"><div class="ll-cert-workspace-chip">✥ &nbsp; LL Committee Workspace</div><div class="ll-cert-user-chip"><span class="ll-cert-user-dot">LL</span><span>Committee Workspace<br><small>Authorised access</small></span></div></header>
+        <div class="ll-cert-heading"><div class="ll-cert-heading-icon">✿</div><div><h1>Certificates and Resolutions</h1><p>Issue certificates and manage official resolutions of the Committee</p></div><div class="ll-cert-heading-actions"><button type="button" class="ll-cert-primary" id="llCertIssue">▤ &nbsp; Issue Certificate</button><button type="button" class="ll-cert-outline" id="llCertNewResolution">⚒ &nbsp; New Resolution</button></div></div>
+        <div id="llCertMessage" class="ll-cert-message" aria-live="polite"></div>
+        <div class="ll-cert-kpis">
+          <article class="ll-cert-kpi blue"><span>▤</span><div><strong id="llCertIssued">—</strong><b>Certificates Issued</b><small>Certificate records not connected</small></div></article>
+          <article class="ll-cert-kpi purple"><span>⚒</span><div><strong id="llCertResolutionTotal">0</strong><b>Resolutions</b><small>Accessible committee records</small></div></article>
+          <article class="ll-cert-kpi green"><span>✓</span><div><strong id="llCertApproved">0</strong><b>Approved Resolutions</b><small>Authorised decisions</small></div></article>
+          <article class="ll-cert-kpi amber"><span>★</span><div><strong id="llCertPending">0</strong><b>Pending Review</b><small>Awaiting committee action</small></div></article>
+        </div>
+        <div class="ll-cert-main-grid">
+          <section class="ll-cert-panel ll-cert-recent"><div class="ll-cert-panel-head"><h2>✿ &nbsp; Recent Certificates</h2><span class="ll-cert-link-muted">Certificate register</span></div><div class="ll-cert-table-wrap"><table><thead><tr><th>#</th><th>Certificate No.</th><th>Recipient</th><th>Course / Programme</th><th>Issue Date</th><th>Status</th></tr></thead><tbody id="llCertRows"><tr><td colspan="6" class="ll-cert-empty">Certificate records are not connected yet. No sample certificates are being displayed.</td></tr></tbody></table></div></section>
+          <section class="ll-cert-panel ll-cert-latest"><div class="ll-cert-panel-head"><h2>⚒ &nbsp; Latest Resolutions</h2><button type="button" class="ll-cert-text-button" id="llCertViewResolutions">View all →</button></div><div id="llCertLatestList" class="ll-cert-latest-list"><p class="ll-cert-empty">Loading resolutions…</p></div></section>
+          <section class="ll-cert-panel ll-cert-management"><div class="ll-cert-panel-head"><h2>★ &nbsp; Certificate Management</h2></div><div class="ll-cert-management-body"><div class="ll-cert-cap-icon">▤</div><div><p>Manage the full certificate lifecycle from approved recognition to secure issuance and verification.</p><ul><li>Issue certificates for approved courses and recognition</li><li>Manage certificate templates and numbering</li><li>Track issued certificates and recipients</li><li>Verify certificates using a unique reference</li><li>Export certificate registers and reports</li></ul><small class="ll-cert-note">Certificate issuance will be activated after the certificate database structure is connected.</small></div></div><button type="button" class="ll-cert-primary ll-cert-wide" id="llCertManage">Manage Certificates →</button></section>
+          <section class="ll-cert-panel ll-cert-create"><div class="ll-cert-panel-head"><h2>⚒ &nbsp; Create a Resolution</h2></div><p>Record a new committee resolution using the official governance register.</p><div class="ll-cert-create-steps"><span>1</span> Open decision register</div><div class="ll-cert-create-steps"><span>2</span> Submit proposal and supporting details</div><div class="ll-cert-create-steps"><span>3</span> Follow review and implementation status</div><button type="button" class="ll-cert-primary ll-cert-wide" id="llCertCreateResolution">⚒ &nbsp; Submit Resolution</button></section>
+          <section class="ll-cert-panel ll-cert-stats"><div class="ll-cert-panel-head"><h2>▥ &nbsp; Certificates &amp; Resolutions Stats</h2></div><div class="ll-cert-stats-body"><div class="ll-cert-donut" id="llCertDonut"><div><strong id="llCertDonutTotal">0</strong><small>Resolutions</small></div></div><div class="ll-cert-legend"><div><i class="blue"></i><span>Certificates</span><b>Not connected</b></div><div><i class="purple"></i><span>Resolutions</span><b id="llCertLegendTotal">0</b></div><div><i class="green"></i><span>Approved</span><b id="llCertLegendApproved">0</b></div><div><i class="amber"></i><span>Pending</span><b id="llCertLegendPending">0</b></div></div></div></section>
+        </div>
+      </div>`;
+    installCertificatesWorkspaceStyles();
+    const showMessage = (msg) => { const el=document.getElementById('llCertMessage'); if(el) el.textContent=msg; };
+    const goDecisions = () => { const nav=document.querySelector('[data-section="decisions"]'); if(nav) nav.click(); else document.getElementById('decisions')?.scrollIntoView({behavior:'smooth'}); };
+    document.getElementById('llCertNewResolution').onclick=goDecisions;
+    document.getElementById('llCertCreateResolution').onclick=goDecisions;
+    document.getElementById('llCertViewResolutions').onclick=goDecisions;
+    document.getElementById('llCertIssue').onclick=()=>showMessage('Certificate issuance is not enabled yet because the certificate database schema has not been connected. Existing committee records remain unchanged.');
+    document.getElementById('llCertManage').onclick=()=>showMessage('Certificate management will activate after we inspect and connect the existing certificate tables.');
+    const {data,error}=await supabase.from('committee_v2_decisions').select('id,title,status,proposed_at,created_at,decided_at,implementation_due').order('created_at',{ascending:false});
+    if(error) throw error;
+    const rows=data||[], count=(status)=>rows.filter(r=>r.status===status).length;
+    const approved=count('approved'), pending=count('pending');
+    document.getElementById('llCertResolutionTotal').textContent=rows.length;
+    document.getElementById('llCertApproved').textContent=approved;
+    document.getElementById('llCertPending').textContent=pending;
+    document.getElementById('llCertDonutTotal').textContent=rows.length;
+    document.getElementById('llCertLegendTotal').textContent=rows.length;
+    document.getElementById('llCertLegendApproved').textContent=approved;
+    document.getElementById('llCertLegendPending').textContent=pending;
+    const total=rows.length, implemented=count('implemented'), rejected=count('rejected'), withdrawn=count('withdrawn');
+    const colors={approved:'#16b981',pending:'#f5ad32',implemented:'#3878ff',rejected:'#e35d75',withdrawn:'#64748b'};
+    let a=0;const segments=[['approved',approved],['pending',pending],['implemented',implemented],['rejected',rejected],['withdrawn',withdrawn]].map(([k,n])=>{const start=a;a+=total?n/total*360:0;return `${colors[k]} ${start}deg ${a}deg`;});
+    document.getElementById('llCertDonut').style.background=total?`conic-gradient(${segments.join(',')})`:'conic-gradient(#27334f 0deg 360deg)';
+    const label=s=>({approved:'Approved',pending:'Pending',implemented:'Implemented',rejected:'Rejected',withdrawn:'Withdrawn'}[s]||s||'Pending');
+    const date=v=>v?new Date(v).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'Date not recorded';
+    document.getElementById('llCertLatestList').innerHTML=rows.slice(0,5).map(r=>`<article class="ll-cert-resolution-row"><div><small>${escapeHTML(String(r.id).slice(0,8).toUpperCase())}</small><b>${escapeHTML(r.title||'Untitled resolution')}</b><span>${escapeHTML(date(r.decided_at||r.proposed_at||r.created_at))}</span></div><em class="${escapeHTML(r.status||'pending')}">${escapeHTML(label(r.status))}</em></article>`).join('')||'<p class="ll-cert-empty">No resolutions have been recorded yet.</p>';
+  } catch (error) {
+    console.error('Certificates and resolutions workspace failed:',error);
+    const msg=document.getElementById('llCertMessage'); if(msg)msg.textContent='Could not load resolution records: '+error.message;
+    const list=document.getElementById('llCertLatestList');if(list)list.innerHTML='<p class="ll-cert-empty">Resolution records could not be loaded.</p>';
+  }
+}
+
+function installCertificatesWorkspaceStyles(){
+ if(document.getElementById('ll-cert-workspace-styles'))return;
+ const style=document.createElement('style');style.id='ll-cert-workspace-styles';style.textContent=`
+ #certificates{background:#050b1b!important;color:#f4f6ff!important;padding:0!important;border-radius:16px;min-height:85vh;overflow:hidden}
+ .ll-cert-shell{background:radial-gradient(ellipse at 65% 0%,#17234a 0%,#080f25 42%,#050b1b 100%);padding:18px 20px 24px;min-height:85vh;color:#f4f6ff;font-family:inherit}
+ .ll-cert-topbar{display:flex;justify-content:space-between;align-items:center;padding:0 4px 16px;border-bottom:1px solid #29365c}.ll-cert-workspace-chip{background:#172b68;border:1px solid #304b9a;border-radius:10px;padding:10px 16px;font-weight:800}.ll-cert-user-chip{display:flex;gap:10px;align-items:center;font-weight:700;font-size:12px}.ll-cert-user-chip small{color:#aeb9e0;font-weight:500}.ll-cert-user-dot{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#6042e9;font-weight:900}
+ .ll-cert-heading{display:flex;align-items:center;gap:16px;padding:24px 2px 20px}.ll-cert-heading-icon{font-size:42px;color:#7654ff}.ll-cert-heading h1{font-size:clamp(23px,2.3vw,32px);margin:0 0 4px;color:#fff}.ll-cert-heading p{margin:0;color:#b9c5ee;font-size:13px}.ll-cert-heading-actions{margin-left:auto;display:flex;gap:12px}.ll-cert-primary,.ll-cert-outline{border:1px solid #6a4bff;border-radius:9px;padding:12px 16px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(120deg,#6739f5,#4522d5);box-shadow:0 8px 24px #4828b944}.ll-cert-outline{background:#0b1530;border-color:#5a4b9c}.ll-cert-primary:hover,.ll-cert-outline:hover{filter:brightness(1.15)}.ll-cert-message{min-height:0;color:#f6c66b;font-size:12px;padding:0 2px}.ll-cert-message:not(:empty){padding:10px 12px;margin-bottom:12px;background:#372b19;border:1px solid #715526;border-radius:8px}
+ .ll-cert-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.ll-cert-kpi{min-height:112px;border:1px solid #26365f;border-radius:12px;background:linear-gradient(145deg,#152346,#0d1730);padding:16px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 30px #0002}.ll-cert-kpi>span{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:27px;font-weight:900;background:#285ce8;color:white}.ll-cert-kpi.purple>span{background:#7040e9}.ll-cert-kpi.green>span{background:#0caa79}.ll-cert-kpi.amber>span{background:#e5a329}.ll-cert-kpi strong{display:block;font-size:29px;line-height:1.1}.ll-cert-kpi b{display:block;font-size:13px}.ll-cert-kpi small{display:block;color:#9eadd6;font-size:10px;margin-top:6px}
+ .ll-cert-main-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,.9fr);gap:16px;align-items:start}.ll-cert-panel{background:linear-gradient(145deg,#101b38,#0a132a);border:1px solid #293b68;border-radius:12px;padding:13px;box-shadow:0 12px 30px #0002;min-width:0}.ll-cert-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 12px;border-bottom:1px solid #26365b;margin-bottom:10px}.ll-cert-panel-head h2{font-size:16px;margin:0;color:#f5f6ff}.ll-cert-link-muted,.ll-cert-text-button{font-size:12px;color:#a47aff;font-weight:800}.ll-cert-text-button{background:none;border:0;cursor:pointer}.ll-cert-table-wrap{overflow:auto}.ll-cert-table-wrap table{width:100%;border-collapse:collapse;min-width:610px;font-size:11px}.ll-cert-table-wrap th{text-align:left;color:#dce3ff;background:#1b2850;padding:11px 9px}.ll-cert-table-wrap td{padding:13px 9px;border-bottom:1px solid #1d2b4a;color:#dce4ff}.ll-cert-empty{text-align:center!important;color:#a8b5d8!important;padding:25px 14px!important;line-height:1.6}
+ .ll-cert-latest-list{display:grid;gap:0}.ll-cert-resolution-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid #263452}.ll-cert-resolution-row>div{display:grid;gap:4px;min-width:0}.ll-cert-resolution-row small{font-size:10px;color:#aab6dc}.ll-cert-resolution-row b{font-size:12px;line-height:1.35}.ll-cert-resolution-row span{font-size:10px;color:#aab6dc}.ll-cert-resolution-row em{font-size:10px;font-style:normal;border-radius:20px;padding:5px 9px;background:#34415d;white-space:nowrap}.ll-cert-resolution-row em.approved,.ll-cert-resolution-row em.implemented{background:#075e49;color:#a8ffe0}.ll-cert-resolution-row em.pending{background:#244a9d;color:#c8d8ff}.ll-cert-resolution-row em.rejected{background:#713b29;color:#ffd1a8}
+ .ll-cert-management-body{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center}.ll-cert-cap-icon{height:128px;border-radius:10px;background:linear-gradient(145deg,#24385e,#101a33);display:grid;place-items:center;font-size:62px;color:#bba2ff}.ll-cert-management-body p{font-size:12px;color:#cbd5f1;margin:0 0 8px}.ll-cert-management-body ul{padding-left:17px;margin:0;color:#e4e9fb;font-size:11px;line-height:1.9}.ll-cert-note{display:block;color:#aab7da;font-size:10px;margin-top:9px;line-height:1.5}.ll-cert-wide{width:100%;margin-top:12px}.ll-cert-create>p{font-size:12px;color:#c6d1f1}.ll-cert-create-steps{display:flex;align-items:center;gap:9px;font-size:11px;color:#dce4ff;padding:9px 0;border-bottom:1px solid #263452}.ll-cert-create-steps span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#5537d8;font-weight:800}.ll-cert-stats-body{display:flex;align-items:center;justify-content:space-around;gap:16px;padding:10px 0}.ll-cert-donut{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#27334f 0deg 360deg);flex:none;position:relative}.ll-cert-donut:before{content:'';position:absolute;inset:17px;border-radius:50%;background:#0c1630}.ll-cert-donut>div{position:relative;text-align:center}.ll-cert-donut strong{display:block;font-size:22px}.ll-cert-donut small{font-size:11px;color:#c1cbea}.ll-cert-legend{display:grid;gap:12px;font-size:11px}.ll-cert-legend div{display:grid;grid-template-columns:12px auto;gap:7px;align-items:center}.ll-cert-legend i{width:10px;height:10px;border-radius:50%}.ll-cert-legend i.blue{background:#3878ff}.ll-cert-legend i.purple{background:#8b50f6}.ll-cert-legend i.green{background:#16b981}.ll-cert-legend i.amber{background:#f5ad32}.ll-cert-legend b{grid-column:2;color:#9eadd6;font-size:10px;font-weight:500}
+ @media(max-width:1050px){.ll-cert-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ll-cert-heading{flex-wrap:wrap}.ll-cert-heading-actions{width:100%;margin-left:0}.ll-cert-main-grid{grid-template-columns:1fr 1fr}.ll-cert-recent{grid-column:1/-1}}
+ @media(max-width:680px){.ll-cert-shell{padding:12px}.ll-cert-topbar{display:none}.ll-cert-heading{align-items:flex-start;padding-top:10px}.ll-cert-heading-icon{font-size:30px}.ll-cert-heading-actions{flex-direction:column}.ll-cert-heading-actions button{width:100%}.ll-cert-kpis{grid-template-columns:1fr 1fr;gap:8px}.ll-cert-kpi{padding:10px;gap:9px;min-height:96px}.ll-cert-kpi>span{width:38px;height:38px;font-size:19px}.ll-cert-kpi strong{font-size:22px}.ll-cert-kpi b{font-size:11px}.ll-cert-kpi small{font-size:9px}.ll-cert-main-grid{grid-template-columns:1fr}.ll-cert-recent{grid-column:auto}.ll-cert-management-body{grid-template-columns:1fr}.ll-cert-cap-icon{height:85px}.ll-cert-stats-body{justify-content:flex-start}.ll-cert-donut{width:125px;height:125px}}
+ `;document.head.appendChild(style);
+}
+
 async function startCommitteeV2() {
   // Run each startup operation independently.
   // One failure must not prevent the other workspace features from loading.
@@ -7517,6 +7592,7 @@ async function startCommitteeV2() {
   await safeStartup("Responsibilities and duties workspace", () => installResponsibilitiesWorkspace());
   await safeStartup("Reports and performance workspace", () => installPerformanceWorkspace());
   await safeStartup("Decisions and resolutions workspace", () => installDecisionsWorkspace());
+  await safeStartup("Certificates and resolutions workspace", () => installCertificatesWorkspace());
   renumberCommitteeNavigation();
 
   await safeStartup(
