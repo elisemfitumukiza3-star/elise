@@ -3503,6 +3503,55 @@ body.committee-light-mode #teacher-support
   color: #26334b;
 }
 
+
+/* Recruitment workspace: refined dashboard and universal right-side form drawer */
+.ll-recruitment-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 14px}
+.ll-recruitment-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:5px;border:1px solid var(--border);border-radius:13px;background:#fff}
+.ll-recruitment-tabs button{border:0;background:transparent;color:var(--text);padding:10px 15px;border-radius:9px;font-weight:700;font-size:12px}
+.ll-recruitment-tabs button.active{background:#ede9ff;color:#5536d7}
+.ll-recruitment-create{border:0;border-radius:10px;padding:11px 16px;background:linear-gradient(110deg,#6042e8,#376ee8);color:#fff;font-weight:750;box-shadow:0 7px 18px #5542d52b}
+.ll-recruitment-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.ll-recruitment-kpis article{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 4px 16px #102b4b08}
+.ll-recruitment-kpis span{display:block;font-size:9px;letter-spacing:1.2px;color:#71819a;font-weight:800}
+.ll-recruitment-kpis strong{display:block;font-size:27px;color:#172e51;margin:7px 0 2px}
+.ll-recruitment-kpis small{color:#71819a;font-size:10px}
+.ll-recruitment-panel{border-radius:15px;overflow:hidden}
+#recruitmentApplicationForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 0}
+#recruitmentApplicationForm label{display:grid;gap:6px;font-size:12px;font-weight:650}
+#recruitmentApplicationForm label:nth-of-type(3),#recruitmentApplicationForm label:nth-of-type(4),#recruitmentApplicationForm button,#recruitmentApplicationMessage{grid-column:1/-1}
+@media(max-width:650px){#recruitmentApplicationForm{grid-template-columns:1fr}}
+.ll-recruitment-panel>.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ll-vacancy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 0}
+.ll-vacancy-card{border:1px solid #e1e8f3;border-radius:13px;padding:15px;background:linear-gradient(145deg,#fff,#f8faff);display:flex;gap:12px;align-items:flex-start}
+.ll-vacancy-icon{width:39px;height:39px;flex:0 0 39px;border-radius:11px;background:#eeeaff;color:#5a43d5;display:grid;place-items:center;font-size:18px}
+.ll-vacancy-main{min-width:0;flex:1}.ll-vacancy-main strong{font-size:13px;color:#172e51}.ll-vacancy-main p{font-size:11px;color:#65758d;line-height:1.55;margin:6px 0}
+.ll-vacancy-meta{font-size:10px;color:#71819a;display:flex;gap:8px;flex-wrap:wrap}
+.ll-vacancy-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ll-vacancy-actions button,.ll-app-action{border:1px solid #dbe3f0;background:#fff;color:#304563;border-radius:8px;padding:7px 10px;font-size:10px;font-weight:700}
+.ll-vacancy-status{display:inline-flex;border-radius:30px;padding:5px 9px;background:#e4f8ef;color:#16865d;font-size:9px;font-weight:800}
+.ll-recruitment-content[hidden]{display:none!important}
+.ll-drawer-form-trigger{display:inline-flex;align-items:center;gap:8px;margin:10px 0 12px;border:1px solid #d9dff0;background:#f6f7ff;color:#4d3ac4;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:750;cursor:pointer}
+.ll-drawer-form-trigger:hover{background:#eceaff;border-color:#bdb2ff}
+.ll-form-drawer-root{position:fixed;inset:0;z-index:10050;visibility:hidden;pointer-events:none}
+.ll-form-drawer-root.open{visibility:visible;pointer-events:auto}
+.ll-form-drawer-backdrop{position:absolute;inset:0;background:rgba(7,19,39,.48);opacity:0;transition:opacity .25s ease}
+.ll-form-drawer-root.open .ll-form-drawer-backdrop{opacity:1}
+.ll-form-drawer{position:absolute;right:0;top:0;height:100%;width:min(620px,94vw);background:#fff;box-shadow:-18px 0 55px #081a3333;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.ll-form-drawer-root.open .ll-form-drawer{transform:translateX(0)}
+.ll-form-drawer-head{padding:20px 24px;border-bottom:1px solid #e8edf5;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#fbfcff,#f2f5ff)}
+.ll-form-drawer-head small{display:block;color:#6652d7;font-size:9px;font-weight:850;letter-spacing:1.4px;text-transform:uppercase}
+.ll-form-drawer-head h2{margin:4px 0 0;font-size:19px;color:#152c4d}
+.ll-form-drawer-close{width:36px;height:36px;border:1px solid #dce3ef;border-radius:10px;background:#fff;color:#33445f;font-size:20px}
+.ll-form-drawer-body{padding:20px 24px 30px;overflow:auto;flex:1}
+.ll-form-drawer-body form{display:grid!important;gap:14px!important;width:100%!important;max-width:none!important}
+.ll-form-drawer-body form[hidden]{display:none!important}
+.ll-form-drawer-body form label{display:grid;gap:6px}
+.ll-form-drawer-body input,.ll-form-drawer-body select,.ll-form-drawer-body textarea{max-width:100%;width:100%;box-sizing:border-box}
+.ll-form-drawer-body .ll-wizard-step[hidden]{display:none!important}
+body.ll-form-drawer-open{overflow:hidden}
+@media(max-width:900px){.ll-recruitment-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ll-vacancy-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.ll-recruitment-kpis{grid-template-columns:1fr 1fr}.ll-form-drawer{width:100vw}.ll-form-drawer-head,.ll-form-drawer-body{padding-left:16px;padding-right:16px}}
+
 </style>
   
 <style>
@@ -4911,15 +4960,28 @@ body.committee-light-mode #teacher-support
     <div class="metric"><div><strong id="recruitmentSelectedCount">0</strong><small>Selected</small></div></div>
   </div>
 
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:start">
+  <div class="ll-recruitment-toolbar">
+    <div class="ll-recruitment-tabs" role="tablist" aria-label="Recruitment views">
+      <button type="button" class="active" data-recruitment-tab="vacancies">Vacancies</button>
+      <button type="button" data-recruitment-tab="applications">Applications</button>
+      <button type="button" data-recruitment-tab="withdrawn">Withdrawn</button>
+      <button type="button" data-recruitment-tab="archived">Closed &amp; archived</button>
+    </div>
+    <button type="button" class="ll-recruitment-create" id="recruitmentCreateVacancy" hidden>＋ Create vacancy</button>
+  </div>
 
-    <!-- OFFICER WORKSPACE -->
-    <article class="panel" id="recruitmentManagementPanel" hidden>
-      <div class="panel-head">
-        <h2>Publish a Vacancy</h2>
-      </div>
-      <p class="muted">This form is for authorised recruitment officers.</p>
+  <div class="ll-recruitment-kpis">
+    <article><span>OPEN VACANCIES</span><strong id="recruitmentOpenKpi">0</strong><small>Currently accepting applications</small></article>
+    <article><span>TOTAL APPLICATIONS</span><strong id="recruitmentApplicationsKpi">0</strong><small>Received across vacancies</small></article>
+    <article><span>SHORTLISTED</span><strong id="recruitmentShortlistedKpi">0</strong><small>Progressing to next stage</small></article>
+    <article><span>AWAITING REVIEW</span><strong id="recruitmentAwaitingKpi">0</strong><small>Require committee action</small></article>
+  </div>
 
+  <div class="ll-recruitment-content" data-recruitment-view="vacancies">
+    <article class="panel ll-recruitment-panel">
+      <div class="panel-head"><div><h2>Current vacancies</h2><p class="muted">Published positions and recruitment availability.</p></div></div>
+      <div id="recruitmentManagementPanel" hidden>
+        <p class="muted">Create a vacancy for an authorised committee position.</p>
     <form id="recruitmentVacancyForm" class="ll-guided-form">
 
   <div class="ll-wizard-progress">
@@ -4972,24 +5034,24 @@ body.committee-light-mode #teacher-support
   </button>
 
 </form>
+      </div>
+      <div id="recruitmentVacancyList" class="ll-vacancy-grid">No vacancies loaded yet.</div>
     </article>
-
-    <!-- APPLICANT WORKSPACE: ONE FORM ONLY -->
-  
   </div>
 
-  <!-- PUBLIC VACANCY LIST -->
-  <article class="panel" style="margin-top:20px">
-    <div class="panel-head">
-      <h2>Published Opportunities</h2>
-    </div>
-    <div id="recruitmentVacancyList">
-      No vacancies loaded yet.
-    </div>
+  <div class="ll-recruitment-content" data-recruitment-view="applications" hidden>
+  <article class="panel ll-recruitment-panel" id="recruitmentApplyPanel">
+    <div class="panel-head"><div><h2>Apply for a committee vacancy</h2><p class="muted">Submit your application for an available committee position.</p></div></div>
+    <form id="recruitmentApplicationForm" class="department-form">
+      <label>Available position<select id="recruitmentApplyPosition" required><option value="">Select an available vacancy</option></select></label>
+      <label>Applicant name<input id="recruitmentApplicantName" name="applicant_name" required maxlength="160" placeholder="Your full name"></label>
+      <label>Qualifications and experience<textarea id="recruitmentQualifications" name="qualifications" rows="3" placeholder="Relevant education, experience and skills"></textarea></label>
+      <label>Motivation and suitability<textarea id="recruitmentMotivation" name="motivation" rows="4" required placeholder="Explain why you are suitable for this role"></textarea></label>
+      <button type="submit" id="recruitmentApplyButton" class="primary">Submit application</button>
+      <p id="recruitmentApplicationMessage" class="muted" aria-live="polite"></p>
+    </form>
   </article>
-
-  <!-- AUTHORISED REVIEW WORKSPACE -->
-  <article class="panel" id="recruitmentReviewPanel" hidden style="margin-top:20px">
+  <article class="panel ll-recruitment-panel" id="recruitmentReviewPanel" hidden>
     <div class="panel-head">
       <h2>Candidate Applications & Reviews</h2>
     </div>
@@ -4999,6 +5061,7 @@ body.committee-light-mode #teacher-support
           <tr>
             <th>Applicant</th>
             <th>Position</th>
+            <th>Reference</th>
             <th>Qualifications</th>
             <th>Status</th>
             <th>Submitted</th>
@@ -5011,6 +5074,13 @@ body.committee-light-mode #teacher-support
       </table>
     </div>
   </article>
+  </div>
+  <div class="ll-recruitment-content" data-recruitment-view="withdrawn" hidden>
+    <article class="panel ll-recruitment-panel"><div class="panel-head"><h2>Withdrawn applications</h2></div><div class="host-table-wrap"><table class="host-table"><thead><tr><th>Applicant</th><th>Position</th><th>Reference</th><th>Submitted</th></tr></thead><tbody id="recruitmentWithdrawnBody"><tr><td colspan="4">No withdrawn applications.</td></tr></tbody></table></div></article>
+  </div>
+  <div class="ll-recruitment-content" data-recruitment-view="archived" hidden>
+    <article class="panel ll-recruitment-panel"><div class="panel-head"><h2>Closed and archived vacancies</h2></div><div id="recruitmentArchivedList" class="ll-vacancy-grid">No closed vacancies.</div></article>
+  </div>
   
   <!-- HOST-ONLY UNIFIED RECRUITMENT REGISTER -->
   <article class="panel" id="unifiedRecruitmentPanel" hidden
