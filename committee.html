@@ -3545,6 +3545,8 @@ body.committee-light-mode #teacher-support
 .ll-form-drawer-body{padding:20px 24px 30px;overflow:auto;flex:1}
 .ll-form-drawer-body form{display:grid!important;gap:14px!important;width:100%!important;max-width:none!important}
 .ll-form-drawer-body form[hidden]{display:none!important}
+/* Ensure hidden original workspace forms stay hidden even when module form styles set display:grid. */
+.workspace-section form[hidden], form[hidden]{display:none!important}
 .ll-form-drawer-body form label{display:grid;gap:6px}
 .ll-form-drawer-body input,.ll-form-drawer-body select,.ll-form-drawer-body textarea{max-width:100%;width:100%;box-sizing:border-box}
 .ll-form-drawer-body .ll-wizard-step[hidden]{display:none!important}
