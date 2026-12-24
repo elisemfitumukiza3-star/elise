@@ -1,9 +1,10 @@
 
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>LearnLoop | School Management Portal</title>
 <style>
 :root {
@@ -4139,7 +4140,6 @@ body.academic-open{overflow:hidden}
 @media(max-width:650px){.timetable-days{grid-template-columns:1fr}.academic-table{min-width:460px}}
 
 </style>
-
 <style>
 #academicManagementWindow .academic-card.span-12{grid-column:span 12}
 #academicManagementWindow [data-academic-section="examinations"] .academic-field input,
@@ -4148,1061 +4148,1204 @@ body.academic-open{overflow:hidden}
 #academicManagementWindow .assessment-model-actions{display:flex;gap:7px;flex-wrap:wrap}
 @media(max-width:760px){#academicManagementWindow .academic-card.span-12{grid-column:span 1}#academicManagementWindow [data-academic-section="examinations"] .academic-bento{grid-template-columns:1fr!important}}
 </style>
-</head>
+<style>
+/* Restored School Portal Settings workspace */
+
+/* Central School Portal Settings */
+#portalSettingsWorkspace .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#portalSettingsWorkspace .settings-card{background:#fff;border:1px solid #e5ebf3;border-radius:15px;padding:20px;min-width:0}
+#portalSettingsWorkspace .settings-card h3{margin:0 0 7px;color:#142c4c;font-size:16px}
+#portalSettingsWorkspace .settings-card>p{color:#75849a;font-size:12px;line-height:1.55;margin:0 0 16px}
+#portalSettingsWorkspace .settings-field{display:grid;gap:6px;margin:12px 0}
+#portalSettingsWorkspace .settings-field label,#portalSettingsWorkspace .settings-label{font-size:12px;font-weight:750;color:#243b59}
+#portalSettingsWorkspace .settings-field input,#portalSettingsWorkspace .settings-field select{width:100%;padding:11px 12px;border:1px solid #dce5f0;border-radius:9px;background:#fff;color:#142c4c}
+#portalSettingsWorkspace .settings-switches{display:grid;gap:10px}
+#portalSettingsWorkspace .settings-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #edf1f6}
+#portalSettingsWorkspace .settings-switch:last-child{border-bottom:0}
+#portalSettingsWorkspace .settings-switch strong{display:block;font-size:12px;color:#243b59}
+#portalSettingsWorkspace .settings-switch small{display:block;color:#75849a;font-size:11px;margin-top:3px;line-height:1.4}
+#portalSettingsWorkspace input[type=checkbox]{width:18px;height:18px;accent-color:#5548e8;flex-shrink:0}
+#portalSettingsWorkspace .settings-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#portalSettingsWorkspace .settings-note{padding:12px;border:1px solid #e4e8f2;background:#f6f7fb;border-radius:10px;color:#56657b;font-size:12px;line-height:1.55}
+#portalSettingsWorkspace .settings-status{font-size:12px;min-height:20px;margin-top:12px;color:#36516f}
+#portalSettingsWorkspace .settings-full{grid-column:1/-1}
+body.school-portal-reduced-motion *,body.school-portal-reduced-motion *::before,body.school-portal-reduced-motion *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+body.school-portal-compact .content{padding:14px}
+body.school-portal-compact .panel,body.school-portal-compact .settings-card{padding:15px}
+body.school-portal-dark{background:#101827;color:#e6edf7}
+body.school-portal-dark .topbar{background:#172235;border-color:#29384d}
+body.school-portal-dark .content{color:#e6edf7}
+body.school-portal-dark .panel,body.school-portal-dark .metric,body.school-portal-dark .class-card,body.school-portal-dark .profile-stat,body.school-portal-dark .profile-module,body.school-portal-dark .profile-editor,body.school-portal-dark #portalSettingsWorkspace .settings-card{background:#182438;border-color:#2b3b52;color:#e6edf7}
+body.school-portal-dark .panel h2,body.school-portal-dark .workspace-heading h1,body.school-portal-dark #portalSettingsWorkspace .settings-card h3,body.school-portal-dark #portalSettingsWorkspace .settings-switch strong,body.school-portal-dark #portalSettingsWorkspace .settings-field label,body.school-portal-dark #portalSettingsWorkspace .settings-label{color:#e6edf7}
+body.school-portal-dark #portalSettingsWorkspace .settings-field input,body.school-portal-dark #portalSettingsWorkspace .settings-field select{background:#101a2a;border-color:#394b64;color:#e6edf7}
+body.school-portal-dark #portalSettingsWorkspace .settings-note{background:#202e43;border-color:#394b64;color:#d1dbea}
+body.school-portal-dark .search input{background:#101a2a;border-color:#394b64;color:#e6edf7}
+@media(max-width:800px){#portalSettingsWorkspace .settings-grid{grid-template-columns:1fr}#portalSettingsWorkspace .settings-full{grid-column:auto}}
+</style><style>
+/* Academic Management dashboard — light, data-led overview */
+#academicManagementWindow .ll-academic-dashboard{color:#17213b;padding:4px 2px 22px}
+#academicManagementWindow .ll-academic-dashboard-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:4px 0 22px}
+#academicManagementWindow .ll-academic-eyebrow{font-size:10px;font-weight:850;letter-spacing:.15em;color:#5a4be4}
+#academicManagementWindow .ll-academic-dashboard-head h2{font-size:30px;letter-spacing:-.045em;margin:6px 0;color:#18213b}
+#academicManagementWindow .ll-academic-dashboard-head p{margin:0;color:#718097;font-size:13px}
+#academicManagementWindow .ll-academic-head-actions{display:flex;gap:9px;flex-wrap:wrap}
+#academicManagementWindow .ll-academic-head-actions button{border:1px solid #dedff4;background:#fff;color:#4f43d7;border-radius:10px;padding:10px 13px;font-weight:750;cursor:pointer}
+#academicManagementWindow .ll-academic-head-actions button:first-child{background:#5548e8;color:#fff;border-color:#5548e8}
+#academicManagementWindow .ll-academic-stat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+#academicManagementWindow .ll-academic-stat{display:flex;align-items:center;gap:12px;min-width:0;background:#fff;border:1px solid #e9edf5;border-radius:15px;padding:16px 13px;box-shadow:0 5px 18px rgba(30,45,80,.045)}
+#academicManagementWindow .ll-academic-stat-icon{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:800}
+#academicManagementWindow .ll-academic-stat-icon.purple{background:#eeeaff;color:#5945dc}#academicManagementWindow .ll-academic-stat-icon.blue{background:#e7f1ff;color:#2170d8}#academicManagementWindow .ll-academic-stat-icon.amber{background:#fff4dc;color:#d68b00}#academicManagementWindow .ll-academic-stat-icon.green{background:#e5f8ef;color:#159b64}#academicManagementWindow .ll-academic-stat-icon.indigo{background:#eeedff;color:#5548e8}
+#academicManagementWindow .ll-academic-stat small{display:block;color:#69758a;font-size:11px;font-weight:700}#academicManagementWindow .ll-academic-stat strong{display:block;color:#18213b;font-size:25px;line-height:1.25;margin:2px 0}#academicManagementWindow .ll-academic-stat em{display:block;color:#8a95a7;font-size:10px;font-style:normal}
+#academicManagementWindow .ll-academic-content-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,.8fr);gap:15px}
+#academicManagementWindow .ll-academic-panel{background:#fff;border:1px solid #e8edf5;border-radius:16px;padding:18px;box-shadow:0 5px 18px rgba(30,45,80,.04);min-width:0}
+#academicManagementWindow .ll-academic-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}#academicManagementWindow .ll-academic-panel-head h3,#academicManagementWindow .ll-academic-quick h3{font-size:15px;margin:0;color:#192440}#academicManagementWindow .ll-academic-panel-head p{font-size:11px;color:#8290a4;margin:5px 0 0}#academicManagementWindow .ll-academic-panel-head button{border:0;background:transparent;color:#5548e8;font-weight:750;cursor:pointer}
+#academicManagementWindow .ll-academic-live-label{font-size:9px;letter-spacing:.08em;color:#23845e;background:#e8f8ef;padding:6px 8px;border-radius:20px;font-weight:800}
+#academicManagementWindow .ll-academic-module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#academicManagementWindow .ll-academic-module-grid button{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto auto;column-gap:10px;align-items:center;text-align:left;border:1px solid #edf0f6;background:#fbfcff;border-radius:12px;padding:12px;cursor:pointer;min-width:0}
+#academicManagementWindow .ll-academic-module-grid button:hover{border-color:#bdb6ff;background:#f8f7ff}
+#academicManagementWindow .ll-academic-module-grid button>span{grid-row:1/4;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#eeedff;color:#5548e8;font-size:17px}
+#academicManagementWindow .ll-academic-module-grid b{font-size:12px;color:#25314d}#academicManagementWindow .ll-academic-module-grid small{font-size:10px;color:#8792a5;margin-top:3px}#academicManagementWindow .ll-academic-module-grid i{font-size:10px;font-style:normal;color:#5548e8;font-weight:750;margin-top:8px}
+#academicManagementWindow .ll-academic-side-stack{display:grid;gap:15px;align-content:start}#academicManagementWindow .ll-academic-quick{display:grid;gap:8px}#academicManagementWindow .ll-academic-quick h3{margin-bottom:4px}#academicManagementWindow .ll-academic-quick button{text-align:left;padding:10px;border:1px solid #edf0f6;border-radius:9px;background:#fbfcff;color:#35415d;font-size:11px;font-weight:700;cursor:pointer}#academicManagementWindow .ll-academic-quick button:hover{color:#5548e8;border-color:#c9c4ff}
+#academicManagementWindow .ll-academic-integrity{margin-top:14px;padding:12px 14px;border:1px solid #e4e8f4;border-radius:12px;background:#f7f8fc;display:flex;gap:10px;align-items:flex-start;font-size:11px;color:#718097;line-height:1.5}#academicManagementWindow .ll-academic-integrity b{white-space:nowrap;color:#38435e}
+@media(max-width:1000px){#academicManagementWindow .ll-academic-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#academicManagementWindow .ll-academic-content-grid{grid-template-columns:1fr}}
+@media(max-width:600px){#academicManagementWindow .ll-academic-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#academicManagementWindow .ll-academic-module-grid{grid-template-columns:1fr}#academicManagementWindow .ll-academic-stat{padding:12px 9px;gap:8px}#academicManagementWindow .ll-academic-stat-icon{width:34px;height:34px;flex-basis:34px}#academicManagementWindow .ll-academic-integrity{display:grid}}
+</style><style>
+/* Upgrade & Services — dark navy / violet marketplace skin */
+#upgradeWorkspace{padding-bottom:26px}
+#upgradeWorkspace .workspace-heading{margin-bottom:12px}
+#upgradeWorkspace .workspace-heading h1{font-size:27px;letter-spacing:-.035em}
+#upgradeWorkspace #learnloopPaidFeatures{--ll-purple:#5941e8;color:#eef2ff}
+#upgradeWorkspace .ll-paid-features-card{background:#0b1530;border:1px solid #26365d;border-radius:20px;padding:16px;box-shadow:0 16px 38px rgba(9,17,43,.2);color:#f4f6ff;overflow:hidden}
+#upgradeWorkspace .ll-paid-head{background:linear-gradient(110deg,#121d52 0%,#172d6e 58%,#312a83 100%);border:1px solid #344c9a;border-radius:16px;padding:24px;display:flex;justify-content:space-between;gap:18px;align-items:center}
+#upgradeWorkspace .ll-paid-kicker,#upgradeWorkspace .ll-paid-eyebrow{font-size:10px;letter-spacing:.14em;font-weight:850;color:#b8b5ff}
+#upgradeWorkspace .ll-paid-head h2{font-size:clamp(23px,3vw,32px);color:#fff;margin:8px 0}
+#upgradeWorkspace .ll-paid-head p{max-width:720px;color:#d6defb;line-height:1.55;margin:0;font-size:13px}
+#upgradeWorkspace .ll-paid-hero-mark{min-width:110px;height:90px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);display:grid;place-content:center;text-align:center;color:#fff}#upgradeWorkspace .ll-paid-hero-mark span{font-size:34px;font-weight:900;letter-spacing:-.08em}#upgradeWorkspace .ll-paid-hero-mark small{font-size:8px;letter-spacing:.1em}
+#upgradeWorkspace .ll-paid-explain{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:15px 8px;color:#e7eaff}#upgradeWorkspace .ll-paid-step{display:flex;align-items:center;gap:9px;font-size:12px}#upgradeWorkspace .ll-paid-step b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#5941e8;color:#fff}#upgradeWorkspace .ll-paid-step-line{height:1px;flex:1;min-width:20px;background:#49518d}
+#upgradeWorkspace .ll-paid-request-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+#upgradeWorkspace .ll-paid-section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin:8px 0 13px}#upgradeWorkspace .ll-paid-section-head h3,#upgradeWorkspace .ll-paid-request-summary h3{color:#fff;font-size:17px;margin:4px 0}#upgradeWorkspace .ll-paid-section-head p,#upgradeWorkspace .ll-paid-summary-intro{color:#aebbd8;font-size:11px;line-height:1.5;margin:4px 0}
+#upgradeWorkspace .ll-paid-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+#upgradeWorkspace .ll-feature-choice{background:#192846!important;border:1px solid #34476e!important;border-radius:13px!important;color:#f4f6ff!important;overflow:hidden;min-height:145px;padding:16px!important}#upgradeWorkspace .ll-feature-choice b{color:#f4f6ff!important;font-size:13px}#upgradeWorkspace .ll-feature-choice small{color:#b7c4df!important;font-size:11px}#upgradeWorkspace .ll-feature-choice .ll-feature-price{color:#d4ceff!important;font-weight:850}#upgradeWorkspace .ll-feature-choice .ll-feature-owned{color:#8ce3bf!important}
+#upgradeWorkspace .ll-paid-feature-card img,#upgradeWorkspace .ll-paid-feature img{width:100%;object-fit:cover}
+#upgradeWorkspace .ll-paid-request-summary{position:sticky;top:12px;background:#fff;color:#17213c;border-radius:15px;overflow:hidden;padding:18px;box-shadow:0 12px 26px rgba(0,0,0,.22)}#upgradeWorkspace .ll-paid-request-summary h3{color:#18213b}#upgradeWorkspace .ll-paid-request-summary p{color:#68758c}#upgradeWorkspace .ll-paid-request-summary .ll-paid-eyebrow{color:#5941e8}
+#upgradeWorkspace .ll-paid-quote{background:#f4f5fb;border:1px solid #e3e6f1;border-radius:12px;padding:12px;margin:12px 0;color:#192440}#upgradeWorkspace .ll-paid-quote strong{color:#4e3ed7}
+#upgradeWorkspace .ll-paid-request-summary form{display:grid;gap:9px}#upgradeWorkspace .ll-paid-request-summary label{display:grid;gap:5px;color:#3c4964;font-size:11px;font-weight:750}#upgradeWorkspace .ll-paid-request-summary input,#upgradeWorkspace .ll-paid-request-summary textarea{width:100%;padding:10px;border:1px solid #dce2ef;border-radius:9px;background:#fff;color:#192440;font:inherit}
+#upgradeWorkspace .ll-paid-request-summary button,#upgradeWorkspace #llPaidSubmitButton{width:100%;border:0;border-radius:10px;background:#5941e8;color:#fff;padding:12px;font-weight:800;cursor:pointer}
+#upgradeWorkspace .ll-paid-payment-note{margin-top:11px;padding:11px;border-radius:10px;background:#fff4d8;color:#70561c;font-size:10px;line-height:1.5;display:grid;gap:4px}
+#upgradeWorkspace .ll-paid-status-section{margin-top:16px;padding:16px;border:1px solid #34476e;border-radius:14px;background:#14223e}#upgradeWorkspace .ll-paid-status-section h3{color:#fff}
+#upgradeWorkspace .ll-paid-status-section table{width:100%;border-collapse:collapse;color:#e8edff;font-size:11px}#upgradeWorkspace .ll-paid-status-section th,#upgradeWorkspace .ll-paid-status-section td{padding:10px;border-bottom:1px solid #30415f;text-align:left}
+#upgradeWorkspace .ll-paid-feature-count,#upgradeWorkspace #llPaidFeatureCount{color:#c9d3f1;font-size:11px}
+@media(max-width:1050px){#upgradeWorkspace .ll-paid-request-layout{grid-template-columns:1fr}#upgradeWorkspace .ll-paid-request-summary{position:static}#upgradeWorkspace .ll-paid-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#upgradeWorkspace .ll-paid-feature-grid{grid-template-columns:1fr}#upgradeWorkspace .ll-paid-head{padding:18px}#upgradeWorkspace .ll-paid-hero-mark{display:none}}
+</style></head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
- <div class="brand">✦ LearnLoop<span>®</span><small>SCHOOL MANAGEMENT PORTAL</small></div>
- <div class="nav-label">INSTITUTIONAL WORKSPACE</div>
- <nav class="nav">
-  <button class="active" data-page="Dashboard"><span class="ico">⌂</span>Dashboard</button>
-  <button data-page="School Profile"><span class="ico">🏫</span>School Profile</button>
-  <button data-page="Staff & Teachers"><span class="ico">♙</span>Staff & Teachers</button>
-  <button data-page="Students"><span class="ico">♧</span>Students</button>
-  <button data-page="Classes & Streams"><span class="ico">▦</span>Classes & Streams</button>
-  <button data-page="Academic Management"><span class="ico">▤</span>Academic Management</button>
-  <button data-page="Examinations & Assessments"><span class="ico">☑</span>Examinations & Assessments</button>
-  <button data-page="Learning Resources"><span class="ico">▣</span>Learning Resources</button>
-  <button data-page="Reports & Analytics"><span class="ico">▥</span>Reports & Analytics</button>
-   <button data-page="Upgrade & Services"><span class="ico">✦</span>Upgrade & Services</button>
-  <button data-page="Communication"><span class="ico">✉</span>Communication</button>
-  <button data-page="Settings"><span class="ico">⚙</span>Settings</button>
- </nav>
- <div class="sidebar-bottom">✧ Your School, Digitally<br>Manage · Teach · Track · Grow</div>
+<div class="brand">✦ LearnLoop<span>®</span><small>SCHOOL MANAGEMENT PORTAL</small></div>
+<div class="nav-label">INSTITUTIONAL WORKSPACE</div>
+<nav class="nav">
+<button class="active" data-page="Dashboard"><span class="ico">⌂</span>Dashboard</button>
+<button data-page="School Profile"><span class="ico">🏫</span>School Profile</button>
+<button data-page="Staff &amp; Teachers"><span class="ico">♙</span>Staff &amp; Teachers</button>
+<button data-page="Students"><span class="ico">♧</span>Students</button>
+<button data-page="Classes &amp; Streams"><span class="ico">▦</span>Classes &amp; Streams</button>
+<button data-page="Academic Management"><span class="ico">▤</span>Academic Management</button>
+<button data-page="Examinations &amp; Assessments"><span class="ico">☑</span>Examinations &amp; Assessments</button>
+<button data-page="Learning Resources"><span class="ico">▣</span>Learning Resources</button>
+<button data-page="Reports &amp; Analytics"><span class="ico">▥</span>Reports &amp; Analytics</button>
+<button data-page="Upgrade &amp; Services"><span class="ico">✦</span>Upgrade &amp; Services</button>
+<button data-page="Communication"><span class="ico">✉</span>Communication</button>
+<button data-page="Settings"><span class="ico">⚙</span>Settings</button>
+</nav>
+<div class="sidebar-bottom">✧ Your School, Digitally<br/>Manage · Teach · Track · Grow</div>
 </aside>
-
 <main class="main">
- <header class="topbar">
-  <button class="menu mobile-only" id="menuButton">☰</button>
-  <div class="search"><input placeholder="⌕  Search students, teachers, classes, reports..."></div>
-  <div class="top-actions">
-   <button aria-label="Notifications">♧</button>
-   <button aria-label="Help">ⓘ</button>
-    <div class="account-menu" id="schoolAccountMenu">
-  <button type="button"
-    class="account-trigger"
-    id="schoolAccountTrigger"
-    aria-expanded="false"
-    aria-controls="schoolAccountDropdown">
-
-    <span class="account-avatar" id="schoolAccountAvatar">SA</span>
-
-    <span class="account-trigger-copy">
-      <strong id="schoolAccountName">School Administrator</strong>
-      <small id="schoolAccountEmail">Loading account...</small>
-    </span>
-
-    <span class="account-chevron">⌄</span>
-  </button>
-
-  <div class="account-dropdown" id="schoolAccountDropdown" hidden>
-    <div class="account-greeting">
-      <span id="schoolAccountGreeting">Welcome</span>
-    </div>
-
-    <button type="button"
-      class="account-menu-row dark-mode-row"
-      id="schoolDarkModeButton"
-      aria-pressed="true">
-      <span>☾</span>
-      <span>Dark Mode</span>
-      <span class="account-switch">
-        <span></span>
-      </span>
-    </button>
-
-    <button type="button"
-      class="account-menu-row"
-      id="schoolProfileButton">
-      <span>♙</span>
-      <span>My Profile</span>
-    </button>
-
-    <button type="button"
-      class="account-menu-row"
-      id="schoolLogoutButton">
-      <span>⇥</span>
-      <span>Logout</span>
-    </button>
-  </div>
+<header class="topbar">
+<button class="menu mobile-only" id="menuButton">☰</button>
+<div class="search"><input placeholder="⌕  Search students, teachers, classes, reports..."/></div>
+<div class="top-actions">
+<button aria-label="Notifications">♧</button>
+<button aria-label="Help">ⓘ</button>
+<div class="account-menu" id="schoolAccountMenu">
+<button aria-controls="schoolAccountDropdown" aria-expanded="false" class="account-trigger" id="schoolAccountTrigger" type="button">
+<span class="account-avatar" id="schoolAccountAvatar">SA</span>
+<span class="account-trigger-copy">
+<strong id="schoolAccountName">School Administrator</strong>
+<small id="schoolAccountEmail">Loading account...</small>
+</span>
+<span class="account-chevron">⌄</span>
+</button>
+<div class="account-dropdown" hidden="" id="schoolAccountDropdown">
+<div class="account-greeting">
+<span id="schoolAccountGreeting">Welcome</span>
 </div>
-  </div>
- </header>
-<dialog id="schoolProfileDialog" class="school-profile-dialog">
-  <div class="school-profile-content">
-
-    <div class="school-profile-heading">
-      <div>
-        <span>LEARNLOOP INSTITUTIONAL ACCOUNT</span>
-        <h2>School Administrator Profile</h2>
-        <p>Your account and institutional access information.</p>
-      </div>
-
-      <button type="button" id="schoolProfileClose">×</button>
-    </div>
-
-    <div class="school-profile-identity">
-      <div class="account-avatar" id="schoolProfileAvatar">SA</div>
-      <div>
-        <h3 id="schoolProfileName">School Administrator</h3>
-        <p id="schoolProfileEmail">—</p>
-        <span id="schoolProfileStatus">Account information</span>
-      </div>
-    </div>
-
-    <div class="school-profile-grid">
-      <div>
-        <small>Institution</small>
-        <strong id="schoolProfileInstitution">—</strong>
-      </div>
-
-      <div>
-        <small>Account email</small>
-        <strong id="schoolProfileEmailDetail">—</strong>
-      </div>
-
-      <div>
-        <small>Account ID</small>
-        <strong id="schoolProfileUserId">—</strong>
-      </div>
-
-      <div>
-        <small>Email verification</small>
-        <strong id="schoolProfileVerification">—</strong>
-      </div>
-
-      <div>
-        <small>Last sign-in</small>
-        <strong id="schoolProfileLastSignIn">—</strong>
-      </div>
-
-      <div>
-        <small>Account created</small>
-        <strong id="schoolProfileCreated">—</strong>
-      </div>
-    </div>
-
-    <button type="button" id="schoolProfileDone">
+<button aria-pressed="true" class="account-menu-row dark-mode-row" id="schoolDarkModeButton" type="button">
+<span>☾</span>
+<span>Dark Mode</span>
+<span class="account-switch">
+<span></span>
+</span>
+</button>
+<button class="account-menu-row" id="schoolProfileButton" type="button">
+<span>♙</span>
+<span>My Profile</span>
+</button>
+<button class="account-menu-row" id="schoolLogoutButton" type="button">
+<span>⇥</span>
+<span>Logout</span>
+</button>
+</div>
+</div>
+</div>
+</header>
+<dialog class="school-profile-dialog" id="schoolProfileDialog">
+<div class="school-profile-content">
+<div class="school-profile-heading">
+<div>
+<span>LEARNLOOP INSTITUTIONAL ACCOUNT</span>
+<h2>School Administrator Profile</h2>
+<p>Your account and institutional access information.</p>
+</div>
+<button id="schoolProfileClose" type="button">×</button>
+</div>
+<div class="school-profile-identity">
+<div class="account-avatar" id="schoolProfileAvatar">SA</div>
+<div>
+<h3 id="schoolProfileName">School Administrator</h3>
+<p id="schoolProfileEmail">—</p>
+<span id="schoolProfileStatus">Account information</span>
+</div>
+</div>
+<div class="school-profile-grid">
+<div>
+<small>Institution</small>
+<strong id="schoolProfileInstitution">—</strong>
+</div>
+<div>
+<small>Account email</small>
+<strong id="schoolProfileEmailDetail">—</strong>
+</div>
+<div>
+<small>Account ID</small>
+<strong id="schoolProfileUserId">—</strong>
+</div>
+<div>
+<small>Email verification</small>
+<strong id="schoolProfileVerification">—</strong>
+</div>
+<div>
+<small>Last sign-in</small>
+<strong id="schoolProfileLastSignIn">—</strong>
+</div>
+<div>
+<small>Account created</small>
+<strong id="schoolProfileCreated">—</strong>
+</div>
+</div>
+<button id="schoolProfileDone" type="button">
       Close Profile
     </button>
-
-  </div>
+</div>
 </dialog>
-  
- <div class="content">
-   <section id="dashboardWorkspace" class="workspace-section active">
- 
+<div class="content">
+<section class="workspace-section active" id="dashboardWorkspace">
 <section class="hero">
-  <div class="hero-content">
-    <div class="eyebrow">LEARNLOOP INSTITUTIONAL NETWORK</div>
-
-    <h1 id="schoolDashboardWelcome">
+<div class="hero-content">
+<div class="eyebrow">LEARNLOOP INSTITUTIONAL NETWORK</div>
+<h1 id="schoolDashboardWelcome">
       Welcome to your school workspace
     </h1>
-
-    <p id="schoolDashboardDescription">
+<p id="schoolDashboardDescription">
       Your institution's management and academic information.
     </p>
-
-    <div class="school-meta">
-      <div>
+<div class="school-meta">
+<div>
         ▦ Academic Year
         <strong id="schoolDashboardAcademicYear">Not configured</strong>
-      </div>
-
-      <div>
+</div>
+<div>
         ♙ Institution
         <strong id="schoolDashboardInstitution">Loading...</strong>
-      </div>
-
-      <div>
+</div>
+<div>
         ⌖ Location
         <strong id="schoolDashboardLocation">Loading...</strong>
-      </div>
-
-      <div>
+</div>
+<div>
         ● Status
         <strong id="schoolDashboardStatus">Loading...</strong>
-      </div>
-    </div>
-  </div>
+</div>
+</div>
+</div>
 </section>
-
-
- 
 <section class="metrics" id="schoolLiveMetrics">
-  <div class="metric">
-    <div class="metric-icon">♧</div>
-    <div><strong id="dashboardStudents">—</strong>
-      <small>Enrolled learners</small>
-      <div class="value">Live enrollment records</div>
-    </div>
-  </div>
-  <div class="metric">
-    <div class="metric-icon">♙</div>
-    <div><strong id="dashboardTeachers">—</strong>
-      <small>Reported teachers</small>
-      <div class="value">School profile information</div>
-    </div>
-  </div>
-  <div class="metric">
-    <div class="metric-icon">▱</div>
-    <div><strong id="dashboardClasses">—</strong>
-      <small>Registered classes</small>
-      <div class="value">Live class records</div>
-    </div>
-  </div>
-  <div class="metric">
-    <div class="metric-icon">✓</div>
-    <div><strong id="dashboardProfile">0%</strong>
-      <small>Profile completion</small>
-      <div class="value">Institutional readiness</div>
-    </div>
-  </div>
+<div class="metric">
+<div class="metric-icon">♧</div>
+<div><strong id="dashboardStudents">—</strong>
+<small>Enrolled learners</small>
+<div class="value">Live enrollment records</div>
+</div>
+</div>
+<div class="metric">
+<div class="metric-icon">♙</div>
+<div><strong id="dashboardTeachers">—</strong>
+<small>Reported teachers</small>
+<div class="value">School profile information</div>
+</div>
+</div>
+<div class="metric">
+<div class="metric-icon">▱</div>
+<div><strong id="dashboardClasses">—</strong>
+<small>Registered classes</small>
+<div class="value">Live class records</div>
+</div>
+</div>
+<div class="metric">
+<div class="metric-icon">✓</div>
+<div><strong id="dashboardProfile">0%</strong>
+<small>Profile completion</small>
+<div class="value">Institutional readiness</div>
+</div>
+</div>
 </section>
-
- 
-
 <div class="panel">
-  <div class="panel-head">
-    <h2>Enrollment Growth</h2>
-    <span id="enrollmentChartStatus">Waiting for records</span>
-  </div>
-  <div class="live-chart-wrap">
-    <div class="live-chart-y-labels">
-      <span id="enrollmentAxisTop">0</span>
-      <span id="enrollmentAxisMiddle">0</span>
-      <span>0</span>
-    </div>
-    <div class="live-chart-main">
-      <svg id="enrollmentGrowthChart"
-        viewBox="0 0 600 230"
-        preserveAspectRatio="none"
-        role="img"
-        aria-label="Monthly student enrollment growth chart">
-        <defs>
-          <linearGradient id="enrollmentArea"
-            x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#35b8e8" stop-opacity=".32"/>
-            <stop offset="100%" stop-color="#35b8e8" stop-opacity=".02"/>
-          </linearGradient>
-        </defs>
-        <g class="chart-grid-lines">
-          <line x1="0" y1="20" x2="600" y2="20"/>
-          <line x1="0" y1="115" x2="600" y2="115"/>
-          <line x1="0" y1="210" x2="600" y2="210"/>
-        </g>
-        <path id="enrollmentAreaPath" d="M0 210 L600 210 Z"
-          fill="url(#enrollmentArea)"/>
-        <path id="enrollmentLinePath" d="M0 210 L600 210"
-          fill="none" stroke="#35b8e8"
-          stroke-width="4" stroke-linecap="round"
-          stroke-linejoin="round"/>
-        <g id="enrollmentChartPoints"></g>
-      </svg>
-      <div class="live-chart-months">
-        <span>Jan</span><span>Feb</span><span>Mar</span>
-        <span>Apr</span><span>May</span><span>Jun</span>
-        <span>Jul</span><span>Aug</span><span>Sep</span>
-        <span>Oct</span><span>Nov</span><span>Dec</span>
-      </div>
-    </div>
-  </div>
-  <p id="enrollmentChartMessage" class="workspace-message">
+<div class="panel-head">
+<h2>Enrollment Growth</h2>
+<span id="enrollmentChartStatus">Waiting for records</span>
+</div>
+<div class="live-chart-wrap">
+<div class="live-chart-y-labels">
+<span id="enrollmentAxisTop">0</span>
+<span id="enrollmentAxisMiddle">0</span>
+<span>0</span>
+</div>
+<div class="live-chart-main">
+<svg aria-label="Monthly student enrollment growth chart" id="enrollmentGrowthChart" preserveaspectratio="none" role="img" viewbox="0 0 600 230">
+<defs>
+<lineargradient id="enrollmentArea" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#35b8e8" stop-opacity=".32"></stop>
+<stop offset="100%" stop-color="#35b8e8" stop-opacity=".02"></stop>
+</lineargradient>
+</defs>
+<g class="chart-grid-lines">
+<line x1="0" x2="600" y1="20" y2="20"></line>
+<line x1="0" x2="600" y1="115" y2="115"></line>
+<line x1="0" x2="600" y1="210" y2="210"></line>
+</g>
+<path d="M0 210 L600 210 Z" fill="url(#enrollmentArea)" id="enrollmentAreaPath"></path>
+<path d="M0 210 L600 210" fill="none" id="enrollmentLinePath" stroke="#35b8e8" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"></path>
+<g id="enrollmentChartPoints"></g>
+</svg>
+<div class="live-chart-months">
+<span>Jan</span><span>Feb</span><span>Mar</span>
+<span>Apr</span><span>May</span><span>Jun</span>
+<span>Jul</span><span>Aug</span><span>Sep</span>
+<span>Oct</span><span>Nov</span><span>Dec</span>
+</div>
+</div>
+</div>
+<p class="workspace-message" id="enrollmentChartMessage">
     Your graph is ready. It will grow as actual student enrollment records
     are added.
   </p>
 </div>
-
-  <section class="lower-grid">
-   <div class="panel">
-    <div class="panel-head"><h2>▤ &nbsp; Academic Management</h2></div>
-    <div class="activity"><div class="activity-icon">♙</div><div>Teacher and staff administration<small>Manage staff records and school assignments</small></div></div>
-    <div class="activity"><div class="activity-icon">♧</div><div>Student learning progress<small>Follow participation and learning completion</small></div></div>
-    <div class="activity"><div class="activity-icon">▦</div><div>Classes and subjects<small>Organize classes, streams and subjects</small></div></div>
-   </div>
-   <div class="panel">
-    <div class="panel-head"><h2>♧ &nbsp; Institutional Activity</h2></div>
-    <div class="activity"><div class="activity-icon">✓</div><div>School workspace created<small>Connect your approved school account</small></div></div>
-    <div class="activity"><div class="activity-icon">▣</div><div>Academic tools available<small>Configure classes and learning activities</small></div></div>
-    <div class="activity"><div class="activity-icon">✉</div><div>Communication centre<small>School announcements and updates</small></div></div>
-   </div>
-  </section>
-   </section>
-   
-<section id="staffWorkspace" class="workspace-section">
-  <div class="workspace-heading">
-    <div>
-      <h1>Staff & Teachers</h1>
-      <p>Manage your school's teaching and non-teaching workforce.</p>
-    </div>
-    <button class="primary-btn" id="refreshStaffDirectory">↻ Refresh</button>
-  </div>
-
-  <div class="staff-overview">
-    <div class="staff-stat">
-      <span>Total workforce</span>
-      <strong id="staffTotalCount">—</strong>
-      <small>Registered employees</small>
-    </div>
-    <div class="staff-stat">
-      <span>Teaching staff</span>
-      <strong id="staffTeacherCount">—</strong>
-      <small>Teachers and educators</small>
-    </div>
-    <div class="staff-stat">
-      <span>Administrative</span>
-      <strong id="staffAdminCount">—</strong>
-      <small>Administrative employees</small>
-    </div>
-    <div class="staff-stat">
-      <span>Support staff</span>
-      <strong id="staffSupportCount">—</strong>
-      <small>Other support roles</small>
-    </div>
-  </div>
+<section class="lower-grid">
+<div class="panel">
+<div class="panel-head"><h2>▤   Academic Management</h2></div>
+<div class="activity"><div class="activity-icon">♙</div><div>Teacher and staff administration<small>Manage staff records and school assignments</small></div></div>
+<div class="activity"><div class="activity-icon">♧</div><div>Student learning progress<small>Follow participation and learning completion</small></div></div>
+<div class="activity"><div class="activity-icon">▦</div><div>Classes and subjects<small>Organize classes, streams and subjects</small></div></div>
+</div>
+<div class="panel">
+<div class="panel-head"><h2>♧   Institutional Activity</h2></div>
+<div class="activity"><div class="activity-icon">✓</div><div>School workspace created<small>Connect your approved school account</small></div></div>
+<div class="activity"><div class="activity-icon">▣</div><div>Academic tools available<small>Configure classes and learning activities</small></div></div>
+<div class="activity"><div class="activity-icon">✉</div><div>Communication centre<small>School announcements and updates</small></div></div>
+</div>
+</section>
+</section>
+<section class="workspace-section" id="staffWorkspace">
+<div class="workspace-heading">
+<div>
+<h1>Staff &amp; Teachers</h1>
+<p>Manage your school's teaching and non-teaching workforce.</p>
+</div>
+<button class="primary-btn" id="refreshStaffDirectory">↻ Refresh</button>
+</div>
+<div class="staff-overview">
+<div class="staff-stat">
+<span>Total workforce</span>
+<strong id="staffTotalCount">—</strong>
+<small>Registered employees</small>
+</div>
+<div class="staff-stat">
+<span>Teaching staff</span>
+<strong id="staffTeacherCount">—</strong>
+<small>Teachers and educators</small>
+</div>
+<div class="staff-stat">
+<span>Administrative</span>
+<strong id="staffAdminCount">—</strong>
+<small>Administrative employees</small>
+</div>
+<div class="staff-stat">
+<span>Support staff</span>
+<strong id="staffSupportCount">—</strong>
+<small>Other support roles</small>
+</div>
+</div>
 <div class="staff-chart-grid">
-  <div class="panel">
-    <div class="panel-head">
-      <h2>Workforce Distribution</h2>
-      <span>Live records</span>
-    </div>
-    <div class="staff-pie-layout">
-      <div id="hrStaffPie" class="staff-pie">
-        <span id="hrStaffPieTotal">0</span>
-      </div>
-      <div id="hrStaffLegend" class="staff-chart-legend"></div>
-    </div>
-    <p id="hrStaffPieMessage" class="workspace-message">
+<div class="panel">
+<div class="panel-head">
+<h2>Workforce Distribution</h2>
+<span>Live records</span>
+</div>
+<div class="staff-pie-layout">
+<div class="staff-pie" id="hrStaffPie">
+<span id="hrStaffPieTotal">0</span>
+</div>
+<div class="staff-chart-legend" id="hrStaffLegend"></div>
+</div>
+<p class="workspace-message" id="hrStaffPieMessage">
       Waiting for staff records.
     </p>
-  </div>
-
-  <div class="panel">
-    <div class="panel-head">
-      <h2>Staff by Department</h2>
-      <span>Employee count</span>
-    </div>
-    <div id="hrStaffBars" class="staff-bars"></div>
-    <p id="hrStaffBarMessage" class="workspace-message">
+</div>
+<div class="panel">
+<div class="panel-head">
+<h2>Staff by Department</h2>
+<span>Employee count</span>
+</div>
+<div class="staff-bars" id="hrStaffBars"></div>
+<p class="workspace-message" id="hrStaffBarMessage">
       The bar chart updates when staff are registered.
     </p>
-  </div>
 </div>
-  <div class="recruitment-section">
-  <div class="recruitment-heading">
-    <div>
-      <h2>Recruitment Centre</h2>
-      <p>Publish vacancies and manage candidates applying to your school.</p>
-    </div>
-    <button type="button" class="primary-btn"
-      id="refreshRecruitment">↻ Refresh</button>
-  </div>
-
-  <div class="recruitment-metrics">
-    <div><small>Vacancies</small><strong id="recruitmentJobCount">0</strong></div>
-    <div><small>Published</small><strong id="recruitmentPublishedCount">0</strong></div>
-    <div><small>Applications</small><strong id="recruitmentApplicationCount">0</strong></div>
-    <div><small>Shortlisted</small><strong id="recruitmentShortlistedCount">0</strong></div>
-  </div>
-
-  <div class="panel recruitment-panel">
-    <div class="panel-head">
-      <div>
-        <h2>Publish a New Vacancy</h2>
-        <p>Create a position that potential recruits can apply for.</p>
-      </div>
-      <span>HIRING</span>
-    </div>
-
-    <form id="vacancyForm">
-      <div class="recruitment-form-grid">
-        <label>Position title
-          <input id="vacancyTitle" required
-            placeholder="e.g. Mathematics Teacher">
-        </label>
-        <label>Department
-          <input id="vacancyDepartment"
-            placeholder="e.g. Mathematics">
-        </label>
-        <label>Employment type
+</div>
+<div class="recruitment-section">
+<div class="recruitment-heading">
+<div>
+<h2>Recruitment Centre</h2>
+<p>Publish vacancies and manage candidates applying to your school.</p>
+</div>
+<button class="primary-btn" id="refreshRecruitment" type="button">↻ Refresh</button>
+</div>
+<div class="recruitment-metrics">
+<div><small>Vacancies</small><strong id="recruitmentJobCount">0</strong></div>
+<div><small>Published</small><strong id="recruitmentPublishedCount">0</strong></div>
+<div><small>Applications</small><strong id="recruitmentApplicationCount">0</strong></div>
+<div><small>Shortlisted</small><strong id="recruitmentShortlistedCount">0</strong></div>
+</div>
+<div class="panel recruitment-panel">
+<div class="panel-head">
+<div>
+<h2>Publish a New Vacancy</h2>
+<p>Create a position that potential recruits can apply for.</p>
+</div>
+<span>HIRING</span>
+</div>
+<form id="vacancyForm">
+<div class="recruitment-form-grid">
+<label>Position title
+          <input id="vacancyTitle" placeholder="e.g. Mathematics Teacher" required=""/>
+</label>
+<label>Department
+          <input id="vacancyDepartment" placeholder="e.g. Mathematics"/>
+</label>
+<label>Employment type
           <select id="vacancyType">
-            <option>Full-time</option>
-            <option>Part-time</option>
-            <option>Contract</option>
-            <option>Temporary</option>
-          </select>
-        </label>
-        <label>Work location
-          <input id="vacancyLocation" placeholder="e.g. Kigali">
-        </label>
-        <label>Application deadline
-          <input id="vacancyDeadline" type="date">
-        </label>
-        <label>Publication status
+<option>Full-time</option>
+<option>Part-time</option>
+<option>Contract</option>
+<option>Temporary</option>
+</select>
+</label>
+<label>Work location
+          <input id="vacancyLocation" placeholder="e.g. Kigali"/>
+</label>
+<label>Application deadline
+          <input id="vacancyDeadline" type="date"/>
+</label>
+<label>Publication status
           <select id="vacancyStatus">
-            <option value="draft">Save as draft</option>
-            <option value="published">Publish vacancy</option>
-          </select>
-        </label>
-      </div>
-
-      <label class="recruitment-wide-label">Job description
-        <textarea id="vacancyDescription" required
-          placeholder="Describe the role and responsibilities..."></textarea>
-      </label>
-
-      <label class="recruitment-wide-label">Required qualifications
-        <textarea id="vacancyRequirements"
-          placeholder="List education, experience and skills required..."></textarea>
-      </label>
-
-      <button class="primary-btn" type="submit" id="saveVacancyButton">
+<option value="draft">Save as draft</option>
+<option value="published">Publish vacancy</option>
+</select>
+</label>
+</div>
+<label class="recruitment-wide-label">Job description
+        <textarea id="vacancyDescription" placeholder="Describe the role and responsibilities..." required=""></textarea>
+</label>
+<label class="recruitment-wide-label">Required qualifications
+        <textarea id="vacancyRequirements" placeholder="List education, experience and skills required..."></textarea>
+</label>
+<button class="primary-btn" id="saveVacancyButton" type="submit">
         Save Vacancy
       </button>
-      <p id="vacancyFormMessage" class="workspace-message" role="status">
+<p class="workspace-message" id="vacancyFormMessage" role="status">
         Create a draft or publish a vacancy for applicants.
       </p>
-    </form>
-  </div>
-
-  <div class="panel recruitment-panel">
-    <div class="panel-head">
-      <div>
-        <h2>Vacancy Board</h2>
-        <p>Manage the positions your school is advertising.</p>
-      </div>
-      <span id="vacancyBoardStatus">Loading...</span>
-    </div>
-    <div id="schoolVacancyList"></div>
-  </div>
-
-  <div class="panel recruitment-panel">
-    <div class="panel-head">
-      <div>
-        <h2>Candidate Applications</h2>
-        <p>Review applicants and update their recruitment progress.</p>
-      </div>
-      <span id="candidateInboxCount">0 candidates</span>
-    </div>
-    <div id="candidateInboxMessage" class="workspace-message">
+</form>
+</div>
+<div class="panel recruitment-panel">
+<div class="panel-head">
+<div>
+<h2>Vacancy Board</h2>
+<p>Manage the positions your school is advertising.</p>
+</div>
+<span id="vacancyBoardStatus">Loading...</span>
+</div>
+<div id="schoolVacancyList"></div>
+</div>
+<div class="panel recruitment-panel">
+<div class="panel-head">
+<div>
+<h2>Candidate Applications</h2>
+<p>Review applicants and update their recruitment progress.</p>
+</div>
+<span id="candidateInboxCount">0 candidates</span>
+</div>
+<div class="workspace-message" id="candidateInboxMessage">
       Applications will appear here when candidates apply.
     </div>
-    <div id="candidateInbox"></div>
-  </div>
+<div id="candidateInbox"></div>
 </div>
-  <div class="panel staff-directory-panel">
-    <div class="panel-head">
-      <div>
-        <h2>Employee Directory</h2>
-        <p>School staff records connected to your institution.</p>
-      </div>
-      <span id="staffDirectoryCount">0 employees</span>
-    </div>
-
-    <div class="staff-directory-tools">
-      <input id="staffSearch" type="search"
-        placeholder="Search by employee name or position...">
-      <select id="staffRoleFilter">
-        <option value="all">All staff categories</option>
-        <option value="teaching">Teaching staff</option>
-        <option value="administrative">Administrative staff</option>
-        <option value="support">Support staff</option>
-        <option value="other">Other staff</option>
-      </select>
-    </div>
-
-    <div id="staffDirectoryMessage" class="workspace-message">
+</div>
+<div class="panel staff-directory-panel">
+<div class="panel-head">
+<div>
+<h2>Employee Directory</h2>
+<p>School staff records connected to your institution.</p>
+</div>
+<span id="staffDirectoryCount">0 employees</span>
+</div>
+<div class="staff-directory-tools">
+<input id="staffSearch" placeholder="Search by employee name or position..." type="search"/>
+<select id="staffRoleFilter">
+<option value="all">All staff categories</option>
+<option value="teaching">Teaching staff</option>
+<option value="administrative">Administrative staff</option>
+<option value="support">Support staff</option>
+<option value="other">Other staff</option>
+</select>
+</div>
+<div class="workspace-message" id="staffDirectoryMessage">
       Loading staff records...
     </div>
-    <div id="staffDirectoryList"></div>
-  </div>
+<div id="staffDirectoryList"></div>
+</div>
 </section>
-
-   <section id="studentsWorkspace" class="workspace-section">
-  <div class="workspace-heading">
-    <div>
-      <h1>Student Management</h1>
-      <p>Register learners, manage admissions and maintain your student directory.</p>
-    </div>
-    <button class="primary-btn" id="refreshStudents">↻ Refresh</button>
-  </div>
-
-  <div class="metrics">
-    <div class="metric"><div><strong id="studentTotal">0</strong><small>Total students</small></div></div>
-    <div class="metric"><div><strong id="studentActive">0</strong><small>Active students</small></div></div>
-    <div class="metric"><div><strong id="studentPending">0</strong><small>Pending students</small></div></div>
-    <div class="metric"><div><strong id="studentClasses">0</strong><small>Classes represented</small></div></div>
-  </div>
+<section class="workspace-section" id="studentsWorkspace">
+<div class="workspace-heading">
+<div>
+<h1>Student Management</h1>
+<p>Register learners, manage admissions and maintain your student directory.</p>
+</div>
+<button class="primary-btn" id="refreshStudents">↻ Refresh</button>
+</div>
+<div class="metrics">
+<div class="metric"><div><strong id="studentTotal">0</strong><small>Total students</small></div></div>
+<div class="metric"><div><strong id="studentActive">0</strong><small>Active students</small></div></div>
+<div class="metric"><div><strong id="studentPending">0</strong><small>Pending students</small></div></div>
+<div class="metric"><div><strong id="studentClasses">0</strong><small>Classes represented</small></div></div>
+</div>
 <div class="student-chart-grid">
-  <div class="panel">
-    <h2>Students by Class</h2>
-    <div id="studentClassBars"></div>
-  </div>
-
-  <div class="panel">
-    <h2>Enrollment Status</h2>
-    <div class="student-pie-layout">
-      <div id="studentStatusPie" class="student-pie">
-  <span id="studentPieTotal" class="student-pie-total">
+<div class="panel">
+<h2>Students by Class</h2>
+<div id="studentClassBars"></div>
+</div>
+<div class="panel">
+<h2>Enrollment Status</h2>
+<div class="student-pie-layout">
+<div class="student-pie" id="studentStatusPie">
+<span class="student-pie-total" id="studentPieTotal">
     0
     <small>Students</small>
-  </span>
+</span>
 </div>
-<div id="studentStatusLegend" class="student-legend"></div>
-    </div>
-  </div>
+<div class="student-legend" id="studentStatusLegend"></div>
 </div>
-  <div class="panel">
-    <div class="panel-head">
-      <h2>Direct Student Registration</h2>
-      <span>Automatic admission number</span>
-    </div>
-    <p class="workspace-message">
+</div>
+</div>
+<div class="panel">
+<div class="panel-head">
+<h2>Direct Student Registration</h2>
+<span>Automatic admission number</span>
+</div>
+<p class="workspace-message">
       LearnLoop automatically assigns each new student a unique admission number.
     </p>
-
-    <form id="studentRegistrationForm" class="profile-fields">
-      <div class="profile-field">
-        <label>First name</label>
-        <input id="studentFirstName" required>
-      </div>
-      <div class="profile-field">
-        <label>Last name</label>
-        <input id="studentLastName" required>
-      </div>
-      <div class="profile-field">
-        <label>Gender</label>
-        <select id="studentGender">
-          <option value="">Select gender</option>
-          <option>Female</option>
-          <option>Male</option>
-          <option>Other</option>
-        </select>
-      </div>
-      <div class="profile-field">
-        <label>Date of birth</label>
-        <input id="studentDOB" type="date">
-      </div>
-      <div class="profile-field">
-        <label>Class / Stream</label>
-        <select id="studentClass" required>
-          <option value="">Select class</option>
-        </select>
-      </div>
-      <div class="profile-field">
-        <label>Academic year</label>
-        <input id="studentYear" placeholder="2026">
-      </div>
-      <div class="profile-field">
-        <label>Guardian name</label>
-        <input id="studentGuardian">
-      </div>
-      <div class="profile-field">
-  <label>Guardian relationship</label>
-  <input id="studentGuardianRelationship"
-         placeholder="e.g. Parent">
+<form class="profile-fields" id="studentRegistrationForm">
+<div class="profile-field">
+<label>First name</label>
+<input id="studentFirstName" required=""/>
 </div>
-      <div class="profile-field">
-        <label>Guardian phone</label>
-        <input id="studentGuardianPhone" type="tel">
-      </div>
-      <div class="profile-field">
-        <label>Guardian email</label>
-        <input id="studentGuardianEmail" type="email">
-      </div>
-      <div class="profile-field">
-        <label>Student phone</label>
-        <input id="studentPhone" type="tel">
-      </div>
-      <div class="profile-field">
-        <label>Student email</label>
-        <input id="studentEmail" type="email" required
-  placeholder="Email used for the student's LearnLoop account">
-      </div>
-      <div class="profile-field">
-        <label>Home address</label>
-        <input id="studentAddress">
-      </div>
-      <div class="profile-field">
-        <label>Admission date</label>
-        <input id="studentAdmissionDate" type="date">
-      </div>
-      <div class="profile-field">
-        <label>Enrollment status</label>
-        <select id="studentStatus">
-          <option value="active">Active</option>
-          <option value="pending">Pending</option>
-        </select>
-      </div>
-      <div style="grid-column:1/-1">
-        <button class="primary-btn" type="submit" id="registerStudentButton">
+<div class="profile-field">
+<label>Last name</label>
+<input id="studentLastName" required=""/>
+</div>
+<div class="profile-field">
+<label>Gender</label>
+<select id="studentGender">
+<option value="">Select gender</option>
+<option>Female</option>
+<option>Male</option>
+<option>Other</option>
+</select>
+</div>
+<div class="profile-field">
+<label>Date of birth</label>
+<input id="studentDOB" type="date"/>
+</div>
+<div class="profile-field">
+<label>Class / Stream</label>
+<select id="studentClass" required="">
+<option value="">Select class</option>
+</select>
+</div>
+<div class="profile-field">
+<label>Academic year</label>
+<input id="studentYear" placeholder="2026"/>
+</div>
+<div class="profile-field">
+<label>Guardian name</label>
+<input id="studentGuardian"/>
+</div>
+<div class="profile-field">
+<label>Guardian relationship</label>
+<input id="studentGuardianRelationship" placeholder="e.g. Parent"/>
+</div>
+<div class="profile-field">
+<label>Guardian phone</label>
+<input id="studentGuardianPhone" type="tel"/>
+</div>
+<div class="profile-field">
+<label>Guardian email</label>
+<input id="studentGuardianEmail" type="email"/>
+</div>
+<div class="profile-field">
+<label>Student phone</label>
+<input id="studentPhone" type="tel"/>
+</div>
+<div class="profile-field">
+<label>Student email</label>
+<input id="studentEmail" placeholder="Email used for the student's LearnLoop account" required="" type="email"/>
+</div>
+<div class="profile-field">
+<label>Home address</label>
+<input id="studentAddress"/>
+</div>
+<div class="profile-field">
+<label>Admission date</label>
+<input id="studentAdmissionDate" type="date"/>
+</div>
+<div class="profile-field">
+<label>Enrollment status</label>
+<select id="studentStatus">
+<option value="active">Active</option>
+<option value="pending">Pending</option>
+</select>
+</div>
+<div style="grid-column:1/-1">
+<button class="primary-btn" id="registerStudentButton" type="submit">
           + Register Student
         </button>
-      </div>
-    </form>
-    <p id="studentFormMessage" class="workspace-message" role="status">
+</div>
+</form>
+<p class="workspace-message" id="studentFormMessage" role="status">
       Complete the student details to register.
     </p>
-  </div>
-
-  <div class="panel" style="margin-top:18px">
-    <div class="panel-head">
-      <h2>Student Directory</h2>
-      <span id="studentDirectoryCount">0 students</span>
-    </div>
-    <div class="staff-directory-tools">
-      <input id="studentSearch" type="search" placeholder="Search name or admission number">
-      <select id="studentStatusFilter">
-        <option value="all">All statuses</option>
-        <option value="active">Active</option>
-        <option value="pending">Pending</option>
-        <option value="inactive">Inactive</option>
-        <option value="transferred">Transferred</option>
-        <option value="graduated">Graduated</option>
-      </select>
-      <select id="studentClassFilter">
-  <option value="all">All classes</option>
+</div>
+<div class="panel" style="margin-top:18px">
+<div class="panel-head">
+<h2>Student Directory</h2>
+<span id="studentDirectoryCount">0 students</span>
+</div>
+<div class="staff-directory-tools">
+<input id="studentSearch" placeholder="Search name or admission number" type="search"/>
+<select id="studentStatusFilter">
+<option value="all">All statuses</option>
+<option value="active">Active</option>
+<option value="pending">Pending</option>
+<option value="inactive">Inactive</option>
+<option value="transferred">Transferred</option>
+<option value="graduated">Graduated</option>
 </select>
-    </div>
-    <div id="studentDirectoryMessage" class="workspace-message">
+<select id="studentClassFilter">
+<option value="all">All classes</option>
+</select>
+</div>
+<div class="workspace-message" id="studentDirectoryMessage">
       Student records will appear here.
     </div>
-    <div style="overflow-x:auto">
-  <table style="width:100%;min-width:650px;text-align:left">
-    <thead>
-  <tr>
-    <th>Admission No.</th>
-    <th>Student Name</th>
-    <th>Class</th>
-    <th>Guardian</th>
-    <th>Guardian Phone</th>
-    <th>Status</th>
-    <th>Admission Date</th>
-    <th>Actions</th>
-  </tr>
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:650px;text-align:left">
+<thead>
+<tr>
+<th>Admission No.</th>
+<th>Student Name</th>
+<th>Class</th>
+<th>Guardian</th>
+<th>Guardian Phone</th>
+<th>Status</th>
+<th>Admission Date</th>
+<th>Actions</th>
+</tr>
 </thead>
-    <tbody id="studentDirectoryRows"></tbody>
-  </table>
+<tbody id="studentDirectoryRows"></tbody>
+</table>
 </div>
-  </div>
+</div>
 </section>
-   
-<section id="classesWorkspace" class="workspace-section">
-  <div class="workspace-heading">
-    <div>
-      <h1>Classes & Streams</h1>
-      <p>Create and organize academic classes for your institution.</p>
-    </div>
-    <button class="primary-btn" id="refreshClasses">↻ Refresh</button>
-  </div>
-
-  <div class="panel">
-    <h2>Create a New Class</h2>
-    <p style="font-size:12px;color:#75849a">
+<section class="workspace-section" id="classesWorkspace">
+<div class="workspace-heading">
+<div>
+<h1>Classes &amp; Streams</h1>
+<p>Create and organize academic classes for your institution.</p>
+</div>
+<button class="primary-btn" id="refreshClasses">↻ Refresh</button>
+</div>
+<div class="panel">
+<h2>Create a New Class</h2>
+<p style="font-size:12px;color:#75849a">
       Add a class and assign it to an academic year.
     </p>
-
-    <form id="classForm" class="class-form">
-      <div>
-        <label for="className">Class name</label>
-        <input id="className" placeholder="e.g. Senior 1" required>
-      </div>
-      <div>
-        <label for="classYear">Academic year</label>
-        <input id="classYear" placeholder="e.g. 2026">
-      </div>
-      <button class="primary-btn" type="submit">＋ Create Class</button>
-    </form>
-    <div id="classMessage" class="workspace-message" role="status">
+<form class="class-form" id="classForm">
+<div>
+<label for="className">Class name</label>
+<input id="className" placeholder="e.g. Senior 1" required=""/>
+</div>
+<div>
+<label for="classYear">Academic year</label>
+<input id="classYear" placeholder="e.g. 2026"/>
+</div>
+<button class="primary-btn" type="submit">＋ Create Class</button>
+</form>
+<div class="workspace-message" id="classMessage" role="status">
       Connect your approved school account to manage classes.
     </div>
-  </div>
-
-  <div class="panel" style="margin-top:18px">
-    <div class="panel-head">
-      <h2>Registered Classes</h2>
-      <span id="classTotal">0 classes</span>
-    </div>
-    <div id="classesList" class="class-grid"></div>
-  </div>
-
-
-</section>
-<section id="schoolProfileWorkspace" class="workspace-section">
-
-  <div class="workspace-heading">
-    <div>
-      <h1>Institutional Profile Centre</h1>
-      <p>Manage your institution's identity, governance, academics and performance.</p>
-    </div>
-    <button class="primary-btn" id="refreshSchoolProfile">↻ Refresh</button>
-  </div>
-<div id="profileIndexView">
-  
-<div id="profileAchievement" hidden></div>
-
-  <div class="profile-overview">
-    <div class="profile-stat">
-      <strong id="profileCompletion">0%</strong>
-      <small>Profile completeness</small>
-    </div>
-    <div class="profile-stat">
-      <strong id="profileSections">0/18</strong>
-      <small>Sections completed</small>
-    </div>
-    <div class="profile-stat">
-      <strong id="profileDocuments">0</strong>
-      <small>Document records</small>
-    </div>
-    <div class="profile-stat">
-      <strong id="profileUpdates">0</strong>
-      <small>Recorded updates</small>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-head">
-      <h2>Institutional Profile Modules</h2>
-      <span>18 workspaces</span>
-    </div>
-    <div id="profileModuleGrid" class="profile-module-grid"></div>
-  </div>
 </div>
-  <div id="profileEditor" class="profile-editor" hidden>
-    <div class="panel-head">
-      <div>
-        <h2 id="profileEditorTitle">Institutional Information</h2>
-        <p id="profileEditorDescription"></p>
-      </div>
-      <button class="primary-btn" id="closeProfileEditor">← Back to Profile Centre</button>
-    </div>
-<div id="profileReadView" hidden></div>
-    <form id="profileForm">
-      <div id="profileFields" class="profile-fields"></div>
-
-     
+<div class="panel" style="margin-top:18px">
+<div class="panel-head">
+<h2>Registered Classes</h2>
+<span id="classTotal">0 classes</span>
+</div>
+<div class="class-grid" id="classesList"></div>
+</div>
+</section>
+<section class="workspace-section" id="schoolProfileWorkspace">
+<div class="workspace-heading">
+<div>
+<h1>Institutional Profile Centre</h1>
+<p>Manage your institution's identity, governance, academics and performance.</p>
+</div>
+<button class="primary-btn" id="refreshSchoolProfile">↻ Refresh</button>
+</div>
+<div id="profileIndexView">
+<div hidden="" id="profileAchievement"></div>
+<div class="profile-overview">
+<div class="profile-stat">
+<strong id="profileCompletion">0%</strong>
+<small>Profile completeness</small>
+</div>
+<div class="profile-stat">
+<strong id="profileSections">0/18</strong>
+<small>Sections completed</small>
+</div>
+<div class="profile-stat">
+<strong id="profileDocuments">0</strong>
+<small>Document records</small>
+</div>
+<div class="profile-stat">
+<strong id="profileUpdates">0</strong>
+<small>Recorded updates</small>
+</div>
+</div>
+<div class="panel">
+<div class="panel-head">
+<h2>Institutional Profile Modules</h2>
+<span>18 workspaces</span>
+</div>
+<div class="profile-module-grid" id="profileModuleGrid"></div>
+</div>
+</div>
+<div class="profile-editor" hidden="" id="profileEditor">
+<div class="panel-head">
+<div>
+<h2 id="profileEditorTitle">Institutional Information</h2>
+<p id="profileEditorDescription"></p>
+</div>
+<button class="primary-btn" id="closeProfileEditor">← Back to Profile Centre</button>
+</div>
+<div hidden="" id="profileReadView"></div>
+<form id="profileForm">
+<div class="profile-fields" id="profileFields"></div>
 <div class="profile-actions">
-  <button class="primary-btn" type="button" id="profilePreviousButton">
+<button class="primary-btn" id="profilePreviousButton" type="button">
     ← Previous
   </button>
-
-  <button class="primary-btn" type="submit" id="saveProfileButton">
-    Save & Continue →
+<button class="primary-btn" id="saveProfileButton" type="submit">
+    Save &amp; Continue →
   </button>
-
-  <button class="primary-btn" type="button" id="profileSaveExitButton">
-    Save & Exit
+<button class="primary-btn" id="profileSaveExitButton" type="button">
+    Save &amp; Exit
   </button>
 </div>
 </form>
-
-    <div id="profileSaveMessage" class="profile-message" role="status">
+<div class="profile-message" id="profileSaveMessage" role="status">
       Select a section to begin.
     </div>
-  </div>
-
-  <div class="panel" style="margin-top:18px">
-    <div class="panel-head">
-      <h2>Institutional Readiness Centre</h2>
-      <span>Visual overview of institutional information</span>
-    </div>
-    <div id="profileStatistics"></div>
-    <p style="font-size:11px;color:#75849a">
+</div>
+<div class="panel" style="margin-top:18px">
+<div class="panel-head">
+<h2>Institutional Readiness Centre</h2>
+<span>Visual overview of institutional information</span>
+</div>
+<div id="profileStatistics"></div>
+<p style="font-size:11px;color:#75849a">
       These are profile-completion indicators, not independently verified
       enrolment or academic performance statistics.
     </p>
-  </div>
-
-  <div class="panel" style="margin-top:18px">
-    <div class="panel-head">
-      <h2>Profile Activity History</h2>
-    </div>
-    <div id="profileAuditHistory">
+</div>
+<div class="panel" style="margin-top:18px">
+<div class="panel-head">
+<h2>Profile Activity History</h2>
+</div>
+<div id="profileAuditHistory">
       No profile changes recorded yet.
     </div>
-  </div>
-
+</div>
 </section>
-   
-<section id="analyticsWorkspace" class="workspace-section">
-  <div class="workspace-heading">
-    <div>
-      <h1>Reports & Analytics</h1>
-      <p>Understand your institution through its recorded information.</p>
-    </div>
-    <button class="primary-btn" id="refreshSchoolAnalytics">↻ Refresh</button>
-  </div>
-
-  <div class="metrics">
-    <div class="metric">
-      <div class="metric-icon">♧</div>
-      <div><strong id="analyticsLearners">—</strong>
-        <small>Enrolled learners</small>
-        <div class="value">Database records</div>
-      </div>
-    </div>
-    <div class="metric">
-      <div class="metric-icon">▦</div>
-      <div><strong id="analyticsClasses">—</strong>
-        <small>Registered classes</small>
-        <div class="value">Database records</div>
-      </div>
-    </div>
-    <div class="metric">
-      <div class="metric-icon">♙</div>
-      <div><strong id="analyticsTeachers">—</strong>
-        <small>Reported teachers</small>
-        <div class="value">School profile</div>
-      </div>
-    </div>
-    <div class="metric">
-      <div class="metric-icon">✓</div>
-      <div><strong id="analyticsProfile">0%</strong>
-        <small>Profile completion</small>
-        <div class="value">Information provided</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-head">
-      <h2>Institutional Data Availability</h2>
-      <div class="panel" style="margin-bottom:18px">
-  <div class="panel-head">
-    <div>
-      <h2>Staff Distribution</h2>
-      <p style="color:#91a2bb;font-size:12px">
+<section class="workspace-section" id="analyticsWorkspace">
+<div class="workspace-heading">
+<div>
+<h1>Reports &amp; Analytics</h1>
+<p>Understand your institution through its recorded information.</p>
+</div>
+<button class="primary-btn" id="refreshSchoolAnalytics">↻ Refresh</button>
+</div>
+<div class="metrics">
+<div class="metric">
+<div class="metric-icon">♧</div>
+<div><strong id="analyticsLearners">—</strong>
+<small>Enrolled learners</small>
+<div class="value">Database records</div>
+</div>
+</div>
+<div class="metric">
+<div class="metric-icon">▦</div>
+<div><strong id="analyticsClasses">—</strong>
+<small>Registered classes</small>
+<div class="value">Database records</div>
+</div>
+</div>
+<div class="metric">
+<div class="metric-icon">♙</div>
+<div><strong id="analyticsTeachers">—</strong>
+<small>Reported teachers</small>
+<div class="value">School profile</div>
+</div>
+</div>
+<div class="metric">
+<div class="metric-icon">✓</div>
+<div><strong id="analyticsProfile">0%</strong>
+<small>Profile completion</small>
+<div class="value">Information provided</div>
+</div>
+</div>
+</div>
+<div class="panel">
+<div class="panel-head">
+<h2>Institutional Data Availability</h2>
+<div class="panel" style="margin-bottom:18px">
+<div class="panel-head">
+<div>
+<h2>Staff Distribution</h2>
+<p style="color:#91a2bb;font-size:12px">
         Workforce composition by role
       </p>
-    </div>
-    <span id="staffChartTotal">0 employees</span>
-  </div>
-
-  <div class="staff-chart-layout">
-    <div class="staff-donut-wrap">
-      <svg id="staffDistributionChart"
-           viewBox="0 0 220 220"
-           role="img"
-           aria-label="Staff distribution pie chart">
-        <circle cx="110" cy="110" r="78"
-                fill="none" stroke="#263750"
-                stroke-width="25"/>
-        <g id="staffDonutSegments"
-           transform="rotate(-90 110 110)"></g>
-        <text x="110" y="105" text-anchor="middle"
-              fill="#ffffff" font-size="29"
-              font-weight="800" id="staffDonutNumber">0</text>
-        <text x="110" y="126" text-anchor="middle"
-              fill="#9aabc3" font-size="11">STAFF</text>
-      </svg>
-    </div>
-
-    <div id="staffDistributionLegend"
-         class="staff-chart-legend">
-      <p>No staff records available yet.</p>
-    </div>
-  </div>
-
-  <p id="staffChartMessage" class="workspace-message">
+</div>
+<span id="staffChartTotal">0 employees</span>
+</div>
+<div class="staff-chart-layout">
+<div class="staff-donut-wrap">
+<svg aria-label="Staff distribution pie chart" id="staffDistributionChart" role="img" viewbox="0 0 220 220">
+<circle cx="110" cy="110" fill="none" r="78" stroke="#263750" stroke-width="25"></circle>
+<g id="staffDonutSegments" transform="rotate(-90 110 110)"></g>
+<text fill="#ffffff" font-size="29" font-weight="800" id="staffDonutNumber" text-anchor="middle" x="110" y="105">0</text>
+<text fill="#9aabc3" font-size="11" text-anchor="middle" x="110" y="126">STAFF</text>
+</svg>
+</div>
+<div class="staff-chart-legend" id="staffDistributionLegend">
+<p>No staff records available yet.</p>
+</div>
+</div>
+<p class="workspace-message" id="staffChartMessage">
     Staff distribution will appear as employees are registered.
   </p>
 </div>
-      <span>Live connection status</span>
-    </div>
-    <div id="dashboardDataStatus"
-     class="workspace-message"
-     role="status">
+<span>Live connection status</span>
+</div>
+<div class="workspace-message" id="dashboardDataStatus" role="status">
   Waiting for school records...
 </div>
-    <div id="analyticsAvailability" class="quick-grid"></div>
-    <p class="workspace-message">
+<div class="quick-grid" id="analyticsAvailability"></div>
+<p class="workspace-message">
       Attendance, examination performance and teacher activity will appear
       here when their operational records are connected. Profile-reported
       figures are not independently verified.
     </p>
-  </div>
+</div>
 </section>
-
-<section id="upgradeWorkspace" class="workspace-section">
-  <div class="workspace-heading">
-    <div>
-      <h1>Upgrade & Services</h1>
-      <p>Explore new school features, see their prices and submit requests directly to LearnLoop.</p>
-    </div>
-  </div>
-  <div id="learnloopPaidFeatures" data-requester-type="school"></div>
+<section class="workspace-section" id="upgradeWorkspace">
+<div class="workspace-heading">
+<div>
+<h1>Upgrade &amp; Services</h1>
+<p>Explore new school features, see their prices and submit requests directly to LearnLoop.</p>
+</div>
+</div>
+<div data-requester-type="school" id="learnloopPaidFeatures"></div>
 </section>
-
-  <footer class="footer"><span>© 2026 LearnLoop School Management Portal</span><span>Quality Education · Stronger Communities · A Brighter Future</span></footer>
- </div>
+<section aria-labelledby="communicationTitle" class="workspace-section" id="communicationWorkspace">
+<style>
+  #communicationWorkspace .comm-hero{padding:26px;border:1px solid #2c3b56;border-radius:22px;background:radial-gradient(circle at 90% 0%,#39336e 0,transparent 38%),linear-gradient(120deg,#17233b,#101827);margin-bottom:18px}
+  #communicationWorkspace .comm-hero h1{font-size:clamp(26px,3vw,38px);margin:8px 0;color:#f5f6ff}
+  #communicationWorkspace .comm-hero p{max-width:780px;color:#b8c4d8;line-height:1.6;margin:0}
+  #communicationWorkspace .comm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  #communicationWorkspace .comm-card{background:#101827;border:1px solid #293852;border-radius:17px;padding:18px;display:flex;flex-direction:column;gap:9px}
+  #communicationWorkspace .comm-card h3{margin:0;color:#f0f3ff;font-size:16px}
+  #communicationWorkspace .comm-card p{margin:0;color:#9eacc2;font-size:13px;line-height:1.55}
+  #communicationWorkspace .comm-stat{padding:15px;border:1px solid #2a3851;border-radius:14px;background:#111b2b}
+  #communicationWorkspace .comm-stat strong{display:block;font-size:23px;color:#f4f5ff}
+  #communicationWorkspace .comm-stat span{font-size:12px;color:#9eacc2}
+  #communicationWorkspace .comm-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  #communicationWorkspace .comm-form label{display:flex;flex-direction:column;gap:7px;color:#cbd5e5;font-size:13px;font-weight:650}
+  #communicationWorkspace .comm-form .full{grid-column:1/-1}
+  #communicationWorkspace .comm-form input,#communicationWorkspace .comm-form select,#communicationWorkspace .comm-form textarea{width:100%;min-height:44px;padding:11px 12px;border-radius:10px;border:1px solid #34435e;background:#0c1524;color:#eef3ff;box-sizing:border-box}
+  #communicationWorkspace .comm-form textarea{min-height:135px;resize:vertical}
+  #communicationWorkspace .comm-notice{padding:14px;border:1px solid #33415b;background:#131e31;border-radius:13px;color:#b8c4d8;font-size:12px;line-height:1.6}
+  #communicationWorkspace .comm-item{padding:15px;border:1px solid #2b3a54;background:#111c2d;border-radius:14px;margin-top:10px}
+  #communicationWorkspace .comm-item h3{margin:0 0 6px;color:#f0f3ff;font-size:15px}
+  #communicationWorkspace .comm-item p{color:#aebbd0;white-space:pre-wrap;line-height:1.55}
+  @media(max-width:650px){#communicationWorkspace .comm-form{grid-template-columns:1fr}#communicationWorkspace .comm-form .full{grid-column:auto}}
+ </style>
+<div class="comm-hero">
+<div class="upgrade-eyebrow">LEARNLOOP SCHOOL COMMUNICATION</div>
+<h1 id="communicationTitle">Communication Centre</h1>
+<p>Prepare official school announcements, organise communication by audience, and keep a record of messages. External email and SMS delivery require a separately configured service.</p>
+</div>
+<div class="metrics" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px">
+<div class="comm-stat"><strong id="commTotal">—</strong><span>Saved communications</span></div>
+<div class="comm-stat"><strong id="commDrafts">—</strong><span>Drafts</span></div>
+<div class="comm-stat"><strong id="commScheduled">—</strong><span>Scheduled notices</span></div>
+<div class="comm-stat"><strong id="commPublished">—</strong><span>Published in portal</span></div>
+</div>
+<div class="comm-grid" style="margin-bottom:18px">
+<article class="comm-card"><div class="metric-icon">📢</div><h3>School Announcements</h3><p>Prepare official notices about school activities, meetings, events and important updates.</p><button class="secondary-btn" data-comm-kind="announcement" type="button">Create announcement</button></article>
+<article class="comm-card"><div class="metric-icon">✉</div><h3>Direct Messages</h3><p>Prepare an internal communication record for a staff or school contact follow-up.</p><button class="secondary-btn" data-comm-kind="message" type="button">Prepare message</button></article>
+<article class="comm-card"><div class="metric-icon">👨‍👩‍👧</div><h3>Parent &amp; Guardian Notices</h3><p>Prepare notices intended for parents and guardians. Recipient delivery becomes available after account mapping is connected.</p><button class="secondary-btn" data-comm-kind="parent_notice" type="button">Create parent notice</button></article>
+<article class="comm-card"><div class="metric-icon">🗓</div><h3>Events &amp; Reminders</h3><p>Prepare reminders for meetings, school events, deadlines and academic activities.</p><button class="secondary-btn" data-comm-kind="reminder" type="button">Create reminder</button></article>
+</div>
+<div class="panel" id="commComposerPanel" style="margin-bottom:18px">
+<div class="panel-head"><div><h2 id="commComposerHeading">Compose communication</h2><p class="muted">Save a draft or publish an announcement to the school communication register.</p></div><span class="badge">School workspace</span></div>
+<form id="commComposerForm">
+<div class="comm-form">
+<label>Communication type<select id="commType" required=""><option value="announcement">School announcement</option><option value="message">Direct message</option><option value="parent_notice">Parent / guardian notice</option><option value="reminder">Event / reminder</option></select></label>
+<label>Intended audience<select id="commAudience" required=""><option value="everyone">Entire school community</option><option value="staff">Staff and teachers</option><option value="students">Students</option><option value="parents">Parents and guardians</option><option value="specific_class">Specific class (recipient targeting pending)</option></select></label>
+<label class="full">Subject / title<input id="commTitle" maxlength="180" placeholder="Enter a clear communication title" required=""/></label>
+<label class="full">Message<textarea id="commBody" maxlength="12000" placeholder="Write the official message here…" required=""></textarea></label>
+<label>Preferred channel<select id="commChannel"><option value="in_portal">In-portal notice</option><option value="email">Email (integration required)</option><option value="sms">SMS (integration required)</option><option value="multi_channel">Multiple channels (integration required)</option></select></label>
+<label>Publish / reminder date<input id="commSchedule" type="datetime-local"/></label>
+<label class="full">Internal note (optional)<textarea id="commInternalNote" maxlength="2000" placeholder="Internal context for the school administrator; not part of the message."></textarea></label>
+</div>
+<div class="comm-notice" style="margin-top:14px">Publishing currently records the notice in this school's communication register. It does not automatically send email or SMS, and it does not yet display notices in student or parent accounts. Those capabilities require recipient-account mapping and delivery integrations.</div>
+<div style="display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:15px">
+<button class="secondary-btn" id="commSaveDraft" type="button">Save draft</button>
+<button class="primary-btn" id="commPublishButton" type="submit">Publish to school register</button>
+</div>
+<div aria-live="polite" class="workspace-message" id="commFormStatus" role="status" style="margin-top:12px"></div>
+</form>
+</div>
+<div class="panel" style="margin-bottom:18px">
+<div class="panel-head"><div><h2>Communication history</h2><p class="muted">Review saved drafts, scheduled records and published notices.</p></div><button class="secondary-btn" id="commRefresh" type="button">Refresh</button></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:13px">
+<input id="commSearch" placeholder="Search title or message…" style="flex:1;min-width:180px;padding:11px;border:1px solid #34435e;border-radius:10px;background:#0c1524;color:#eef3ff"/>
+<select id="commStatusFilter" style="padding:11px;border:1px solid #34435e;border-radius:10px;background:#0c1524;color:#eef3ff"><option value="">All statuses</option><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="published">Published</option></select>
+</div>
+<div id="commHistory"><p class="muted">Sign in to load communication records.</p></div>
+</div>
+<div class="comm-notice"><strong>Delivery and privacy:</strong> Only school owners can currently create and view these communication records. Staff, student and parent recipient access will be enabled after their account relationships are verified. No delivery receipt or read receipt is claimed until the relevant integration exists.</div>
+</section><section aria-labelledby="portalSettingsTitle" class="workspace-section" id="portalSettingsWorkspace">
+<div class="workspace-heading">
+<div><div class="eyebrow" style="color:#5548e8;font-size:11px;font-weight:800;letter-spacing:.13em">CENTRAL PORTAL CONTROL</div><h1 id="portalSettingsTitle">School Portal Settings</h1><p>Manage institution-wide preferences and the overall school portal experience.</p></div>
+<button class="primary-btn" id="portalSettingsRefresh" type="button">↻ Reload settings</button>
+</div>
+<div class="settings-note" style="margin-bottom:16px"><strong>Central settings:</strong> These preferences belong to the whole school portal. They do not replace the dedicated settings inside academic, examination or other operational workspaces. Access to the future School Committee workspaces will be configured separately.</div>
+<div class="settings-note" id="psAccessSummary" style="margin-bottom:16px"><strong>Access model:</strong> Checking your school role…</div>
+<section class="settings-card" hidden="" id="psHeadteacherAccessCard" style="margin-bottom:16px">
+<h3>School administrator · Headteacher access</h3>
+<p>Only the school administrator can grant or revoke central Settings access. Add the headteacher using the user ID of their authenticated LearnLoop account.</p>
+<div class="settings-field"><label for="psHeadteacherUserId">Headteacher account user ID (UUID)</label><input autocomplete="off" id="psHeadteacherUserId" placeholder="Paste the authenticated user UUID" type="text"/></div>
+<div class="settings-actions"><button class="primary-btn" id="psGrantHeadteacher" type="button">Grant headteacher view access</button><button class="secondary-btn" id="psRevokeHeadteacher" type="button">Revoke headteacher access</button></div>
+<div aria-live="polite" class="settings-status" id="psAccessStatus" role="status"></div>
+<div class="settings-note">For this initial release, the headteacher can view central settings but cannot change school-wide configuration. Scoped academic permissions will be added when academic settings are separated into independently protected controls.</div>
+</section>
+<form id="portalSettingsForm">
+<div class="settings-grid">
+<section class="settings-card">
+<h3>01 · General portal preferences</h3><p>Set the preferred language, regional time zone and starting workspace for administrators.</p>
+<div class="settings-field"><label for="psLanguage">Preferred interface language</label><select id="psLanguage"><option value="en">English</option><option value="fr">Français</option><option value="rw">Kinyarwanda</option></select></div>
+<div class="settings-field"><label for="psTimezone">School time zone</label><select id="psTimezone"><option value="Africa/Kigali">Africa/Kigali (Rwanda)</option><option value="UTC">UTC</option><option value="Africa/Nairobi">Africa/Nairobi</option></select></div>
+<div class="settings-field"><label for="psDateFormat">Preferred date format</label><select id="psDateFormat"><option value="DD/MM/YYYY">DD/MM/YYYY</option><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="MM/DD/YYYY">MM/DD/YYYY</option></select></div>
+<div class="settings-field"><label for="psLanding">Preferred starting workspace</label><select id="psLanding"><option value="dashboardWorkspace">Dashboard</option><option value="schoolProfileWorkspace">School Profile</option><option value="staffWorkspace">Staff &amp; Teachers</option><option value="studentsWorkspace">Students</option><option value="classesWorkspace">Classes &amp; Streams</option><option value="analyticsWorkspace">Reports &amp; Analytics</option><option value="communicationWorkspace">Communication</option></select><small class="muted">Saved as a portal preference. Applying it automatically at sign-in will be connected in a later integration step.</small></div>
+</section>
+<section class="settings-card">
+<h3>02 · Appearance &amp; accessibility</h3><p>Choose how the overall portal is displayed on this device.</p>
+<div class="settings-field"><label for="psTheme">Portal appearance</label><select id="psTheme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
+<div class="settings-field"><label for="psDensity">Workspace spacing</label><select id="psDensity"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></div>
+<div class="settings-switches">
+<label class="settings-switch"><span><strong>Reduce interface motion</strong><small>Prefer reduced motion where supported.</small></span><input id="psReducedMotion" type="checkbox"/></label>
+</div>
+</section>
+<section class="settings-card">
+<h3>03 · Portal navigation</h3><p>Choose which operational workspaces appear in the main sidebar. Hiding a link does not delete or disable its data.</p>
+<div class="settings-switches" id="psNavigationOptions">
+<label class="settings-switch"><span><strong>School Profile</strong><small>Institution information and profile modules.</small></span><input checked="" data-nav="School Profile" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>Staff &amp; Teachers</strong><small>Staff records and recruitment.</small></span><input checked="" data-nav="Staff &amp; Teachers" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>Students</strong><small>Learner registration and records.</small></span><input checked="" data-nav="Students" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>Classes &amp; Streams</strong><small>Class organisation and learner groups.</small></span><input checked="" data-nav="Classes &amp; Streams" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>Academic Management</strong><small>Academic planning and timetables.</small></span><input checked="" data-nav="Academic Management" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>Examinations &amp; Assessments</strong><small>Assessment models and examination records.</small></span><input checked="" data-nav="Examinations &amp; Assessments" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>Learning Resources</strong><small>School learning resource library.</small></span><input checked="" data-nav="Learning Resources" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>Reports &amp; Analytics</strong><small>Institutional reports and indicators.</small></span><input checked="" data-nav="Reports &amp; Analytics" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>Upgrade &amp; Services</strong><small>Service requests and upgrade enquiries.</small></span><input checked="" data-nav="Upgrade &amp; Services" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>Communication</strong><small>School announcements and communication records.</small></span><input checked="" data-nav="Communication" type="checkbox"/></label>
+</div>
+</section>
+<section class="settings-card">
+<h3>04 · Notifications preferences</h3><p>These are communication preferences for future notification integrations. Enabling a preference does not itself send email or SMS.</p>
+<div class="settings-switches">
+<label class="settings-switch"><span><strong>In-portal notifications</strong><small>Show supported portal alerts.</small></span><input checked="" id="psNotifyPortal" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>Email notifications</strong><small>Preference for future email integration.</small></span><input id="psNotifyEmail" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>SMS notifications</strong><small>Preference for future SMS integration.</small></span><input id="psNotifySms" type="checkbox"/></label>
+</div>
+</section>
+<section class="settings-card">
+<h3>05 · Security &amp; administration</h3><p>Set administrative preferences. Authentication and database access remain enforced by Supabase policies.</p>
+<div class="settings-field"><label for="psSessionPreference">Preferred inactivity reminder</label><select id="psSessionPreference"><option value="15">15 minutes</option><option selected="" value="30">30 minutes</option><option value="60">60 minutes</option><option value="120">120 minutes</option></select><small class="muted">Preference only; automatic sign-out enforcement is not connected yet.</small></div>
+<div class="settings-switches">
+<label class="settings-switch"><span><strong>Confirm important changes</strong><small>Request confirmation in supported future actions.</small></span><input checked="" id="psConfirmChanges" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>Show security guidance</strong><small>Keep security reminders visible in administration screens.</small></span><input checked="" id="psSecurityGuidance" type="checkbox"/></label>
+</div>
+</section>
+<section class="settings-card">
+<h3>06 · Data governance</h3><p>Review the school's data-management expectations before enabling exports, retention rules or automated backups.</p>
+<div class="settings-switches">
+<label class="settings-switch"><span><strong>Require approval before bulk export</strong><small>Administrative policy preference for future export workflows.</small></span><input checked="" id="psExportApproval" type="checkbox"/></label>
+<label class="settings-switch"><span><strong>Restrict sensitive data in reports</strong><small>Preference to guide future report-level privacy controls.</small></span><input checked="" id="psSensitiveReports" type="checkbox"/></label>
+</div>
+<div class="settings-note" style="margin-top:14px">No records are deleted by this settings page. Backup scheduling, retention enforcement, audit exports and data deletion workflows require separate implementation and permissions.</div>
+</section>
+<section class="settings-card settings-full">
+<h3>07 · School-wide configuration status</h3><p>These areas will be connected to dedicated controls as their underlying systems are completed.</p>
+<div class="settings-grid">
+<div class="settings-note"><strong>Academic configuration</strong><br/>Academic years, terms, grading and timetable rules remain managed in Academic Management and Examinations.</div>
+<div class="settings-note"><strong>Accounts &amp; roles</strong><br/>Staff, student, parent and administrator permissions will be managed through verified account relationships and database policies.</div>
+<div class="settings-note"><strong>School Committee</strong><br/>Future committee offices will receive separate workspaces and permissions. They will not inherit school-owner privileges automatically.</div>
+<div class="settings-note"><strong>Integrations</strong><br/>Email, SMS, storage and external services will show connection health only after real integrations are configured.</div>
+</div>
+</section>
+</div>
+<div class="settings-actions"><button class="primary-btn" id="psSaveButton" type="submit">Save portal settings</button><button class="secondary-btn" id="psResetButton" type="button">Reset unsaved changes</button></div>
+<div aria-live="polite" class="settings-status" id="psStatus" role="status"></div>
+</form>
+</section><footer class="footer"><span>© 2026 LearnLoop School Management Portal</span><span>Quality Education · Stronger Communities · A Brighter Future</span></footer>
+</div>
 </main>
 </div>
-  <section id="academicManagementWindow" class="school-academic-window" role="dialog" aria-modal="true" aria-labelledby="academicMainTitle">
- <div class="school-academic-shell">
-  <header class="academic-top"><div><div class="academic-brand">LearnLoop Rwanda · Academic Office</div><h1 id="academicMainTitle">Academic Management</h1><p>Curriculum, school calendar and teaching quality — in one workspace.</p></div><button class="academic-close" id="closeAcademicManagement" type="button">✕ Close</button></header>
-  <div class="academic-layout">
-   <nav class="academic-nav" aria-label="Academic workspace navigation">
-    <button class="active" data-academic-tab="overview">◈ <span>Overview</span></button><button data-academic-tab="years">◷ <span>Academic years</span></button><button data-academic-tab="subjects">▦ <span>Subjects</span></button><button data-academic-tab="curriculum">▤ <span>Curriculum</span></button><button data-academic-tab="calendar">▣ <span>Calendar</span></button><button data-academic-tab="lessonplans">✎ <span>Lesson plans</span></button><button data-academic-tab="assignments">♙ <span>Class assignments</span></button><button data-academic-tab="timetable">◷ <span>Timetable</span></button><button data-academic-tab="records">◫ <span>Academic records</span></button><button data-academic-tab="examinations">✎ <span>Exams & assessments</span></button>
-   </nav>
-   <main class="academic-main">
-    <section class="academic-section active" data-academic-section="overview"><div class="academic-bento">
-     <article class="academic-card span-7"><div class="eyebrow">Academic command centre</div><h2 style="font-size:25px;letter-spacing:-.05em;margin:8px 0">Build a consistent learning year.</h2><p>Set the academic structure, organize subjects, map curriculum coverage and keep important school dates visible.</p><div class="academic-actions"><button class="academic-btn" data-academic-go="years">Set up academic year</button><button class="academic-btn secondary" data-academic-go="subjects">Manage subjects</button></div></article>
-     <article class="academic-card span-5"><div class="eyebrow">Current academic setup</div><div class="big-number" id="academicYearCount">—</div><p>Academic years recorded</p><div style="height:1px;background:#29364d;margin:14px 0"></div><div class="academic-kpi-row"><span style="font-size:12px;color:#aab7cc">Subjects</span><strong id="academicSubjectCount">—</strong></div><div class="academic-kpi-row" style="margin-top:9px"><span style="font-size:12px;color:#aab7cc">Upcoming dates</span><strong id="academicCalendarCount">—</strong></div></article>
-     <article class="academic-card span-4"><div class="eyebrow">01 · Structure</div><h3>Academic years & terms</h3><p>Define the school year, opening and closing dates, and term boundaries.</p><div class="academic-actions"><button class="academic-btn secondary" data-academic-go="years">Open setup →</button></div></article>
-     <article class="academic-card span-4"><div class="eyebrow">02 · Learning</div><h3>Subjects & curriculum</h3><p>Maintain subject lists and record topics, learning outcomes and curriculum coverage.</p><div class="academic-actions"><button class="academic-btn secondary" data-academic-go="curriculum">Open curriculum →</button></div></article>
-     <article class="academic-card span-4"><div class="eyebrow">03 · Quality</div><h3>Teaching plans</h3><p>Keep lesson plans and teaching objectives organized for academic supervision.</p><div class="academic-actions"><button class="academic-btn secondary" data-academic-go="lessonplans">Open plans →</button></div></article>
-     <article class="academic-card span-8"><div class="eyebrow">Upcoming academic calendar</div><h3>Key dates</h3><div id="academicOverviewCalendar" class="academic-empty">Connect your academic calendar to show upcoming events.</div></article>
-     <article class="academic-card span-4"><div class="eyebrow">Academic integrity</div><h3>Evidence before insights</h3><p>Performance indicators will use recorded school data. Empty records stay empty — no generated grades or invented school statistics.</p><span class="academic-pill" style="margin-top:14px">School-scoped records</span></article>
-    </div></section>
-    <section class="academic-section" data-academic-section="years"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">School structure</div><h3>Add an academic year</h3><p>Use the year label consistently across classes and academic records.</p><form id="academicYearForm" class="academic-form"><div class="academic-field full"><label>Academic year name</label><input name="year_name" placeholder="2027" required maxlength="30"></div><div class="academic-field"><label>Start date</label><input name="start_date" type="date" required></div><div class="academic-field"><label>End date</label><input name="end_date" type="date" required></div><div class="academic-field full"><label>Status</label><select name="status"><option value="planned">Planned</option><option value="active">Active</option><option value="completed">Completed</option></select></div><div class="academic-field full"><button class="academic-btn" type="submit">Save academic year</button></div></form><div class="academic-status" id="academicYearStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Academic structure</div><h3>Recorded academic years</h3><div id="academicYearsTable" class="academic-empty">Loading academic years…</div></article></div></section>
-    <section class="academic-section" data-academic-section="subjects"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">Learning areas</div><h3>Register a subject</h3><p>Create a reusable subject record for curriculum planning.</p><form id="academicSubjectForm" class="academic-form"><div class="academic-field full"><label>Subject name</label><input name="subject_name" placeholder="Mathematics" required maxlength="100"></div><div class="academic-field"><label>Subject code (optional)</label><input name="subject_code" placeholder="MATH"></div><div class="academic-field"><label>Level / class (optional)</label><input name="level_name" placeholder="Senior 2"></div><div class="academic-field full"><label>Description (optional)</label><textarea name="description" rows="2" placeholder="Subject scope and notes"></textarea></div><div class="academic-field full"><button class="academic-btn" type="submit">Add subject</button></div></form><div class="academic-status" id="academicSubjectStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Subject directory</div><h3>School subjects</h3><div id="academicSubjectsTable" class="academic-empty">Loading subjects…</div></article></div></section>
-    <section class="academic-section" data-academic-section="curriculum"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">Curriculum mapping</div><h3>Add a curriculum topic</h3><p>Link a topic to a subject and class. Add outcomes and planned coverage dates.</p><form id="academicTopicForm" class="academic-form"><div class="academic-field full"><label>Topic title</label><input name="topic_title" required maxlength="180" placeholder="Introduction to algebra"></div><div class="academic-field"><label>Subject</label><select name="subject_id" id="academicTopicSubject" required><option value="">Choose subject</option></select></div><div class="academic-field"><label>Class</label><select name="class_id" id="academicTopicClass" required><option value="">Choose class</option></select></div><div class="academic-field"><label>Term (optional)</label><input name="term" placeholder="Term 1"></div><div class="academic-field"><label>Planned completion</label><input name="planned_date" type="date"></div><div class="academic-field full"><label>Learning outcomes / notes</label><textarea name="learning_outcomes" rows="3" placeholder="What should learners understand or demonstrate?"></textarea></div><div class="academic-field full"><button class="academic-btn" type="submit">Save curriculum topic</button></div></form><div class="academic-status" id="academicTopicStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Coverage map</div><h3>Curriculum topics</h3><div id="academicTopicsTable" class="academic-empty">Loading curriculum topics…</div></article></div></section>
-    <section class="academic-section" data-academic-section="calendar"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">School dates</div><h3>Add a calendar event</h3><form id="academicCalendarForm" class="academic-form"><div class="academic-field full"><label>Event title</label><input name="event_title" required maxlength="180" placeholder="Term 1 examinations"></div><div class="academic-field"><label>Event type</label><select name="event_type"><option value="term">Term</option><option value="exam">Examination</option><option value="holiday">Holiday</option><option value="meeting">Meeting</option><option value="deadline">Deadline</option><option value="other">Other</option></select></div><div class="academic-field"><label>Start date</label><input name="start_date" type="date" required></div><div class="academic-field"><label>End date (optional)</label><input name="end_date" type="date"></div><div class="academic-field full"><label>Notes</label><textarea name="notes" rows="2" placeholder="Additional information"></textarea></div><div class="academic-field full"><button class="academic-btn" type="submit">Save calendar event</button></div></form><div class="academic-status" id="academicCalendarStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Planning timeline</div><h3>Academic calendar</h3><div id="academicCalendarTable" class="academic-empty">Loading calendar…</div></article></div></section>
-    <section class="academic-section" data-academic-section="lessonplans"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">Teaching & learning</div><h3>Record a lesson plan</h3><p>Capture intended learning and delivery plans. This is a planning record, not a teacher performance score.</p><form id="academicLessonForm" class="academic-form"><div class="academic-field full"><label>Lesson title</label><input name="lesson_title" required maxlength="180" placeholder="Fractions and decimals"></div><div class="academic-field"><label>Class</label><select name="class_id" id="academicLessonClass" required><option value="">Choose class</option></select></div><div class="academic-field"><label>Subject</label><select name="subject_id" id="academicLessonSubject"><option value="">Choose subject</option></select></div><div class="academic-field"><label>Lesson date</label><input name="lesson_date" type="date" required></div><div class="academic-field"><label>Duration (minutes)</label><input name="duration_minutes" type="number" min="1" max="600" placeholder="40"></div><div class="academic-field full"><label>Learning objectives</label><textarea name="learning_objectives" rows="3" placeholder="Expected learning outcomes"></textarea></div><div class="academic-field full"><label>Teaching notes / resources</label><textarea name="teaching_notes" rows="2" placeholder="Methods, resources and preparation"></textarea></div><div class="academic-field full"><button class="academic-btn" type="submit">Save lesson plan</button></div></form><div class="academic-status" id="academicLessonStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Planning register</div><h3>Lesson plans</h3><div id="academicLessonsTable" class="academic-empty">Loading lesson plans…</div></article></div></section>
-
-    <section class="academic-section" data-academic-section="assignments">
-     <div class="academic-bento">
-      <article class="academic-card span-5">
-       <div class="eyebrow">Teaching allocation</div><h3>Assign subjects to classes</h3>
-       <p>Set weekly lesson requirements and optionally allocate an active teacher. Teacher allocations can be completed later.</p>
-       <form id="classSubjectAssignmentForm" class="academic-form">
-        <div class="academic-field full"><label for="assignmentClass">Class</label><select id="assignmentClass" name="class_id" required><option value="">Loading classes…</option></select></div>
-        <div class="academic-field full"><label for="assignmentSubject">Subject</label><select id="assignmentSubject" name="subject_id" required><option value="">Loading subjects…</option></select></div>
-        <div class="academic-field full"><label for="assignmentTeacher">Teacher (optional)</label><select id="assignmentTeacher" name="teacher_staff_id"><option value="">Not assigned yet</option></select><small>Only active staff identified as teachers or educators are listed.</small></div>
-        <div class="academic-field"><label for="assignmentWeeklyLessons">Lessons per week</label><input id="assignmentWeeklyLessons" name="weekly_lessons" type="number" min="1" max="40" value="4" required></div>
-        <div class="academic-field"><label for="assignmentDuration">Lesson duration (minutes)</label><input id="assignmentDuration" name="lesson_duration_minutes" type="number" min="15" max="180" placeholder="Use school default"></div>
-        <div class="academic-field"><label for="assignmentYear">Academic year</label><input id="assignmentYear" name="academic_year" maxlength="30" placeholder="e.g. 2026-2027" required></div>
-        <div class="academic-field"><label for="assignmentRoom">Room (optional)</label><input id="assignmentRoom" name="room_name" maxlength="100" placeholder="e.g. Room 04"></div>
-        <div class="academic-field full"><label for="assignmentStatus">Status</label><select id="assignmentStatus" name="status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
-        <div class="academic-field full"><button class="academic-btn" type="submit" id="saveAssignmentButton">Save class assignment</button></div>
-       </form><div class="academic-status" id="assignmentStatusMessage" role="status" aria-live="polite"></div>
-      </article>
-      <article class="academic-card span-7"><div class="eyebrow">School teaching plan</div><h3>Class subject assignments</h3><p>Assignments are school-scoped. Saving the same class and subject again updates its existing class-level allocation.</p><div class="academic-actions"><button class="academic-btn secondary" type="button" id="refreshAssignments">Refresh assignments</button></div><div id="classAssignmentsTable" class="academic-empty">Assignments will appear here.</div></article>
-     </div>
-    </section>
-    <section class="academic-section" data-academic-section="timetable">
-     <div class="academic-bento">
-      <article class="academic-card span-5">
-       <div class="eyebrow">School timetable rules</div><h3>Timetable settings</h3><p>Define teaching days, opening hours, standard lesson length and breaks.</p>
-       <form id="schoolTimetableSettingsForm" class="academic-form">
-        <div class="academic-field full"><label>School days</label><div class="timetable-days">
-         <label><input type="checkbox" name="school_days" value="1"> Monday</label><label><input type="checkbox" name="school_days" value="2"> Tuesday</label><label><input type="checkbox" name="school_days" value="3"> Wednesday</label><label><input type="checkbox" name="school_days" value="4"> Thursday</label><label><input type="checkbox" name="school_days" value="5"> Friday</label><label><input type="checkbox" name="school_days" value="6"> Saturday</label><label><input type="checkbox" name="school_days" value="7"> Sunday</label>
-        </div></div>
-        <div class="academic-field"><label for="schoolOpensAt">School starts</label><input id="schoolOpensAt" name="school_starts_at" type="time" value="08:00" required></div>
-        <div class="academic-field"><label for="schoolClosesAt">School ends</label><input id="schoolClosesAt" name="school_ends_at" type="time" value="16:00" required></div>
-        <div class="academic-field"><label for="defaultLessonDuration">Default lesson (minutes)</label><input id="defaultLessonDuration" name="default_lesson_minutes" type="number" min="15" max="180" value="40" required></div>
-        <div class="academic-field"><label for="lessonsPerDay">Maximum lessons per class/day</label><input id="lessonsPerDay" name="lessons_per_day" type="number" min="1" max="16" value="8" required></div>
-        <div class="academic-field full"><label for="schoolBreakPeriods">Break periods</label><textarea id="schoolBreakPeriods" name="break_periods" rows="4" placeholder="Morning break|10:00|10:30&#10;Lunch|12:30|13:30"></textarea><small>One break per line: Name|Start time|End time.</small></div>
-        <div class="academic-field full"><button class="academic-btn" type="submit" id="saveTimetableSettingsButton">Save timetable settings</button></div>
-       </form><div class="academic-status" id="timetableSettingsStatus" role="status" aria-live="polite"></div>
-      </article>
-      <article class="academic-card span-7">
-       <div class="eyebrow">Automatic timetable builder</div><h3>Generate a draft timetable</h3><p>The generator uses active class-subject assignments, teacher allocations and school settings. It creates a draft for review and does not publish it.</p>
-       <form id="generateTimetableForm" class="academic-form">
-        <div class="academic-field"><label for="generateAcademicYear">Academic year</label><input id="generateAcademicYear" name="academic_year" maxlength="30" placeholder="e.g. 2026-2027" required></div>
-        <div class="academic-field"><label for="generateTerm">Term</label><select id="generateTerm" name="term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
-        <div class="academic-field full"><button class="academic-btn" type="submit" id="generateTimetableButton">Generate timetable draft</button></div>
-       </form><div class="academic-status" id="timetableGenerationStatus" role="status" aria-live="polite"></div>
-       <div id="timetableGenerationResults" class="academic-empty">Generation results will appear here.</div>
-       <div style="height:1px;background:#29364d;margin:22px 0"></div><div class="eyebrow">Generation history</div><h3>Timetable batches</h3><p>Choose any batch to open its weekly timetable in a readable view.</p><div class="academic-actions"><button class="academic-btn secondary" type="button" id="refreshTimetableBatches">Refresh history</button></div><div id="timetableBatchesTable" class="academic-empty">No generation history loaded yet.</div>
-       <section id="timetableViewer" class="academic-card" style="display:none;margin-top:18px;background:#101b2d;border:1px solid #34445e">
-        <div class="eyebrow">Weekly timetable viewer</div><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 id="timetableViewerTitle">Timetable</h3><p id="timetableViewerMeta">Select a batch to view its lessons.</p></div><button class="academic-btn secondary" type="button" id="closeTimetableViewer">Close viewer</button></div>
-        <div id="timetableViewerContent" class="academic-empty">Select a timetable batch to view its lessons.</div>
-       </section>
-      </article>
-     </div>
-    </section>
-    <section class="academic-section" data-academic-section="records"><div class="academic-bento"><article class="academic-card span-7"><div class="eyebrow">Academic records</div><h3>Existing assessment records</h3><p>Class assessments and results are already managed in Class Intelligence. Open that workspace to create assessments, record marks and review class-level results.</p><div class="academic-actions"><button class="academic-btn" id="academicOpenClasses" type="button">Go to Classes & Streams</button></div></article><article class="academic-card span-5"><div class="eyebrow">Next development layer</div><h3>Reports & progression</h3><p>Report cards, grading scales, promotion decisions and school-wide analytics should be connected only after the existing student academic-record schema is verified.</p><span class="academic-pill" style="margin-top:14px">No duplicate marks tables</span></article></div></section>
-    <section class="academic-section" data-academic-section="examinations">
-     <div class="academic-bento">
-      <article class="academic-card span-12">
-       <div class="eyebrow">Examination & assessment command centre</div>
-       <h2 style="font-size:25px;margin:8px 0">A calculation model that belongs to each school.</h2>
-       <p>Configure how continuous assessment and final examinations contribute to the term result. Your school's model is saved independently; class or subject-specific rules can override the school-wide default.</p>
-       <div class="academic-kpi-row" style="gap:16px;flex-wrap:wrap;margin-top:18px">
-        <span class="academic-pill">School-specific settings</span><span class="academic-pill">Weights must total 100%</span><span class="academic-pill">No marks published automatically</span>
-       </div>
-      </article>
-      <article class="academic-card span-5">
-       <div class="eyebrow">01 · Calculation policy</div><h3>Configure assessment weights</h3>
-       <form id="assessmentModelForm" class="academic-form">
-        <div class="academic-field full"><label for="assessmentModelName">Model name</label><input id="assessmentModelName" name="model_name" maxlength="100" required value="School assessment model" placeholder="e.g. Standard term model"></div>
-        <div class="academic-field"><label for="assessmentModelYear">Academic year</label><input id="assessmentModelYear" name="academic_year" maxlength="30" required placeholder="e.g. 2026-2027"></div>
-        <div class="academic-field"><label for="assessmentModelTerm">Term</label><select id="assessmentModelTerm" name="term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
-        <div class="academic-field"><label for="assessmentModelClass">Class scope</label><select id="assessmentModelClass" name="class_id"><option value="">All classes (school default)</option></select></div>
-        <div class="academic-field"><label for="assessmentModelSubject">Subject scope</label><select id="assessmentModelSubject" name="subject_id"><option value="">All subjects</option></select></div>
-        <div class="academic-field"><label for="continuousAssessmentWeight">Continuous assessment (%)</label><input id="continuousAssessmentWeight" name="continuous_weight" type="number" min="0" max="100" step="0.01" value="40" required></div>
-        <div class="academic-field"><label for="finalExaminationWeight">Final examination (%)</label><input id="finalExaminationWeight" name="final_exam_weight" type="number" min="0" max="100" step="0.01" value="60" required></div>
-        <div class="academic-field full"><label for="caAggregationMethod">How should multiple CA activities be combined?</label><select id="caAggregationMethod" name="ca_aggregation"><option value="total_points">Total points earned ÷ total points available</option><option value="equal_average">Average of each CA activity percentage</option></select></div>
-        <div class="academic-field"><label for="assessmentRounding">Result decimal places</label><select id="assessmentRounding" name="rounding_decimals"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select></div>
-        <div class="academic-field full"><div id="assessmentWeightPreview" class="academic-status" role="status" aria-live="polite">CA 40% + Final examination 60% = 100%</div></div>
-        <div class="academic-field full"><button class="academic-btn" id="saveAssessmentModelButton" type="submit">Save this school's model</button></div>
-       </form><div class="academic-status" id="assessmentModelStatus" role="status" aria-live="polite"></div>
-      </article>
-      <article class="academic-card span-7">
-       <div class="eyebrow">02 · Saved calculation policies</div><h3>School assessment models</h3>
-       <p>Specific class and subject models take priority over the school-wide model. The school-wide model applies wherever no more specific rule exists.</p>
-       <div class="academic-actions"><button class="academic-btn secondary" type="button" id="refreshAssessmentModels">Refresh models</button></div>
-       <div id="assessmentModelsTable" class="academic-empty">Assessment models will appear here after the database migration is applied.</div>
-       <div style="height:1px;background:#29364d;margin:22px 0"></div>
-       <div class="eyebrow">03 · Existing assessments</div><h3>Assessment register</h3>
-       <p>These records use the School Portal's existing assessment and marks tables. Open the relevant class to enter or review marks.</p>
-       <div class="academic-actions"><button class="academic-btn secondary" type="button" id="refreshSchoolAssessments">Refresh assessment register</button><button class="academic-btn" type="button" id="assessmentOpenClasses">Open Classes & Streams</button></div>
-       <div id="schoolAssessmentsRegister" class="academic-empty">Existing school assessments will appear here.</div>
-      </article>
-      <article class="academic-card span-12">
-       <div class="eyebrow">Calculation example</div><h3>How the configured model calculates a result</h3>
-       <div class="academic-bento" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
-        <div class="academic-card"><small>CA percentage × CA weight</small><div class="big-number" id="assessmentExampleCA">30.0</div><p>Example: 75% CA × 40%</p></div>
-        <div class="academic-card"><small>Final exam percentage × exam weight</small><div class="big-number" id="assessmentExampleExam">48.0</div><p>Example: 80% exam × 60%</p></div>
-        <div class="academic-card"><small>Weighted overall result</small><div class="big-number" id="assessmentExampleTotal">78.0%</div><p>Example only; actual results use recorded marks.</p></div>
-       </div>
-      </article>
-     </div>
-    </section>
-   </main>
-  </div>
- </div>
+<section aria-labelledby="academicMainTitle" aria-modal="true" class="school-academic-window" id="academicManagementWindow" role="dialog">
+<div class="school-academic-shell">
+<header class="academic-top"><div><div class="academic-brand">LearnLoop Rwanda · Academic Office</div><h1 id="academicMainTitle">Academic Management</h1><p>Curriculum, school calendar and teaching quality — in one workspace.</p></div><button class="academic-close" id="closeAcademicManagement" type="button">✕ Close</button></header>
+<div class="academic-layout">
+<nav aria-label="Academic workspace navigation" class="academic-nav">
+<button class="active" data-academic-tab="overview">◈ <span>Overview</span></button><button data-academic-tab="years">◷ <span>Academic years</span></button><button data-academic-tab="subjects">▦ <span>Subjects</span></button><button data-academic-tab="curriculum">▤ <span>Curriculum</span></button><button data-academic-tab="calendar">▣ <span>Calendar</span></button><button data-academic-tab="lessonplans">✎ <span>Lesson plans</span></button><button data-academic-tab="assignments">♙ <span>Class assignments</span></button><button data-academic-tab="timetable">◷ <span>Timetable</span></button><button data-academic-tab="records">◫ <span>Academic records</span></button><button data-academic-tab="examinations">✎ <span>Exams &amp; assessments</span></button>
+</nav>
+<main class="academic-main">
+<section class="academic-section active" data-academic-section="overview">
+<section class="academic-section active" data-academic-section="overview">
+<div class="ll-academic-dashboard">
+<div class="ll-academic-dashboard-head"><div><span class="ll-academic-eyebrow">LEARNLOOP RWANDA · ACADEMIC OFFICE</span><h2>Academic Management</h2><p>Lesson planning, curriculum coverage and academic coordination in one place.</p></div><div class="ll-academic-head-actions"><button data-academic-go="years" type="button">＋ Academic year</button><button data-academic-go="lessonplans" type="button">＋ Create lesson plan</button></div></div>
+<div class="ll-academic-stat-grid">
+<article class="ll-academic-stat"><span class="ll-academic-stat-icon purple">▤</span><div><small>Academic years</small><strong id="academicYearCount">—</strong><em>Recorded school years</em></div></article>
+<article class="ll-academic-stat"><span class="ll-academic-stat-icon blue">▦</span><div><small>Subjects</small><strong id="academicSubjectCount">—</strong><em>Configured subjects</em></div></article>
+<article class="ll-academic-stat"><span class="ll-academic-stat-icon amber">◷</span><div><small>Upcoming dates</small><strong id="academicCalendarCount">—</strong><em>Academic calendar entries</em></div></article>
+<article class="ll-academic-stat"><span class="ll-academic-stat-icon green">✓</span><div><small>Curriculum coverage</small><strong>Track</strong><em>Open curriculum progress</em></div></article>
+<article class="ll-academic-stat"><span class="ll-academic-stat-icon indigo">▣</span><div><small>Teaching plans</small><strong>Manage</strong><em>Review lesson plans</em></div></article>
+</div>
+<div class="ll-academic-content-grid">
+<article class="ll-academic-panel ll-academic-panel-wide"><div class="ll-academic-panel-head"><div><h3>Academic workspace</h3><p>Open a module to manage its school records.</p></div><span class="ll-academic-live-label">SCHOOL WORKSPACE</span></div>
+<div class="ll-academic-module-grid">
+<button data-academic-go="years" type="button"><span>◷</span><b>Academic years &amp; terms</b><small>Set year dates and term structure</small><i>Open module →</i></button>
+<button data-academic-go="subjects" type="button"><span>▦</span><b>Subjects &amp; allocation</b><small>Organise subjects and class assignments</small><i>Open module →</i></button>
+<button data-academic-go="curriculum" type="button"><span>▤</span><b>Curriculum coverage</b><small>Track topics and learning outcomes</small><i>Open module →</i></button>
+<button data-academic-go="lessonplans" type="button"><span>✎</span><b>Lesson plans</b><small>Prepare and review teaching plans</small><i>Open module →</i></button>
+<button data-academic-go="assignments" type="button"><span>♙</span><b>Class assignments</b><small>Connect teachers, classes and subjects</small><i>Open module →</i></button>
+<button data-academic-go="timetable" type="button"><span>▦</span><b>Timetable</b><small>Manage schedules and draft timetables</small><i>Open module →</i></button>
+<button data-academic-go="calendar" type="button"><span>▣</span><b>Academic calendar</b><small>Manage important academic dates</small><i>Open module →</i></button>
+<button data-academic-go="records" type="button"><span>◫</span><b>Academic records</b><small>Review school academic records</small><i>Open module →</i></button>
+</div>
+</article>
+<aside class="ll-academic-side-stack">
+<article class="ll-academic-panel"><div class="ll-academic-panel-head"><div><h3>Upcoming academic dates</h3><p>From the school's calendar records</p></div><button data-academic-go="calendar" type="button">View all →</button></div><div class="academic-empty" id="academicOverviewCalendar">Loading academic calendar…</div></article>
+<article class="ll-academic-panel ll-academic-quick"><h3>Quick actions</h3><button data-academic-go="subjects" type="button">＋ Add or review subjects</button><button data-academic-go="lessonplans" type="button">＋ Open lesson plans</button><button data-academic-go="timetable" type="button">＋ Manage timetable</button><button data-academic-go="examinations" type="button">＋ Examinations &amp; assessments</button></article>
+</aside>
+</div>
+<div class="ll-academic-integrity"><b>Academic data integrity</b><span>Dashboard figures are based on saved school records. Curriculum percentages and performance trends will appear when the corresponding progress records are available; no sample grades or invented statistics are displayed.</span></div>
+</div>
+</section></section>
+<section class="academic-section" data-academic-section="years"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">School structure</div><h3>Add an academic year</h3><p>Use the year label consistently across classes and academic records.</p><form class="academic-form" id="academicYearForm"><div class="academic-field full"><label>Academic year name</label><input maxlength="30" name="year_name" placeholder="2027" required=""/></div><div class="academic-field"><label>Start date</label><input name="start_date" required="" type="date"/></div><div class="academic-field"><label>End date</label><input name="end_date" required="" type="date"/></div><div class="academic-field full"><label>Status</label><select name="status"><option value="planned">Planned</option><option value="active">Active</option><option value="completed">Completed</option></select></div><div class="academic-field full"><button class="academic-btn" type="submit">Save academic year</button></div></form><div class="academic-status" id="academicYearStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Academic structure</div><h3>Recorded academic years</h3><div class="academic-empty" id="academicYearsTable">Loading academic years…</div></article></div></section>
+<section class="academic-section" data-academic-section="subjects"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">Learning areas</div><h3>Register a subject</h3><p>Create a reusable subject record for curriculum planning.</p><form class="academic-form" id="academicSubjectForm"><div class="academic-field full"><label>Subject name</label><input maxlength="100" name="subject_name" placeholder="Mathematics" required=""/></div><div class="academic-field"><label>Subject code (optional)</label><input name="subject_code" placeholder="MATH"/></div><div class="academic-field"><label>Level / class (optional)</label><input name="level_name" placeholder="Senior 2"/></div><div class="academic-field full"><label>Description (optional)</label><textarea name="description" placeholder="Subject scope and notes" rows="2"></textarea></div><div class="academic-field full"><button class="academic-btn" type="submit">Add subject</button></div></form><div class="academic-status" id="academicSubjectStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Subject directory</div><h3>School subjects</h3><div class="academic-empty" id="academicSubjectsTable">Loading subjects…</div></article></div></section>
+<section class="academic-section" data-academic-section="curriculum"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">Curriculum mapping</div><h3>Add a curriculum topic</h3><p>Link a topic to a subject and class. Add outcomes and planned coverage dates.</p><form class="academic-form" id="academicTopicForm"><div class="academic-field full"><label>Topic title</label><input maxlength="180" name="topic_title" placeholder="Introduction to algebra" required=""/></div><div class="academic-field"><label>Subject</label><select id="academicTopicSubject" name="subject_id" required=""><option value="">Choose subject</option></select></div><div class="academic-field"><label>Class</label><select id="academicTopicClass" name="class_id" required=""><option value="">Choose class</option></select></div><div class="academic-field"><label>Term (optional)</label><input name="term" placeholder="Term 1"/></div><div class="academic-field"><label>Planned completion</label><input name="planned_date" type="date"/></div><div class="academic-field full"><label>Learning outcomes / notes</label><textarea name="learning_outcomes" placeholder="What should learners understand or demonstrate?" rows="3"></textarea></div><div class="academic-field full"><button class="academic-btn" type="submit">Save curriculum topic</button></div></form><div class="academic-status" id="academicTopicStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Coverage map</div><h3>Curriculum topics</h3><div class="academic-empty" id="academicTopicsTable">Loading curriculum topics…</div></article></div></section>
+<section class="academic-section" data-academic-section="calendar"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">School dates</div><h3>Add a calendar event</h3><form class="academic-form" id="academicCalendarForm"><div class="academic-field full"><label>Event title</label><input maxlength="180" name="event_title" placeholder="Term 1 examinations" required=""/></div><div class="academic-field"><label>Event type</label><select name="event_type"><option value="term">Term</option><option value="exam">Examination</option><option value="holiday">Holiday</option><option value="meeting">Meeting</option><option value="deadline">Deadline</option><option value="other">Other</option></select></div><div class="academic-field"><label>Start date</label><input name="start_date" required="" type="date"/></div><div class="academic-field"><label>End date (optional)</label><input name="end_date" type="date"/></div><div class="academic-field full"><label>Notes</label><textarea name="notes" placeholder="Additional information" rows="2"></textarea></div><div class="academic-field full"><button class="academic-btn" type="submit">Save calendar event</button></div></form><div class="academic-status" id="academicCalendarStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Planning timeline</div><h3>Academic calendar</h3><div class="academic-empty" id="academicCalendarTable">Loading calendar…</div></article></div></section>
+<section class="academic-section" data-academic-section="lessonplans"><div class="academic-bento"><article class="academic-card span-5"><div class="eyebrow">Teaching &amp; learning</div><h3>Record a lesson plan</h3><p>Capture intended learning and delivery plans. This is a planning record, not a teacher performance score.</p><form class="academic-form" id="academicLessonForm"><div class="academic-field full"><label>Lesson title</label><input maxlength="180" name="lesson_title" placeholder="Fractions and decimals" required=""/></div><div class="academic-field"><label>Class</label><select id="academicLessonClass" name="class_id" required=""><option value="">Choose class</option></select></div><div class="academic-field"><label>Subject</label><select id="academicLessonSubject" name="subject_id"><option value="">Choose subject</option></select></div><div class="academic-field"><label>Lesson date</label><input name="lesson_date" required="" type="date"/></div><div class="academic-field"><label>Duration (minutes)</label><input max="600" min="1" name="duration_minutes" placeholder="40" type="number"/></div><div class="academic-field full"><label>Learning objectives</label><textarea name="learning_objectives" placeholder="Expected learning outcomes" rows="3"></textarea></div><div class="academic-field full"><label>Teaching notes / resources</label><textarea name="teaching_notes" placeholder="Methods, resources and preparation" rows="2"></textarea></div><div class="academic-field full"><button class="academic-btn" type="submit">Save lesson plan</button></div></form><div class="academic-status" id="academicLessonStatus" role="status"></div></article><article class="academic-card span-7"><div class="eyebrow">Planning register</div><h3>Lesson plans</h3><div class="academic-empty" id="academicLessonsTable">Loading lesson plans…</div></article></div></section>
+<section class="academic-section" data-academic-section="assignments">
+<div class="academic-bento">
+<article class="academic-card span-5">
+<div class="eyebrow">Teaching allocation</div><h3>Assign subjects to classes</h3>
+<p>Set weekly lesson requirements and optionally allocate an active teacher. Teacher allocations can be completed later.</p>
+<form class="academic-form" id="classSubjectAssignmentForm">
+<div class="academic-field full"><label for="assignmentClass">Class</label><select id="assignmentClass" name="class_id" required=""><option value="">Loading classes…</option></select></div>
+<div class="academic-field full"><label for="assignmentSubject">Subject</label><select id="assignmentSubject" name="subject_id" required=""><option value="">Loading subjects…</option></select></div>
+<div class="academic-field full"><label for="assignmentTeacher">Teacher (optional)</label><select id="assignmentTeacher" name="teacher_staff_id"><option value="">Not assigned yet</option></select><small>Only active staff identified as teachers or educators are listed.</small></div>
+<div class="academic-field"><label for="assignmentWeeklyLessons">Lessons per week</label><input id="assignmentWeeklyLessons" max="40" min="1" name="weekly_lessons" required="" type="number" value="4"/></div>
+<div class="academic-field"><label for="assignmentDuration">Lesson duration (minutes)</label><input id="assignmentDuration" max="180" min="15" name="lesson_duration_minutes" placeholder="Use school default" type="number"/></div>
+<div class="academic-field"><label for="assignmentYear">Academic year</label><input id="assignmentYear" maxlength="30" name="academic_year" placeholder="e.g. 2026-2027" required=""/></div>
+<div class="academic-field"><label for="assignmentRoom">Room (optional)</label><input id="assignmentRoom" maxlength="100" name="room_name" placeholder="e.g. Room 04"/></div>
+<div class="academic-field full"><label for="assignmentStatus">Status</label><select id="assignmentStatus" name="status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+<div class="academic-field full"><button class="academic-btn" id="saveAssignmentButton" type="submit">Save class assignment</button></div>
+</form><div aria-live="polite" class="academic-status" id="assignmentStatusMessage" role="status"></div>
+</article>
+<article class="academic-card span-7"><div class="eyebrow">School teaching plan</div><h3>Class subject assignments</h3><p>Assignments are school-scoped. Saving the same class and subject again updates its existing class-level allocation.</p><div class="academic-actions"><button class="academic-btn secondary" id="refreshAssignments" type="button">Refresh assignments</button></div><div class="academic-empty" id="classAssignmentsTable">Assignments will appear here.</div></article>
+</div>
 </section>
-<section id="classIntelligencePanel" class="class-intelligence-window" role="dialog" aria-modal="true" aria-labelledby="classIntelligenceTitle" aria-describedby="classIntelligenceSubtitle" hidden>
-    <div class="workspace-heading">
-      <div>
-        <p style="color:#8175ff;font-weight:800;font-size:11px;letter-spacing:.12em">LEARNLOOP CLASS INTELLIGENCE</p>
-        <h2 id="classIntelligenceTitle">Class overview</h2>
-        <p id="classIntelligenceSubtitle">Academic performance, learners and class operations.</p>
-      </div>
-      <button type="button" class="secondary-btn" id="closeClassIntelligence">✕ Close workspace</button>
-    </div>
-
-    <div class="profile-overview">
-      <div class="profile-stat"><strong id="classLearnerCount">—</strong><small>Registered learners</small></div>
-      <div class="profile-stat"><strong id="classActiveLearners">—</strong><small>Active learners</small></div>
-      <div class="profile-stat"><strong id="classAcademicYear">—</strong><small>Academic year</small></div>
-      <div class="profile-stat"><strong id="classStreamCount">Not configured</strong><small>Streams</small></div>
-    </div>
-
-    <div class="panel" style="margin-top:16px">
-      <h3>Class intelligence modules</h3>
-      <div class="profile-module-grid" id="classIntelligenceTabs">
-        <button type="button" class="profile-module" data-class-tab="performance"><strong>01 · Performance</strong><p>Results, subject averages and academic progress.</p></button>
-        <button type="button" class="profile-module" data-class-tab="timetable"><strong>02 · Timetable</strong><p>Weekly lessons, rooms and teacher allocations.</p></button>
-        <button type="button" class="profile-module" data-class-tab="teachers"><strong>03 · Teacher activities</strong><p>Lessons, attendance, marking and completed duties.</p></button>
-        <button type="button" class="profile-module" data-class-tab="attendance"><strong>04 · Attendance</strong><p>Daily attendance and learner participation.</p></button>
-        <button type="button" class="profile-module" data-class-tab="assessments"><strong>05 · Assessments</strong><p>Exams, marks and assessment history.</p></button>
-        <button type="button" class="profile-module" data-class-tab="support"><strong>06 · Learner support</strong><p>Academic interventions and follow-up records.</p></button>
-      </div>
-    </div>
-
-    <div class="panel" id="classIntelligenceContent" style="margin-top:16px">
-      <h3>Class overview</h3><p>Select a module to explore this class.</p>
-    </div>
-
-    <div class="panel" style="margin-top:16px">
-      <h3>Registered learners</h3>
-      <div id="classIntelligenceLearners" class="workspace-message">Learner records will appear here.</div>
-    </div>
-  </section>
+<section class="academic-section" data-academic-section="timetable">
+<div class="academic-bento">
+<article class="academic-card span-5">
+<div class="eyebrow">School timetable rules</div><h3>Timetable settings</h3><p>Define teaching days, opening hours, standard lesson length and breaks.</p>
+<form class="academic-form" id="schoolTimetableSettingsForm">
+<div class="academic-field full"><label>School days</label><div class="timetable-days">
+<label><input name="school_days" type="checkbox" value="1"/> Monday</label><label><input name="school_days" type="checkbox" value="2"/> Tuesday</label><label><input name="school_days" type="checkbox" value="3"/> Wednesday</label><label><input name="school_days" type="checkbox" value="4"/> Thursday</label><label><input name="school_days" type="checkbox" value="5"/> Friday</label><label><input name="school_days" type="checkbox" value="6"/> Saturday</label><label><input name="school_days" type="checkbox" value="7"/> Sunday</label>
+</div></div>
+<div class="academic-field"><label for="schoolOpensAt">School starts</label><input id="schoolOpensAt" name="school_starts_at" required="" type="time" value="08:00"/></div>
+<div class="academic-field"><label for="schoolClosesAt">School ends</label><input id="schoolClosesAt" name="school_ends_at" required="" type="time" value="16:00"/></div>
+<div class="academic-field"><label for="defaultLessonDuration">Default lesson (minutes)</label><input id="defaultLessonDuration" max="180" min="15" name="default_lesson_minutes" required="" type="number" value="40"/></div>
+<div class="academic-field"><label for="lessonsPerDay">Maximum lessons per class/day</label><input id="lessonsPerDay" max="16" min="1" name="lessons_per_day" required="" type="number" value="8"/></div>
+<div class="academic-field full"><label for="schoolBreakPeriods">Break periods</label><textarea id="schoolBreakPeriods" name="break_periods" placeholder="Morning break|10:00|10:30
+Lunch|12:30|13:30" rows="4"></textarea><small>One break per line: Name|Start time|End time.</small></div>
+<div class="academic-field full"><button class="academic-btn" id="saveTimetableSettingsButton" type="submit">Save timetable settings</button></div>
+</form><div aria-live="polite" class="academic-status" id="timetableSettingsStatus" role="status"></div>
+</article>
+<article class="academic-card span-7">
+<div class="eyebrow">Automatic timetable builder</div><h3>Generate a draft timetable</h3><p>The generator uses active class-subject assignments, teacher allocations and school settings. It creates a draft for review and does not publish it.</p>
+<form class="academic-form" id="generateTimetableForm">
+<div class="academic-field"><label for="generateAcademicYear">Academic year</label><input id="generateAcademicYear" maxlength="30" name="academic_year" placeholder="e.g. 2026-2027" required=""/></div>
+<div class="academic-field"><label for="generateTerm">Term</label><select id="generateTerm" name="term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+<div class="academic-field full"><button class="academic-btn" id="generateTimetableButton" type="submit">Generate timetable draft</button></div>
+</form><div aria-live="polite" class="academic-status" id="timetableGenerationStatus" role="status"></div>
+<div class="academic-empty" id="timetableGenerationResults">Generation results will appear here.</div>
+<div style="height:1px;background:#29364d;margin:22px 0"></div><div class="eyebrow">Generation history</div><h3>Timetable batches</h3><p>Choose any batch to open its weekly timetable in a readable view.</p><div class="academic-actions"><button class="academic-btn secondary" id="refreshTimetableBatches" type="button">Refresh history</button></div><div class="academic-empty" id="timetableBatchesTable">No generation history loaded yet.</div>
+<section class="academic-card" id="timetableViewer" style="display:none;margin-top:18px;background:#101b2d;border:1px solid #34445e">
+<div class="eyebrow">Weekly timetable viewer</div><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 id="timetableViewerTitle">Timetable</h3><p id="timetableViewerMeta">Select a batch to view its lessons.</p></div><button class="academic-btn secondary" id="closeTimetableViewer" type="button">Close viewer</button></div>
+<div class="academic-empty" id="timetableViewerContent">Select a timetable batch to view its lessons.</div>
+</section>
+</article>
+</div>
+</section>
+<section class="academic-section" data-academic-section="records"><div class="academic-bento"><article class="academic-card span-7"><div class="eyebrow">Academic records</div><h3>Existing assessment records</h3><p>Class assessments and results are already managed in Class Intelligence. Open that workspace to create assessments, record marks and review class-level results.</p><div class="academic-actions"><button class="academic-btn" id="academicOpenClasses" type="button">Go to Classes &amp; Streams</button></div></article><article class="academic-card span-5"><div class="eyebrow">Next development layer</div><h3>Reports &amp; progression</h3><p>Report cards, grading scales, promotion decisions and school-wide analytics should be connected only after the existing student academic-record schema is verified.</p><span class="academic-pill" style="margin-top:14px">No duplicate marks tables</span></article></div></section>
+<section class="academic-section" data-academic-section="examinations">
+<div class="academic-bento">
+<article class="academic-card span-12">
+<div class="eyebrow">Examination &amp; assessment command centre</div>
+<h2 style="font-size:25px;margin:8px 0">A calculation model that belongs to each school.</h2>
+<p>Configure how continuous assessment and final examinations contribute to the term result. Your school's model is saved independently; class or subject-specific rules can override the school-wide default.</p>
+<div class="academic-kpi-row" style="gap:16px;flex-wrap:wrap;margin-top:18px">
+<span class="academic-pill">School-specific settings</span><span class="academic-pill">Weights must total 100%</span><span class="academic-pill">No marks published automatically</span>
+</div>
+</article>
+<article class="academic-card span-5">
+<div class="eyebrow">01 · Calculation policy</div><h3>Configure assessment weights</h3>
+<form class="academic-form" id="assessmentModelForm">
+<div class="academic-field full"><label for="assessmentModelName">Model name</label><input id="assessmentModelName" maxlength="100" name="model_name" placeholder="e.g. Standard term model" required="" value="School assessment model"/></div>
+<div class="academic-field"><label for="assessmentModelYear">Academic year</label><input id="assessmentModelYear" maxlength="30" name="academic_year" placeholder="e.g. 2026-2027" required=""/></div>
+<div class="academic-field"><label for="assessmentModelTerm">Term</label><select id="assessmentModelTerm" name="term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+<div class="academic-field"><label for="assessmentModelClass">Class scope</label><select id="assessmentModelClass" name="class_id"><option value="">All classes (school default)</option></select></div>
+<div class="academic-field"><label for="assessmentModelSubject">Subject scope</label><select id="assessmentModelSubject" name="subject_id"><option value="">All subjects</option></select></div>
+<div class="academic-field"><label for="continuousAssessmentWeight">Continuous assessment (%)</label><input id="continuousAssessmentWeight" max="100" min="0" name="continuous_weight" required="" step="0.01" type="number" value="40"/></div>
+<div class="academic-field"><label for="finalExaminationWeight">Final examination (%)</label><input id="finalExaminationWeight" max="100" min="0" name="final_exam_weight" required="" step="0.01" type="number" value="60"/></div>
+<div class="academic-field full"><label for="caAggregationMethod">How should multiple CA activities be combined?</label><select id="caAggregationMethod" name="ca_aggregation"><option value="total_points">Total points earned ÷ total points available</option><option value="equal_average">Average of each CA activity percentage</option></select></div>
+<div class="academic-field"><label for="assessmentRounding">Result decimal places</label><select id="assessmentRounding" name="rounding_decimals"><option value="0">0</option><option selected="" value="1">1</option><option value="2">2</option></select></div>
+<div class="academic-field full"><div aria-live="polite" class="academic-status" id="assessmentWeightPreview" role="status">CA 40% + Final examination 60% = 100%</div></div>
+<div class="academic-field full"><button class="academic-btn" id="saveAssessmentModelButton" type="submit">Save this school's model</button></div>
+</form><div aria-live="polite" class="academic-status" id="assessmentModelStatus" role="status"></div>
+</article>
+<article class="academic-card span-7">
+<div class="eyebrow">02 · Saved calculation policies</div><h3>School assessment models</h3>
+<p>Specific class and subject models take priority over the school-wide model. The school-wide model applies wherever no more specific rule exists.</p>
+<div class="academic-actions"><button class="academic-btn secondary" id="refreshAssessmentModels" type="button">Refresh models</button></div>
+<div class="academic-empty" id="assessmentModelsTable">Assessment models will appear here after the database migration is applied.</div>
+<div style="height:1px;background:#29364d;margin:22px 0"></div>
+<div class="eyebrow">03 · Existing assessments</div><h3>Assessment register</h3>
+<p>These records use the School Portal's existing assessment and marks tables. Open the relevant class to enter or review marks.</p>
+<div class="academic-actions"><button class="academic-btn secondary" id="refreshSchoolAssessments" type="button">Refresh assessment register</button><button class="academic-btn" id="assessmentOpenClasses" type="button">Open Classes &amp; Streams</button></div>
+<div class="academic-empty" id="schoolAssessmentsRegister">Existing school assessments will appear here.</div>
+</article>
+<article class="academic-card span-12">
+<div class="eyebrow">Calculation example</div><h3>How the configured model calculates a result</h3>
+<div class="academic-bento" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+<div class="academic-card"><small>CA percentage × CA weight</small><div class="big-number" id="assessmentExampleCA">30.0</div><p>Example: 75% CA × 40%</p></div>
+<div class="academic-card"><small>Final exam percentage × exam weight</small><div class="big-number" id="assessmentExampleExam">48.0</div><p>Example: 80% exam × 60%</p></div>
+<div class="academic-card"><small>Weighted overall result</small><div class="big-number" id="assessmentExampleTotal">78.0%</div><p>Example only; actual results use recorded marks.</p></div>
+</div>
+</article>
+</div>
+</section>
+</main>
+</div>
+</div>
+</section>
+<section aria-describedby="classIntelligenceSubtitle" aria-labelledby="classIntelligenceTitle" aria-modal="true" class="class-intelligence-window" hidden="" id="classIntelligencePanel" role="dialog">
+<div class="workspace-heading">
+<div>
+<p style="color:#8175ff;font-weight:800;font-size:11px;letter-spacing:.12em">LEARNLOOP CLASS INTELLIGENCE</p>
+<h2 id="classIntelligenceTitle">Class overview</h2>
+<p id="classIntelligenceSubtitle">Academic performance, learners and class operations.</p>
+</div>
+<button class="secondary-btn" id="closeClassIntelligence" type="button">✕ Close workspace</button>
+</div>
+<div class="profile-overview">
+<div class="profile-stat"><strong id="classLearnerCount">—</strong><small>Registered learners</small></div>
+<div class="profile-stat"><strong id="classActiveLearners">—</strong><small>Active learners</small></div>
+<div class="profile-stat"><strong id="classAcademicYear">—</strong><small>Academic year</small></div>
+<div class="profile-stat"><strong id="classStreamCount">Not configured</strong><small>Streams</small></div>
+</div>
+<div class="panel" style="margin-top:16px">
+<h3>Class intelligence modules</h3>
+<div class="profile-module-grid" id="classIntelligenceTabs">
+<button class="profile-module" data-class-tab="performance" type="button"><strong>01 · Performance</strong><p>Results, subject averages and academic progress.</p></button>
+<button class="profile-module" data-class-tab="timetable" type="button"><strong>02 · Timetable</strong><p>Weekly lessons, rooms and teacher allocations.</p></button>
+<button class="profile-module" data-class-tab="teachers" type="button"><strong>03 · Teacher activities</strong><p>Lessons, attendance, marking and completed duties.</p></button>
+<button class="profile-module" data-class-tab="attendance" type="button"><strong>04 · Attendance</strong><p>Daily attendance and learner participation.</p></button>
+<button class="profile-module" data-class-tab="assessments" type="button"><strong>05 · Assessments</strong><p>Exams, marks and assessment history.</p></button>
+<button class="profile-module" data-class-tab="support" type="button"><strong>06 · Learner support</strong><p>Academic interventions and follow-up records.</p></button>
+</div>
+</div>
+<div class="panel" id="classIntelligenceContent" style="margin-top:16px">
+<h3>Class overview</h3><p>Select a module to explore this class.</p>
+</div>
+<div class="panel" style="margin-top:16px">
+<h3>Registered learners</h3>
+<div class="workspace-message" id="classIntelligenceLearners">Learner records will appear here.</div>
+</div>
+</section>
 <script>
 const sidebar = document.getElementById("sidebar");
   
@@ -8772,7 +8915,9 @@ document.addEventListener("click", event => {
     "Students": "studentsWorkspace",
     "Classes & Streams": "classesWorkspace",
     "Reports & Analytics": "analyticsWorkspace",
-    "Upgrade & Services": "upgradeWorkspace"
+    "Upgrade & Services": "upgradeWorkspace",
+    "Communication": "communicationWorkspace",
+    "Settings": "portalSettingsWorkspace"
   };
 
   const content = document.querySelector(".content");
@@ -8834,6 +8979,8 @@ document.addEventListener("click", event => {
   if (page === "Students") run(() => loadStudentsWorkspace());
   if (page === "Classes & Streams") run(() => loadSchoolClasses());
   if (page === "Reports & Analytics") run(() => loadSchoolAnalytics());
+  if (page === "Communication") run(() => window.loadSchoolCommunication?.());
+  if (page === "Settings") run(() => window.loadSchoolPortalSettings?.(true));
   if (page === "Upgrade & Services") {
     run(() => {
       const mount = document.getElementById("learnloopPaidFeatures");
@@ -8891,8 +9038,6 @@ renderUpgradeRequests();
 });
   
 </script>
-  
-
 <script>
 (() => {
   const menu = document.getElementById("schoolAccountMenu");
@@ -8969,8 +9114,6 @@ renderUpgradeRequests();
   });
 })();
 </script>
-
-  
 <script>
 (() => {
  const root=document.getElementById('academicManagementWindow'); if(!root)return;
@@ -8978,7 +9121,7 @@ renderUpgradeRequests();
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let loaded=false,classes=[];
  const open=()=>{root.classList.add('is-open');document.body.classList.add('academic-open');if(!loaded)loadAll();};
- const close=()=>{root.classList.remove('is-open');document.body.classList.remove('academic-open');const previous=window.__schoolWorkspaceBeforeAcademic||'dashboardWorkspace';document.getElementById(previous)?.classList.add('active');document.querySelectorAll('.nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===({dashboardWorkspace:'Dashboard',schoolProfileWorkspace:'School Profile',staffWorkspace:'Staff & Teachers',studentsWorkspace:'Students',classesWorkspace:'Classes & Streams',analyticsWorkspace:'Reports & Analytics',upgradeWorkspace:'Upgrade & Services'}[previous]||'Dashboard')));document.querySelector('.nav button[data-page="Academic Management"]')?.focus();};
+ const close=()=>{root.classList.remove('is-open');document.body.classList.remove('academic-open');const previous=window.__schoolWorkspaceBeforeAcademic||'dashboardWorkspace';document.getElementById(previous)?.classList.add('active');document.querySelectorAll('.nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===({dashboardWorkspace:'Dashboard',schoolProfileWorkspace:'School Profile',staffWorkspace:'Staff & Teachers',studentsWorkspace:'Students',classesWorkspace:'Classes & Streams',analyticsWorkspace:'Reports & Analytics',upgradeWorkspace:'Upgrade & Services',communicationWorkspace:'Communication',portalSettingsWorkspace:'Settings'}[previous]||'Dashboard')));document.querySelector('.nav button[data-page="Academic Management"]')?.focus();};
  window.openAcademicManagement=open;
  $('closeAcademicManagement')?.addEventListener('click',close);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('is-open'))close();});
@@ -9050,8 +9193,6 @@ renderUpgradeRequests();
  bindForm('academicLessonForm','school_lesson_plans','academicLessonStatus',x=>({lesson_title:x.lesson_title,class_id:x.class_id,subject_id:x.subject_id||null,lesson_date:x.lesson_date,duration_minutes:x.duration_minutes?Number(x.duration_minutes):null,learning_objectives:x.learning_objectives||null,teaching_notes:x.teaching_notes||null,status:'planned'}),loadLessons);
 })();
 </script>
-
-
 <script>
 (() => {
  "use strict";
@@ -9214,7 +9355,6 @@ renderUpgradeRequests();
  window.addEventListener("portal:authorized",e=>{if(e.detail?.portal==="school"){initialized=false;initialize();}});
 })();
 </script>
-
 <script>
 (() => {
  "use strict";
@@ -9244,7 +9384,103 @@ renderUpgradeRequests();
  window.addEventListener("portal:authorized",e=>{if(e.detail?.portal==="school"){loaded=false;if(root.classList.contains("is-open")&&root.querySelector('[data-academic-section="examinations"].active'))loadAll();}});
 })();
 </script>
-<script type="module" src="./portal-auth.js"></script>
-<script type="module" src="./learnloop-paid-features-client.js"></script>
-</body>
+<script src="./portal-auth.js" type="module"></script>
+<script src="./learnloop-paid-features-client.js" type="module"></script>
+<script>
+(() => {
+ "use strict";
+ const root=document.getElementById("communicationWorkspace"); if(!root)return;
+ const $=id=>document.getElementById(id);
+ const db=()=>((typeof schoolPortalSupabase!=="undefined"&&schoolPortalSupabase)||window.learnLoopPortalSupabase||null);
+ const sid=()=>((typeof schoolPortalRecord!=="undefined"&&schoolPortalRecord?.id)||null);
+ const uid=()=>((typeof schoolPortalUser!=="undefined"&&schoolPortalUser?.id)||null);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let rows=[],loaded=false;
+ const say=t=>{$("commFormStatus").textContent=t||"";};
+ function counts(){
+  $("commTotal").textContent=rows.length;
+  $("commDrafts").textContent=rows.filter(x=>x.status==="draft").length;
+  $("commScheduled").textContent=rows.filter(x=>x.status==="scheduled").length;
+  $("commPublished").textContent=rows.filter(x=>x.status==="published").length;
+ }
+ function render(){
+  counts();
+  const q=$("commSearch").value.trim().toLowerCase(),st=$("commStatusFilter").value;
+  const filtered=rows.filter(x=>(!st||x.status===st)&&(!q||[x.title,x.body,x.communication_type,x.audience].some(v=>String(v||"").toLowerCase().includes(q))));
+  const box=$("commHistory");
+  if(!filtered.length){box.innerHTML='<p class="muted">No matching communication records.</p>';return;}
+  box.innerHTML=filtered.map(x=>{
+   const date=x.scheduled_for?new Date(x.scheduled_for).toLocaleString():"Not scheduled";
+   return '<article class="comm-item"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="badge">'+esc(String(x.status||"draft").toUpperCase())+'</span><small class="muted">'+esc(new Date(x.created_at).toLocaleString())+'</small></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p><div class="muted" style="font-size:12px">'+esc((x.communication_type||"").replaceAll("_"," "))+' · '+esc((x.audience||"").replaceAll("_"," "))+' · '+esc(x.channel||"in_portal")+' · '+esc(date)+'</div></article>';
+  }).join("");
+ }
+ async function load(force=false){
+  if(loaded&&!force)return;
+  if(!db()||!sid()){ $("commHistory").innerHTML='<p class="muted">Sign in to your school account to load communication records.</p>';return; }
+  loaded=true;$("commHistory").innerHTML='<p class="muted">Loading communication records…</p>';
+  try{
+   const {data,error}=await db().from("school_communications").select("id,communication_type,audience,title,body,channel,status,scheduled_for,created_at").eq("school_id",sid()).order("created_at",{ascending:false}).limit(200);
+   if(error)throw error;rows=data||[];render();
+  }catch(e){loaded=false;console.error("Communication load:",e);$("commHistory").innerHTML='<p class="muted">Could not load communication records. Run the Communication SQL migration and confirm school-owner access. '+esc(e.message||String(e))+'</p>';counts();}
+ }
+ function prepare(kind){
+  $("commType").value=kind;
+  $("commComposerHeading").textContent=kind==="parent_notice"?"Prepare parent / guardian notice":kind==="reminder"?"Prepare event reminder":kind==="message"?"Prepare direct message":"Compose school announcement";
+  $("commComposerPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  $("commTitle").focus();
+ }
+ async function save(status){
+  if(!db()||!sid()||!uid()){say("Your school session is not ready. Sign in again.");return;}
+  const title=$("commTitle").value.trim(),body=$("commBody").value.trim();
+  if(!title||!body){say("Enter both a title and a message.");return;}
+  const channel=$("commChannel").value,scheduleRaw=$("commSchedule").value;
+  const scheduled=scheduleRaw?new Date(scheduleRaw):null;
+  if(scheduled&&Number.isNaN(scheduled.getTime())){say("Choose a valid publish date.");return;}
+  if(status==="published"&&channel!=="in_portal"){say("External email and SMS are not connected yet. Choose In-portal notice or save this as a draft.");return;}
+  if(status==="published"&&scheduled&&scheduled.getTime()>Date.now()){say("This date is in the future. Save it as a draft for now; scheduled publishing is not enabled yet.");return;}
+  const payload={school_id:sid(),communication_type:$("commType").value,audience:$("commAudience").value,title,body,channel,status,scheduled_for:scheduled?scheduled.toISOString():null,internal_note:$("commInternalNote").value.trim()||null,created_by:uid()};
+  const btn=status==="draft"?$("commSaveDraft"):$("commPublishButton");btn.disabled=true;say(status==="draft"?"Saving draft…":"Publishing to school register…");
+  try{
+   const {error}=await db().from("school_communications").insert(payload);if(error)throw error;
+   say(status==="draft"?"Draft saved. No message has been delivered.":"Announcement published to the school communication register. Recipients have not been notified.");
+   $("commComposerForm").reset();await load(true);
+  }catch(e){console.error("Communication save:",e);say("Could not save communication: "+(e.message||String(e)));}
+  finally{btn.disabled=false;}
+ }
+ root.querySelectorAll("[data-comm-kind]").forEach(b=>b.addEventListener("click",()=>prepare(b.dataset.commKind)));
+ $("commSaveDraft").addEventListener("click",()=>save("draft"));
+ $("commComposerForm").addEventListener("submit",e=>{e.preventDefault();save("published");});
+ $("commRefresh").addEventListener("click",()=>load(true));
+ $("commSearch").addEventListener("input",render);$("commStatusFilter").addEventListener("change",render);
+ window.addEventListener("portal:authorized",e=>{if(e.detail?.portal==="school"){loaded=false;if(root.classList.contains("active"))load(true);}});
+ const observer=new MutationObserver(()=>{if(root.classList.contains("active"))load();});
+ observer.observe(root,{attributes:true,attributeFilter:["class"]});
+})();
+</script><script>
+/* LEARNLOOP CENTRAL SCHOOL PORTAL SETTINGS — ADMIN / HEADTEACHER ACCESS */
+(()=>{
+ const root=document.getElementById('portalSettingsWorkspace');if(!root)return;
+ const $=id=>document.getElementById(id);
+ const defaults={language:'en',timezone:'Africa/Kigali',dateFormat:'DD/MM/YYYY',landing:'dashboardWorkspace',theme:'light',density:'comfortable',reducedMotion:false,nav:{'School Profile':true,'Staff & Teachers':true,'Students':true,'Classes & Streams':true,'Academic Management':true,'Examinations & Assessments':true,'Learning Resources':true,'Reports & Analytics':true,'Upgrade & Services':true,'Communication':true},notifications:{portal:true,email:false,sms:false},security:{sessionReminder:'30',confirmChanges:true,securityGuidance:true},governance:{exportApproval:true,sensitiveReports:true}};
+ let saved=structuredClone(defaults),loaded=false,loading=false,accessLevel='none';
+ const status=m=>{$('psStatus').textContent=m||'';};
+ const accessStatus=m=>{$('psAccessStatus').textContent=m||'';};
+ const db=()=>schoolPortalSupabase,sid=()=>schoolPortalRecord?.id,uid=()=>schoolPortalUser?.id;
+ function readForm(){const nav={};root.querySelectorAll('[data-nav]').forEach(x=>nav[x.dataset.nav]=x.checked);return {language:$('psLanguage').value,timezone:$('psTimezone').value,dateFormat:$('psDateFormat').value,landing:$('psLanding').value,theme:$('psTheme').value,density:$('psDensity').value,reducedMotion:$('psReducedMotion').checked,nav,notifications:{portal:$('psNotifyPortal').checked,email:$('psNotifyEmail').checked,sms:$('psNotifySms').checked},security:{sessionReminder:$('psSessionPreference').value,confirmChanges:$('psConfirmChanges').checked,securityGuidance:$('psSecurityGuidance').checked},governance:{exportApproval:$('psExportApproval').checked,sensitiveReports:$('psSensitiveReports').checked}};}
+ function merge(a,b){return {...a,...(b||{}),nav:{...a.nav,...(b?.nav||{})},notifications:{...a.notifications,...(b?.notifications||{})},security:{...a.security,...(b?.security||{})},governance:{...a.governance,...(b?.governance||{})}};}
+ function fill(v){$('psLanguage').value=v.language;$('psTimezone').value=v.timezone;$('psDateFormat').value=v.dateFormat;$('psLanding').value=v.landing;$('psTheme').value=v.theme;$('psDensity').value=v.density;$('psReducedMotion').checked=!!v.reducedMotion;root.querySelectorAll('[data-nav]').forEach(x=>x.checked=v.nav?.[x.dataset.nav]!==false);$('psNotifyPortal').checked=!!v.notifications?.portal;$('psNotifyEmail').checked=!!v.notifications?.email;$('psNotifySms').checked=!!v.notifications?.sms;$('psSessionPreference').value=v.security?.sessionReminder||'30';$('psConfirmChanges').checked=v.security?.confirmChanges!==false;$('psSecurityGuidance').checked=v.security?.securityGuidance!==false;$('psExportApproval').checked=v.governance?.exportApproval!==false;$('psSensitiveReports').checked=v.governance?.sensitiveReports!==false;apply(v);}
+ function apply(v){document.body.classList.toggle('school-portal-dark',v.theme==='dark');document.body.classList.toggle('school-portal-compact',v.density==='compact');document.body.classList.toggle('school-portal-reduced-motion',!!v.reducedMotion);document.querySelectorAll('.nav button[data-page]').forEach(b=>{const page=b.dataset.page;b.hidden=page!=='Dashboard'&&page!=='Settings'&&v.nav?.[page]===false;});}
+ function setAccessUI(){const admin=accessLevel==='administrator';const head=accessLevel==='headteacher';$('psAccessSummary').innerHTML=admin?'<strong>Signed in as School Administrator.</strong> You have full control of central portal settings and headteacher access.':head?'<strong>Signed in with Headteacher access.</strong> You can view central settings. Changes are reserved for the School Administrator.':'<strong>Central Settings access is not confirmed.</strong> Contact the School Administrator.';$('psHeadteacherAccessCard').hidden=!admin;root.querySelectorAll('#portalSettingsForm input,#portalSettingsForm select,#portalSettingsForm button[type="submit"]').forEach(el=>{el.disabled=!admin;});$('psResetButton').disabled=!admin;$('portalSettingsRefresh').disabled=!(admin||head);}
+ async function identifyAccess(){if(!db()||!sid()||!uid()){accessLevel='none';setAccessUI();return;}try{const {data,error}=await db().rpc('school_portal_settings_access_level',{p_school_id:sid()});if(error)throw error;accessLevel=data==='administrator'||data==='headteacher'?data:'none';}catch(e){console.error('Settings access check:',e);accessLevel='none';$('psAccessSummary').textContent='Could not verify your Settings permissions. Run the updated Settings SQL migration before using this workspace.';}setAccessUI();}
+ async function load(force=false){if((loaded&&!force)||loading)return;if(!db()||!sid()){status('Sign in to your school account to load central settings.');return;}loading=true;status('Loading school-wide settings…');try{await identifyAccess();if(accessLevel==='none')throw Error('Your account has not been granted central Settings access.');const {data,error}=await db().from('school_portal_settings').select('settings').eq('school_id',sid()).maybeSingle();if(error)throw error;saved=merge(defaults,data?.settings||{});fill(saved);loaded=true;status(data?'School-wide settings loaded.':'No saved settings yet. Default preferences are shown.');}catch(e){console.error('Portal settings load:',e);status('Could not load settings: '+(e.message||String(e)));}finally{loading=false;}}
+ async function save(e){e.preventDefault();if(accessLevel!=='administrator'){status('Only the School Administrator can change central settings.');return;}if(!db()||!sid()||!uid()){status('Your school session is not ready. Sign in again.');return;}const button=$('psSaveButton');button.disabled=true;status('Saving school-wide settings…');const next=readForm();try{const {error}=await db().from('school_portal_settings').upsert({school_id:sid(),settings:next,updated_by:uid()},{onConflict:'school_id'});if(error)throw error;saved=next;loaded=true;apply(saved);status('School-wide portal settings saved successfully.');}catch(e){console.error('Portal settings save:',e);status('Could not save settings: '+(e.message||String(e)));}finally{button.disabled=false;}}
+ function validUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);}
+ async function grantHeadteacher(){const target=$('psHeadteacherUserId').value.trim();if(accessLevel!=='administrator'){accessStatus('Only the School Administrator can manage access.');return;}if(!validUuid(target)){accessStatus('Enter a valid authenticated user UUID.');return;}if(target===uid()){accessStatus('The administrator account cannot be added as the headteacher account.');return;}accessStatus('Granting headteacher view access…');try{const {error}=await db().from('school_portal_settings_access').upsert({school_id:sid(),user_id:target,access_role:'headteacher',granted_by:uid()},{onConflict:'school_id,user_id'});if(error)throw error;accessStatus('Headteacher view access granted.');$('psHeadteacherUserId').value='';}catch(e){console.error(e);accessStatus('Could not grant access: '+(e.message||String(e)));}}
+ async function revokeHeadteacher(){const target=$('psHeadteacherUserId').value.trim();if(accessLevel!=='administrator'){accessStatus('Only the School Administrator can manage access.');return;}if(!validUuid(target)){accessStatus('Enter the headteacher account UUID to revoke.');return;}if(!confirm('Revoke this account’s headteacher access to central Settings?'))return;accessStatus('Revoking headteacher access…');try{const {error}=await db().from('school_portal_settings_access').delete().eq('school_id',sid()).eq('user_id',target).eq('access_role','headteacher');if(error)throw error;accessStatus('Headteacher Settings access revoked.');$('psHeadteacherUserId').value='';}catch(e){console.error(e);accessStatus('Could not revoke access: '+(e.message||String(e)));}}
+ $('portalSettingsForm').addEventListener('submit',save);$('psResetButton').addEventListener('click',()=>{if(accessLevel!=='administrator')return;fill(saved);status('Unsaved changes have been reset.');});$('portalSettingsRefresh').addEventListener('click',()=>load(true));$('psGrantHeadteacher').addEventListener('click',grantHeadteacher);$('psRevokeHeadteacher').addEventListener('click',revokeHeadteacher);
+ window.loadSchoolPortalSettings=load;
+ window.addEventListener('portal:authorized',e=>{if(e.detail?.portal==='school'){loaded=false;accessLevel='none';if(root.classList.contains('active'))load(true);}});
+ const observer=new MutationObserver(()=>{if(root.classList.contains('active')&&!loaded)load();});observer.observe(root,{attributes:true,attributeFilter:['class']});
+})();
+</script></body>
 </html>
