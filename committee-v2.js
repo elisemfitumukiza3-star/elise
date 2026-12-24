@@ -6750,6 +6750,76 @@ function upgradeMarkup(){return `
 #upgrade-centre .ll-upgrade-verify-panel{display:grid;gap:9px}#upgrade-centre .ll-upgrade-record{padding:12px;border:1px solid #e2e8f1;border-radius:10px;background:#fbfcff;display:grid;gap:8px}#upgrade-centre .ll-upgrade-record-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}#upgrade-centre .ll-upgrade-record strong{color:#1b2941;font-size:11px}#upgrade-centre .ll-upgrade-meta{display:flex;gap:7px;flex-wrap:wrap;color:#8793a5;font-size:9px}#upgrade-centre .ll-upgrade-details{margin:0;color:#66758b;font-size:10px;line-height:1.5}#upgrade-centre .ll-upgrade-actions{display:flex;gap:6px;flex-wrap:wrap}#upgrade-centre .ll-upgrade-actions button{border:1px solid #dce3ee;border-radius:7px;background:#f1f4fa;color:#42516a;padding:7px 9px;font-size:9px;font-weight:850;cursor:pointer}#upgrade-centre .ll-upgrade-actions button.primary{background:#5746d8;color:#fff;border-color:#5746d8}#upgrade-centre .ll-upgrade-actions button.danger{background:#fff0f2;color:#a23b4d;border-color:#f2d3d9}
 @media(max-width:850px){#upgrade-centre .ll-upgrade-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#upgrade-centre .ll-upgrade-detail{grid-template-columns:1fr}}@media(max-width:650px){#upgrade-centre .ll-catalog-grid{grid-template-columns:1fr}#upgrade-centre .ll-catalog-fields{grid-template-columns:1fr 1fr}#upgrade-centre .ll-catalog-fields label:first-child{grid-column:1/-1}#upgrade-centre .ll-upgrade-hero{align-items:flex-start;flex-direction:column}}
 </style>
+<style id="ll-upgrade-centre-dark-theme">
+/* LearnLoop Upgrade Centre — dark theme overrides */
+#upgrade-centre{color:#e8eefb!important;color-scheme:dark}
+#upgrade-centre .ll-upgrade-shell{color:#e8eefb}
+#upgrade-centre .ll-upgrade-hero,
+#upgrade-centre .ll-upgrade-stat,
+#upgrade-centre .ll-upgrade-panel,
+#upgrade-centre .ll-catalog-item,
+#upgrade-centre .ll-detail-card,
+#upgrade-centre .ll-upgrade-record,
+#upgrade-centre .ll-upgrade-modal-box{background:#111e32!important;border-color:#2a3b56!important;color:#e8eefb!important;box-shadow:0 12px 30px #02081755}
+#upgrade-centre .ll-upgrade-hero{background:linear-gradient(115deg,#101c30 0%,#14233b 62%,#211d43 100%)!important}
+#upgrade-centre .ll-upgrade-hero h1,
+#upgrade-centre .ll-upgrade-panel h2,
+#upgrade-centre .ll-detail-card h3,
+#upgrade-centre .ll-modal-head h2,
+#upgrade-centre .ll-catalog-title,
+#upgrade-centre .ll-upgrade-record strong,
+#upgrade-centre .ll-detail-row strong,
+#upgrade-centre .ll-upgrade-table .requester{color:#f2f5ff!important}
+#upgrade-centre .ll-upgrade-hero p,
+#upgrade-centre .ll-upgrade-panel-head p,
+#upgrade-centre .ll-upgrade-stat span,
+#upgrade-centre .ll-upgrade-stat small,
+#upgrade-centre .ll-catalog-code,
+#upgrade-centre .ll-catalog-item label,
+#upgrade-centre .ll-upgrade-detail label,
+#upgrade-centre .ll-upgrade-count,
+#upgrade-centre .ll-detail-row,
+#upgrade-centre .ll-upgrade-meta,
+#upgrade-centre .ll-upgrade-details,
+#upgrade-centre .ll-upgrade-table td,
+#upgrade-centre .ll-upgrade-table small,
+#upgrade-centre .ll-modal-head p{color:#aab9d0!important}
+#upgrade-centre input,
+#upgrade-centre select,
+#upgrade-centre textarea{background:#091525!important;color:#edf3ff!important;border:1px solid #344967!important;color-scheme:dark}
+#upgrade-centre input::placeholder,
+#upgrade-centre textarea::placeholder{color:#8192ac!important}
+#upgrade-centre input:focus,
+#upgrade-centre select:focus,
+#upgrade-centre textarea:focus{border-color:#8878ff!important;box-shadow:0 0 0 3px #8878ff2b!important}
+#upgrade-centre select option{background:#101d31;color:#edf3ff}
+#upgrade-centre .ll-upgrade-toolbar{background:#0d192b!important;border-color:#2a3b56!important}
+#upgrade-centre .ll-upgrade-table-wrap{border-color:#2a3b56!important;background:#0d192b!important}
+#upgrade-centre .ll-upgrade-table th{background:#172740!important;color:#aebbd0!important}
+#upgrade-centre .ll-upgrade-table td{border-top-color:#263852!important;color:#c4d0e2!important}
+#upgrade-centre .ll-detail-card{background:#0e1a2d!important}
+#upgrade-centre .ll-detail-row{border-bottom-color:#293b55!important}
+#upgrade-centre .ll-upgrade-chip{background:#1b2a42!important;border-color:#3a4d6a!important;color:#c5d1e4!important}
+#upgrade-centre .ll-upgrade-chip.good{background:#10372f!important;border-color:#1c6b56!important;color:#72e0b6!important}
+#upgrade-centre .ll-upgrade-chip.warn{background:#3a2c16!important;border-color:#715522!important;color:#f2ca76!important}
+#upgrade-centre .ll-upgrade-chip.bad{background:#3b1d2a!important;border-color:#713348!important;color:#ff9bb0!important}
+#upgrade-centre .ll-upgrade-chip.info{background:#24234b!important;border-color:#49468c!important;color:#c1bcff!important}
+#upgrade-centre .ll-upgrade-btn.secondary,
+#upgrade-centre .ll-upgrade-row-actions button,
+#upgrade-centre .ll-upgrade-actions button{background:#1a2a43!important;border-color:#3a4d6b!important;color:#e0e9f8!important}
+#upgrade-centre .ll-upgrade-btn.danger,
+#upgrade-centre .ll-upgrade-row-actions button.danger,
+#upgrade-centre .ll-upgrade-actions button.danger{background:#3a1d2a!important;border-color:#74384c!important;color:#ffb4c2!important}
+#upgrade-centre .ll-upgrade-note{background:#382d19!important;border-color:#6e582d!important;color:#f2d38c!important}
+#upgrade-centre .ll-upgrade-empty{border-color:#40516b!important;color:#9eafc7!important;background:#0d192b!important}
+#upgrade-centre .ll-upgrade-modal{background:#020817c9!important}
+#upgrade-centre .ll-upgrade-modal-box{background:#101c30!important;border:1px solid #344763!important}
+#upgrade-centre details>summary{color:#bcb4ff!important}
+#upgrade-centre .ll-upgrade-host{background:#12352f!important;border-color:#236b58!important;color:#8ce5c3!important}
+#upgrade-centre .ll-upgrade-message{color:#81dfb8!important}
+#upgrade-centre .ll-upgrade-table tr:hover td{background:#172740!important}
+@media(max-width:650px){#upgrade-centre .ll-upgrade-hero{background:linear-gradient(115deg,#101c30,#211d43)!important}}
+</style>
 <div class="ll-upgrade-shell">
  <header class="ll-upgrade-hero"><div><span class="eyebrow">LEARNLOOP RWANDA · HOST OPERATIONS</span><h1>Upgrade &amp; Services Centre</h1><p>Manage the service catalogue, set prices, review school and teacher orders, verify payments and coordinate fulfilment from one workspace.</p></div><span class="ll-upgrade-host">● Verified Host Workspace</span></header>
  <p id="llUpgradeMessage" class="ll-upgrade-message" aria-live="polite"></p>
