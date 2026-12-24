@@ -3642,6 +3642,129 @@ body.ll-form-drawer-open{overflow:hidden}
 @media(max-width:560px){#departments .department-inline-form,#departments .department-detail-grid{grid-template-columns:1fr}#departments .department-toolbar{flex-direction:column;align-items:stretch}}
 </style>
 
+<style>
+
+
+/* ==========================================================
+   LEARNLOOP COMMITTEE — DARK VISIBILITY & DRAWER CONTRAST FIX
+   Keeps cards, tabs and forms consistent with the dark workspace.
+   ========================================================== */
+.ll-form-drawer {
+  background: #101d31 !important;
+  color: #edf3ff !important;
+  border-left: 1px solid #344965 !important;
+  box-shadow: -20px 0 60px rgba(0,0,0,.48) !important;
+}
+.ll-form-drawer-head {
+  background: linear-gradient(120deg,#172943,#101d31) !important;
+  border-bottom: 1px solid #344965 !important;
+}
+.ll-form-drawer-head h2 { color: #f4f7ff !important; }
+.ll-form-drawer-head small { color: #c2b5ff !important; }
+.ll-form-drawer-close {
+  background: #233956 !important;
+  border-color: #49617f !important;
+  color: #f5f7ff !important;
+}
+.ll-form-drawer-close:hover { background: #304b70 !important; }
+.ll-form-drawer-body { background: #101d31 !important; color: #edf3ff !important; }
+.ll-form-drawer-body form,
+.ll-form-drawer-body form label,
+.ll-form-drawer-body form .form-group,
+.ll-form-drawer-body form .field-group {
+  color: #e7eefb !important;
+}
+.ll-form-drawer-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.ll-form-drawer-body select,
+.ll-form-drawer-body textarea {
+  background: #0a1627 !important;
+  color: #f0f4ff !important;
+  border: 1px solid #3a506e !important;
+  border-radius: 9px !important;
+  accent-color: #8977ff;
+}
+.ll-form-drawer-body input::placeholder,
+.ll-form-drawer-body textarea::placeholder { color: #91a3bd !important; opacity: 1 !important; }
+.ll-form-drawer-body input:focus,
+.ll-form-drawer-body select:focus,
+.ll-form-drawer-body textarea:focus {
+  outline: 2px solid rgba(137,119,255,.35) !important;
+  border-color: #8977ff !important;
+}
+.ll-form-drawer-body option { background: #0a1627 !important; color: #f0f4ff !important; }
+.ll-form-drawer-body .ll-wizard-step,
+.ll-form-drawer-body .ll-wizard-step > div,
+.ll-form-drawer-body fieldset {
+  background: #14243b !important;
+  color: #e8effc !important;
+  border-color: #354b69 !important;
+}
+.ll-form-drawer-body .ll-wizard-step h3,
+.ll-form-drawer-body .ll-wizard-step h4,
+.ll-form-drawer-body legend { color: #f4f7ff !important; }
+.ll-form-drawer-body .ll-wizard-step p,
+.ll-form-drawer-body .ll-wizard-step small,
+.ll-form-drawer-body .help-text { color: #aebed4 !important; }
+.ll-form-drawer-body button[type="submit"],
+.ll-form-drawer-body .primary-button {
+  color: #fff !important;
+}
+.ll-form-drawer-backdrop { background: rgba(2,8,19,.72) !important; }
+
+/* Recruitment cards had hard-coded white surfaces in the dark workspace. */
+.ll-recruitment-tabs {
+  background: #14243b !important;
+  border-color: #354b69 !important;
+}
+.ll-recruitment-tabs button { color: #c5d2e6 !important; }
+.ll-recruitment-tabs button.active {
+  background: #3b3273 !important;
+  color: #f2efff !important;
+}
+.ll-recruitment-kpis article {
+  background: linear-gradient(145deg,#192d49,#13233a) !important;
+  border-color: #354b69 !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.18) !important;
+}
+.ll-recruitment-kpis span,
+.ll-recruitment-kpis small { color: #aebed4 !important; }
+.ll-recruitment-kpis strong { color: #f3f6ff !important; }
+.ll-recruitment-panel {
+  background: #13233a !important;
+  border: 1px solid #354b69 !important;
+  color: #eaf0fb !important;
+}
+.ll-recruitment-panel h2,
+.ll-recruitment-panel h3,
+.ll-recruitment-panel h4 { color: #f3f6ff !important; }
+.ll-recruitment-panel p,
+.ll-recruitment-panel small { color: #b4c2d8 !important; }
+.ll-vacancy-card {
+  background: linear-gradient(145deg,#1a2d49,#14243b) !important;
+  border-color: #3a506e !important;
+  color: #edf3ff !important;
+}
+.ll-vacancy-main strong { color: #f4f7ff !important; }
+.ll-vacancy-main p,
+.ll-vacancy-meta { color: #b4c2d8 !important; }
+.ll-vacancy-icon { background: #302d62 !important; color: #c9c0ff !important; }
+.ll-vacancy-actions button,
+.ll-app-action {
+  background: #223956 !important;
+  border-color: #49617f !important;
+  color: #edf3ff !important;
+}
+.ll-vacancy-actions button:hover,
+.ll-app-action:hover { background: #304b70 !important; }
+.ll-vacancy-status { background: #174b40 !important; color: #8be0bd !important; }
+.ll-drawer-form-trigger {
+  background: #282653 !important;
+  border-color: #5b53a0 !important;
+  color: #e2ddff !important;
+}
+.ll-drawer-form-trigger:hover { background: #383477 !important; border-color: #8278d7 !important; }
+
+</style>
 </head>
 
 <body>
