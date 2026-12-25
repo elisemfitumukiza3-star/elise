@@ -21,6 +21,16 @@ async function loadPublicHomepageStats() {
   const section = document.querySelector("#ll-public-stats");
   if (!section || publicStatsLoading) return;
 
+  // Apply the Host's public visibility policy before requesting public figures.
+  // If the policy consumer is unavailable, the section remains governed by its
+  // safe HTML default and the existing statistics behavior is preserved.
+  if (window.LearnLoopVisibilityReady) {
+    try { await window.LearnLoopVisibilityReady; } catch { /* use safe page defaults */ }
+  }
+  if (section.dataset.llVisibilityAllowed === "false" || section.classList.contains("ll-global-visibility-hidden")) {
+    return;
+  }
+
   publicStatsLoading = true;
 
   try {
