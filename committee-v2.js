@@ -4569,60 +4569,177 @@ async function loadSafeguardingOfficeWorkspace() {
   }
 }
 
-async function installTeacherSupportInbox() {
-  const nav = $("teacherSupportNav");
-  if (!nav) return;
+let teacherSupportRecords = [];
+let selectedPlatformSupport = null;
+let teacherSupportView = "all";
 
-  nav.hidden = true;
-
-  try {
-    const { data: allowed, error } = await supabase.rpc(
-      "can_manage_teacher_support"
-    );
-
-    if (error) throw error;
-
-    if (allowed !== true) return;
-
-    nav.hidden = false;
-
-    $("teacherSupportRefresh")?.addEventListener(
-      "click", loadTeacherSupportRequests
-    );
-
-    $("teacherSupportFilter")?.addEventListener(
-      "change", renderTeacherSupportList
-    );
-
-    $("teacherSupportList")?.addEventListener("click", event => {
-      const button = event.target.closest("[data-support-id]");
-      if (!button) return;
-
-      openTeacherSupportRequest(button.dataset.supportId);
-    });
-
-    $("teacherSupportSaveReply")?.addEventListener(
-      "click", saveTeacherSupportResponse
-    );
-
-    $("teacherSupportCloseDetails")?.addEventListener("click", () => {
-      $("teacherSupportDetails").hidden = true;
-      selectedPlatformSupport = null;
-    });
-
-    await loadTeacherSupportRequests();
-
-  } catch (error) {
-    console.error("Support Center initialization failed:", error);
-
-    setTeacherSupportMessage(
-      "Support Center access could not be verified: " +
-      error.message,
-      true
-    );
+function setTeacherSupportMessage(message, isError = false) {
+  const el = $("teacherSupportMessage");
+  if (el) {
+    el.textContent = message || "";
+    el.style.color = isError ? "#ff929c" : "#9aabc8";
   }
 }
 
+function supportText(value, fallback = "—") {
+  return value === null || value === undefined || value === "" ? fallback : String(value);
+}
+
+function supportDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+}
+
+function supportReference(item) {
+  return item.ticket_reference || item.request_reference || item.reference ||
+    (item.id ? `LL-SUP-${String(item.id).slice(0, 8).toUpperCase()}` : "Support request");
+}
+
+function renderTeacherSupportList() {
+  const list = $("teacherSupportList");
+  if (!list) return;
+  const status = $("teacherSupportFilter")?.value || "all";
+  const query = String($("teacherSupportSearch")?.value || "").trim().toLowerCase();
+  let records = teacherSupportRecords.filter(item => {
+    const itemStatus = String(item.status || "open").toLowerCase();
+    if (status !== "all" && itemStatus !== status) return false;
+    if (teacherSupportView === "unread" && item.admin_reply) return false;
+    if (!query) return true;
+    return [supportReference(item), item.requester_name, item.requester_email,
+      item.subject, item.category, item.message, item.source_workspace]
+      .some(value => String(value || "").toLowerCase().includes(query));
+  });
+  const count = $("teacherSupportCount");
+  if (count) count.textContent = String(records.length);
+  list.innerHTML = records.length ? records.map(item => `
+    <button type="button" class="ll-support-ticket ${selectedPlatformSupport?.id === item.id ? "active" : ""}"
+      data-support-id="${escapeHTML(item.id)}" aria-current="${selectedPlatformSupport?.id === item.id ? "true" : "false"}">
+      <div class="ll-support-ticket-meta"><span>${escapeHTML(supportReference(item))}</span><span>${escapeHTML(supportDate(item.created_at))}</span></div>
+      <strong>${escapeHTML(supportText(item.subject, "Support request"))}</strong>
+      <small>${escapeHTML(supportText(item.requester_name, item.requester_email || "LearnLoop user"))} · ${escapeHTML(supportText(item.source_workspace, "LearnLoop"))}</small>
+      <div class="ll-support-ticket-meta" style="margin-top:7px"><span class="ll-support-pill">${escapeHTML(String(item.status || "open").replaceAll("_", " "))}</span><span>${item.admin_reply ? "Replied" : "Needs reply"}</span></div>
+    </button>`).join("") : `<div class="ll-support-empty" style="padding:28px 12px"><div>⌕</div><p>No matching support requests.</p></div>`;
+}
+
+async function loadTeacherSupportRequests() {
+  setTeacherSupportMessage("Loading support requests…");
+  const list = $("teacherSupportList");
+  if (list) list.innerHTML = "";
+  const { data, error } = await supabase.from("platform_support_requests")
+    .select("*").order("created_at", { ascending: false }).limit(500);
+  if (error) throw error;
+  teacherSupportRecords = data || [];
+  const total = teacherSupportRecords.length;
+  const open = teacherSupportRecords.filter(x => String(x.status || "open").toLowerCase() === "open").length;
+  const progress = teacherSupportRecords.filter(x => String(x.status || "").toLowerCase() === "in_progress").length;
+  const resolved = teacherSupportRecords.filter(x => String(x.status || "").toLowerCase() === "resolved").length;
+  if ($("supportTotal")) $("supportTotal").textContent = total.toLocaleString();
+  if ($("supportOpen")) $("supportOpen").textContent = open.toLocaleString();
+  if ($("supportProgress")) $("supportProgress").textContent = progress.toLocaleString();
+  if ($("supportResolved")) $("supportResolved").textContent = resolved.toLocaleString();
+  renderTeacherSupportList();
+  setTeacherSupportMessage(total ? `${total} support request${total === 1 ? "" : "s"} loaded.` : "No support requests have been submitted yet.");
+  if (selectedPlatformSupport) {
+    const refreshed = teacherSupportRecords.find(x => x.id === selectedPlatformSupport.id);
+    if (refreshed) openTeacherSupportRequest(refreshed.id);
+    else clearTeacherSupportDetails();
+  }
+}
+
+function clearTeacherSupportDetails() {
+  selectedPlatformSupport = null;
+  const conversation = $("teacherSupportConversation");
+  if (conversation) conversation.innerHTML = `<div class="ll-support-empty"><div>✉</div><h2>Select a support request</h2><p>Choose a request from the inbox to read the conversation and reply.</p></div>`;
+  if ($("teacherSupportDetails")) $("teacherSupportDetails").hidden = true;
+  renderTeacherSupportList();
+}
+
+function openTeacherSupportRequest(id) {
+  const item = teacherSupportRecords.find(record => String(record.id) === String(id));
+  if (!item) return;
+  selectedPlatformSupport = item;
+  const conversation = $("teacherSupportConversation");
+  if (conversation) {
+    const original = escapeHTML(supportText(item.message, "No message content was provided.")).replace(/\n/g, "<br>");
+    const reply = item.admin_reply ? `<article class="ll-support-message admin"><small>LearnLoop Support · ${escapeHTML(supportDate(item.replied_at))}</small><p>${escapeHTML(item.admin_reply)}</p></article>` : "";
+    const attachment = item.attachment_path ? `<p style="color:#9cabc6;font-size:11px;margin-top:10px">Attachment recorded: ${escapeHTML(item.attachment_path)}</p>` : "";
+    conversation.innerHTML = `
+      <header class="ll-support-conversation-head"><span class="eyebrow">${escapeHTML(supportReference(item))} · ${escapeHTML(supportText(item.source_workspace, "LearnLoop"))}</span><h2>${escapeHTML(supportText(item.subject, "Support request"))}</h2><p>${escapeHTML(supportText(item.requester_name, "Requester"))} · ${escapeHTML(supportText(item.requester_email))}</p></header>
+      <div class="ll-support-thread"><article class="ll-support-message"><small>${escapeHTML(supportText(item.requester_name, "Requester"))} · ${escapeHTML(supportDate(item.created_at))}</small><p>${original}</p>${attachment}</article>${reply || `<p style="color:#91a0bd;font-size:12px">No official response has been sent yet.</p>`}</div>
+      <div class="ll-support-reply"><textarea id="supportReplyInput" rows="4" placeholder="Reply to the requester…">${escapeHTML(item.admin_reply || "")}</textarea><div class="ll-support-reply-foot"><span>Official reply · visible to requester</span><button type="button" id="teacherSupportSendReply">➤ Send reply</button></div></div>`;
+    $("teacherSupportSendReply")?.addEventListener("click", saveTeacherSupportResponse);
+  }
+  if ($("teacherSupportDetails")) $("teacherSupportDetails").hidden = false;
+  if ($("supportDetailName")) $("supportDetailName").textContent = supportText(item.requester_name);
+  if ($("supportDetailEmail")) { $("supportDetailEmail").textContent = supportText(item.requester_email); $("supportDetailEmail").href = item.requester_email ? `mailto:${encodeURIComponent(item.requester_email)}` : "#"; }
+  if ($("supportDetailReference")) $("supportDetailReference").textContent = supportReference(item);
+  if ($("supportDetailSource")) $("supportDetailSource").textContent = supportText(item.source_workspace, "LearnLoop");
+  if ($("supportDetailCategory")) $("supportDetailCategory").textContent = supportText(item.category);
+  if ($("supportDetailDate")) $("supportDetailDate").textContent = supportDate(item.created_at);
+  if ($("supportStatusSelect")) $("supportStatusSelect").value = item.status || "open";
+  if ($("supportDetailActivity")) $("supportDetailActivity").textContent = item.replied_at ? `Last replied ${supportDate(item.replied_at)}` : "Awaiting first official response.";
+  if ($("teacherSupportSaveMessage")) $("teacherSupportSaveMessage").textContent = "";
+  renderTeacherSupportList();
+}
+
+async function saveTeacherSupportResponse() {
+  if (!selectedPlatformSupport) return;
+  const button = $("teacherSupportSendReply") || $("teacherSupportSaveReply");
+  const reply = String($("supportReplyInput")?.value || "").trim();
+  const status = $("supportStatusSelect")?.value || selectedPlatformSupport.status || "open";
+  if (button) { button.disabled = true; button.textContent = "Saving…"; }
+  const saveMessage = $("teacherSupportSaveMessage");
+  if (saveMessage) saveMessage.textContent = "Saving support update…";
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    const update = { status, updated_at: new Date().toISOString() };
+    if (reply) {
+      update.admin_reply = reply;
+      update.replied_by = authData?.user?.id || null;
+      update.replied_at = new Date().toISOString();
+    }
+    const { error } = await supabase.from("platform_support_requests").update(update).eq("id", selectedPlatformSupport.id);
+    if (error) throw error;
+    if (saveMessage) saveMessage.textContent = "Support request updated successfully.";
+    await loadTeacherSupportRequests();
+  } catch (error) {
+    console.error("Support request update failed:", error);
+    if (saveMessage) saveMessage.textContent = `Could not save: ${error.message}`;
+  } finally {
+    if (button) { button.disabled = false; button.textContent = button.id === "teacherSupportSendReply" ? "➤ Send reply" : "Save response & status"; }
+  }
+}
+
+async function installTeacherSupportInbox() {
+  const nav = $("teacherSupportNav");
+  if (!nav) return;
+  nav.hidden = true;
+  try {
+    const { data: allowed, error } = await supabase.rpc("can_manage_teacher_support");
+    if (error) throw error;
+    if (allowed !== true) return;
+    nav.hidden = false;
+    $("teacherSupportRefresh")?.addEventListener("click", () => loadTeacherSupportRequests().catch(error => setTeacherSupportMessage(error.message, true)));
+    $("teacherSupportFilter")?.addEventListener("change", renderTeacherSupportList);
+    $("teacherSupportSearch")?.addEventListener("input", renderTeacherSupportList);
+    $("teacherSupportList")?.addEventListener("click", event => {
+      const button = event.target.closest("[data-support-id]");
+      if (button) openTeacherSupportRequest(button.dataset.supportId);
+    });
+    document.querySelectorAll("[data-support-view]").forEach(button => button.addEventListener("click", () => {
+      teacherSupportView = button.dataset.supportView || "all";
+      document.querySelectorAll("[data-support-view]").forEach(item => item.classList.toggle("active", item === button));
+      renderTeacherSupportList();
+    }));
+    $("teacherSupportSaveReply")?.addEventListener("click", saveTeacherSupportResponse);
+    $("teacherSupportCloseDetails")?.addEventListener("click", clearTeacherSupportDetails);
+    await loadTeacherSupportRequests();
+  } catch (error) {
+    console.error("Support Center initialization failed:", error);
+    setTeacherSupportMessage("Support Center could not load: " + error.message, true);
+  }
+}
 
 
 function officeWorkspaceStyles() {
