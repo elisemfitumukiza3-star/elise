@@ -85,6 +85,22 @@
 #welcomeScreen a.ll-footer-initiative:hover{border-color:rgba(157,145,255,.55);background:rgba(85,72,232,.12)}
 #welcomeScreen a.ll-footer-initiative b{color:#78d9b0}
 
+
+/* Restored Contact LearnLoop and social media footer area */
+#welcomeScreen .ll-footer-connect{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin:22px 0 20px}
+#welcomeScreen .ll-footer-contact-card,#welcomeScreen .ll-footer-social-card{min-width:0;padding:22px 24px;border:1px solid rgba(153,166,195,.18);border-radius:14px;background:linear-gradient(145deg,rgba(20,27,48,.96),rgba(10,16,29,.96));box-shadow:0 12px 32px rgba(0,0,0,.12)}
+#welcomeScreen .ll-footer-connect-kicker{display:block;margin-bottom:9px;color:#a99cff;font-size:9px;font-weight:800;letter-spacing:1.45px;text-transform:uppercase}
+#welcomeScreen .ll-footer-contact-card h2,#welcomeScreen .ll-footer-social-card h2{margin:0 0 8px;color:#f3f5ff;font-size:19px;font-weight:750;letter-spacing:-.35px}
+#welcomeScreen .ll-footer-contact-card p,#welcomeScreen .ll-footer-social-card p{max-width:650px;margin:0 0 16px;color:#aebbd2;font-size:11px;line-height:1.8}
+#welcomeScreen .ll-footer-contact-actions{display:flex;flex-wrap:wrap;gap:9px}
+#welcomeScreen .ll-footer-contact-actions a{display:inline-flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid rgba(157,145,255,.25);border-radius:8px;background:rgba(85,72,232,.10);color:#dedaff;font-size:10px;text-decoration:none;transition:background .18s ease,border-color .18s ease}
+#welcomeScreen .ll-footer-contact-actions a:hover{border-color:rgba(157,145,255,.6);background:rgba(85,72,232,.2)}
+#welcomeScreen .ll-footer-social-list{display:flex;flex-wrap:wrap;gap:8px}
+#welcomeScreen .ll-footer-social-item{display:inline-flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid rgba(153,166,195,.2);border-radius:8px;background:rgba(255,255,255,.025);color:#d4dcef;font-size:10px}
+#welcomeScreen .ll-footer-social-item b{display:inline-grid;place-items:center;min-width:18px;height:18px;color:#b9adff;font-size:12px;font-weight:800}
+#welcomeScreen .ll-footer-social-note{display:block;margin-top:12px;color:#7786a1;font-size:9px;line-height:1.6}
+@media(max-width:760px){#welcomeScreen .ll-footer-connect{grid-template-columns:1fr}#welcomeScreen .ll-footer-contact-card,#welcomeScreen .ll-footer-social-card{padding:18px}}
+
 </style>
 
 </head>
@@ -636,6 +652,31 @@
       <a class="ll-footer-initiative" href="/public-services/learnloop-foundation.html"><span>LearnLoop Foundation</span><b>OPEN</b></a>
       <a class="ll-footer-initiative" href="/public-services/learnloop-international.html"><span>LearnLoop International</span><b>OPEN</b></a>
       <a class="ll-footer-initiative" href="/public-services/learnloop-newsroom.html"><span>LearnLoop Newsroom</span><b>OPEN</b></a>
+    </div>
+  </section>
+  <section class="ll-footer-connect" aria-label="Contact and social media">
+    <div class="ll-footer-contact-card">
+      <span class="ll-footer-connect-kicker">GET IN TOUCH</span>
+      <h2>Contact LearnLoop</h2>
+      <p>Questions about learning, school and teacher services, partnerships or technical support? Reach the appropriate LearnLoop team.</p>
+      <div class="ll-footer-contact-actions">
+        <a href="/public-services/help-centre.html">Visit Help Centre <span aria-hidden="true">↗</span></a>
+        <a href="/public-services/technical-support.html">Technical Support <span aria-hidden="true">↗</span></a>
+        <a href="/public-services/report-a-problem.html">Report a Problem <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="ll-footer-social-card">
+      <span class="ll-footer-connect-kicker">STAY CONNECTED</span>
+      <h2>Connect with LearnLoop</h2>
+      <p>Follow LearnLoop Rwanda for learning opportunities, community news, announcements and new programmes.</p>
+      <div class="ll-footer-social-list" aria-label="LearnLoop social media channels">
+        <span class="ll-footer-social-item"><b>f</b> Facebook</span>
+        <span class="ll-footer-social-item"><b>◎</b> Instagram</span>
+        <span class="ll-footer-social-item"><b>in</b> LinkedIn</span>
+        <span class="ll-footer-social-item"><b>▶</b> YouTube</span>
+        <span class="ll-footer-social-item"><b>𝕏</b> X</span>
+      </div>
+      <small class="ll-footer-social-note">Official profile links will be activated when the LearnLoop social account URLs are added.</small>
     </div>
   </section>
   <div class="ll-footer-bottom">
