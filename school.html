@@ -9492,5 +9492,6 @@ renderUpgradeRequests();
  window.addEventListener('portal:authorized',e=>{if(e.detail?.portal==='school'){loaded=false;accessLevel='none';if(root.classList.contains('active'))load(true);}});
  const observer=new MutationObserver(()=>{if(root.classList.contains('active')&&!loaded)load();});observer.observe(root,{attributes:true,attributeFilter:['class']});
 })();
-</script></body>
+</script><script type="module" src="./platform-visibility.js"></script>
+</body>
 </html>
