@@ -7676,6 +7676,118 @@ async function installPlatformAdministrationWorkspace(){
  }catch(error){console.error('Platform Administration failed:',error);section.innerHTML=`<div style="padding:24px;background:#101a33;color:#f4f6ff;border:1px solid #633e74;border-radius:14px"><h1>Platform Administration</h1><p style="color:#ffb4b4">Dashboard could not load: ${escapeHTML(error.message)}</p><p style="color:#aab9d8">This area is restricted to the active LearnLoop host account.</p></div>`;}
 }
 
+
+
+/* =========================================================
+   LEARNLOOP GLOBAL SETTINGS CENTRE — PHASE 1
+   Host-only: dashboard, platform identity and visibility.
+   Settings are stored in learnloop_platform_settings.
+   This does not itself change other workspaces until those
+   workspaces are connected to read the relevant policies.
+========================================================= */
+const LL_GLOBAL_SETTINGS_DEFAULTS = {
+  platform_identity: {
+    platform_name: 'LearnLoop Rwanda',
+    slogan: 'LEARN • SHARE • GROW',
+    description: 'A global learning community from Rwanda.',
+    logo_url: '/learnloop-icon.png.png',
+    primary_color: '#5548e8',
+    accent_color: '#20b899',
+    default_theme: 'dark',
+    default_language: 'en',
+    homepage_notice: ''
+  },
+  visibility_policies: {
+    public_school_directory: true,
+    public_teacher_profiles: false,
+    public_learning_previews: true,
+    public_announcements: true,
+    public_career_vacancies: true,
+    public_feed_previews: true,
+    public_platform_statistics: false,
+    public_committee_directory: false
+  }
+};
+
+function installGlobalSettingsStyles(){
+  if(document.getElementById('ll-global-settings-styles')) return;
+  const st=document.createElement('style');st.id='ll-global-settings-styles';st.textContent=`
+  #settings{background:#080f20!important;color:#f3f5ff!important;padding:0!important;border-radius:16px;overflow:hidden}
+  #settings .llgs{--bg:#080f20;--panel:#111d34;--panel2:#172541;--line:#2a3b5c;--muted:#a8b7d4;--purple:#6554e8;--teal:#21b995;color:#f3f5ff;padding:clamp(14px,2vw,25px);display:grid;gap:18px;font-family:Inter,system-ui,sans-serif}
+  #settings .llgs *{box-sizing:border-box}#settings .llgs-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}#settings .llgs-kicker{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#a99aff;font-weight:900}#settings .llgs h1{font-size:clamp(23px,3vw,32px);margin:5px 0;color:#fff}#settings .llgs p{color:var(--muted);line-height:1.6;font-size:12px;margin:5px 0}#settings .llgs-host{border:1px solid #5948b4;background:#21194b;color:#e6deff;border-radius:30px;padding:9px 13px;font-size:10px;font-weight:850;white-space:nowrap}
+  #settings .llgs-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}#settings .llgs-stat{border:1px solid var(--line);background:linear-gradient(145deg,#152442,#101a30);padding:15px;border-radius:13px;min-width:0}#settings .llgs-stat small{display:block;color:var(--muted);font-size:10px}#settings .llgs-stat strong{display:block;font-size:22px;margin:7px 0 2px;color:#fff}#settings .llgs-stat em{font-size:9px;color:#8fa2c5;font-style:normal}
+  #settings .llgs-tabs{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}#settings .llgs-tabs button{border:1px solid transparent;border-radius:9px;background:#111d34;color:#b9c5df;padding:10px 13px;font-size:11px;font-weight:800;cursor:pointer}#settings .llgs-tabs button.active{background:#30246f;border-color:#7663ec;color:#fff}
+  #settings .llgs-pane{display:none;gap:15px}#settings .llgs-pane.active{display:grid}#settings .llgs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}#settings .llgs-card{background:linear-gradient(145deg,#14223d,#101a2f);border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0}#settings .llgs-card h2{font-size:15px;margin:0 0 5px;color:#fff}#settings .llgs-card h3{font-size:12px;margin:0;color:#f4f6ff}#settings .llgs-card .llgs-help{font-size:10px;color:var(--muted);margin:0 0 14px}
+  #settings .llgs-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#settings .llgs-field{display:grid;gap:6px;min-width:0}#settings .llgs-field.wide{grid-column:1/-1}#settings .llgs-field label{font-size:10px;color:#c4cfea;font-weight:750}#settings .llgs-field input,#settings .llgs-field select,#settings .llgs-field textarea{width:100%;min-width:0;border:1px solid #344969;border-radius:9px;padding:11px 12px;background:#091427;color:#f7f8ff;font:inherit;font-size:12px;outline:none}#settings .llgs-field input:focus,#settings .llgs-field select:focus,#settings .llgs-field textarea:focus{border-color:#8574ff;box-shadow:0 0 0 3px #6554e822}#settings .llgs-field input[type=color]{height:43px;padding:4px}
+  #settings .llgs-toggle-list{display:grid;gap:0}#settings .llgs-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #293957}#settings .llgs-toggle:last-child{border-bottom:0}#settings .llgs-toggle strong{display:block;font-size:11px;color:#edf2ff}#settings .llgs-toggle small{display:block;color:var(--muted);font-size:9px;line-height:1.45;margin-top:3px;max-width:510px}#settings .llgs-toggle input{appearance:none;width:42px;height:24px;flex:0 0 42px;border-radius:20px;background:#394761;border:1px solid #52627e;position:relative;cursor:pointer;transition:.18s}#settings .llgs-toggle input:before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#d7deec;top:3px;left:3px;transition:.18s}#settings .llgs-toggle input:checked{background:#5548e8;border-color:#9b8cff}#settings .llgs-toggle input:checked:before{left:21px;background:white}
+  #settings .llgs-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:14px}#settings .llgs-btn{border:1px solid #405274;border-radius:9px;padding:10px 14px;background:#1a2944;color:#e8edff;font-size:11px;font-weight:850;cursor:pointer}#settings .llgs-btn.primary{background:linear-gradient(110deg,#5745df,#7657ec);border-color:#8976ff;color:#fff}#settings .llgs-btn:disabled{opacity:.55;cursor:wait}#settings .llgs-message{min-height:18px;font-size:11px;color:#75dfb8}#settings .llgs-message.error{color:#ff9b9b}
+  #settings .llgs-callout{border:1px solid #6c592f;background:#282316;border-radius:11px;padding:13px;color:#f5e2ae;font-size:10px;line-height:1.6}#settings .llgs-protected{border:1px solid #285d58;background:#102b2a;border-radius:11px;padding:13px;color:#b8f1e1;font-size:10px;line-height:1.6}#settings .llgs-preview{border:1px solid #394d75;border-radius:12px;padding:16px;background:radial-gradient(circle at 85% 0%,#33276c 0,transparent 43%),#0a1428;display:flex;align-items:center;gap:13px;min-width:0}#settings .llgs-preview img{width:54px;height:54px;object-fit:contain;border-radius:13px;background:#fff;padding:4px}#settings .llgs-preview strong{display:block;font-size:15px;color:#fff}#settings .llgs-preview small{display:block;color:#b5c3e1;font-size:10px;margin-top:4px}#settings .llgs-empty{color:#aab8d4;font-size:11px;padding:15px;border:1px dashed #3b4c6d;border-radius:10px}
+  @media(max-width:900px){#settings .llgs-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){#settings .llgs-grid,#settings .llgs-fields{grid-template-columns:1fr}#settings .llgs-field.wide{grid-column:auto}#settings .llgs-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  `;document.head.appendChild(st);
+}
+
+async function installGlobalSettingsCentre(){
+  const section=document.getElementById('settings');if(!section)return;
+  try{
+    await llOpsAccess();
+    installGlobalSettingsStyles();
+    if(!llOpsState.host){section.innerHTML=`<div class="llgs"><div class="llgs-card"><span class="llgs-kicker">Restricted settings</span><h1>Global Settings Centre</h1><p>Global platform settings are reserved for the LearnLoop Host. Your office-specific preferences will be provided separately.</p></div></div>`;return;}
+    section.innerHTML=`<div class="llgs">
+      <header class="llgs-head"><div><span class="llgs-kicker">LearnLoop Rwanda · Global control room</span><h1>Platform Settings Centre</h1><p>Manage the platform identity and public visibility rules from one secure workspace.</p></div><span class="llgs-host">♛ HOST ACCESS ONLY</span></header>
+      <div class="llgs-stats"><article class="llgs-stat"><small>Configuration areas</small><strong>03</strong><em>Dashboard · Identity · Visibility</em></article><article class="llgs-stat"><small>Saved setting groups</small><strong id="llgsSavedGroups">—</strong><em>Stored in the platform database</em></article><article class="llgs-stat"><small>Default appearance</small><strong id="llgsThemeSummary">Dark</strong><em>Platform appearance preference</em></article><article class="llgs-stat"><small>Privacy baseline</small><strong>Protected</strong><em>Student records stay private</em></article></div>
+      <nav class="llgs-tabs" aria-label="Platform settings sections"><button type="button" class="active" data-llgs-tab="overview">Overview</button><button type="button" data-llgs-tab="identity">Identity &amp; Appearance</button><button type="button" data-llgs-tab="visibility">Visibility &amp; Publishing</button></nav>
+      <section class="llgs-pane active" data-llgs-pane="overview"><div class="llgs-grid"><article class="llgs-card"><span class="llgs-kicker">Control centre</span><h2>Global configuration</h2><p class="llgs-help">The first phase establishes the source of truth for LearnLoop's identity and public-facing visibility.</p><div class="llgs-toggle-list"><div class="llgs-toggle"><div><strong>Platform identity</strong><small>Official name, slogan, description, logo and visual defaults.</small></div><button type="button" class="llgs-btn" data-llgs-tab="identity">Configure →</button></div><div class="llgs-toggle"><div><strong>Visibility &amp; publishing</strong><small>Choose which approved public sections may be displayed.</small></div><button type="button" class="llgs-btn" data-llgs-tab="visibility">Configure →</button></div></div></article><article class="llgs-card"><h2>Public identity preview</h2><p class="llgs-help">Preview of the platform brand values currently saved in settings.</p><div class="llgs-preview"><img id="llgsPreviewLogo" src="/learnloop-icon.png.png" alt="LearnLoop logo"><div><strong id="llgsPreviewName">LearnLoop Rwanda</strong><small id="llgsPreviewSlogan">LEARN • SHARE • GROW</small></div></div><p id="llgsPreviewDescription" class="llgs-help" style="margin-top:12px">A global learning community from Rwanda.</p></article></div><article class="llgs-card"><h2>Important implementation boundary</h2><p class="llgs-help">Saving a visibility preference records the Host's intended policy. Individual public pages and workspace modules must be connected to read and enforce that policy in their own interfaces and Supabase Row Level Security. A hidden button is not a security boundary.</p><div class="llgs-protected">Protected by default: student profiles, student records, private messages, school records and account credentials are not made public by these controls.</div></article><div id="llgsOverviewMessage" class="llgs-message" aria-live="polite"></div></section>
+      <section class="llgs-pane" data-llgs-pane="identity"><div class="llgs-grid"><article class="llgs-card"><h2>Platform identity</h2><p class="llgs-help">These are the official public-facing brand details for LearnLoop Rwanda.</p><form id="llgsIdentityForm"><div class="llgs-fields"><div class="llgs-field wide"><label for="llgsName">Platform name</label><input id="llgsName" name="platform_name" maxlength="100" required></div><div class="llgs-field wide"><label for="llgsSlogan">Official slogan</label><input id="llgsSlogan" name="slogan" maxlength="140"></div><div class="llgs-field wide"><label for="llgsDescription">Platform description</label><textarea id="llgsDescription" name="description" rows="3" maxlength="500"></textarea></div><div class="llgs-field wide"><label for="llgsLogo">Logo path or public image URL</label><input id="llgsLogo" name="logo_url" maxlength="500" placeholder="/learnloop-icon.png.png"></div><div class="llgs-field"><label for="llgsPrimary">Primary brand colour</label><input id="llgsPrimary" name="primary_color" type="color"></div><div class="llgs-field"><label for="llgsAccent">Accent colour</label><input id="llgsAccent" name="accent_color" type="color"></div><div class="llgs-field"><label for="llgsTheme">Default theme</label><select id="llgsTheme" name="default_theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">Follow device</option></select></div><div class="llgs-field"><label for="llgsLanguage">Default language</label><select id="llgsLanguage" name="default_language"><option value="en">English</option><option value="fr">Français</option><option value="rw">Kinyarwanda</option></select></div><div class="llgs-field wide"><label for="llgsNotice">Homepage announcement (optional)</label><textarea id="llgsNotice" name="homepage_notice" rows="2" maxlength="500" placeholder="Leave blank when there is no active announcement"></textarea></div></div><div class="llgs-actions"><button type="button" class="llgs-btn" data-llgs-reset="identity">Reset unsaved changes</button><button type="submit" class="llgs-btn primary">Save platform identity</button></div><div id="llgsIdentityMessage" class="llgs-message" aria-live="polite"></div></form></article><article class="llgs-card"><h2>Live brand preview</h2><p class="llgs-help">The preview updates as you edit the form. It does not publish until you save.</p><div class="llgs-preview"><img id="llgsIdentityPreviewLogo" src="/learnloop-icon.png.png" alt="Logo preview"><div><strong id="llgsIdentityPreviewName">LearnLoop Rwanda</strong><small id="llgsIdentityPreviewSlogan">LEARN • SHARE • GROW</small></div></div><p id="llgsIdentityPreviewDescription" class="llgs-help" style="margin-top:12px">A global learning community from Rwanda.</p><div class="llgs-callout">Changing the brand settings here stores the global configuration. Existing HTML headers, page titles, favicons and workspace components will be switched over in the next integration pass so the update can be rolled out consistently.</div></article></div></section>
+      <section class="llgs-pane" data-llgs-pane="visibility"><div class="llgs-grid"><article class="llgs-card"><h2>Public content visibility</h2><p class="llgs-help">These options define what may be displayed to visitors who are not signed in. Each affected page must enforce the selected policy.</p><form id="llgsVisibilityForm"><div class="llgs-toggle-list">
+      <label class="llgs-toggle"><span><strong>Public school directory</strong><small>Allow published school profiles to appear in the public directory.</small></span><input type="checkbox" name="public_school_directory"></label>
+      <label class="llgs-toggle"><span><strong>Public teacher profiles</strong><small>Allow approved teacher profiles to be discoverable by visitors.</small></span><input type="checkbox" name="public_teacher_profiles"></label>
+      <label class="llgs-toggle"><span><strong>Learning resource previews</strong><small>Allow explicitly public lesson and resource previews without sign-in.</small></span><input type="checkbox" name="public_learning_previews"></label>
+      <label class="llgs-toggle"><span><strong>Public announcements</strong><small>Display announcements marked for public audiences.</small></span><input type="checkbox" name="public_announcements"></label>
+      <label class="llgs-toggle"><span><strong>Public career vacancies</strong><small>Show vacancies that have been published for public applications.</small></span><input type="checkbox" name="public_career_vacancies"></label>
+      <label class="llgs-toggle"><span><strong>Public feed previews</strong><small>Allow only posts explicitly marked public to appear in public previews.</small></span><input type="checkbox" name="public_feed_previews"></label>
+      <label class="llgs-toggle"><span><strong>Public platform statistics</strong><small>Display approved, aggregate platform statistics. Never expose personal records.</small></span><input type="checkbox" name="public_platform_statistics"></label>
+      <label class="llgs-toggle"><span><strong>Public committee directory</strong><small>Show only committee information specifically approved for public release.</small></span><input type="checkbox" name="public_committee_directory"></label>
+      </div><div class="llgs-actions"><button type="button" class="llgs-btn" data-llgs-reset="visibility">Reset unsaved changes</button><button type="submit" class="llgs-btn primary">Save visibility settings</button></div><div id="llgsVisibilityMessage" class="llgs-message" aria-live="polite"></div></form></article><article class="llgs-card"><h2>Protected information</h2><p class="llgs-help">These are privacy safeguards, not ordinary public visibility switches.</p><div class="llgs-protected"><b>Always private by default</b><br>Student profiles and records, grades, attendance, private messages, account credentials, private school records, payment evidence and confidential committee documents remain restricted to authorized users. This Phase 1 screen does not offer a control to expose them publicly.</div><div class="llgs-callout" style="margin-top:13px"><b>Security reminder</b><br>These settings are configuration records. They do not replace database RLS, storage policies or server-side authorization. Public pages must check the saved policy before rendering content, and sensitive tables must remain protected even if a page is misconfigured.</div></article></div></section>
+      <div class="llgs-message" id="llgsGlobalMessage" aria-live="polite"></div>
+    </div>`;
+
+    const defaults=JSON.parse(JSON.stringify(LL_GLOBAL_SETTINGS_DEFAULTS));
+    let saved={platform_identity:{...defaults.platform_identity},visibility_policies:{...defaults.visibility_policies}};
+    const setMsg=(id,msg,bad=false)=>{const el=document.getElementById(id);if(el){el.textContent=msg||'';el.classList.toggle('error',!!bad);}};
+    const showTab=key=>{section.querySelectorAll('[data-llgs-pane]').forEach(x=>x.classList.toggle('active',x.dataset.llgsPane===key));section.querySelectorAll('.llgs-tabs [data-llgs-tab]').forEach(x=>x.classList.toggle('active',x.dataset.llgsTab===key));};
+    section.querySelectorAll('[data-llgs-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.llgsTab)));
+    const identityForm=document.getElementById('llgsIdentityForm'),visibilityForm=document.getElementById('llgsVisibilityForm');
+    const updatePreview=()=>{const v=Object.fromEntries(new FormData(identityForm));const name=v.platform_name||'LearnLoop Rwanda',slogan=v.slogan||'LEARN • SHARE • GROW',desc=v.description||'';for(const id of ['llgsIdentityPreviewName','llgsPreviewName'])document.getElementById(id).textContent=name;for(const id of ['llgsIdentityPreviewSlogan','llgsPreviewSlogan'])document.getElementById(id).textContent=slogan;for(const id of ['llgsIdentityPreviewDescription','llgsPreviewDescription'])document.getElementById(id).textContent=desc;for(const id of ['llgsIdentityPreviewLogo','llgsPreviewLogo'])document.getElementById(id).src=v.logo_url||'/learnloop-icon.png.png';};
+    const fillIdentity=()=>{for(const [k,v] of Object.entries(saved.platform_identity)){const el=identityForm.elements.namedItem(k);if(el)el.value=v??'';}updatePreview();document.getElementById('llgsThemeSummary').textContent=({dark:'Dark',light:'Light',system:'Device'}[saved.platform_identity.default_theme]||'Dark');};
+    const fillVisibility=()=>{for(const [k,v] of Object.entries(saved.visibility_policies)){const el=visibilityForm.elements.namedItem(k);if(el)el.checked=!!v;}};
+    identityForm.addEventListener('input',updatePreview);
+    const readSettings=async()=>{
+      const {data,error}=await supabase.from('learnloop_platform_settings').select('setting_key,setting_value').in('setting_key',['platform_identity','visibility_policies']);
+      if(error)throw error;
+      (data||[]).forEach(row=>{if(row.setting_key==='platform_identity'&&row.setting_value&&typeof row.setting_value==='object')saved.platform_identity={...defaults.platform_identity,...row.setting_value};if(row.setting_key==='visibility_policies'&&row.setting_value&&typeof row.setting_value==='object')saved.visibility_policies={...defaults.visibility_policies,...row.setting_value};});
+      fillIdentity();fillVisibility();document.getElementById('llgsSavedGroups').textContent=String((data||[]).length)+' / 2';
+    };
+    const saveGroup=async(key,value,messageId,button)=>{
+      button.disabled=true;const original=button.textContent;button.textContent='Saving…';setMsg(messageId,'');
+      try{
+        const {error}=await supabase.from('learnloop_platform_settings').upsert({setting_key:key,setting_value:value,updated_by:llOpsState.user.id,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+        if(error)throw error;
+        saved[key]=value;
+        const audit=await supabase.from('committee_v2_audit_log').insert({actor_user_id:llOpsState.user.id,action:`Updated global ${key.replace('_',' ')} settings`,entity_type:'platform_setting',entity_id:null,details:{setting_key:key,changed_fields:Object.keys(value)}});
+        if(audit.error)console.warn('Settings saved but audit event could not be recorded:',audit.error.message);
+        setMsg(messageId,'Settings saved successfully.');document.getElementById('llgsSavedGroups').textContent='2 / 2';
+        if(key==='platform_identity'){document.getElementById('llgsThemeSummary').textContent=({dark:'Dark',light:'Light',system:'Device'}[value.default_theme]||'Dark');updatePreview();}
+      }catch(error){console.error('Global settings save failed:',error);setMsg(messageId,'Could not save settings: '+error.message,true);}
+      finally{button.disabled=false;button.textContent=original;}
+    };
+    identityForm.addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(new FormData(identityForm));v.platform_name=String(v.platform_name||'').trim();v.logo_url=String(v.logo_url||'').trim()||'/learnloop-icon.png.png';if(!v.platform_name){setMsg('llgsIdentityMessage','Platform name is required.',true);return;}saveGroup('platform_identity',v,'llgsIdentityMessage',identityForm.querySelector('[type="submit"]'));});
+    visibilityForm.addEventListener('submit',e=>{e.preventDefault();const v={};for(const el of visibilityForm.querySelectorAll('input[type="checkbox"]'))v[el.name]=el.checked;saveGroup('visibility_policies',v,'llgsVisibilityMessage',visibilityForm.querySelector('[type="submit"]'));});
+    section.querySelectorAll('[data-llgs-reset]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.llgsReset==='identity')fillIdentity();else fillVisibility();setMsg(b.dataset.llgsReset==='identity'?'llgsIdentityMessage':'llgsVisibilityMessage','Unsaved changes reset to the last saved values.');}));
+    await readSettings();
+  }catch(error){console.error('Global Settings Centre failed:',error);section.innerHTML=`<div class="llgs"><article class="llgs-card"><span class="llgs-kicker">Global settings</span><h1>Settings Centre could not load</h1><p>${escapeHTML(error.message)}</p><div class="llgs-callout">If the settings database table has not been created yet, run the supplied <b>learnloop-platform-settings-phase1.sql</b> migration in Supabase, then refresh this page.</div></article></div>`;}
+}
+
+
 async function startCommitteeV2() {
   // Run each startup operation independently.
   // One failure must not prevent the other workspace features from loading.
@@ -7729,6 +7841,7 @@ async function startCommitteeV2() {
   await safeStartup("Decisions and resolutions workspace", () => installDecisionsWorkspace());
   await safeStartup("Certificates and resolutions workspace", () => installCertificatesWorkspace());
   await safeStartup("Platform Administration workspace", () => installPlatformAdministrationWorkspace());
+  await safeStartup("Global Settings Centre", () => installGlobalSettingsCentre());
   renumberCommitteeNavigation();
 
   await safeStartup(
