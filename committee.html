@@ -3765,6 +3765,62 @@ body.ll-form-drawer-open{overflow:hidden}
 .ll-drawer-form-trigger:hover { background: #383477 !important; border-color: #8278d7 !important; }
 
 </style>
+
+<style id="learnloop-support-inbox-v2">
+#teacher-support{color:#e8edff!important;min-height:70vh}#teacher-support *{box-sizing:border-box}
+#teacher-support .ll-support-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px}
+#teacher-support .ll-support-topbar h1{margin:5px 0;color:#f5f7ff;font-size:26px}#teacher-support .ll-support-topbar p{margin:0;color:#9eacc8}
+#teacher-support .ll-support-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+#teacher-support .ll-support-kpis article{background:#111d32;border:1px solid #273956;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:7px}
+#teacher-support .ll-support-kpis span{font-size:11px;color:#a6b3cc}#teacher-support .ll-support-kpis strong{font-size:24px;color:#f6f8ff}
+#teacher-support .ll-support-layout{display:grid;grid-template-columns:minmax(245px,290px) minmax(350px,1fr) minmax(225px,270px);min-height:610px;background:#081222;border:1px solid #263754;border-radius:14px;overflow:hidden}
+#teacher-support .ll-support-list-panel,#teacher-support .ll-support-details-panel{background:#0c1729;min-width:0}
+#teacher-support .ll-support-list-panel{border-right:1px solid #293852;padding:13px;display:flex;flex-direction:column}
+#teacher-support .ll-support-list-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#9eacc8;font-size:12px}
+#teacher-support .ll-support-tabs{display:flex;gap:5px;background:#111f35;padding:4px;border-radius:9px}
+#teacher-support .ll-support-tabs button{border:0;background:transparent;color:#9eacc8;padding:7px 13px;border-radius:7px;cursor:pointer}
+#teacher-support .ll-support-tabs button.active{background:#273d62;color:#fff}
+#teacher-support .ll-support-search{display:flex;align-items:center;gap:8px;background:#07111f;border:1px solid #2b3b58;border-radius:9px;padding:0 10px;margin-bottom:10px;color:#8c9bb8}
+#teacher-support .ll-support-search input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#f3f6ff;padding:11px 0}
+#teacher-support .ll-support-filter-row select,#teacher-support #supportStatusSelect{width:100%;background:#101e33;color:#e9efff;border:1px solid #314362;border-radius:8px;padding:9px}
+#teacher-support .ll-support-ticket-list{overflow:auto;max-height:600px;margin:8px -5px 0}
+#teacher-support .ll-support-ticket{width:100%;display:block;text-align:left;background:transparent;border:0;border-bottom:1px solid #25334c;padding:13px 10px;color:#e8edff;cursor:pointer}
+#teacher-support .ll-support-ticket:hover,#teacher-support .ll-support-ticket.active{background:#172743}
+#teacher-support .ll-support-ticket strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:4px 0}
+#teacher-support .ll-support-ticket small{display:block;color:#91a0bc;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#teacher-support .ll-support-ticket-meta{display:flex;justify-content:space-between;gap:8px;color:#8191ae;font-size:10px}
+#teacher-support .ll-support-pill{display:inline-flex;border-radius:20px;padding:3px 7px;background:#1b3151;color:#b9caff;font-size:9px;text-transform:capitalize}
+#teacher-support .ll-support-conversation{min-width:0;background:#081222;display:flex;flex-direction:column;padding:20px;}
+#teacher-support .ll-support-conversation-head{border-bottom:1px solid #293852;padding-bottom:14px;margin-bottom:16px}
+#teacher-support .ll-support-conversation-head h2{margin:5px 0;color:#f4f6ff;font-size:19px}
+#teacher-support .ll-support-conversation-head p{margin:4px 0;color:#9baac5;font-size:11px}
+#teacher-support .ll-support-thread{display:flex;flex-direction:column;gap:14px;flex:1;min-height:190px}
+#teacher-support .ll-support-message{max-width:92%;padding:12px 14px;border-radius:12px;background:#13223a;border:1px solid #2b3d5b;color:#e5ebfb;align-self:flex-start}
+#teacher-support .ll-support-message.admin{align-self:flex-end;background:#20254a;border-color:#51458b}
+#teacher-support .ll-support-message small{display:block;color:#a7b5d0;font-size:10px;margin-bottom:7px}
+#teacher-support .ll-support-message p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:0;font-size:13px}
+#teacher-support .ll-support-reply{margin-top:16px;border:1px solid #2d3e5b;border-radius:11px;overflow:hidden;background:#0c182a}
+#teacher-support .ll-support-reply textarea{display:block;width:100%;min-height:115px;resize:vertical;border:0;outline:0;background:transparent;color:#f2f5ff;padding:14px;font:inherit}
+#teacher-support .ll-support-reply textarea::placeholder{color:#7f8da8}
+#teacher-support .ll-support-reply-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #293852;padding:9px 11px;color:#8292ae;font-size:10px}
+#teacher-support .ll-support-reply-foot button{background:#5143c5;color:white;border:0;border-radius:8px;padding:9px 15px;cursor:pointer}
+#teacher-support .ll-support-details-panel{border-left:1px solid #293852}
+#teacher-support .ll-support-details-tabs{display:flex;gap:20px;padding:17px;border-bottom:1px solid #293852;color:#a9b6ce;font-size:12px}
+#teacher-support .ll-support-details-tabs .active{color:#fff;border-bottom:2px solid #7968ef;padding-bottom:5px}
+#teacher-support .ll-support-detail-content{padding:17px;display:flex;flex-direction:column;gap:19px}
+#teacher-support .ll-support-detail-block{display:flex;flex-direction:column;gap:6px;min-width:0}
+#teacher-support .ll-support-detail-block label{color:#8999b6;font-size:10px;text-transform:uppercase;letter-spacing:.07em}
+#teacher-support .ll-support-detail-block strong,#teacher-support .ll-support-detail-block a{font-size:12px;color:#edf2ff;overflow-wrap:anywhere;text-decoration:none}
+#teacher-support .ll-support-detail-block p{font-size:11px;color:#a8b5ce;margin:0}
+#teacher-support .ll-support-save-status{width:100%;justify-content:center}
+#teacher-support .ll-support-close-selection{background:transparent;border:1px solid #344664;color:#bac6dc;border-radius:8px;padding:9px;cursor:pointer}
+#teacher-support .ll-support-empty{margin:auto;text-align:center;color:#9aa9c4;max-width:330px}
+#teacher-support .ll-support-empty>div{font-size:35px;color:#8273ef}#teacher-support .ll-support-empty h2{color:#edf2ff;font-size:18px}
+#teacher-support .ll-support-feedback{color:#93a3bf;font-size:11px;margin:10px 0}
+#teacher-support [hidden]{display:none!important}
+@media(max-width:1100px){#teacher-support .ll-support-layout{grid-template-columns:250px minmax(0,1fr)}#teacher-support .ll-support-details-panel{grid-column:1/-1;border-left:0;border-top:1px solid #293852}#teacher-support .ll-support-detail-content{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){#teacher-support .ll-support-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#teacher-support .ll-support-layout{grid-template-columns:1fr}#teacher-support .ll-support-list-panel{border-right:0;border-bottom:1px solid #293852}#teacher-support .ll-support-ticket-list{max-height:260px}#teacher-support .ll-support-details-panel{grid-column:auto}#teacher-support .ll-support-detail-content{grid-template-columns:1fr 1fr}#teacher-support .ll-support-topbar{align-items:flex-start}}
+</style>
 </head>
 
 <body>
@@ -5367,128 +5423,47 @@ body.ll-form-drawer-open{overflow:hidden}
         </div>
         <div class="placeholder">This workspace will contain carefully permission-controlled platform administration tools, access oversight and administrative records.</div>
       </section>
-<!-- 13  SUPPORT CENTER INBOX -->
+<!-- SUPPORT CENTER INBOX — THREE-PANEL WORKSPACE -->
 <section class="workspace-section" id="teacher-support">
-  <div class="heading">
-    <div>
-      <span class="eyebrow">SUPPORT SERVICES</span>
-      <h1>Support Center Inbox</h1>
-      <p>Receive, review and respond to support requests submitted by LearnLoop users.</p>
-    </div>
-    <button type="button" class="host-refresh-button" id="teacherSupportRefresh">
-      Refresh inbox
-    </button>
+  <div class="ll-support-topbar">
+    <div><span class="eyebrow">LEARNLOOP CUSTOMER CARE</span><h1>Support Inbox</h1><p>Review requests, continue conversations and track support cases.</p></div>
+    <button type="button" class="host-refresh-button" id="teacherSupportRefresh">↻ Refresh</button>
   </div>
-
-  <div class="host-stat-grid">
-    <article class="host-stat-card">
-      <span>Total requests</span>
-      <strong id="supportTotal">0</strong>
-    </article>
-    <article class="host-stat-card">
-      <span>Open</span>
-      <strong id="supportOpen">0</strong>
-    </article>
-    <article class="host-stat-card">
-      <span>In progress</span>
-      <strong id="supportProgress">0</strong>
-    </article>
-    <article class="host-stat-card">
-      <span>Resolved</span>
-      <strong id="supportResolved">0</strong>
-    </article>
+  <div class="ll-support-kpis">
+    <article><span>Total requests</span><strong id="supportTotal">0</strong></article>
+    <article><span>Open</span><strong id="supportOpen">0</strong></article>
+    <article><span>In progress</span><strong id="supportProgress">0</strong></article>
+    <article><span>Resolved</span><strong id="supportResolved">0</strong></article>
   </div>
-
-  <div class="panel" style="margin-top:20px">
-    <div class="panel-head">
-      <div>
-        <h2>Submitted teacher requests</h2>
-        <p class="muted">Select a request to review its details and respond.</p>
+  <div class="ll-support-layout">
+    <aside class="ll-support-list-panel">
+      <div class="ll-support-list-head"><div class="ll-support-tabs"><button type="button" class="active" data-support-view="all">All</button><button type="button" data-support-view="unread">Unread</button></div><span id="teacherSupportCount">0</span></div>
+      <label class="ll-support-search"><span>⌕</span><input id="teacherSupportSearch" type="search" placeholder="Search requests…" autocomplete="off"></label>
+      <div class="ll-support-filter-row"><select id="teacherSupportFilter" aria-label="Filter by status"><option value="all">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></div>
+      <p id="teacherSupportMessage" class="ll-support-feedback" aria-live="polite">Checking support inbox access…</p>
+      <div id="teacherSupportList" class="ll-support-ticket-list"></div>
+    </aside>
+    <main class="ll-support-conversation" id="teacherSupportConversation">
+      <div class="ll-support-empty"><div>✉</div><h2>Select a support request</h2><p>Choose a request from the inbox to read the conversation and reply.</p></div>
+    </main>
+    <aside class="ll-support-details-panel" id="teacherSupportDetails" hidden>
+      <div class="ll-support-details-tabs"><span class="active">Details</span><span>Activity</span></div>
+      <div class="ll-support-detail-content">
+        <div class="ll-support-detail-block"><label>Requester</label><strong id="supportDetailName">—</strong><a id="supportDetailEmail" href="#">—</a></div>
+        <div class="ll-support-detail-block"><label>Ticket reference</label><strong id="supportDetailReference">—</strong></div>
+        <div class="ll-support-detail-block"><label>Source workspace</label><strong id="supportDetailSource">—</strong></div>
+        <div class="ll-support-detail-block"><label>Category</label><strong id="supportDetailCategory">—</strong></div>
+        <div class="ll-support-detail-block"><label>Submitted</label><strong id="supportDetailDate">—</strong></div>
+        <div class="ll-support-detail-block"><label>Status</label><select id="supportStatusSelect"><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></div>
+        <div class="ll-support-detail-block"><label>Latest activity</label><p id="supportDetailActivity">No activity recorded.</p></div>
+        <button type="button" class="host-refresh-button ll-support-save-status" id="teacherSupportSaveReply">Save response & status</button>
+        <button type="button" class="ll-support-close-selection" id="teacherSupportCloseDetails">Clear selection</button>
+        <p id="teacherSupportSaveMessage" class="ll-support-feedback" aria-live="polite"></p>
       </div>
-      <select id="teacherSupportFilter" aria-label="Filter support requests">
-        <option value="all">All requests</option>
-        <option value="open">Open</option>
-        <option value="in_progress">In progress</option>
-        <option value="resolved">Resolved</option>
-      </select>
-    </div>
-
-    <p id="teacherSupportMessage" class="muted" aria-live="polite">
-      Checking support inbox access...
-    </p>
-
-    <div id="teacherSupportList"></div>
-  </div>
-
-  <div class="panel" id="teacherSupportDetails"
-       style="margin-top:20px" hidden>
-    <div class="panel-head">
-      <div>
-        <span class="eyebrow">REQUEST DETAILS</span>
-        <h2 id="supportDetailSubject">Selected request</h2>
-        <p class="muted" id="supportDetailReference"></p>
-      </div>
-      <span id="supportDetailStatus" class="badge">Open</span>
-    </div>
-
-    <div class="dashboard-grid">
-      <div>
-        <p class="muted">Teacher name</p>
-        <strong id="supportDetailName">—</strong>
-      </div>
-      <div>
-        <p class="muted">Teacher email</p>
-        <strong id="supportDetailEmail">—</strong>
-      </div>
-      <div>
-        <p class="muted">Category</p>
-        <strong id="supportDetailCategory">—</strong>
-      </div>
-      <div>
-        <p class="muted">Submitted</p>
-        <strong id="supportDetailDate">—</strong>
-      </div>
-    </div>
-
-    <div style="margin-top:20px">
-      <h3>Teacher's message</h3>
-      <p id="supportDetailMessage"
-         style="white-space:pre-wrap;line-height:1.8"></p>
-      <p id="supportAttachmentArea" class="muted"></p>
-    </div>
-
-    <div style="margin-top:22px">
-      <label for="supportReplyInput"><strong>Official response</strong></label>
-      <textarea id="supportReplyInput" rows="5"
-        placeholder="Write your response to the teacher..."
-        style="display:block;width:100%;margin-top:9px;padding:13px;border:1px solid #374665;border-radius:10px;background:#1a2843;color:#f3f5ff;resize:vertical"></textarea>
-    </div>
-
-    <div style="margin-top:17px">
-      <label for="supportStatusSelect"><strong>Request status</strong></label>
-      <select id="supportStatusSelect"
-        style="display:block;width:100%;max-width:320px;margin-top:9px;padding:12px;border-radius:9px">
-        <option value="open">Open</option>
-        <option value="in_progress">In progress</option>
-        <option value="resolved">Resolved</option>
-      </select>
-    </div>
-
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
-      <button type="button" class="host-refresh-button"
-        id="teacherSupportSaveReply">
-        Save response and status
-      </button>
-      <button type="button" class="host-refresh-button"
-        id="teacherSupportCloseDetails">
-        Close details
-      </button>
-    </div>
-    <p id="teacherSupportSaveMessage" class="muted"
-       aria-live="polite"></p>
+    </aside>
   </div>
 </section>
-      
+
 <!-- SENIOR OFFICE WORKSPACE -->
 <section class="workspace-section" id="office-workspace" hidden>
   <div class="heading">
